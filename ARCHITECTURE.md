@@ -22,7 +22,7 @@ La modularizzazione per singola feature è rimandata finché le feature hanno co
 
 ## Persistenza e versioni
 
-La gerarchia di contenuto è attualmente un documento Kotlinx Serialization dentro una riga Room; il database relazionale conserva i confini di versioni, profili, assegnazioni, sessioni, tentativi e premi. È una scelta esplicita per l’alpha, non lo schema relazionale finale a tutte le entità richiesto dalle specifiche. Gli ID di capitoli, tappe e prove sono UUID persistenti; il seed usa ID leggibili e stabili.
+La gerarchia di contenuto è attualmente un documento Kotlinx Serialization dentro una riga Room; il database relazionale conserva i confini di versioni, profili, assegnazioni, sessioni, tentativi e premi. È una scelta esplicita per l’alpha, non lo schema relazionale finale a tutte le entità richiesto dalle specifiche. Gli ID di capitoli, tappe e prove sono UUID persistenti; l’esempio facoltativo usa ID leggibili all’origine e viene copiato con nuovi UUID quando il docente lo aggiunge.
 
 Pubblicare inserisce una `VersionRow` e non modifica versioni precedenti. Ogni sessione conserva `versionId` e la lista delle attività scelta all’avvio. Una nuova assegnazione non interrompe le sessioni già iniziate. La UI non modifica le tabelle direttamente. Le risposte sono append-only e riferite alla versione.
 
@@ -35,3 +35,11 @@ Invio risposta: verificare proprietario e cursore → valutare → inserire tent
 API minima 26, JDK 17, compile/target 36. Nessuna rete nell’app. Font inclusi localmente. Arte vettoriale originale disegnata in Canvas. Il database v1 esporta lo schema Room; non esiste ancora una migrazione v1→v2 e non è attivo `fallbackToDestructiveMigration`.
 
 Il riordino drag and drop, i media e i dialoghi a grafo verranno introdotti con test specifici e migrazioni additive, mantenendo i documenti pubblicati. Non esistono endpoint remoti o servizi generativi.
+
+## Catalogo e missioni (0.2)
+
+`AppData.catalog` deriva i percorsi dalle assegnazioni e dalle versioni immutabili. `scoped` filtra tutte le versioni storiche dei percorsi scelti, sessioni e tentativi del profilo; i menu sono unici in Root e condividono la selezione via ViewModel. Custode, ricompense cumulative, Achievement e diario restano personali e trasversali alle discipline.
+
+`publish` valida e crea una versione, poi aggiorna i destinatari nella stessa transazione Room. `VersionPolicy.compatibleUnits` confronta gli ID e le prove (ignorando i titoli interni) e trasferisce soltanto completamenti compatibili; non modifica tentativi, premi o snapshot esistenti. Cambiare il contenuto o l’ordine delle prove invalida il trasferimento della tappa. Cambiare il nome o l’ordine delle tappe no. Le operazioni UI sono serializzate: una pubblicazione non sorpassa i salvataggi della bozza in coda.
+
+`MissionDefinition` è parte dello snapshot dell’avventura. `missionEvents` è una proiezione condivisa da UI e repository per evitare conteggi diversi; `MissionEngine` applica giorno locale e deduplicazione. I premi hanno chiave avventura/missione/giorno e sono registrati nella stessa transazione della risposta o del completamento. Nessun contenuto è inizializzato automaticamente.

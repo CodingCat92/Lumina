@@ -20,6 +20,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.testTag
 import it.lumina.app.data.*
 import it.lumina.domain.*
 import kotlinx.serialization.encodeToString
@@ -27,7 +28,7 @@ import kotlinx.serialization.encodeToString
 @Composable fun WorkshopScreen(data:AppData,vm:LuminaViewModel,busy:Boolean) {
     var tab by rememberSaveable { mutableStateOf("Percorsi") }; var editing by rememberSaveable { mutableStateOf<String?>(null) }; var addingProfile by rememberSaveable { mutableStateOf(false) }
     val row=data.adventures.find { it.id==editing }
-    if(row!=null) { AdventureEditor(row,vm,busy) { editing=null }; return }
+    if(row!=null) { AdventureEditor(row,data,vm,busy) { editing=null }; return }
     if(addingProfile) { Column { TextButton(onClick={ addingProfile=false }) { Text("Torna ai profili") }; ProfileForm("Un nuovo esploratore",busy) { name,g,gn -> vm.action { vm.repository.createProfile(name,g,gn); addingProfile=false } } }; return }
     Column(Modifier.fillMaxSize().padding(20.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
         Row(verticalAlignment=Alignment.CenterVertically) { Text("Officina del docente",style=MaterialTheme.typography.headlineMedium,modifier=Modifier.weight(1f)); TextButton(onClick={ vm.gate.close() }) { Icon(Icons.Default.Lock,null); Text("Blocca") } }
@@ -35,10 +36,11 @@ import kotlinx.serialization.encodeToString
         when(tab) {
             "Percorsi" -> LazyColumn(verticalArrangement=Arrangement.spacedBy(14.dp)) {
                 item { PrimaryButton("Crea un’avventura da zero",{ val a=Adventure(); vm.action { vm.repository.saveDraft(a); editing=a.id } }) }
+                item { OutlinedButton(onClick={ vm.action { editing=vm.repository.addExample() } },modifier=Modifier.fillMaxWidth()) { Text("Aggiungi l’esempio facoltativo sui vulcani") }; Text("Gli esempi sono copie modificabili: nessuna disciplina è obbligatoria.",style=MaterialTheme.typography.bodySmall) }
                 items(data.adventures,key={ it.id }) { a -> LuminaCard(Modifier.fillMaxWidth()) {
-                    Text(a.title,style=MaterialTheme.typography.titleLarge)
+                    Text(a.title.ifBlank { "Avventura da nominare" },style=MaterialTheme.typography.titleLarge)
                     val versions=data.versions.filter { it.adventureId==a.id }
-                    Text(if(a.archived) "Archiviato · le assegnazioni restano consultabili" else if(versions.isEmpty()) "Bozza" else "Bozza modificabile · ${versions.size} versioni pubblicate")
+                    Text(if(a.archived) "Archiviato · le assegnazioni restano consultabili" else if(versions.isEmpty()) "Bozza" else "${versions.size} versioni pubblicate · visibile a ${data.assignments.count { it.adventureId==a.id }} profili")
                     Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                         Button(onClick={ editing=a.id }) { Text("Modifica") }
                         OutlinedButton(onClick={ vm.action { vm.repository.saveDraft(LuminaJson.decodeFromString<Adventure>(a.draft).independentCopy()) } }) { Text("Duplica") }
@@ -61,9 +63,10 @@ import kotlinx.serialization.encodeToString
             Text(p.name,style=MaterialTheme.typography.titleLarge); Text("${p.guardianName} · ${Guardian.valueOf(p.guardian).creature}")
             Row { TextButton(onClick={ editing=p }) { Text("Rinomina") }; TextButton(onClick={ removing=p },enabled=data.profiles.size>1) { Text("Elimina profilo e progressi") } }
             Text("Assegna una versione pubblicata. Le sessioni in corso mantengono la versione precedente.")
-            data.adventures.filterNot { it.archived }.forEach { a ->
+            data.adventures.forEach { a ->
                 val versions=data.versions.filter { it.adventureId==a.id }.sortedByDescending { it.number }
-                versions.forEach { v -> val assigned=data.assignments.any { it.profileId==p.id && it.versionId==v.id }; FilterChip(assigned,{ vm.action { vm.repository.assign(p.id,v.id) } },label={ Text("${a.title} · v${v.number}") },enabled=!busy) }
+                if(data.assignments.any { it.profileId==p.id && it.adventureId==a.id }) TextButton(onClick={ vm.action { vm.repository.unassign(p.id,a.id) } }) { Text("Nascondi ${a.title} a questo profilo") }
+                versions.filter { !a.archived || data.assignments.any { assigned -> assigned.profileId==p.id && assigned.versionId==it.id } }.forEach { v -> val assigned=data.assignments.any { it.profileId==p.id && it.versionId==v.id }; FilterChip(assigned,{ vm.action { vm.repository.assign(p.id,v.id) } },label={ Text("${a.title} · v${v.number}") },enabled=!busy) }
             }
         } }
     }
@@ -91,13 +94,14 @@ import kotlinx.serialization.encodeToString
     var old by remember { mutableStateOf("") }; var pin by remember { mutableStateOf("") }; var confirm by remember { mutableStateOf("") }
     Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(16.dp)) { Text("Modifica il PIN docente",style=MaterialTheme.typography.titleLarge); Text("È sempre necessario conoscere il PIN precedente."); PinField("PIN precedente",old,{ old=it }); PinField("Nuovo PIN",pin,{ pin=it }); PinField("Conferma nuovo PIN",confirm,{ confirm=it }); PrimaryButton("Modifica e blocca",{ val previous=old; val next=pin; val repeated=confirm; old=""; pin=""; confirm=""; vm.action { vm.gate.change(previous,next,repeated) } },enabled=!busy && old.length==6 && pin.length==6 && pin==confirm) }
 }
-@Composable fun AdventureEditor(row:AdventureRow,vm:LuminaViewModel,busy:Boolean,onBack:()->Unit) {
+@Composable fun AdventureEditor(row:AdventureRow,data:AppData,vm:LuminaViewModel,busy:Boolean,onBack:()->Unit) {
     var draft by remember(row.id) { mutableStateOf(LuminaJson.decodeFromString<Adventure>(row.draft)) }
     val undo=remember(row.id) { mutableStateListOf<Adventure>() }; val redo=remember(row.id) { mutableStateListOf<Adventure>() }
     var chapterId by rememberSaveable(row.id) { mutableStateOf(draft.chapters.firstOrNull()?.id) }
     var unitId by rememberSaveable(row.id) { mutableStateOf(draft.units().firstOrNull()?.id) }
     var activityId by rememberSaveable(row.id) { mutableStateOf<String?>(null) }
     var pane by rememberSaveable { mutableIntStateOf(0) }; var errors by remember { mutableStateOf<List<String>?>(null) }; var preview by remember { mutableStateOf<List<Activity>?>(null) }; var pendingDelete by remember { mutableStateOf<(() -> Unit)?>(null) }
+    var publishing by remember { mutableStateOf(false) }; var missionsOpen by remember { mutableStateOf(false) }
     val chapter=draft.chapters.find { it.id==chapterId }; val unit=chapter?.units?.find { it.id==unitId }; val activity=unit?.activities?.find { it.id==activityId }
     fun change(next:Adventure) { undo.add(draft); redo.clear(); draft=next; vm.action { vm.repository.saveDraft(next) } }
     fun chapterChange(next:Chapter) { change(draft.copy(chapters=draft.chapters.map { if(it.id==next.id) next else it })) }
@@ -111,9 +115,10 @@ import kotlinx.serialization.encodeToString
             IconButton(onClick={ if(undo.isNotEmpty()) { redo.add(draft); draft=undo.removeAt(undo.lastIndex); val save=draft; vm.action { vm.repository.saveDraft(save) } } },enabled=undo.isNotEmpty()) { Icon(Icons.AutoMirrored.Filled.Undo,"Annulla") }
             IconButton(onClick={ if(redo.isNotEmpty()) { undo.add(draft); draft=redo.removeAt(redo.lastIndex); val save=draft; vm.action { vm.repository.saveDraft(save) } } },enabled=redo.isNotEmpty()) { Icon(Icons.AutoMirrored.Filled.Redo,"Ripristina") }
             OutlinedButton(onClick={ preview=unit?.activities ?: draft.activities() },enabled=draft.activities().isNotEmpty()) { Text("Anteprima") }
-            Button(onClick={ val problems=Validator.adventure(draft); if(problems.isNotEmpty()) errors=problems else vm.action { vm.repository.publish(draft); errors=listOf("Versione pubblicata. Assegnala ai profili dalla scheda Profili; lo storico resta conservato.") } },enabled=!busy) { Text("Pubblica") }
+            OutlinedButton(onClick={ missionsOpen=true }) { Text("Missioni") }
+            Button(onClick={ val problems=Validator.adventure(draft); if(problems.isNotEmpty()) errors=problems else publishing=true },enabled=!busy) { Text("Pubblica") }
         }
-        Text("Le modifiche vengono salvate nella bozza. Pubblicare crea una nuova versione.",style=MaterialTheme.typography.bodySmall)
+        Text("Modifica la bozza, poi pubblica per aggiornare Avventura, Mappa, Allenamento, Grimorio e Progressi dei profili scelti.",style=MaterialTheme.typography.bodySmall)
         BoxWithConstraints(Modifier.weight(1f)) {
             val wide=maxWidth>=1000.dp
             if(!wide) Column { Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) { listOf("Struttura","Prove","Proprietà").forEachIndexed { index,title -> FilterChip(pane==index,{ pane=index },label={ Text(title) }) } }; Box(Modifier.weight(1f)) {
@@ -129,6 +134,15 @@ import kotlinx.serialization.encodeToString
             }
         }
     }
+    if(missionsOpen) MissionEditorDialog(draft.missions,{ change(draft.copy(missions=it)) }) { missionsOpen=false }
+    if(publishing) {
+        var recipients by remember { mutableStateOf(data.assignments.filter { it.adventureId==draft.id }.map { it.profileId }.toSet().ifEmpty { setOfNotNull(vm.selected.value) }) }
+        AlertDialog(onDismissRequest={ publishing=false },title={ Text("Rendi visibile l’avventura") },text={ Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+            Text("I profili selezionati vedranno nomi, prove, concetti e missioni aggiornati in tutte le sezioni. Le sessioni già iniziate conservano i propri contenuti.")
+            data.profiles.forEach { profile -> SettingToggle(profile.name,profile.id in recipients) { enabled -> recipients=if(enabled) recipients+profile.id else recipients-profile.id } }
+            Text(if(recipients.isEmpty()) "Nessun profilo selezionato: il percorso sarà pubblicato senza comparire nei menu degli alunni." else "I profili non selezionati manterranno le loro assegnazioni precedenti.",style=MaterialTheme.typography.bodySmall)
+        } },confirmButton={ TextButton(onClick={ val selected=recipients; vm.action { vm.repository.publish(draft,selected); if(vm.selected.value in selected) { vm.realm.value=draft.subject; vm.adventure.value=draft.id }; publishing=false; errors=listOf("Avventura pubblicata e resa disponibile a ${selected.size} profili. Puoi selezionarla nei menu Regno e Avventura delle sezioni didattiche.") } },enabled=!busy) { Text(if(recipients.isEmpty()) "Pubblica soltanto" else "Pubblica e aggiorna") } },dismissButton={ TextButton(onClick={ publishing=false }) { Text("Torna alla bozza") } })
+    }
     errors?.let { list -> AlertDialog(onDismissRequest={ errors=null },title={ Text("Pubblicazione") },text={ Column(Modifier.verticalScroll(rememberScrollState())) { list.forEach { Text(it,Modifier.padding(vertical=6.dp)) } } },confirmButton={ TextButton(onClick={ errors=null }) { Text("Ho capito") } }) }
     pendingDelete?.let { operation -> AlertDialog(onDismissRequest={ pendingDelete=null },title={ Text("Eliminare dalla bozza?") },text={ Text("Le versioni pubblicate e lo storico degli alunni restano conservati. Puoi usare Annulla finché l’editor resta aperto.") },confirmButton={ TextButton(onClick={ operation(); pendingDelete=null }) { Text("Elimina") } },dismissButton={ TextButton(onClick={ pendingDelete=null }) { Text("Conserva") } }) }
     preview?.let { activities -> PreviewDialog(activities) { preview=null } }
@@ -137,8 +151,8 @@ private fun <T> moved(list:List<T>,from:Int,to:Int)=list.toMutableList().apply {
 @Composable fun HierarchyPanel(draft:Adventure,chapterId:String?,unitId:String?,onDraft:(Adventure)->Unit,onChapter:(Chapter)->Unit,onSelect:(String,String?)->Unit,onDelete:(()->Unit)->Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
         Text("Regno e avventura",style=MaterialTheme.typography.titleLarge)
-        OutlinedTextField(draft.subject,{ onDraft(draft.copy(subject=it)) },label={ Text("Regno / materia") },modifier=Modifier.fillMaxWidth())
-        OutlinedTextField(draft.title,{ onDraft(draft.copy(title=it)) },label={ Text("Avventura / percorso") },modifier=Modifier.fillMaxWidth())
+        OutlinedTextField(draft.subject,{ onDraft(draft.copy(subject=it)) },label={ Text("Regno / materia") },modifier=Modifier.fillMaxWidth().testTag("realm-name"))
+        OutlinedTextField(draft.title,{ onDraft(draft.copy(title=it)) },label={ Text("Avventura / percorso") },modifier=Modifier.fillMaxWidth().testTag("adventure-name"))
         Text("Avanzamento",style=MaterialTheme.typography.titleMedium)
         FilterChip(draft.rules.unlock==UnlockMode.MASTERY,{ onDraft(draft.copy(rules=draft.rules.copy(unlock=UnlockMode.MASTERY))) },label={ Text("Soglia di padronanza") })
         FilterChip(draft.rules.unlock==UnlockMode.COMPLETION,{ onDraft(draft.copy(rules=draft.rules.copy(unlock=UnlockMode.COMPLETION))) },label={ Text("Attività obbligatorie completate") })
@@ -148,7 +162,7 @@ private fun <T> moved(list:List<T>,from:Int,to:Int)=list.toMutableList().apply {
             OutlinedCard(Modifier.fillMaxWidth()) { Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
                 TextButton(onClick={ onSelect(c.id,c.units.firstOrNull()?.id) }) { Text(c.title) }
                 if(chapterId==c.id) {
-                    OutlinedTextField(c.title,{ onChapter(c.copy(title=it)) },label={ Text("Titolo capitolo") },modifier=Modifier.fillMaxWidth())
+                    OutlinedTextField(c.title,{ onChapter(c.copy(title=it)) },label={ Text("Titolo capitolo") },modifier=Modifier.fillMaxWidth().testTag("chapter-name"))
                     var settingOpen by remember { mutableStateOf(false) }
                     Box { OutlinedButton(onClick={ settingOpen=true }) { Text(c.setting) }; DropdownMenu(settingOpen,{ settingOpen=false }) { listOf("Foresta incantata","Biblioteca arcana","Rovine dimenticate","Isole celesti","Terre di fuoco","Regno sommerso","Montagne dei cristalli","Deserto delle meraviglie","Cittadella delle stelle","Giardini della conoscenza").forEach { title -> DropdownMenuItem(text={ Text(title) },onClick={ onChapter(c.copy(setting=title)); settingOpen=false }) } } }
                     OutlinedTextField(c.narrative,{ onChapter(c.copy(narrative=it)) },label={ Text("Introduzione narrativa") },modifier=Modifier.fillMaxWidth(),minLines=3)
@@ -174,7 +188,7 @@ private fun <T> moved(list:List<T>,from:Int,to:Int)=list.toMutableList().apply {
     if(unit==null) { Text("Crea o seleziona una tappa."); return }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)) {
         Text("Le prove della tappa",style=MaterialTheme.typography.titleLarge)
-        OutlinedTextField(unit.title,{ onChange(unit.copy(title=it)) },label={ Text("Nome della tappa") },modifier=Modifier.fillMaxWidth())
+        OutlinedTextField(unit.title,{ onChange(unit.copy(title=it)) },label={ Text("Nome della tappa") },modifier=Modifier.fillMaxWidth().testTag("unit-name"))
         var adding by remember { mutableStateOf(false) }
         Box { Button(onClick={ adding=true },modifier=Modifier.fillMaxWidth()) { Text("Aggiungi una prova") }; DropdownMenu(adding,{ adding=false }) { ActivityType.entries.forEach { type -> DropdownMenuItem(text={ Text(type.title) },onClick={ val a=newActivity(type); onChange(unit.copy(activities=unit.activities+a)); onSelect(a.id); adding=false }) } } }
         Text("Tieni premuta una prova per trascinarla, oppure usa le frecce.",style=MaterialTheme.typography.bodySmall)
@@ -197,7 +211,7 @@ fun newActivity(type:ActivityType):Activity {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)) {
         Text(a.type.title,style=MaterialTheme.typography.titleLarge)
         OutlinedTextField(a.title,{ onChange(a.copy(title=it)) },Modifier.fillMaxWidth(),label={ Text("Titolo interno") })
-        OutlinedTextField(a.prompt,{ onChange(a.copy(prompt=it)) },Modifier.fillMaxWidth(),label={ Text("Consegna") },minLines=2)
+        OutlinedTextField(a.prompt,{ onChange(a.copy(prompt=it)) },Modifier.fillMaxWidth().testTag("activity-prompt"),label={ Text("Consegna") },minLines=2)
         OutlinedTextField(a.body,{ onChange(a.copy(body=it)) },Modifier.fillMaxWidth(),label={ Text("Contenuto / spiegazione iniziale") },minLines=3)
         if(a.options.isNotEmpty()) {
             Text(if(a.type==ActivityType.ORDER) "Tessere nell’ordine corretto" else "Opzioni e soluzioni",style=MaterialTheme.typography.titleMedium)

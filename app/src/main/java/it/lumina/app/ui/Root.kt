@@ -48,6 +48,7 @@ val destinations=listOf(
     val data=snapshot(vm); val selected by vm.selected.collectAsStateWithLifecycle(); val configured by vm.configured.collectAsStateWithLifecycle()
     val ready by vm.ready.collectAsStateWithLifecycle(); val unlocked by vm.gate.unlocked.collectAsStateWithLifecycle()
     val error by vm.error.collectAsStateWithLifecycle(); val busy by vm.busy.collectAsStateWithLifecycle(); val session by vm.currentSession.collectAsStateWithLifecycle()
+    val realmChoice by vm.realm.collectAsStateWithLifecycle(); val adventureChoice by vm.adventure.collectAsStateWithLifecycle()
     val profile=data.profiles.find { it.id==selected }; val prefs=profile?.let { LuminaJson.decodeFromString<Preferences>(it.settings) } ?: Preferences()
     LuminaTheme(prefs) {
         TransferHost(vm)
@@ -59,6 +60,11 @@ val destinations=listOf(
                 profile==null -> Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center) { CircularProgressIndicator() }
                 session!=null -> ActivityScreen(vm,session!!,data,profile,prefs,busy)
                 else -> {
+                    val catalog=data.catalog(profile.id)
+                    val activeAdventure=adventureChoice?.takeIf { id -> catalog.any { it.content.id==id } }
+                    val activeRealm=catalog.find { it.content.id==activeAdventure }?.content?.subject ?: realmChoice?.takeIf { title -> catalog.any { it.content.subject==title } }
+                    val selectedIds=catalog.filter { (activeRealm==null || it.content.subject==activeRealm) && (activeAdventure==null || it.content.id==activeAdventure) }.map { it.content.id }.toSet()
+                    val scoped=data.scoped(profile.id,selectedIds)
                     val nav=rememberNavController(); val back by nav.currentBackStackEntryAsState(); val route=back?.destination?.route ?: "adventure"
                     var profileMenu by remember { mutableStateOf(false) }; var more by remember { mutableStateOf(false) }
                     fun navigate(path:String) { if(route=="workshop" && path!=route) vm.gate.close(); nav.navigate(path) { launchSingleTop=true; popUpTo("adventure") { saveState=true }; restoreState=true } }
@@ -83,15 +89,18 @@ val destinations=listOf(
                                         DropdownMenu(profileMenu,{ profileMenu=false }) { data.profiles.forEach { p -> DropdownMenuItem(text={ Text(p.name) },onClick={ profileMenu=false; vm.choose(p.id); navigate("adventure") }) } }
                                     }
                                 }
+                                if(route in listOf("adventure","world","review","grimoire","progress")) CatalogSelector(catalog,activeRealm,activeAdventure,
+                                    onRealm={ vm.realm.value=it; vm.adventure.value=null },
+                                    onAdventure={ id -> vm.adventure.value=id; if(id!=null) vm.realm.value=catalog.first { it.content.id==id }.content.subject })
                                 NavHost(nav,startDestination="adventure",modifier=Modifier.weight(1f)) {
-                                    composable("adventure") { AdventureScreen(data,profile,prefs,vm,false) }
-                                    composable("world") { WorldMapScreen(data,profile,prefs,vm) }
+                                    composable("adventure") { AdventureScreen(scoped,profile,prefs,vm,false) }
+                                    composable("world") { WorldMapScreen(scoped,profile,prefs,vm) }
                                     composable("guardian") { GuardianScreen(data,profile) }
-                                    composable("review") { ReviewScreen(data,profile,vm) }
-                                    composable("grimoire") { GrimoireScreen(data,profile) }
+                                    composable("review") { ReviewScreen(scoped,profile,vm) }
+                                    composable("grimoire") { GrimoireScreen(scoped,profile) }
                                     composable("achievements") { AchievementScreen(data,profile) }
                                     composable("journal") { JournalScreen(data,profile,vm) }
-                                    composable("progress") { ProgressScreen(data,profile) }
+                                    composable("progress") { ProgressScreen(scoped,profile) }
                                     composable("settings") { SettingsScreen(profile,prefs,vm) }
                                     composable("workshop") { if(unlocked) WorkshopScreen(data,vm,busy) else PinScreen(vm,busy) }
                                 }

@@ -39,8 +39,9 @@ fun newId(): String = UUID.randomUUID().toString()
     val unitCrystals: Int = 5
 )
 @Serializable data class Adventure(
-    val id: String = newId(), val title: String = "Nuova avventura", val subject: String = "Nuovo regno",
-    val chapters: List<Chapter> = emptyList(), val rules: LearningRules = LearningRules()
+    val id: String = newId(), val title: String = "", val subject: String = "",
+    val chapters: List<Chapter> = emptyList(), val rules: LearningRules = LearningRules(),
+    val missions: List<MissionDefinition> = emptyList()
 ) { fun units() = chapters.flatMap { it.units }; fun activities() = units().flatMap { it.activities } }
 @Serializable enum class Guardian(val title: String, val creature: String, val motto: String) {
     FENN("Fenn", "Volpe arcana", "Ogni domanda può aprire una nuova strada."),
@@ -62,4 +63,4 @@ fun newId(): String = UUID.randomUUID().toString()
 }
 @Serializable data class Level(val number: Int, val current: Int, val next: Int, val stage: String)
 @Serializable data class CheckResult(val correct: Boolean?, val feedback: String)
-@Serializable data class PackageManifest(val schema: Int = 1, val kind: String = "content", val adventure: Adventure)
+@Serializable data class PackageManifest(val schema: Int = 2, val kind: String = "content", val adventure: Adventure)

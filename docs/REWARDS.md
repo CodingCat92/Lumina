@@ -11,10 +11,9 @@ Quattro sistemi distinti: XP generali, punti delle quattro caratteristiche, cris
 | Difficoltà precedente superata | Crescita 15 | `recovered:activityId` |
 | Capitolo completato | Impegno 100, Crescita 50, cristalli 25 | `chapter:chapterId` |
 | Ripasso programmato completato | Impegno 15, Precisione 15 | `review:conceptId:dueDate` |
-| Cinque prove valutabili nel giorno locale | Cristalli 3 | `mission:date:practice` |
-| Riflessone nel giorno locale | Cristalli 3 | `mission:date:reflect` |
+| Obiettivo giornaliero definito dal docente | Cristalli configurabili (0–10.000) | `mission:adventureId:missionId:date` |
 
-Le missioni sono attribuite alla fine di una sessione. Non sono previste penalità. La stessa prova può essere ripetuta liberamente, ma il premio principale non si moltiplica. Il riferimento del ripasso è la scadenza autorizzata dal motore, non un identificativo scelto dall’utente.
+Le missioni sono verificate dopo le risposte e al completamento della sessione, usando gli eventi del solo profilo e percorso. I completamenti trasferiti tra versioni contano una volta per tappa. Data locale e ID persistente della missione determinano l’unicità del premio; rinominare o cambiare il premio non duplica i crediti della stessa giornata. Le missioni disattivate non assegnano premi. Non ci sono missioni imposte su una nuova installazione. Non sono previste penalità. La stessa prova può essere ripetuta liberamente, ma il premio principale non si moltiplica. Il riferimento del ripasso è la scadenza autorizzata dal motore, non un identificativo scelto dall’utente.
 
 La chiave primaria di `rewards` è `(profileId,eventKey)`: lo stesso evento può premiare profili diversi una volta ciascuno. `INSERT IGNORE` e transazione Room impediscono duplicazioni dopo doppio invio o interruzione.
 

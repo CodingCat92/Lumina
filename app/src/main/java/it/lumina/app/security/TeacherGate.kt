@@ -22,9 +22,14 @@ import javax.crypto.spec.GCMParameterSpec
 import javax.inject.Inject
 import javax.inject.Singleton
 
+interface TeacherAuthorization {
+    fun authorize():Long
+    fun check(capability:Long)
+}
+
 private val Context.securityStore by preferencesDataStore("teacher_security")
 /** A session capability never persists to disk. Every administrative repository method checks it. */
-@Singleton class TeacherGate @Inject constructor(@param:ApplicationContext private val context: Context) {
+@Singleton class TeacherGate @Inject constructor(@param:ApplicationContext private val context: Context) : TeacherAuthorization {
     private val lock = Mutex()
     private val _unlocked = MutableStateFlow(false)
     val unlocked = _unlocked.asStateFlow()
@@ -37,8 +42,8 @@ private val Context.securityStore by preferencesDataStore("teacher_security")
     fun touch() { if(_unlocked.value) { if(SystemClock.elapsedRealtime()-lastTouch >= 300_000) close() else lastTouch=SystemClock.elapsedRealtime() } }
     fun expire() { if(_unlocked.value && SystemClock.elapsedRealtime()-lastTouch >= 300_000) close() }
     @Synchronized fun close() { _unlocked.value=false; generation++ }
-    @Synchronized fun authorize(): Long { expire(); check(_unlocked.value) { "Officina bloccata. Inserisci il PIN." }; return generation }
-    @Synchronized fun check(capability:Long) { check(authorize()==capability) { "Sessione docente terminata." } }
+    @Synchronized override fun authorize(): Long { expire(); check(_unlocked.value) { "Officina bloccata. Inserisci il PIN." }; return generation }
+    @Synchronized override fun check(capability:Long) { check(authorize()==capability) { "Sessione docente terminata." } }
     private fun open() { generation++; lastTouch=SystemClock.elapsedRealtime(); _unlocked.value=true }
     private fun key(): SecretKey {
         val ks=KeyStore.getInstance("AndroidKeyStore").apply { load(null) }

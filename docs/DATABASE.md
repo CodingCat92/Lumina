@@ -23,3 +23,7 @@ Eliminare un profilo elimina i suoi dati dipendenti, non quelli altrui né i con
 ## Migrazioni future
 
 Aumentare `@Database(version=...)`, aggiungere una `Migration`, mantenere gli schemi esportati, registrare la migrazione nel builder Hilt. Testare con `MigrationTestHelper` e copie di database senza dati personali. Non usare reset o `fallbackToDestructiveMigration` per aggiornamenti reali. La versione 1 non ha una migrazione precedente da eseguire.
+
+## Aggiornamento 0.1 → 0.2
+
+Lo schema SQL resta 1: missioni e nuove impostazioni sono nel documento serializzato dell’avventura, con lista vuota come default per i dati precedenti. Nessuna tabella viene azzerata. Pubblicazione e assegnazioni sono atomiche; i completamenti compatibili sono copiati sulla nuova versione mantenendo la data originale. Nascondere un percorso elimina solo la relativa assegnazione. Il formato di esportazione dei contenuti passa invece allo schema JSON 2, distinto dalla versione SQL.

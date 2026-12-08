@@ -4,6 +4,10 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import it.lumina.app.data.*
 import it.lumina.app.security.TeacherGate
+import it.lumina.app.security.TeacherAuthorization
+import it.lumina.app.ui.AppData
+import it.lumina.app.ui.catalog
+import it.lumina.app.ui.scoped
 import it.lumina.domain.*
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.encodeToString
@@ -18,14 +22,25 @@ class RepositoryTest {
     private lateinit var db:LuminaDatabase
     private lateinit var repo:LuminaRepository
     private lateinit var gate:TeacherGate
+    private val auth=object:TeacherAuthorization {
+        var allowed=false
+        override fun authorize():Long { check(allowed); return 1L }
+        override fun check(capability:Long) { check(allowed && capability==1L) }
+    }
     @Before fun setup()=runBlocking {
         val context=ApplicationProvider.getApplicationContext<android.content.Context>()
         db=Room.inMemoryDatabaseBuilder(context,LuminaDatabase::class.java).allowMainThreadQueries().build()
-        gate=TeacherGate(context); repo=LuminaRepository(db,gate); repo.seed()
+        gate=TeacherGate(context); repo=LuminaRepository(db,auth); repo.initialize()
+        val demo=Demo.adventure(); val json=LuminaJson.encodeToString(demo)
+        db.dao().adventure(AdventureRow(demo.id,demo.title,json)); db.dao().version(VersionRow("demo-version",demo.id,1,json,1))
         listOf("a","b").forEach { id -> db.dao().profile(ProfileRow(id,id,"FENN","Fenn",LuminaJson.encodeToString(Preferences()))); db.dao().assignment(AssignmentRow(id,"demo-earth",db.dao().versions().first().id)) }
     }
     @After fun close() { db.close() }
-    @Test fun `seed is idempotent`()=runBlocking { repo.seed(); assertEquals(1,db.dao().versions().size); assertEquals(1,db.dao().adventures().size) }
+    @Test fun `fresh initialization never installs a default discipline`()=runBlocking {
+        val context=ApplicationProvider.getApplicationContext<android.content.Context>()
+        val empty=Room.inMemoryDatabaseBuilder(context,LuminaDatabase::class.java).build()
+        try { val fresh=LuminaRepository(empty,auth); fresh.initialize(); fresh.initialize(); assertTrue(empty.dao().adventures().isEmpty()); assertTrue(empty.dao().versions().isEmpty()) } finally { empty.close() }
+    }
     @Test fun `locked workshop blocks internal administrative operations`()=runBlocking { try { repo.saveDraft(Adventure()); fail("Expected authorization failure") } catch(_:IllegalStateException) {} ; try { repo.createProfile("x",Guardian.FENN,"x"); fail("Expected authorization failure") } catch(_:IllegalStateException) {} }
     @Test fun `locked gate cannot issue a capability`() { try { gate.authorize(); fail("Expected authorization failure") } catch(_:IllegalStateException) {} }
     @Test fun `session persists and resumes its version and response`()=runBlocking {
@@ -63,6 +78,75 @@ class RepositoryTest {
         repo.checkpoint(id,"a",listOf("old answer"),4,9999,expectedCursor=0)
         val current=db.dao().session(id)!!
         assertEquals(1,current.cursor); assertEquals("[]",current.response); assertEquals(0,current.help)
+    }
+
+    private fun course()=Adventure(title="Parole in viaggio",subject="Lingue",chapters=listOf(Chapter(title="Incontri",units=listOf(UnitContent(title="Saluti",activities=listOf(Activity(type=ActivityType.TEXT,prompt="Scopri un saluto",body="Bonjour!")))))))
+    private suspend fun snapshot()=AppData(db.dao().profiles(),db.dao().adventures(),db.dao().versions(),db.dao().assignments(),db.dao().attempts(),db.dao().rewards(),db.dao().progress(),db.dao().sessions(),db.dao().reviews(),db.dao().journal(),db.dao().unlocks())
+    @Test fun `example is opt in and remains an unassigned draft`()=runBlocking {
+        auth.allowed=true; val id=repo.addExample()
+        assertNotNull(db.dao().adventure(id)); assertTrue(db.dao().versions().none { it.adventureId==id }); assertTrue(db.dao().assignments().none { it.adventureId==id })
+    }
+    @Test fun `new profiles have no implicit assignments`()=runBlocking {
+        auth.allowed=true; val id=repo.createProfile("Nuovo",Guardian.NYX,"Nyx")
+        assertTrue(db.dao().assignments().none { it.profileId==id })
+    }
+    @Test fun `publication exposes named content in recipient catalog only`()=runBlocking {
+        auth.allowed=true; val a=course(); repo.saveDraft(a)
+        assertTrue(snapshot().catalog("a").none { it.content.id==a.id })
+        val version=repo.publish(a,setOf("a")); val state=snapshot()
+        assertEquals("Lingue",state.catalog("a").first { it.version.id==version }.content.subject)
+        assertTrue(state.catalog("b").none { it.content.id==a.id })
+        val scoped=state.scoped("a",setOf(a.id)); assertEquals(listOf(a.title),scoped.catalog("a").map { it.content.title }); assertTrue(scoped.catalog("b").isEmpty())
+    }
+    @Test fun `rename updates selected profiles while preserving prior version for others`()=runBlocking {
+        auth.allowed=true; val a=course(); val old=repo.publish(a,setOf("a","b"))
+        val new=repo.publish(a.copy(title="Nuova avventura",subject="Francese"),setOf("a"))
+        assertEquals(new,db.dao().assignments().first { it.profileId=="a" && it.adventureId==a.id }.versionId)
+        assertEquals(old,db.dao().assignments().first { it.profileId=="b" && it.adventureId==a.id }.versionId)
+        assertEquals("Francese",snapshot().catalog("a").first { it.content.id==a.id }.content.subject)
+    }
+    @Test fun `default republish updates existing recipients and retains completed work`()=runBlocking {
+        auth.allowed=true; val a=course(); val old=repo.publish(a,setOf("a")); val unit=a.units().first()
+        val session=repo.begin("a",old,unit.id); repo.submit(session,"a",emptyList(),0,1); repo.advance(session,"a")
+        val before=db.dao().rewards(); val next=repo.publish(a.copy(title="Rinominata"))
+        assertTrue(db.dao().progress().any { it.versionId==next && it.completed }); assertEquals(before,db.dao().rewards()); assertEquals(old,db.dao().attempts().single().versionId)
+    }
+    @Test fun `changed learning content retains history without asserting completion`()=runBlocking {
+        auth.allowed=true; val a=course(); val old=repo.publish(a,setOf("a")); val unit=a.units().first()
+        val session=repo.begin("a",old,unit.id); repo.submit(session,"a",emptyList(),0,1); repo.advance(session,"a")
+        val next=repo.publish(a.copy(chapters=a.chapters.map { c -> c.copy(units=c.units.map { u -> u.copy(activities=u.activities.map { it.copy(body="Un nuovo contenuto") }) }) }))
+        assertTrue(db.dao().progress().any { it.versionId==old }); assertTrue(db.dao().progress().none { it.versionId==next }); assertEquals(1,db.dao().attempts().size)
+    }
+    @Test fun `in flight session keeps original content and carries compatible completion`()=runBlocking {
+        auth.allowed=true; val a=course(); val old=repo.publish(a,setOf("a")); val session=repo.begin("a",old,a.units().first().id)
+        val next=repo.publish(a.copy(title="Rinominata")); repo.submit(session,"a",emptyList(),0,1); repo.advance(session,"a")
+        assertEquals(old,db.dao().session(session)!!.versionId); assertTrue(db.dao().progress().any { it.versionId==next && it.completed })
+    }
+    @Test fun `hiding an adventure preserves history and other profile access`()=runBlocking {
+        auth.allowed=true; val a=course(); val version=repo.publish(a,setOf("a","b")); val session=repo.begin("a",version,a.units().first().id)
+        repo.submit(session,"a",emptyList(),0,1); repo.unassign("a",a.id)
+        assertTrue(snapshot().catalog("a").none { it.content.id==a.id }); assertTrue(snapshot().catalog("b").any { it.content.id==a.id }); assertEquals(1,db.dao().attempts().size)
+    }
+    @Test fun `editable mission rewards once per day per profile and adventure`()=runBlocking {
+        auth.allowed=true; val mission=MissionDefinition(title="La mia missione",objective=MissionObjective.ACTIVITIES,target=1,crystals=17)
+        val a=course().copy(missions=listOf(mission)); val v=repo.publish(a,setOf("a","b")); val session=repo.begin("a",v,a.units().first().id)
+        repo.submit(session,"a",emptyList(),0,1); repo.submit(session,"a",emptyList(),0,1); repo.advance(session,"a")
+        val next=repo.publish(a.copy(missions=listOf(mission.copy(title="Missione rinominata",crystals=99))))
+        val repeat=repo.begin("a",next,a.units().first().id); repo.submit(repeat,"a",emptyList(),0,1)
+        val rewards=db.dao().rewards().filter { it.eventKey.startsWith("mission:") }
+        assertEquals(1,rewards.size); assertEquals(17,rewards.single().crystals); assertEquals("a",rewards.single().profileId)
+        assertTrue(missionEvents("b",a.id,db.dao().versions(),db.dao().attempts(),db.dao().progress(),db.dao().rewards()).isEmpty())
+        assertTrue(missionEvents("a","demo-earth",db.dao().versions(),db.dao().attempts(),db.dao().progress(),db.dao().rewards()).isEmpty())
+    }
+    @Test fun `disabled missions cannot award crystals`()=runBlocking {
+        auth.allowed=true; val a=course().copy(missions=listOf(MissionDefinition(title="Sospesa",objective=MissionObjective.ACTIVITIES,target=1,enabled=false)))
+        val v=repo.publish(a,setOf("a")); val session=repo.begin("a",v,a.units().first().id); repo.submit(session,"a",emptyList(),0,1)
+        assertTrue(db.dao().rewards().none { it.eventKey.startsWith("mission:") })
+    }
+    @Test fun `invalid publication rolls back catalog changes`()=runBlocking {
+        auth.allowed=true; val a=course(); val old=repo.publish(a,setOf("a"))
+        try { repo.publish(a.copy(subject="")); fail("Missing realm") } catch(_:IllegalArgumentException) {}
+        assertEquals(old,db.dao().assignments().first { it.adventureId==a.id }.versionId)
     }
 
 }

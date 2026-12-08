@@ -99,13 +99,35 @@ import kotlin.math.*
     }
 }
 @Composable fun ReviewScreen(data:AppData,profile:ProfileRow,vm:LuminaViewModel) {
-    val due=data.reviews.filter { it.profileId==profile.id && it.due<=System.currentTimeMillis() }
+    val day by produceState(LocalDate.now()) { while(true) { value=LocalDate.now(); kotlinx.coroutines.delay(30_000) } }
+    val conceptIds=conceptsFor(data,profile).map { it.id }.toSet()
+    val due=data.reviews.filter { it.profileId==profile.id && it.conceptId in conceptIds && it.due<=System.currentTimeMillis() }
     val attempts=data.attempts.filter { it.profileId==profile.id }
     val encountered=attempts.flatMap { LuminaJson.decodeFromString<List<String>>(it.concepts) }.toSet()
-    val today=attempts.filter { Instant.ofEpochMilli(it.at).atZone(ZoneId.systemDefault()).toLocalDate()==LocalDate.now() }
     LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(24.dp),verticalArrangement=Arrangement.spacedBy(18.dp)) {
         item { SectionTitle("Memoria di Lumina","Ripassa ciò che hai già incontrato, senza fretta e senza perdere progressi.") }
-        item { LuminaCard { Text("Le missioni di oggi",style=MaterialTheme.typography.titleLarge); Text("Facoltative: nessuna penalità per i giorni di pausa."); Text("Esercita cinque prove · ${today.count { it.correct!=null }.coerceAtMost(5)}/5"); Text("Rifletti su una scoperta · completa uno Specchio della conoscenza"); Text("Ogni missione completata assegna 3 cristalli alla fine della sessione.",style=MaterialTheme.typography.bodySmall) } }
+        item { SectionTitle("Le tue missioni","Obiettivi facoltativi creati dal docente. Nessuna penalità per i giorni di pausa.") }
+        val missionCourses=data.catalog(profile.id)
+        if(missionCourses.none { it.content.missions.any { mission -> mission.enabled } }) item {
+            LuminaCard { Text("Non ci sono missioni pubblicate per questa selezione."); Text("Il docente può crearle nel pannello Missioni dell’avventura.") }
+        }
+        missionCourses.forEach { entry ->
+            val events=missionEvents(profile.id,entry.content.id,data.versions,data.attempts,data.progress,data.rewards)
+            entry.content.missions.filter { it.enabled }.forEach { mission -> item(key="${entry.content.id}-${mission.id}") {
+                val zone=ZoneId.systemDefault()
+                val count=MissionEngine.progress(mission,events,day,zone)
+                val reward=data.rewards.firstOrNull { it.profileId==profile.id && it.eventKey==MissionEngine.rewardKey(entry.content.id,mission.id,day) }
+                LuminaCard(Modifier.fillMaxWidth()) {
+                    Text("${entry.content.subject} · ${entry.content.title}",style=MaterialTheme.typography.labelMedium)
+                    Text(mission.title,style=MaterialTheme.typography.titleLarge)
+                    if(mission.description.isNotBlank()) Text(mission.description)
+                    Text("${mission.objective.label} · $count/${mission.target}")
+                    LinearProgressIndicator(progress={ count.toFloat()/mission.target },modifier=Modifier.fillMaxWidth())
+                    Text(if(reward!=null) "Ricompensa ottenuta oggi · ${reward.crystals} cristalli" else "Ricompensa: ${mission.crystals} cristalli")
+                }
+            } }
+        }
+
         if(due.isEmpty()) item { LuminaCard { Icon(Icons.Default.Spa,null); Text("La memoria sta riposando.",style=MaterialTheme.typography.titleLarge); Text("Non hai ripassi in scadenza. Puoi sempre tornare alle tappe già disponibili.") } }
         var available=0
         data.assigned(profile.id).forEach { version ->
@@ -115,7 +137,7 @@ import kotlin.math.*
                 val candidates=MemoryEngine.candidates(u.activities,encountered,due.map { it.conceptId }.toSet())
                 if(candidates.isNotEmpty() && (index==0 || u.id in complete || a.units()[index-1].id in complete)) {
                     available++
-                    item(key="review-${version.id}-${u.id}") { LuminaCard { Text(u.title,style=MaterialTheme.typography.titleLarge); Text("${candidates.size} prove già incontrate disponibili"); PrimaryButton("Ripassa con il Custode",{ vm.begin(version.id,u.id,true) }) } }
+                    item(key="review-${version.id}-${u.id}") { LuminaCard { Text(u.title,style=MaterialTheme.typography.titleLarge); Text("${candidates.size} prove su concetti già incontrati"); PrimaryButton("Ripassa con il Custode",{ vm.begin(version.id,u.id,true) }) } }
                 }
             }
         }
@@ -147,7 +169,7 @@ val achievementRules=linkedMapOf("La prima scintilla" to "Completa una tappa.","
     val attempts=data.attempts.filter { it.profileId==profile.id }; val graded=attempts.filter { it.correct!=null }; val concepts=conceptsFor(data,profile)
     LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(24.dp),verticalArrangement=Arrangement.spacedBy(18.dp)) {
         item { SectionTitle("Il tuo albero della conoscenza","Queste sono stime didattiche: servono a scegliere il prossimo passo.") }
-        item { LuminaCard { Text("${data.progress.count { it.profileId==profile.id && it.completed }} tappe completate",style=MaterialTheme.typography.titleLarge); Text("${graded.count { it.correct==true && it.help==0 }} risposte autonome corrette · ${graded.size} tentativi valutabili"); Text("${data.points(profile.id).xp} XP del Custode") } }
+        item { LuminaCard { Text("${data.progress.filter { it.profileId==profile.id && it.completed }.distinctBy { it.unitId }.size} tappe completate",style=MaterialTheme.typography.titleLarge); Text("${graded.count { it.correct==true && it.help==0 }} risposte autonome corrette · ${graded.size} tentativi valutabili"); Text("${data.points(profile.id).xp} XP del Custode") } }
         items(concepts,key={ it.id }) { concept -> val mastery=MemoryEngine.estimate(evidenceFor(data,profile,concept.id)); LuminaCard { Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) { Icon(if(mastery.state=="Consolidato") Icons.Default.Park else Icons.Default.Eco,null,tint=Emerald); Text(concept.title,style=MaterialTheme.typography.titleLarge) }; Text(mastery.state); mastery.score?.let { score -> LinearProgressIndicator(progress={ score.toFloat() },Modifier.fillMaxWidth()); Text("${(score*100).roundToInt()}% · ${mastery.validEvidence} evidenze · ${mastery.independent} successi autonomi") }; if(mastery.score==null) Text("Nessuna evidenza valutabile: non significa mancata acquisizione.") } }
     }
 }
@@ -182,7 +204,7 @@ val achievementRules=linkedMapOf("La prima scintilla" to "Completa una tappa.","
         SettingToggle("Disattiva i timer",prefs.timerDisabled) { save(prefs.copy(timerDisabled=it)) }
         SettingToggle("Lettura ad alta voce facoltativa",prefs.tts) { save(prefs.copy(tts=it)) }
         if(prefs.tts) { Text("Velocità della voce"); Slider(prefs.speechRate,{ save(prefs.copy(speechRate=it)) },valueRange=.5f..1.5f); Text("Vengono usate solo voci locali. Se non sono disponibili, tutte le attività restano utilizzabili.") }
-        Text("Lumina 0.1.0-alpha · Dati conservati sul dispositivo. Nessun account, pubblicità o tracciamento. Prima di disinstallare, chiedi al docente un backup.",style=MaterialTheme.typography.bodySmall)
+        Text("Lumina 0.2.0-alpha · Dati conservati sul dispositivo. Nessun account, pubblicità o tracciamento. Prima di disinstallare, chiedi al docente un backup.",style=MaterialTheme.typography.bodySmall)
     }
 }
 @Composable fun SettingToggle(label:String,checked:Boolean,onChange:(Boolean)->Unit) { Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) { Text(label,Modifier.weight(1f)); Switch(checked,onChange) } }
@@ -190,10 +212,12 @@ val achievementRules=linkedMapOf("La prima scintilla" to "Completa una tappa.","
 @Composable fun WorldMapScreen(data:AppData,profile:ProfileRow,prefs:Preferences,vm:LuminaViewModel) {
     LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(24.dp),verticalArrangement=Arrangement.spacedBy(24.dp)) {
         item { SectionTitle("L’atlante di Lumina","Segui il sentiero: le conoscenze acquisite illuminano il mondo.") }
+        if(data.assigned(profile.id).isEmpty()) item { LuminaCard { Text("La mappa prenderà forma con i Regni e le Avventure creati nell’Officina."); Text("Non ci sono percorsi pubblicati per questo profilo.") } }
         data.assigned(profile.id).forEach { version ->
             val a=LuminaJson.decodeFromString<Adventure>(version.content)
             item(key=version.id) {
                 SectionTitle(a.subject,a.title)
+                Text(a.chapters.joinToString(" · ") { it.title },style=MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(16.dp))
                 val units=a.units(); val completed=data.progress.filter { it.profileId==profile.id && it.versionId==version.id && it.completed }.map { it.unitId }.toSet()
                 val height=(units.size*110+60).dp

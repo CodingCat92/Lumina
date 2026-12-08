@@ -31,7 +31,7 @@ Stati: **presente** = comportamento implementato nell’incremento, con evidenze
 | 25 Grande Sfida | Parziale | Tappa demo finale su contenuti precedenti; builder narrativo dedicato e configurazioni avanzate mancanti |
 | 26 Narrativa | Parziale | Introduzione capitolo; scene, transizioni e ramificazioni mancanti |
 | 27 Dialoghi | Pianificato | Editor a nodi, ritratti, ramificazioni, cicli e anteprima da sviluppare |
-| 28 Missioni | Parziale | Due obiettivi locali giornalieri e ricompense; tre missioni configurabili e selezione dinamica da ampliare |
+| 28 Missioni | Parziale | Editor missioni per avventura, sei obiettivi, premi idempotenti, calendario locale e isolamento; suggerimenti automatici di missioni e regole avanzate da completare |
 | 29 Diario | Parziale | Profilo, titolo/testo/data, ricerca, autosave e cancellazione; tag, immagini, formattazione e collegamenti mancanti |
 | 30 Multimedia | Pianificato | Media3/Coil e SAF allegati, hotspot normalizzati da implementare |
 | 31 Officina | Parziale | Editor, pannelli, anteprima, versioni, validazione, copie; modelli, attività condivise, drag, media e editor avanzati mancanti |

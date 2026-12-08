@@ -40,5 +40,51 @@ class OnboardingTest {
         compose.waitUntil(60000) { compose.onAllNodesWithText("Crea un’avventura da zero").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Blocca").performClick()
         compose.onNodeWithText("Apri l’Officina").assertExists()
+        compose.onNodeWithText("PIN docente").performTextInput(pin)
+        compose.onNodeWithText("Apri l’Officina").performClick()
+        compose.waitUntil(60000) { compose.onAllNodesWithText("Crea un’avventura da zero").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Crea un’avventura da zero").performScrollTo().performClick()
+        compose.waitUntil(30000) { compose.onAllNodesWithTag("realm-name").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("realm-name").performScrollTo().performTextInput("Lingue")
+        compose.onNodeWithTag("adventure-name").performScrollTo().performTextInput("Parole in viaggio")
+        compose.onNodeWithText("Aggiungi capitolo").performScrollTo().performClick()
+        selectPaneIfPresent("Struttura")
+        compose.onNodeWithTag("chapter-name").performScrollTo().performTextReplacement("Incontri")
+        compose.onNodeWithText("Aggiungi tappa").performScrollTo().performClick()
+        compose.onNodeWithTag("unit-name").performScrollTo().performTextReplacement("Saluti")
+        compose.onNodeWithText("Aggiungi una prova").performScrollTo().performClick()
+        compose.onNodeWithText("Microtesto").performClick()
+        compose.onNodeWithTag("activity-prompt").performScrollTo().performTextInput("Scopri come salutare")
+        compose.onNodeWithText("Contenuto / spiegazione iniziale").performScrollTo().performTextInput("Bonjour significa buongiorno.")
+        compose.onNodeWithText("Missioni").performScrollTo().performClick()
+        compose.onNodeWithText("Aggiungi missione").performScrollTo().performClick()
+        compose.onNodeWithTag("mission-title").performScrollTo().performTextInput("Il saluto del giorno")
+        compose.onNodeWithText("Esercitati con prove valutabili").performScrollTo().performClick()
+        compose.onNodeWithText("Completa prove").performClick()
+        compose.onNodeWithTag("mission-target").performScrollTo().performTextReplacement("1")
+        compose.onNodeWithText("Torna al percorso").performClick()
+        compose.waitUntil(30000) { compose.onAllNodes(hasText("Pubblica") and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Pubblica").performScrollTo().performClick()
+        compose.onNodeWithText("Pubblica e aggiorna").performClick()
+        compose.waitUntil(30000) { compose.onAllNodesWithText("Ho capito").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Ho capito").performClick()
+        navigate("Avventura")
+        compose.onNodeWithText("Regno: Lingue").assertExists()
+        compose.onNodeWithText("Avventura: Parole in viaggio").assertExists()
+        navigate("Mappa del mondo")
+        compose.onNodeWithText("Avventura: Parole in viaggio").assertExists()
+        compose.onNodeWithText("Incontri",substring=true).assertExists()
+        navigate("Allenamento")
+        compose.onNodeWithText("Il saluto del giorno").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Regno: Lingue").assertExists()
+        navigate("Officina del docente")
+        compose.onNodeWithText("Apri l’Officina").assertExists()
+    }
+    private fun selectPaneIfPresent(title:String) {
+        if(compose.onAllNodes(hasText(title) and hasClickAction()).fetchSemanticsNodes().isNotEmpty())
+            compose.onNode(hasText(title) and hasClickAction()).performClick()
+    }
+    private fun navigate(title:String) {
+        compose.onNode(hasText(title) and hasClickAction()).performClick()
     }
 }

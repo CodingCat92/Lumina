@@ -108,6 +108,11 @@ object Validator {
                 }
             }
         }
+        if(a.missions.map { it.id }.distinct().size!=a.missions.size) add("Identificativi missioni duplicati.")
+        a.missions.forEach { mission ->
+            if(mission.title.isBlank()) add("Assegna un titolo a ogni missione.")
+            if(mission.target<1 || mission.crystals !in 0..10000) add("${mission.title}: obiettivo o ricompensa non validi.")
+        }
         val r = a.rules
         if(r.threshold !in 0.0..1.0 || !r.threshold.isFinite()) add("La soglia deve essere tra 0 e 100%.")
         if(r.noviceUntil < 1 || r.explorerUntil <= r.noviceUntil || r.baseXp < 1 || r.stepXp < 0 || r.reviewDays.isEmpty() || r.reviewDays.any { it < 1 } || r.evidenceWindow < 3 || !r.recentWeight.isFinite() || r.recentWeight !in 1.0..2.0) add("Parametri didattici non validi.")
@@ -118,5 +123,5 @@ object Validator {
 /** Copies are independent; references within the copied adventure are remapped. */
 fun Adventure.independentCopy(): Adventure {
     val conceptIds = chapters.flatMap { it.concepts }.associate { it.id to newId() }
-    return copy(id=newId(), title="$title (copia)", chapters=chapters.map { c -> c.copy(id=newId(), concepts=c.concepts.map { it.copy(id=conceptIds.getValue(it.id)) }, units=c.units.map { u -> u.copy(id=newId(), activities=u.activities.map { a -> a.copy(id=newId(), concepts=a.concepts.map(conceptIds::getValue)) }) }) })
+    return copy(id=newId(), title="$title (copia)", missions=missions.map { it.copy(id=newId()) }, chapters=chapters.map { c -> c.copy(id=newId(), concepts=c.concepts.map { it.copy(id=conceptIds.getValue(it.id)) }, units=c.units.map { u -> u.copy(id=newId(), activities=u.activities.map { a -> a.copy(id=newId(), concepts=a.concepts.map(conceptIds::getValue)) }) }) })
 }

@@ -4,7 +4,7 @@
 
 Applicazione Android nativa, offline, per costruire ed esplorare percorsi didattici con un Custode fantasy. Progetto in italiano, pensato per tablet e per l’uso sullo stesso dispositivo da parte di docente e alunni.
 
-## Stato: 0.1.0-alpha
+## Stato: 0.2.0-alpha
 
 Questo repository contiene un incremento funzionante del progetto, **non la versione finale delle specifiche 1.0**. Il ciclo essenziale collega editor, pubblicazione, assegnazione, prove, progressi persistenti e ricompense. [ROADMAP.md](ROADMAP.md) e [matrice dei requisiti](docs/REQUIREMENTS.md) distinguono implementazione attuale, parti parziali e lavoro restante. Non usare l’alpha come unica copia di dati scolastici importanti.
 
@@ -16,11 +16,19 @@ Questo repository contiene un incremento funzionante del progetto, **non la vers
 - Microtesti, scelta singola e multipla, vero/falso, completamento, risposta breve e aperta, associazioni, ordinamento, riflessione. Feedback esplicativi e quattro livelli di aiuto.
 - Progressione lineare, recupero mirato, sessioni riprendibili, timer facoltativi che non modificano la correttezza, transazioni atomiche e premi idempotenti.
 - XP, quattro caratteristiche, livelli, tre stadi estetici, cristalli, cinque traguardi, primi incantesimi simbolici, mappa navigabile.
-- Stima di padronanza, ripasso deterministico con intervalli, allenamento su contenuti incontrati, prime missioni facoltative.
+- Stima di padronanza, ripasso deterministico con intervalli, allenamento su contenuti incontrati, missioni facoltative create dal docente (titolo, descrizione, obiettivo, quantità, cristalli, attivazione).
 - Grimorio ricavato dai concetti incontrati, diario individuale, report reali e esportazione CSV/PDF.
 - Pacchetti `.lumina` testuali con verifica e importazione come copie indipendenti; backup completo cifrato, senza PIN, ripristino senza sovrascrittura silenziosa.
 - Modalità Focus, testo scalabile, font Atkinson Hyperlegible e Nunito locali, tema scuro, contrasto, riduzione movimento, sintesi vocale italiana locale facoltativa.
-- Percorso dimostrativo di sette tappe: Scienze → Il pianeta Terra → Il mistero dei vulcani.
+- Esempio **facoltativo**, aggiungibile dall’Officina e interamente modificabile, di sette tappe: Scienze → Il pianeta Terra → Il mistero dei vulcani.
+
+## Contenuti condivisi tra le sezioni
+
+I menu **Regno** e **Avventura** di Avventura, Mappa, Allenamento, Grimorio e Progressi leggono le versioni pubblicate e assegnate al profilo. La selezione resta coerente passando da una sezione all’altra. Nomi, tappe, concetti e missioni vengono dall’Officina; la struttura visiva resta la stessa per qualsiasi disciplina.
+
+Le bozze si salvano automaticamente. Per renderle visibili, premere **Pubblica**, scegliere i destinatari e **Pubblica e aggiorna**. Le versioni storiche e le sessioni già aperte restano conservate; rinominare o riordinare tappe invariate conserva il completamento. Le prove modificate richiedono nuove evidenze senza cancellare quelle precedenti.
+
+Aggiornando dalla 0.1, l’esempio eventualmente già assegnato rimane per preservare i dati. Per toglierlo dal menu di un alunno: **Officina → Profili → Nascondi … a questo profilo**. Può essere riassegnato in seguito.
 
 ## Compilare
 
@@ -44,7 +52,7 @@ Il primo build richiede Internet per scaricare gli strumenti. **L’app non rich
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Su tablet: copiare l’APK, aprirlo e autorizzare l’installazione dalla fonte scelta. Al primo avvio creare il PIN, confermare l’avviso e creare il primo profilo. Il modulo dimostrativo è già assegnato.
+Su tablet: copiare l’APK, aprirlo e autorizzare l’installazione dalla fonte scelta. Al primo avvio creare il PIN, confermare l’avviso e creare il primo profilo. Il catalogo iniziale è vuoto: il docente crea un’avventura oppure aggiunge volontariamente l’esempio sui vulcani. Con **Pubblica e aggiorna** sceglie i profili destinatari.
 
 Usare sempre lo stesso applicationId e la stessa chiave di firma per aggiornare senza perdere dati. Non disinstallare per aggirare un errore di firma: esportare prima un backup. Le chiavi debug generate da runner GitHub differenti possono essere differenti; per aggiornamenti distribuiti usare una chiave release stabile. Vedere [distribuzione](docs/INSTALLATION.md).
 
@@ -57,7 +65,7 @@ La workflow `Android` compila, esegue test JVM/Room, Android Lint, compila i tes
 - [Architettura](ARCHITECTURE.md), [database](docs/DATABASE.md), [privacy e sicurezza](docs/SECURITY.md).
 - [Manuale docente](docs/TEACHER.md), [guida alunno](docs/STUDENT.md).
 - [Punteggi](docs/REWARDS.md), [Memoria di Lumina](docs/LEARNING.md).
-- [Formato pacchetti e backup](docs/PACKAGES.md), [schema JSON](docs/schema/lumina-v1.schema.json).
+- [Formato pacchetti e backup](docs/PACKAGES.md), [schema JSON](docs/schema/lumina-v2.schema.json).
 - [Roadmap](ROADMAP.md), [requisiti](docs/REQUIREMENTS.md), [changelog](CHANGELOG.md), [test](docs/testing/RESULTS.md).
 - [Asset e licenze](docs/ASSETS.md).
 

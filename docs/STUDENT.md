@@ -2,6 +2,8 @@
 
 Scegli il tuo profilo dal nome nella parte superiore. I tuoi progressi e il tuo diario restano separati da quelli degli altri esploratori.
 
+Usa i menu **Regno** e **Avventura** per scegliere tra i percorsi assegnati dal docente. La scelta vale anche per Mappa, Allenamento, Grimorio e Progressi. Se non compaiono percorsi, il docente deve pubblicarne e assegnarne uno dall’Officina.
+
 **Avventura:** apri una tappa disponibile. Leggi la scoperta, rispondi e usa gli aiuti quando servono. La tappa successiva si apre secondo le regole del docente. Se un concetto richiede attenzione, riprenderai le prove da consolidare senza perdere quelle riuscite.
 
 **Mappa:** segui i nodi del sentiero; i nodi completati cambiano colore e mostrano una spunta. Anche i nodi completati rimangono visitabili.
@@ -12,7 +14,7 @@ Scegli il tuo profilo dal nome nella parte superiore. I tuoi progressi e il tuo 
 
 **Custode:** osserva il personaggio crescere. Le caratteristiche descrivono il Custode: non misurano il tuo valore né sono una diagnosi. Non si ammala e non perde nulla se fai una pausa dall’app.
 
-**Allenamento:** trovi i ripassi in scadenza e missioni facoltative. Se non ce ne sono, puoi continuare l’avventura. Nessuna serie obbligatoria di giorni.
+**Allenamento:** trovi i ripassi in scadenza e missioni facoltative personalizzate dal docente per l’avventura scelta. Se non ce ne sono, puoi continuare l’avventura. Nessuna serie obbligatoria di giorni.
 
 **Grimorio:** rileggi le conoscenze che hai incontrato. Cerca parole o concetti. **Achievement:** osserva i traguardi raggiunti. **Progressi:** guarda quali concetti stai consolidando.
 

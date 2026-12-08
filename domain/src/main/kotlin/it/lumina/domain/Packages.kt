@@ -51,7 +51,8 @@ object ContentPackage {
             }
         }
         val parsed = LuminaJson.decodeFromString<PackageManifest>(requireNotNull(manifest) { "Manifest mancante." })
-        require(parsed.schema == 1 && parsed.kind == "content") { "Versione o tipo di pacchetto non supportato." }
+        require(parsed.schema in 1..2 && parsed.kind == "content") { "Versione o tipo di pacchetto non supportato." }
+        require(parsed.schema!=1 || parsed.adventure.missions.isEmpty()) { "Le missioni richiedono lo schema 2." }
         require(Validator.adventure(parsed.adventure).isEmpty()) { "Percorso non valido: ${Validator.adventure(parsed.adventure).joinToString()}" }
         return parsed.adventure
     }

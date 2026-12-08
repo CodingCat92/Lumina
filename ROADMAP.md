@@ -16,9 +16,9 @@ Restano: asset definitivi e tutte le espressioni, animazioni contestuali ed evol
 
 ## Fase III — Mind: motori iniziali presenti
 
-Presente: nuclei, padronanza ponderata, evidenze autonome/assistite, memoria dei tentativi, intervalli 1/3/7/14/30, recupero mirato, ripassi autorizzati, due missioni iniziali, statistiche e report CSV/PDF.
+Presente: nuclei, padronanza ponderata, evidenze autonome/assistite, memoria dei tentativi, intervalli 1/3/7/14/30, recupero mirato, ripassi autorizzati, missioni giornaliere configurabili per avventura con sei tipi di obiettivo, catalogo condiviso con filtri Regno/Avventura e pubblicazione verso profili scelti, statistiche e report CSV/PDF.
 
-Restano: composizione adattiva delle tappe nelle proporzioni previste, scaffolding automatico/fading, tre missioni configurabili e più regole, albero grafico con prerequisiti, report filtrabili completi e confronto autovalutazione/prestazione, configurazione completa degli algoritmi dal docente. Le formule sono già configurabili nel modello e testate; il relativo pannello amministrativo non è completo.
+Restano: composizione adattiva delle tappe nelle proporzioni previste, scaffolding automatico/fading, generazione automatica di suggerimenti per missioni e regole avanzate, albero grafico con prerequisiti, report filtrabili completi e confronto autovalutazione/prestazione, configurazione completa degli algoritmi dal docente. Le formule sono già configurabili nel modello e testate; il relativo pannello amministrativo non è completo.
 
 ## Fase IV — Worlds: prime funzioni presenti
 

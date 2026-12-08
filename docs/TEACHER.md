@@ -2,7 +2,7 @@
 
 ## Primo avvio
 
-Creare un PIN numerico di sei cifre e confermarlo. Non è recuperabile dall’app. Accettare l’avviso solo dopo aver compreso che cancellare i dati o disinstallare può eliminare tutto ciò che non è stato esportato. Creare un profilo con pseudonimo e scegliere il Custode. Il modulo sui vulcani è assegnato automaticamente.
+Creare un PIN numerico di sei cifre e confermarlo. Non è recuperabile dall’app. Accettare l’avviso solo dopo aver compreso che cancellare i dati o disinstallare può eliminare tutto ciò che non è stato esportato. Creare un profilo con pseudonimo e scegliere il Custode. Il catalogo è inizialmente vuoto. Puoi creare qualsiasi disciplina; **Aggiungi l’esempio facoltativo sui vulcani** inserisce soltanto una bozza modificabile, senza assegnarla.
 
 La barra laterale compare nei layout ampi. In verticale le sezioni secondarie sono nel pulsante **Altro**. Aprire **Officina del docente** e inserire il PIN. Uscire dalla sezione, portare l’app in background o restare inattivi per cinque minuti blocca nuovamente l’accesso. Il PIN si cambia soltanto conoscendo quello precedente.
 
@@ -16,10 +16,20 @@ La barra laterale compare nei layout ampi. In verticale le sezioni secondarie so
 6. In Proprietà compilare consegna, contenuti, opzioni, soluzioni, feedback, aiuti, nuclei, obbligatorietà, disponibilità nel ripasso e timer.
 7. Riordinare con le frecce, oppure tenere premuta una prova e trascinarla. Duplicare una prova crea un ID distinto. Eliminare dalla bozza richiede conferma. Annulla/Ripristina vale nella sessione editor aperta.
 8. L’anteprima esegue le prove senza modificare profili, premi o progressi. Non pubblicare prima di verificarne il valore didattico.
-9. Premere **Pubblica**. Gli errori mostrati devono essere corretti. Ogni pubblicazione crea una nuova versione.
-10. In **Profili**, assegnare esplicitamente la versione desiderata. Le sessioni già aperte continuano con quella precedente.
+9. Usare **Missioni** per aggiungere, rinominare, duplicare, disattivare o rimuovere le missioni dell’avventura. Definire obiettivo, quantità e cristalli.
+10. Premere **Pubblica**, correggere eventuali errori, scegliere i profili destinatari e confermare **Pubblica e aggiorna**. La nuova versione aggiorna i loro menu e le sezioni didattiche. I profili non selezionati mantengono le precedenti assegnazioni. Nessun destinatario significa pubblicazione senza assegnazione. Le sessioni già aperte continuano con i contenuti precedenti.
 
 Le modifiche alla bozza vengono salvate con ogni cambiamento. Rinominare o riordinare non cambia gli ID. Archiviare un percorso lo nasconde dalle nuove assegnazioni, ma non sottrae i percorsi già assegnati agli alunni. Le versioni storiche non vengono eliminate.
+
+## Visibilità, aggiornamenti e missioni
+
+Avventura, Mappa, Allenamento, Grimorio e Progressi condividono i menu Regno/Avventura. Solo contenuti pubblicati e assegnati compaiono all’alunno. Il Grimorio mostra inoltre soltanto i concetti già incontrati; modificare la loro definizione e ripubblicare aggiorna le schede. Le statistiche restano basate su risposte reali, non sui soli contenuti creati.
+
+La pubblicazione propone i destinatari attuali; per una nuova avventura propone il profilo attivo. In **Profili** puoi assegnare anche una versione precedente o **Nascondere** un percorso senza eliminarne lo storico. Le nuove installazioni non hanno discipline predefinite; gli aggiornamenti non cancellano l’esempio già presente.
+
+Rinominare Regno, Avventura, capitoli o tappe e riordinare tappe con prove invariate conserva il loro completamento. Modificare le prove conserva le evidenze storiche ma non trasferisce automaticamente il completamento della tappa interessata. Le sessioni interrotte restano riprendibili sulla loro versione; quando terminano, il completamento passa alla versione assegnata solo se le prove sono rimaste compatibili.
+
+Le missioni sono specifiche dell’avventura e rinnovate dal calendario locale. Obiettivi disponibili: prove completate, prove valutabili, risposte corrette senza soluzione integrale, tappe, riflessioni e ripassi programmati. Il conteggio considera soltanto quel profilo e quell’avventura. Non generano nuovi materiali né sbloccano tappe bloccate. Duplicare crea una missione distinta; rinominare mantiene l’identità e non assegna nuovamente un premio già ottenuto nella giornata. Il credito già ricevuto non cambia se modifichi i cristalli. La rimozione non sottrae ricompense.
 
 ## Dieci famiglie di prove attuali
 

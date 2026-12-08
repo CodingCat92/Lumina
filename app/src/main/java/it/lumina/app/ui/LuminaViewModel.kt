@@ -8,6 +8,8 @@ import it.lumina.app.security.TeacherGate
 import it.lumina.domain.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 
 @HiltViewModel class LuminaViewModel @Inject constructor(val repository:LuminaRepository,val gate:TeacherGate):ViewModel() {
@@ -27,16 +29,28 @@ import javax.inject.Inject
     val error=MutableStateFlow<String?>(null)
     val busy=MutableStateFlow(false)
     val selected=MutableStateFlow<String?>(null)
+    val realm=MutableStateFlow<String?>(null)
+    val adventure=MutableStateFlow<String?>(null)
     val currentSession=MutableStateFlow<SessionRow?>(null)
     val ready=MutableStateFlow(false)
     val transfer=MutableStateFlow<TransferPlan?>(null)
     init {
-        action { repository.seed(); ready.value=true }
+        action { repository.initialize(); ready.value=true }
         viewModelScope.launch { profiles.collect { if(it.none { p -> p.id==selected.value }) selected.value=it.firstOrNull()?.id } }
         viewModelScope.launch { while(isActive) { delay(1000); gate.expire() } }
     }
-    fun action(block:suspend ()->Unit) { viewModelScope.launch { busy.value=true; try { block() } catch(e:CancellationException) { throw e } catch(e:Exception) { error.value=e.message ?: "Operazione non riuscita. Riprova." } finally { busy.value=false } } }
-    fun choose(id:String) { gate.close(); currentSession.value=null; selected.value=id }
+    private val actionMutex=Mutex()
+    private var pendingActions=0
+    fun action(block:suspend ()->Unit) {
+        pendingActions++; busy.value=true
+        viewModelScope.launch {
+            try { actionMutex.withLock { block() } }
+            catch(e:CancellationException) { throw e }
+            catch(e:Exception) { error.value=e.message ?: "Operazione non riuscita. Riprova." }
+            finally { pendingActions--; busy.value=pendingActions>0 }
+        }
+    }
+    fun choose(id:String) { gate.close(); currentSession.value=null; selected.value=id; realm.value=null; adventure.value=null }
     fun begin(version:String,unit:String,review:Boolean=false) { val profile=selected.value ?: return; action { val id=repository.begin(profile,version,unit,review); currentSession.value=repository.dao.session(id) } }
     fun resume(session:SessionRow) { require(session.profileId==selected.value); currentSession.value=session }
     fun submit(response:List<String>,help:Int,elapsed:Long) { val session=currentSession.value ?: return; action { currentSession.value=repository.submit(session.id,session.profileId,response,help,elapsed,session.cursor) } }

@@ -64,6 +64,7 @@ data class UnlockRow(val profileId: String,val key: String,val at: Long)
     @Upsert suspend fun review(row:ReviewRow)
     @Upsert suspend fun journal(row:JournalRow)
     @Insert(onConflict=OnConflictStrategy.IGNORE) suspend fun unlock(row:UnlockRow): Long
+    @Query("DELETE FROM assignments WHERE profileId=:profileId AND adventureId=:adventureId") suspend fun unassign(profileId:String,adventureId:String)
     @Query("DELETE FROM profiles WHERE id=:id") suspend fun deleteProfile(id:String)
     @Query("DELETE FROM journal WHERE id=:id AND profileId=:profileId") suspend fun deleteNote(id:String,profileId:String)
 }
