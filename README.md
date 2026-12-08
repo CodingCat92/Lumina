@@ -12,7 +12,7 @@ Questo repository contiene un incremento funzionante del progetto, **non la vers
 
 - PIN docente a sei cifre, PBKDF2 con salt casuale, verifier cifrato mediante Android Keystore, attesa progressiva, blocco in background e dopo inattività, controlli nelle operazioni amministrative.
 - Profili locali indipendenti, cinque Custodi originali illustrati con Compose Canvas, impostazioni individuali.
-- Officina visuale per regno, avventura, capitoli, tappe, concetti e dieci famiglie di prove; bozze, duplicazione, riordinamento con pulsanti, annulla/ripristina, anteprima senza progressi, validazione e versioni pubblicate immutabili.
+- Officina visuale per regno, avventura, capitoli, tappe, concetti e dieci famiglie di prove; bozze, duplicazione, riordinamento con pulsanti e trascinamento delle prove, annulla/ripristina, anteprima senza progressi, validazione e versioni pubblicate immutabili.
 - Microtesti, scelta singola e multipla, vero/falso, completamento, risposta breve e aperta, associazioni, ordinamento, riflessione. Feedback esplicativi e quattro livelli di aiuto.
 - Progressione lineare, recupero mirato, sessioni riprendibili, timer facoltativi che non modificano la correttezza, transazioni atomiche e premi idempotenti.
 - XP, quattro caratteristiche, livelli, tre stadi estetici, cristalli, cinque traguardi, primi incantesimi simbolici, mappa navigabile.

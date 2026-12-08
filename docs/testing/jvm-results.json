@@ -1,0 +1,29 @@
+[
+  {
+    "name": "it.lumina.domain.PackageTest",
+    "tests": "9",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "timestamp": "2026-12-08T14:30:24.556Z",
+    "time": "5.904"
+  },
+  {
+    "name": "it.lumina.domain.LearningTest",
+    "tests": "28",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "timestamp": "2026-12-08T14:30:23.789Z",
+    "time": "0.755"
+  },
+  {
+    "name": "it.lumina.app.RepositoryTest",
+    "tests": "12",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "timestamp": "2026-12-08T14:32:01.575Z",
+    "time": "23.081"
+  }
+]

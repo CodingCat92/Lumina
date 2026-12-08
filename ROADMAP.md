@@ -6,7 +6,7 @@ La specifica funzionale 1.0 resta l’obiettivo finale. Questa roadmap non elimi
 
 Presente: build nativa, Room, PIN, profili, navigazione adattiva, editor manuale, gerarchia in documenti versionati, prove essenziali, feedback, aiuti, timer, riflessione, salvataggio, recupero mirato.
 
-Restano: CRUD completo e riordino drag and drop a ogni livello, modelli di fasi configurabili, codici facoltativi dei profili, gestione completa dei parametri e soglie individuali, migrazioni future, maggiore copertura di interruzioni e rotazione. L’editor attuale usa pulsanti di spostamento e non impone un limite al numero di elementi.
+Restano: CRUD completo e riordino drag and drop a ogni livello, modelli di fasi configurabili, codici facoltativi dei profili, gestione completa dei parametri e soglie individuali, migrazioni future, maggiore copertura di interruzioni e rotazione. L’editor attuale usa pulsanti di spostamento e trascinamento delle prove e non impone un limite al numero di elementi.
 
 ## Fase II — Adventure: basi presenti
 

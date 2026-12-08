@@ -1,6 +1,10 @@
 package it.lumina.app
 
 import androidx.compose.ui.test.*
+import androidx.compose.ui.graphics.asAndroidBitmap
+import android.graphics.Bitmap
+import java.io.File
+import java.io.FileOutputStream
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import org.junit.Rule
 import org.junit.Test
@@ -22,6 +26,8 @@ class OnboardingTest {
         compose.onNodeWithText("Nome dell’esploratore").performScrollTo().performTextInput("Esploratore test")
         compose.onNodeWithText("Inizia l’avventura").performScrollTo().performClick()
         compose.waitUntil(30000) { compose.onAllNodesWithText("Bentornato, Esploratore test").fetchSemanticsNodes().isNotEmpty() }
+        val screenshot=compose.onRoot().captureToImage().asAndroidBitmap()
+        FileOutputStream(File(compose.activity.getExternalFilesDir(null),"tablet-adventure.png")).use { screenshot.compress(Bitmap.CompressFormat.PNG,100,it) }
         compose.activityRule.scenario.recreate()
         compose.waitUntil(30000) { compose.onAllNodesWithText("Bentornato, Esploratore test").fetchSemanticsNodes().isNotEmpty() }
         compose.onAllNodesWithText("Officina del docente").onFirst().performClick()

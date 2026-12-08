@@ -4,7 +4,7 @@
 
 L’app conserva localmente pseudonimi, avatar/Custode, preferenze, assegnazioni, risposte, aiuti, tempi, progressi, punti, diario e autovalutazioni. Servono a personalizzare le attività e mostrare il percorso didattico. Non richiede data di nascita, email, nome reale, account, rete, pubblicità o telemetria.
 
-I dati sono nel sandbox Android. Nessun permesso di archiviazione generale, fotocamera o microfono; i trasferimenti passano dal Storage Access Framework. `allowBackup=false` esclude il backup di sistema del PIN e dei dati. Il docente può cancellare un profilo con conferma; disinstallazione/azzeramento dati elimina il database, salvo copie esportate.
+I dati sono nel sandbox Android. Nessun permesso di archiviazione generale, fotocamera o microfono; i trasferimenti passano dal Storage Access Framework. `allowBackup=false` e `dataExtractionRules` con esclusioni complete impediscono backup cloud e trasferimenti automatici di PIN e dati; i trasferimenti supportati passano dai backup cifrati dell’Officina. Il docente può cancellare un profilo con conferma; disinstallazione/azzeramento dati elimina il database, salvo copie esportate.
 
 ## PIN
 

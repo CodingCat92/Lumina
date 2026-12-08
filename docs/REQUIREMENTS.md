@@ -7,7 +7,7 @@ Stati: **presente** = comportamento implementato nell’incremento, con evidenze
 | 1 Missione | Parziale | App nativa e Officina reali; ecosistema finale ancora in sviluppo |
 | 2 Filosofia | Presente nei flussi attuali | Nessuna perdita premi/pressione, scelta del ritmo |
 | 3 Fondamenti pedagogici | Parziale | Aiuti, retrieval, ripasso, soglia e riflessione; fading/interleaving automatici mancanti |
-| 4 Gerarchia | Parziale | Cinque livelli nel documento, UUID, copie, riordino per pulsanti; CRUD/archivio e drag a ogni livello da completare |
+| 4 Gerarchia | Parziale | Cinque livelli nel documento, UUID, copie, riordino per pulsanti e drag delle prove; CRUD/archivio e drag a ogni livello da completare |
 | 5 Grafica | Parziale | Palette, font, illustrazioni iniziali; scenari definitivi e grafica professionale da completare |
 | 6 Onboarding | Parziale | PIN confermato, avviso, profilo, Custode; wizard grafico e accessibilità prima del primo profilo da ampliare |
 | 7 Officina protetta | Presente | Gate interno, KDF, Keystore, cooldown, blocco; test lifecycle/Keystore reali da verificare nel report |

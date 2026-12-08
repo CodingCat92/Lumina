@@ -22,7 +22,6 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
 import it.lumina.app.data.*
 import it.lumina.domain.*
-import kotlinx.coroutines.delay
 import java.time.*
 import java.time.format.DateTimeFormatter
 import kotlin.math.*
@@ -153,22 +152,22 @@ val achievementRules=linkedMapOf("La prima scintilla" to "Completa una tappa.","
     }
 }
 @Composable fun JournalScreen(data:AppData,profile:ProfileRow,vm:LuminaViewModel) {
-    var selected by rememberSaveable(profile.id) { mutableStateOf<String?>(null) }; var title by rememberSaveable(profile.id,selected) { mutableStateOf("") }; var text by rememberSaveable(profile.id,selected) { mutableStateOf("") }; var query by rememberSaveable { mutableStateOf("") }; var delete by remember { mutableStateOf(false) }; var dirty by remember { mutableStateOf(false) }
-    LaunchedEffect(selected,title,text) { if(selected!=null && dirty) { delay(500); vm.repository.saveNote(profile.id,selected!!,title,text) } }
+    var selected by rememberSaveable(profile.id) { mutableStateOf<String?>(null) }; var title by rememberSaveable(profile.id,selected) { mutableStateOf(data.journal.find { it.id==selected && it.profileId==profile.id }?.title ?: "") }; var text by rememberSaveable(profile.id,selected) { mutableStateOf(data.journal.find { it.id==selected && it.profileId==profile.id }?.text ?: "") }; var query by rememberSaveable { mutableStateOf("") }; var delete by remember { mutableStateOf(false) }
+
     Column(Modifier.fillMaxSize().padding(24.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(16.dp)) {
         SectionTitle("Diario dell’esploratore","Le annotazioni appartengono al tuo profilo. Il docente può leggerle nei backup e nell’Officina; non vengono pubblicate.")
         if(selected==null) {
-            PrimaryButton("Una nuova scoperta",{ selected=newId(); title=""; text=""; dirty=true })
+            PrimaryButton("Una nuova scoperta",{ selected=newId(); title=""; text="" })
             OutlinedTextField(query,{ query=it },Modifier.fillMaxWidth(),label={ Text("Cerca nel diario") })
-            data.journal.filter { it.profileId==profile.id && (it.title.contains(query,true) || it.text.contains(query,true)) }.forEach { note -> OutlinedCard(onClick={ selected=note.id; title=note.title; text=note.text; dirty=false },Modifier.fillMaxWidth()) { Column(Modifier.padding(18.dp)) { Text(note.title.ifBlank { "Senza titolo" },style=MaterialTheme.typography.titleLarge); Text(note.text.take(160)) } } }
+            data.journal.filter { it.profileId==profile.id && (it.title.contains(query,true) || it.text.contains(query,true)) }.forEach { note -> OutlinedCard(onClick={ selected=note.id; title=note.title; text=note.text },Modifier.fillMaxWidth()) { Column(Modifier.padding(18.dp)) { Text(note.title.ifBlank { "Senza titolo" },style=MaterialTheme.typography.titleLarge); Text(note.text.take(160)) } } }
         } else {
-            OutlinedTextField(title,{ title=it; dirty=true },Modifier.fillMaxWidth(),label={ Text("Titolo") })
-            OutlinedTextField(text,{ text=it; dirty=true },Modifier.fillMaxWidth().heightIn(min=240.dp),label={ Text("Che cosa hai scoperto?") })
+            OutlinedTextField(title,{ value -> title=value; val noteId=selected!!; val body=text; vm.action { vm.repository.saveNote(profile.id,noteId,value,body) } },Modifier.fillMaxWidth(),label={ Text("Titolo") })
+            OutlinedTextField(text,{ value -> text=value; val noteId=selected!!; val heading=title; vm.action { vm.repository.saveNote(profile.id,noteId,heading,value) } },Modifier.fillMaxWidth().heightIn(min=240.dp),label={ Text("Che cosa hai scoperto?") })
             Text("Salvataggio automatico",style=MaterialTheme.typography.bodySmall)
-            Row(horizontalArrangement=Arrangement.spacedBy(12.dp)) { Button(onClick={ val id=selected!!; vm.action { vm.repository.saveNote(profile.id,id,title,text); selected=null; dirty=false } }) { Text("Salva e torna") }; TextButton(onClick={ delete=true }) { Text("Elimina") } }
+            Row(horizontalArrangement=Arrangement.spacedBy(12.dp)) { Button(onClick={ val id=selected!!; vm.action { vm.repository.saveNote(profile.id,id,title,text); selected=null } }) { Text("Salva e torna") }; TextButton(onClick={ delete=true }) { Text("Elimina") } }
         }
     }
-    if(delete) AlertDialog(onDismissRequest={ delete=false },title={ Text("Eliminare questa annotazione?") },text={ Text("Questa operazione non può essere annullata.") },confirmButton={ TextButton(onClick={ val id=selected!!; vm.action { vm.repository.deleteNote(profile.id,id); selected=null; dirty=false }; delete=false }) { Text("Elimina") } },dismissButton={ TextButton(onClick={ delete=false }) { Text("Conserva") } })
+    if(delete) AlertDialog(onDismissRequest={ delete=false },title={ Text("Eliminare questa annotazione?") },text={ Text("Questa operazione non può essere annullata.") },confirmButton={ TextButton(onClick={ val id=selected!!; vm.action { vm.repository.deleteNote(profile.id,id); selected=null }; delete=false }) { Text("Elimina") } },dismissButton={ TextButton(onClick={ delete=false }) { Text("Conserva") } })
 }
 @Composable fun SettingsScreen(profile:ProfileRow,prefs:Preferences,vm:LuminaViewModel) {
     fun save(p:Preferences) { vm.action { vm.repository.preferences(profile.id,p) } }

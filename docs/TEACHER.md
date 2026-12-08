@@ -14,7 +14,7 @@ La barra laterale compare nei layout ampi. In verticale le sezioni secondarie so
 4. Aggiungere i nuclei concettuali con definizione. Queste definizioni formeranno le prime pagine del Grimorio dopo l’esposizione.
 5. Aggiungere una tappa e le prove. Nei tablet larghi i pannelli sono affiancati; negli altri layout usare Struttura, Prove e Proprietà.
 6. In Proprietà compilare consegna, contenuti, opzioni, soluzioni, feedback, aiuti, nuclei, obbligatorietà, disponibilità nel ripasso e timer.
-7. Riordinare con le frecce. Duplicare una prova crea un ID distinto. Eliminare dalla bozza richiede conferma. Annulla/Ripristina vale nella sessione editor aperta.
+7. Riordinare con le frecce, oppure tenere premuta una prova e trascinarla. Duplicare una prova crea un ID distinto. Eliminare dalla bozza richiede conferma. Annulla/Ripristina vale nella sessione editor aperta.
 8. L’anteprima esegue le prove senza modificare profili, premi o progressi. Non pubblicare prima di verificarne il valore didattico.
 9. Premere **Pubblica**. Gli errori mostrati devono essere corretti. Ogni pubblicazione crea una nuova versione.
 10. In **Profili**, assegnare esplicitamente la versione desiderata. Le sessioni già aperte continuano con quella precedente.
