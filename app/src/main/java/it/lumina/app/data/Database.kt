@@ -1,0 +1,71 @@
+package it.lumina.app.data
+
+import androidx.room.*
+import kotlinx.coroutines.flow.Flow
+import kotlinx.serialization.Serializable
+
+@Serializable @Entity(tableName="profiles")
+data class ProfileRow(@PrimaryKey val id: String, val name: String, val guardian: String, val guardianName: String, val settings: String)
+@Serializable @Entity(tableName="adventures")
+data class AdventureRow(@PrimaryKey val id: String, val title: String, val draft: String, val archived: Boolean = false)
+@Serializable @Entity(tableName="versions", foreignKeys=[ForeignKey(entity=AdventureRow::class,parentColumns=["id"],childColumns=["adventureId"],onDelete=ForeignKey.RESTRICT)],indices=[Index("adventureId"),Index(value=["adventureId","number"],unique=true)])
+data class VersionRow(@PrimaryKey val id: String, val adventureId: String, val number: Int, val content: String, val publishedAt: Long)
+@Serializable @Entity(tableName="assignments",primaryKeys=["profileId","adventureId"],foreignKeys=[ForeignKey(entity=ProfileRow::class,parentColumns=["id"],childColumns=["profileId"],onDelete=ForeignKey.CASCADE),ForeignKey(entity=VersionRow::class,parentColumns=["id"],childColumns=["versionId"],onDelete=ForeignKey.RESTRICT)],indices=[Index("versionId"),Index("adventureId")])
+data class AssignmentRow(val profileId: String,val adventureId: String,val versionId: String)
+@Serializable @Entity(tableName="sessions",foreignKeys=[ForeignKey(entity=ProfileRow::class,parentColumns=["id"],childColumns=["profileId"],onDelete=ForeignKey.CASCADE),ForeignKey(entity=VersionRow::class,parentColumns=["id"],childColumns=["versionId"],onDelete=ForeignKey.RESTRICT)],indices=[Index("profileId"),Index("versionId")])
+data class SessionRow(@PrimaryKey val id: String,val profileId: String,val versionId: String,val unitId: String,val activityIds: String,val cursor: Int=0,val help: Int=0,val elapsedMs: Long=0,val response: String="[]",val submitted: Boolean=false,val feedback: String="",val correct: Boolean?=null,val done: Boolean=false,val reviewKey: String?=null)
+@Serializable @Entity(tableName="attempts",foreignKeys=[ForeignKey(entity=ProfileRow::class,parentColumns=["id"],childColumns=["profileId"],onDelete=ForeignKey.CASCADE),ForeignKey(entity=VersionRow::class,parentColumns=["id"],childColumns=["versionId"],onDelete=ForeignKey.RESTRICT),ForeignKey(entity=SessionRow::class,parentColumns=["id"],childColumns=["sessionId"],onDelete=ForeignKey.CASCADE)],indices=[Index("profileId"),Index("versionId"),Index("sessionId"),Index(value=["sessionId","cursor"],unique=true)])
+data class AttemptRow(@PrimaryKey val id: String,val profileId: String,val versionId: String,val sessionId: String,val cursor: Int,val unitId: String,val activityId: String,val concepts: String,val response: String,val correct: Boolean?,val help: Int,val elapsedMs: Long,val at: Long)
+@Serializable @Entity(tableName="rewards",primaryKeys=["profileId","eventKey"],foreignKeys=[ForeignKey(entity=ProfileRow::class,parentColumns=["id"],childColumns=["profileId"],onDelete=ForeignKey.CASCADE)],indices=[Index("profileId")])
+data class RewardRow(val profileId: String,val eventKey: String,val intelligence: Int=0,val effort: Int=0,val concentration: Int=0,val growth: Int=0,val crystals: Int=0,val at: Long)
+@Serializable @Entity(tableName="progress",primaryKeys=["profileId","versionId","unitId"],foreignKeys=[ForeignKey(entity=ProfileRow::class,parentColumns=["id"],childColumns=["profileId"],onDelete=ForeignKey.CASCADE),ForeignKey(entity=VersionRow::class,parentColumns=["id"],childColumns=["versionId"],onDelete=ForeignKey.RESTRICT)],indices=[Index("profileId"),Index("versionId")])
+data class ProgressRow(val profileId: String,val versionId: String,val unitId: String,val completed: Boolean,val at: Long)
+@Serializable @Entity(tableName="reviews",primaryKeys=["profileId","conceptId"],foreignKeys=[ForeignKey(entity=ProfileRow::class,parentColumns=["id"],childColumns=["profileId"],onDelete=ForeignKey.CASCADE)],indices=[Index("profileId")])
+data class ReviewRow(val profileId: String,val conceptId: String,val intervalIndex: Int,val due: Long)
+@Serializable @Entity(tableName="journal",foreignKeys=[ForeignKey(entity=ProfileRow::class,parentColumns=["id"],childColumns=["profileId"],onDelete=ForeignKey.CASCADE)],indices=[Index("profileId")])
+data class JournalRow(@PrimaryKey val id: String,val profileId: String,val title: String,val text: String,val at: Long)
+@Serializable @Entity(tableName="unlocks",primaryKeys=["profileId","key"],foreignKeys=[ForeignKey(entity=ProfileRow::class,parentColumns=["id"],childColumns=["profileId"],onDelete=ForeignKey.CASCADE)],indices=[Index("profileId")])
+data class UnlockRow(val profileId: String,val key: String,val at: Long)
+
+@Dao interface LuminaDao {
+    @Query("SELECT * FROM profiles ORDER BY name") fun profilesFlow(): Flow<List<ProfileRow>>
+    @Query("SELECT * FROM adventures ORDER BY title") fun adventuresFlow(): Flow<List<AdventureRow>>
+    @Query("SELECT * FROM attempts ORDER BY at") fun attemptsFlow(): Flow<List<AttemptRow>>
+    @Query("SELECT * FROM rewards") fun rewardsFlow(): Flow<List<RewardRow>>
+    @Query("SELECT * FROM progress") fun progressFlow(): Flow<List<ProgressRow>>
+    @Query("SELECT * FROM assignments") fun assignmentsFlow(): Flow<List<AssignmentRow>>
+    @Query("SELECT * FROM versions") fun versionsFlow(): Flow<List<VersionRow>>
+    @Query("SELECT * FROM sessions WHERE done=0") fun sessionsFlow(): Flow<List<SessionRow>>
+    @Query("SELECT * FROM reviews") fun reviewsFlow(): Flow<List<ReviewRow>>
+    @Query("SELECT * FROM journal ORDER BY at DESC") fun journalFlow(): Flow<List<JournalRow>>
+    @Query("SELECT * FROM unlocks") fun unlocksFlow(): Flow<List<UnlockRow>>
+    @Query("SELECT * FROM profiles") suspend fun profiles(): List<ProfileRow>
+    @Query("SELECT * FROM adventures") suspend fun adventures(): List<AdventureRow>
+    @Query("SELECT * FROM versions") suspend fun versions(): List<VersionRow>
+    @Query("SELECT * FROM assignments") suspend fun assignments(): List<AssignmentRow>
+    @Query("SELECT * FROM attempts ORDER BY at") suspend fun attempts(): List<AttemptRow>
+    @Query("SELECT * FROM rewards") suspend fun rewards(): List<RewardRow>
+    @Query("SELECT * FROM progress") suspend fun progress(): List<ProgressRow>
+    @Query("SELECT * FROM reviews") suspend fun reviews(): List<ReviewRow>
+    @Query("SELECT * FROM sessions") suspend fun sessions(): List<SessionRow>
+    @Query("SELECT * FROM journal") suspend fun journal(): List<JournalRow>
+    @Query("SELECT * FROM unlocks") suspend fun unlocks(): List<UnlockRow>
+    @Query("SELECT * FROM sessions WHERE id=:id") suspend fun session(id:String): SessionRow?
+    @Query("SELECT * FROM versions WHERE id=:id") suspend fun version(id:String): VersionRow?
+    @Query("SELECT * FROM adventures WHERE id=:id") suspend fun adventure(id:String): AdventureRow?
+    @Upsert suspend fun profile(row:ProfileRow)
+    @Upsert suspend fun adventure(row:AdventureRow)
+    @Insert suspend fun version(row:VersionRow)
+    @Upsert suspend fun assignment(row:AssignmentRow)
+    @Upsert suspend fun session(row:SessionRow)
+    @Insert(onConflict=OnConflictStrategy.IGNORE) suspend fun attempt(row:AttemptRow): Long
+    @Insert(onConflict=OnConflictStrategy.IGNORE) suspend fun reward(row:RewardRow): Long
+    @Upsert suspend fun progress(row:ProgressRow)
+    @Upsert suspend fun review(row:ReviewRow)
+    @Upsert suspend fun journal(row:JournalRow)
+    @Insert(onConflict=OnConflictStrategy.IGNORE) suspend fun unlock(row:UnlockRow): Long
+    @Query("DELETE FROM profiles WHERE id=:id") suspend fun deleteProfile(id:String)
+    @Query("DELETE FROM journal WHERE id=:id AND profileId=:profileId") suspend fun deleteNote(id:String,profileId:String)
+}
+@Database(entities=[ProfileRow::class,AdventureRow::class,VersionRow::class,AssignmentRow::class,SessionRow::class,AttemptRow::class,RewardRow::class,ProgressRow::class,ReviewRow::class,JournalRow::class,UnlockRow::class],version=1,exportSchema=true)
+abstract class LuminaDatabase : RoomDatabase() { abstract fun dao(): LuminaDao }

@@ -1,0 +1,203 @@
+package it.lumina.app.data
+
+import androidx.room.withTransaction
+import it.lumina.app.security.TeacherGate
+import it.lumina.domain.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.encodeToString
+import java.time.LocalDate
+import javax.inject.Inject
+import javax.inject.Singleton
+
+@Serializable data class BackupData(val schema:Int=1,val profiles:List<ProfileRow>,val adventures:List<AdventureRow>,val versions:List<VersionRow>,val assignments:List<AssignmentRow>,val sessions:List<SessionRow>,val attempts:List<AttemptRow>,val rewards:List<RewardRow>,val progress:List<ProgressRow>,val reviews:List<ReviewRow>,val journal:List<JournalRow>,val unlocks:List<UnlockRow>)
+
+@Singleton class LuminaRepository @Inject constructor(val db:LuminaDatabase,private val gate:TeacherGate) {
+    val dao=db.dao()
+    private val sessionMutex=Mutex()
+    suspend fun seed()=db.withTransaction {
+        if(dao.adventures().isEmpty()) {
+            val a=Demo.adventure(); val encoded=LuminaJson.encodeToString(a)
+            dao.adventure(AdventureRow(a.id,a.title,encoded))
+            dao.version(VersionRow("demo-version-1",a.id,1,encoded,System.currentTimeMillis()))
+        }
+    }
+    suspend fun createProfile(name:String,guardian:Guardian,guardianName:String):String {
+        val cap=gate.authorize(); require(name.isNotBlank()) { "Inserisci un nome o pseudonimo." }
+        val id=newId()
+        db.withTransaction {
+            gate.check(cap)
+            dao.profile(ProfileRow(id,name.trim(),guardian.name,guardianName.ifBlank { guardian.title },LuminaJson.encodeToString(Preferences())))
+            dao.versions().groupBy { it.adventureId }.values.forEach { versions ->
+                val latest=versions.maxBy { it.number }; dao.assignment(AssignmentRow(id,latest.adventureId,latest.id))
+            }
+        }; return id
+    }
+    suspend fun editProfile(profile:ProfileRow) { val cap=gate.authorize(); db.withTransaction { gate.check(cap); require(profile.name.isNotBlank()); dao.profile(profile) } }
+    suspend fun removeProfile(id:String) { val cap=gate.authorize(); db.withTransaction { gate.check(cap); require(dao.profiles().size>1) { "Conserva almeno un profilo." }; dao.deleteProfile(id) } }
+    suspend fun preferences(id:String,settings:Preferences) { db.withTransaction { val p=dao.profiles().first { it.id==id }; dao.profile(p.copy(settings=LuminaJson.encodeToString(settings))) } }
+    suspend fun saveDraft(a:Adventure) { val cap=gate.authorize(); db.withTransaction { gate.check(cap); dao.adventure(AdventureRow(a.id,a.title,LuminaJson.encodeToString(a),dao.adventure(a.id)?.archived ?: false)) } }
+    suspend fun archive(id:String) { val cap=gate.authorize(); db.withTransaction { gate.check(cap); val row=requireNotNull(dao.adventure(id)); dao.adventure(row.copy(archived=!row.archived)) } }
+    suspend fun publish(a:Adventure):String {
+        val cap=gate.authorize(); require(Validator.adventure(a).isEmpty()) { Validator.adventure(a).joinToString("\n") }
+        return db.withTransaction {
+            gate.check(cap); dao.adventure(AdventureRow(a.id,a.title,LuminaJson.encodeToString(a)))
+            val number=(dao.versions().filter { it.adventureId==a.id }.maxOfOrNull { it.number } ?: 0)+1
+            val version=VersionRow(newId(),a.id,number,LuminaJson.encodeToString(a),System.currentTimeMillis()); dao.version(version); version.id
+        }
+    }
+    suspend fun assign(profileId:String,versionId:String) { val cap=gate.authorize(); db.withTransaction { gate.check(cap); val v=requireNotNull(dao.version(versionId)); dao.assignment(AssignmentRow(profileId,v.adventureId,v.id)) } }
+    suspend fun unlockUnit(profileId:String,versionId:String,unitId:String) { val cap=gate.authorize(); db.withTransaction { gate.check(cap); dao.progress(ProgressRow(profileId,versionId,unitId,true,System.currentTimeMillis())) } }
+    suspend fun begin(profileId:String,versionId:String,unitId:String,review:Boolean=false):String = sessionMutex.withLock {
+        db.withTransaction {
+            require(dao.assignments().any { it.profileId==profileId && it.versionId==versionId }) { "Percorso non assegnato." }
+            val version=requireNotNull(dao.version(versionId)); val a=LuminaJson.decodeFromString<Adventure>(version.content)
+            val unit=a.units().first { it.id==unitId }; val now=System.currentTimeMillis()
+            val index=a.units().indexOf(unit)
+            val complete=dao.progress().filter { it.profileId==profileId && it.versionId==versionId && it.completed }.map { it.unitId }.toSet()
+            require(index==0 || unitId in complete || a.units()[index-1].id in complete) { "Questa tappa è ancora bloccata." }
+            val previous=dao.sessions().lastOrNull { it.profileId==profileId && it.versionId==versionId && it.unitId==unitId && !it.done && (it.reviewKey!=null)==review }
+            if(previous!=null) return@withTransaction previous.id
+            var reviewKey:String?=null
+            val activities=if(review) {
+                val attempts=dao.attempts().filter { it.profileId==profileId }
+                val encountered=attempts.flatMap { LuminaJson.decodeFromString<List<String>>(it.concepts) }.toSet()
+                val due=dao.reviews().filter { it.profileId==profileId && it.due<=now }
+                val candidates=MemoryEngine.candidates(unit.activities,encountered,due.map { it.conceptId }.toSet(),attempts.lastOrNull()?.activityId)
+                require(candidates.isNotEmpty()) { "Non ci sono prove disponibili per questo ripasso." }
+                val concept=due.first { d -> candidates.any { d.conceptId in it.concepts } }
+                reviewKey="review:${concept.conceptId}:${concept.due}"
+                candidates.take(3)
+            } else {
+                val attempts=dao.attempts().filter { it.profileId==profileId && it.versionId==versionId && it.unitId==unitId }
+                val latest=attempts.associateBy { it.activityId }
+                val missing=unit.activities.filter { activity -> latest[activity.id]?.let { it.correct==false || (activity.type.graded && it.help==4) } ?: true }
+                // A failed tappa resumes only the concepts needing support, keeping successful work.
+                if(unitId !in complete && latest.isNotEmpty() && missing.isNotEmpty()) missing else unit.activities
+            }
+            val row=SessionRow(newId(),profileId,versionId,unitId,LuminaJson.encodeToString(activities.map { it.id }),reviewKey=reviewKey)
+            dao.session(row); row.id
+        }
+    }
+    suspend fun checkpoint(id:String,profileId:String,response:List<String>,help:Int,elapsed:Long,expectedCursor:Int?=null) = sessionMutex.withLock {
+        db.withTransaction {
+            val s=requireNotNull(dao.session(id)); require(s.profileId==profileId)
+            if(expectedCursor!=null && s.cursor!=expectedCursor) return@withTransaction
+            if(!s.submitted && !s.done) dao.session(s.copy(response=LuminaJson.encodeToString(response),help=maxOf(s.help,help.coerceIn(0,4)),elapsedMs=maxOf(s.elapsedMs,elapsed)))
+        }
+    }
+    suspend fun submit(id:String,profileId:String,response:List<String>,help:Int,elapsed:Long,expectedCursor:Int?=null):SessionRow=sessionMutex.withLock {
+        db.withTransaction {
+            val s=requireNotNull(dao.session(id)); require(s.profileId==profileId)
+            if(s.submitted || s.done || (expectedCursor!=null && s.cursor!=expectedCursor)) return@withTransaction s
+            val a=LuminaJson.decodeFromString<Adventure>(requireNotNull(dao.version(s.versionId)).content)
+            val ids=LuminaJson.decodeFromString<List<String>>(s.activityIds)
+            val activity=a.activities().first { it.id==ids[s.cursor] }
+            require(activity.type==ActivityType.TEXT || response.isNotEmpty() && response.any { it.isNotBlank() }) { "Completa la risposta prima di continuare." }
+            val result=Evaluator.check(activity,response); val now=System.currentTimeMillis(); val usedHelp=maxOf(s.help,help.coerceIn(0,4)); val duration=maxOf(s.elapsedMs,elapsed)
+            val attempt=AttemptRow(newId(),profileId,s.versionId,s.id,s.cursor,s.unitId,activity.id,LuminaJson.encodeToString(activity.concepts),LuminaJson.encodeToString(response),result.correct,usedHelp,duration,now)
+            if(dao.attempt(attempt)!=-1L) {
+                val r=a.rules
+                if(result.correct==true && usedHelp<4) reward(profileId,"correct:${activity.id}",Points(intelligence=r.correctPoints),now)
+                if(result.correct==true && usedHelp<4) {
+                    val settings=LuminaJson.decodeFromString<Preferences>(dao.profiles().first { it.id==profileId }.settings)
+                    if(settings.timerDisabled || activity.timer==TimerMode.CHALLENGE && duration<=activity.seconds*1000L) reward(profileId,"focus:${activity.id}",Points(concentration=r.timedPoints),now)
+                    val recovered=dao.attempts().any { it.profileId==profileId && it.activityId==activity.id && it.correct==false }
+                    if(recovered) { reward(profileId,"recovered:${activity.id}",Points(growth=15),now); dao.unlock(UnlockRow(profileId,"Il coraggio di riprovare",now)) }
+                }
+                if(activity.type==ActivityType.REFLECTION) reward(profileId,"reflection:${activity.id}",Points(growth=r.reflectionPoints),now)
+                activity.concepts.forEach { concept ->
+                    if(result.correct!=null) {
+                        val previous=dao.reviews().firstOrNull { it.profileId==profileId && it.conceptId==concept }
+                        // Practice before the due date cannot inflate spacing intervals.
+                        if(previous==null || previous.due<=now || result.correct==false) {
+                            val next=MemoryEngine.nextReview(previous?.intervalIndex ?: -1,result.correct==true,usedHelp,now,r.reviewDays)
+                            dao.review(ReviewRow(profileId,concept,next.first,next.second))
+                        }
+                    }
+                }
+                val autonomous=dao.attempts().count { it.profileId==profileId && it.correct==true && it.help==0 }
+                if(autonomous>=10) dao.unlock(UnlockRow(profileId,"Mente brillante",now))
+            }
+            val updated=s.copy(response=LuminaJson.encodeToString(response),help=usedHelp,elapsedMs=duration,submitted=true,feedback=result.feedback,correct=result.correct)
+            dao.session(updated); updated
+        }
+    }
+    suspend fun advance(id:String,profileId:String,expectedCursor:Int?=null):SessionRow=sessionMutex.withLock {
+        db.withTransaction {
+            val s=requireNotNull(dao.session(id)); require(s.profileId==profileId)
+            if(expectedCursor!=null && s.cursor!=expectedCursor) return@withTransaction s
+            require(s.submitted)
+            if(s.done) return@withTransaction s
+            val ids=LuminaJson.decodeFromString<List<String>>(s.activityIds)
+            if(s.cursor+1<ids.size) return@withTransaction s.copy(cursor=s.cursor+1,help=0,elapsedMs=0,response="[]",submitted=false,feedback="",correct=null).also { dao.session(it) }
+            val a=LuminaJson.decodeFromString<Adventure>(requireNotNull(dao.version(s.versionId)).content)
+            val now=System.currentTimeMillis(); val unit=a.units().first { it.id==s.unitId }
+            val attempts=dao.attempts().filter { it.profileId==profileId && it.versionId==s.versionId && it.unitId==s.unitId }
+            val latest=attempts.associateBy { it.activityId }
+            val canAdvance=Progression.canAdvance(unit,latest.keys,latest.filterValues { it.correct!=null }.mapValues { (_,e) -> Evidence(e.activityId,e.correct==true,e.help,e.at) },a.rules)
+            if(s.reviewKey!=null) {
+                reward(profileId,s.reviewKey,Points(effort=15,concentration=15),now)
+                if(dao.rewards().count { it.profileId==profileId && it.eventKey.startsWith("review:") }>=5) dao.unlock(UnlockRow(profileId,"Custode della memoria",now))
+            } else if(canAdvance) {
+                dao.progress(ProgressRow(profileId,s.versionId,s.unitId,true,now))
+                reward(profileId,"unit:${unit.id}",Points(effort=a.rules.unitPoints,crystals=a.rules.unitCrystals),now)
+                dao.unlock(UnlockRow(profileId,"La prima scintilla",now))
+                val chapter=a.chapters.first { c -> c.units.any { it.id==unit.id } }
+                val completed=dao.progress().filter { it.profileId==profileId && it.versionId==s.versionId && it.completed }.map { it.unitId }.toSet()
+                if(chapter.units.all { it.id in completed }) {
+                    reward(profileId,"chapter:${chapter.id}",Points(effort=a.rules.chapterEffort,growth=a.rules.chapterGrowth,crystals=25),now)
+                    dao.unlock(UnlockRow(profileId,"Apprendista arcano",now))
+                }
+            }
+            val daily=dao.attempts().filter { it.profileId==profileId && java.time.Instant.ofEpochMilli(it.at).atZone(java.time.ZoneId.systemDefault()).toLocalDate()==LocalDate.now() }
+            if(daily.count { it.correct!=null }>=5) reward(profileId,"mission:${LocalDate.now()}:practice",Points(crystals=3),now)
+            if(daily.any { attempt -> a.activities().any { it.id==attempt.activityId && it.type==ActivityType.REFLECTION } }) reward(profileId,"mission:${LocalDate.now()}:reflect",Points(crystals=3),now)
+            s.copy(done=true,feedback=if(s.reviewKey!=null) "Ripasso completato. La memoria cresce con te." else if(canAdvance) "Tappa completata! La prossima scoperta ti aspetta." else "Hai fatto progressi. Riprendendo la tappa troverai soltanto le prove da consolidare.").also { dao.session(it) }
+        }
+    }
+    suspend fun skipOptional(id:String,profileId:String):SessionRow=sessionMutex.withLock {
+        db.withTransaction {
+            val s=requireNotNull(dao.session(id)); require(s.profileId==profileId && !s.submitted && !s.done)
+            val a=LuminaJson.decodeFromString<Adventure>(requireNotNull(dao.version(s.versionId)).content)
+            val ids=LuminaJson.decodeFromString<List<String>>(s.activityIds)
+            require(!a.activities().first { it.id==ids[s.cursor] }.required) { "Questa prova è obbligatoria." }
+            s.copy(submitted=true,feedback="Prova facoltativa saltata. Potrai tornarci quando vuoi.").also { dao.session(it) }
+        }
+    }
+    private suspend fun reward(profile:String,key:String,points:Points,now:Long) { dao.reward(RewardRow(profile,key,points.intelligence,points.effort,points.concentration,points.growth,points.crystals,now)) }
+    suspend fun saveNote(profileId:String,id:String,title:String,text:String) { require(dao.profiles().any { it.id==profileId }); dao.journal(JournalRow(id,profileId,title,text,System.currentTimeMillis())) }
+    suspend fun deleteNote(profileId:String,id:String) = dao.deleteNote(id,profileId)
+    suspend fun exportContent(id:String):ByteArray { val cap=gate.authorize(); val a=LuminaJson.decodeFromString<Adventure>(requireNotNull(dao.adventure(id)).draft); gate.check(cap); return ContentPackage.write(a) }
+    suspend fun importContent(bytes:ByteArray):String { val cap=gate.authorize(); val a=withContext(Dispatchers.Default) { ContentPackage.read(bytes).independentCopy() }; gate.check(cap); saveDraft(a); return a.id }
+    suspend fun backup(password:CharArray):ByteArray {
+        val cap=gate.authorize()
+        val snapshot=db.withTransaction { gate.check(cap); BackupData(profiles=dao.profiles(),adventures=dao.adventures(),versions=dao.versions(),assignments=dao.assignments(),sessions=dao.sessions(),attempts=dao.attempts(),rewards=dao.rewards(),progress=dao.progress(),reviews=dao.reviews(),journal=dao.journal(),unlocks=dao.unlocks()) }
+        val result=withContext(Dispatchers.Default) { EncryptedBackup.encrypt(LuminaJson.encodeToString(snapshot).toByteArray(),password) }; gate.check(cap); return result
+    }
+    suspend fun restore(bytes:ByteArray,password:CharArray) {
+        val cap=gate.authorize()
+        val data=withContext(Dispatchers.Default) { LuminaJson.decodeFromString<BackupData>(EncryptedBackup.decrypt(bytes,password).toString(Charsets.UTF_8)) }
+        require(data.schema==1) { "Versione del backup non supportata." }
+        data.versions.forEach { require(Validator.adventure(LuminaJson.decodeFromString<Adventure>(it.content)).isEmpty()) }
+        db.withTransaction {
+            gate.check(cap)
+            // Merge only disjoint profiles and adventures: no silent overwrite of local history.
+            require(data.profiles.none { p -> dao.profiles().any { it.id==p.id } } && data.adventures.none { a -> dao.adventures().any { it.id==a.id && it.id!="demo-earth" } }) { "Conflitto con dati locali. Ripristina su una nuova installazione configurata." }
+            data.profiles.forEach { dao.profile(it) }; data.adventures.forEach { dao.adventure(it) }
+            val knownVersions=dao.versions().map { it.id }.toSet()
+            data.versions.filterNot { it.id in knownVersions }.forEach { dao.version(it) }
+            data.assignments.forEach { dao.assignment(it) }; data.sessions.forEach { dao.session(it) }
+            data.attempts.forEach { dao.attempt(it) }; data.rewards.forEach { dao.reward(it) }; data.progress.forEach { dao.progress(it) }
+            data.reviews.forEach { dao.review(it) }; data.journal.forEach { dao.journal(it) }; data.unlocks.forEach { dao.unlock(it) }
+        }
+    }
+    suspend fun reportCsv(profileId:String):String {
+        val cap=gate.authorize(); val rows=dao.attempts().filter { it.profileId==profileId }; gate.check(cap)
+        fun cell(s:String)="\""+s.replace("\"","\"\"").let { if(it.startsWith("=") || it.startsWith("+") || it.startsWith("-") || it.startsWith("@")) "'"+it else it }+"\""
+        return "attivita;versione;data;corretta;aiuto;millisecondi;risposta\n"+rows.joinToString("\n") { listOf(it.activityId,it.versionId,java.time.Instant.ofEpochMilli(it.at).toString(),it.correct?.toString() ?: "revisione manuale / non valutabile",it.help.toString(),it.elapsedMs.toString(),it.response).joinToString(";",transform=::cell) }
+    }
+}

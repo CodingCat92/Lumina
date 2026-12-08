@@ -1,0 +1,64 @@
+# Lumina
+
+**Il sapere è un mondo da esplorare.**
+
+Applicazione Android nativa, offline, per costruire ed esplorare percorsi didattici con un Custode fantasy. Progetto in italiano, pensato per tablet e per l’uso sullo stesso dispositivo da parte di docente e alunni.
+
+## Stato: 0.1.0-alpha
+
+Questo repository contiene un incremento funzionante del progetto, **non la versione finale delle specifiche 1.0**. Il ciclo essenziale collega editor, pubblicazione, assegnazione, prove, progressi persistenti e ricompense. [ROADMAP.md](ROADMAP.md) e [matrice dei requisiti](docs/REQUIREMENTS.md) distinguono implementazione attuale, parti parziali e lavoro restante. Non usare l’alpha come unica copia di dati scolastici importanti.
+
+### Funzioni presenti
+
+- PIN docente a sei cifre, PBKDF2 con salt casuale, verifier cifrato mediante Android Keystore, attesa progressiva, blocco in background e dopo inattività, controlli nelle operazioni amministrative.
+- Profili locali indipendenti, cinque Custodi originali illustrati con Compose Canvas, impostazioni individuali.
+- Officina visuale per regno, avventura, capitoli, tappe, concetti e dieci famiglie di prove; bozze, duplicazione, riordinamento con pulsanti, annulla/ripristina, anteprima senza progressi, validazione e versioni pubblicate immutabili.
+- Microtesti, scelta singola e multipla, vero/falso, completamento, risposta breve e aperta, associazioni, ordinamento, riflessione. Feedback esplicativi e quattro livelli di aiuto.
+- Progressione lineare, recupero mirato, sessioni riprendibili, timer facoltativi che non modificano la correttezza, transazioni atomiche e premi idempotenti.
+- XP, quattro caratteristiche, livelli, tre stadi estetici, cristalli, cinque traguardi, primi incantesimi simbolici, mappa navigabile.
+- Stima di padronanza, ripasso deterministico con intervalli, allenamento su contenuti incontrati, prime missioni facoltative.
+- Grimorio ricavato dai concetti incontrati, diario individuale, report reali e esportazione CSV/PDF.
+- Pacchetti `.lumina` testuali con verifica e importazione come copie indipendenti; backup completo cifrato, senza PIN, ripristino senza sovrascrittura silenziosa.
+- Modalità Focus, testo scalabile, font Atkinson Hyperlegible e Nunito locali, tema scuro, contrasto, riduzione movimento, sintesi vocale italiana locale facoltativa.
+- Percorso dimostrativo di sette tappe: Scienze → Il pianeta Terra → Il mistero dei vulcani.
+
+## Compilare
+
+Richiede JDK 17 e Android SDK. Le versioni delle dipendenze sono fissate nei file Gradle.
+
+```sh
+git clone https://github.com/CodingCat92/Lumina.git
+cd Lumina
+# Configurare ANDROID_HOME oppure sdk.dir in local.properties.
+sdkmanager 'platforms;android-36' 'build-tools;35.0.0' 'platform-tools'
+./gradlew :domain:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+```
+
+APK: `app/build/outputs/apk/debug/app-debug.apk`. Minimo Android 8.0 / API 26; compileSdk e targetSdk 36. Gradle Wrapper 8.13, AGP 8.13.2, Kotlin 2.2.21. Android Studio: aprire questa cartella, selezionare JDK 17 per Gradle, attendere la sincronizzazione, scegliere un tablet e avviare `app`.
+
+Il primo build richiede Internet per scaricare gli strumenti. **L’app non richiede Internet e non dichiara il permesso INTERNET.**
+
+## Installare e aggiornare
+
+```sh
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+Su tablet: copiare l’APK, aprirlo e autorizzare l’installazione dalla fonte scelta. Al primo avvio creare il PIN, confermare l’avviso e creare il primo profilo. Il modulo dimostrativo è già assegnato.
+
+Usare sempre lo stesso applicationId e la stessa chiave di firma per aggiornare senza perdere dati. Non disinstallare per aggirare un errore di firma: esportare prima un backup. Le chiavi debug generate da runner GitHub differenti possono essere differenti; per aggiornamenti distribuiti usare una chiave release stabile. Vedere [distribuzione](docs/INSTALLATION.md).
+
+## GitHub Actions e APK
+
+La workflow `Android` compila, esegue test JVM/Room, Android Lint, compila i test Compose e avvia un job emulator. Aprire **Actions → Android → esecuzione completata → Artifacts → Lumina-debug-…**. L’artefatto resta disponibile 14 giorni. Il report dei test effettivamente eseguiti in questo incremento è in [docs/testing/RESULTS.md](docs/testing/RESULTS.md); una workflow configurata non equivale a un’esecuzione riuscita.
+
+## Documentazione
+
+- [Architettura](ARCHITECTURE.md), [database](docs/DATABASE.md), [privacy e sicurezza](docs/SECURITY.md).
+- [Manuale docente](docs/TEACHER.md), [guida alunno](docs/STUDENT.md).
+- [Punteggi](docs/REWARDS.md), [Memoria di Lumina](docs/LEARNING.md).
+- [Formato pacchetti e backup](docs/PACKAGES.md), [schema JSON](docs/schema/lumina-v1.schema.json).
+- [Roadmap](ROADMAP.md), [requisiti](docs/REQUIREMENTS.md), [changelog](CHANGELOG.md), [test](docs/testing/RESULTS.md).
+- [Asset e licenze](docs/ASSETS.md).
+
+Nessun PIN universale, account cloud, generazione AI di lezioni, pubblicità, telemetria, classifica pubblica, acquisto reale o penalità per l’assenza. Nessuna modalità cooperativa, CAA o dimora della mascotte.

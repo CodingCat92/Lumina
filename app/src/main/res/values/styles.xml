@@ -1,0 +1,1 @@
+<resources><style name="Theme.Lumina" parent="android:style/Theme.Material.Light.NoActionBar"><item name="android:fontFamily">sans</item><item name="android:windowLightStatusBar">true</item><item name="android:colorAccent">#6954B8</item><item name="android:windowBackground">#F8F1DF</item></style><color name="icon_background">#252B43</color></resources>

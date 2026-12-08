@@ -1,0 +1,150 @@
+package it.lumina.app.ui
+
+import android.speech.tts.TextToSpeech
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import it.lumina.app.data.*
+import it.lumina.domain.*
+import kotlinx.coroutines.delay
+import java.util.Locale
+import kotlin.random.Random
+
+@Composable fun ActivityScreen(vm:LuminaViewModel,session:SessionRow,data:AppData,profile:ProfileRow,prefs:Preferences,busy:Boolean) {
+    val version=data.versions.find { it.id==session.versionId } ?: return
+    val adventure=remember(version.id) { LuminaJson.decodeFromString<Adventure>(version.content) }
+    val ids=remember(session.id) { LuminaJson.decodeFromString<List<String>>(session.activityIds) }
+    val activity=adventure.activities().first { it.id==ids[session.cursor] }
+    var response by rememberSaveable(session.id,session.cursor) { mutableStateOf(LuminaJson.decodeFromString<List<String>>(session.response)) }
+    var help by rememberSaveable(session.id,session.cursor) { mutableIntStateOf(session.help) }
+    var elapsed by rememberSaveable(session.id,session.cursor) { mutableLongStateOf(session.elapsedMs) }
+    var paused by rememberSaveable(session.id) { mutableStateOf(false) }; var foreground by remember { mutableStateOf(true) }
+    val owner=LocalLifecycleOwner.current
+    val latestResponse by rememberUpdatedState(response); val latestHelp by rememberUpdatedState(help); val latestElapsed by rememberUpdatedState(elapsed)
+    DisposableEffect(owner,session.id,session.cursor) {
+        val observer=LifecycleEventObserver { _,event ->
+            if(event==Lifecycle.Event.ON_STOP) { foreground=false; vm.checkpoint(latestResponse,latestHelp,latestElapsed) }
+            if(event==Lifecycle.Event.ON_START) foreground=true
+        }
+        owner.lifecycle.addObserver(observer)
+        onDispose { owner.lifecycle.removeObserver(observer) }
+    }
+    LaunchedEffect(session.id,session.cursor,session.submitted,session.done,paused,foreground) {
+        while(!session.submitted && !session.done && !paused && foreground) { delay(1000); elapsed+=1000; vm.checkpoint(latestResponse,latestHelp,elapsed) }
+    }
+    LaunchedEffect(response,help) { vm.checkpoint(response,help,elapsed) }
+    fun exit() { vm.checkpoint(response,help,elapsed); vm.currentSession.value=null }
+    BackHandler { exit() }
+    Column(Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
+        Row(verticalAlignment=Alignment.CenterVertically) {
+            IconButton(onClick={ exit() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack,"Salva ed esci") }
+            Text(adventure.units().first { it.id==session.unitId }.title,Modifier.weight(1f),style=MaterialTheme.typography.titleMedium)
+            if(!session.done) TextButton(onClick={ paused=!paused }) { Icon(if(paused) Icons.Default.PlayArrow else Icons.Default.Pause,null); Text(if(paused) "Riprendi" else "Pausa") }
+        }
+        LinearProgressIndicator(progress={ if(session.done) 1f else session.cursor.toFloat()/ids.size },modifier=Modifier.fillMaxWidth())
+        if(session.done) {
+            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(20.dp)) {
+                GuardianArt(Guardian.valueOf(profile.guardian),Modifier.size(200.dp))
+                Text(session.feedback,style=MaterialTheme.typography.headlineMedium)
+                val own=data.attempts.filter { it.sessionId==session.id }; val graded=own.filter { it.correct!=null }
+                Text("${own.size} prove completate · ${graded.count { it.correct==true }}/${graded.size} risposte corrette valutabili")
+                Text("Gli aiuti fanno parte dell’apprendimento. I tuoi progressi sono stati salvati.")
+                Text("Custode: ${data.points(profile.id).xp} XP complessivi · ${data.points(profile.id).crystals} cristalli")
+                PrimaryButton("Torna al sentiero",{ vm.currentSession.value=null },Modifier.widthIn(max=450.dp))
+            }
+        } else if(paused) {
+            Box(Modifier.weight(1f).fillMaxWidth(),contentAlignment=Alignment.Center) { LuminaCard { Icon(Icons.Default.Spa,null); Text("Una pausa per respirare",style=MaterialTheme.typography.headlineMedium); Text("Il tempo è fermo. Riprendi quando ti senti pronto."); PrimaryButton("Continua",{ paused=false }) } }
+        } else {
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(16.dp)) {
+                Text("PROVA ${session.cursor+1} DI ${ids.size} · ${activity.type.title.uppercase()}",style=MaterialTheme.typography.labelLarge,color=MaterialTheme.colorScheme.primary)
+                if(!prefs.timerDisabled && activity.timer!=TimerMode.FREE) {
+                    val remaining=(activity.seconds-elapsed/1000).coerceAtLeast(0)
+                    Text(if(activity.timer==TimerMode.STOPWATCH) "Tempo dedicato: ${elapsed/1000} s" else "Tempo della sfida: $remaining s")
+                    if(remaining==0L && activity.timer!=TimerMode.STOPWATCH) Text("Il tempo della sfida è terminato. Puoi rispondere: la correttezza non dipende dalla velocità.")
+                }
+                LuminaCard(Modifier.fillMaxWidth()) {
+                    Text(activity.prompt,style=MaterialTheme.typography.headlineMedium)
+                    if(activity.body.isNotBlank()) Text(activity.body,style=MaterialTheme.typography.bodyLarge)
+                    if(prefs.tts) SpeechButton(activity.prompt+". "+activity.body,prefs.speechRate)
+                    ActivityInput(activity,response,{ if(!session.submitted) response=it },session.submitted)
+                }
+                if(help>0) LuminaCard(Modifier.fillMaxWidth()) { Text("Un aiuto dal tuo Custode · livello $help",style=MaterialTheme.typography.titleMedium); Text(activity.hints.getOrElse(help-1) { activity.explanation.ifBlank { activity.answers.joinToString() } }); if(help==4) Text("Hai esplorato la soluzione. Potrai provare in autonomia in un secondo momento.",style=MaterialTheme.typography.bodySmall) }
+                if(session.submitted) LuminaCard(Modifier.fillMaxWidth()) {
+                    Icon(if(session.correct==true) Icons.Default.CheckCircle else Icons.Default.Lightbulb,null,tint=if(session.correct==true) Emerald else MaterialTheme.colorScheme.primary)
+                    Text(session.feedback,style=MaterialTheme.typography.bodyLarge)
+                }
+            }
+            if(!session.submitted && activity.hints.isNotEmpty()) OutlinedButton(onClick={ help=(help+1).coerceAtMost(activity.hints.size.coerceAtMost(4)) },enabled=help<activity.hints.size.coerceAtMost(4),modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)) { Icon(Icons.Default.Lightbulb,null); Spacer(Modifier.width(8.dp)); Text(if(help==0) "Chiedi un aiuto" else "Un altro aiuto") }
+            if(!activity.required && !session.submitted) TextButton(onClick={ vm.skip() },enabled=!busy) { Text("Salta questa prova facoltativa") }
+            PrimaryButton(if(session.submitted) "Continua" else if(activity.type==ActivityType.TEXT) "Ho esplorato questa scoperta" else "Conferma la risposta",{ if(session.submitted) vm.advance() else vm.submit(response,help,elapsed) },enabled=!busy && (session.submitted || activity.type==ActivityType.TEXT || response.isNotEmpty() && response.all { it.isNotBlank() }))
+        }
+    }
+}
+@Composable fun ActivityInput(a:Activity,response:List<String>,onChange:(List<String>)->Unit,readOnly:Boolean) {
+    when(a.type) {
+        ActivityType.TEXT -> Unit
+        ActivityType.SINGLE,ActivityType.TRUE_FALSE,ActivityType.MULTIPLE -> {
+            val options=remember(a.id) { a.options.shuffled(Random(a.id.hashCode())) }
+            options.forEach { option -> OutlinedCard(onClick={ if(a.type==ActivityType.MULTIPLE) onChange(if(option.id in response) response-option.id else response+option.id) else onChange(listOf(option.id)) },enabled=!readOnly,modifier=Modifier.fillMaxWidth()) {
+                Row(Modifier.padding(12.dp),verticalAlignment=Alignment.CenterVertically) {
+                    if(a.type==ActivityType.MULTIPLE) Checkbox(option.id in response,null) else RadioButton(option.id in response,null)
+                    Spacer(Modifier.width(12.dp)); Text(option.text,style=MaterialTheme.typography.bodyLarge)
+                }
+            } }
+        }
+        ActivityType.SHORT,ActivityType.COMPLETION,ActivityType.OPEN -> OutlinedTextField(response.firstOrNull() ?: "",{ onChange(listOf(it)) },Modifier.fillMaxWidth(),label={ Text(if(a.type==ActivityType.OPEN) "Racconta il tuo ragionamento" else "La tua risposta") },readOnly=readOnly,minLines=if(a.type==ActivityType.OPEN) 4 else 1)
+        ActivityType.REFLECTION -> {
+            Text("Come senti la tua comprensione? Ogni risposta ha lo stesso valore.")
+            listOf("Vorrei un altro esempio","Sto costruendo le idee","Mi sento pronto a spiegare").forEach { label -> FilterChip(selected=response.firstOrNull()==label,onClick={ onChange(listOf(label,response.getOrNull(1) ?: "")) },label={ Text(label) },enabled=!readOnly) }
+            OutlinedTextField(response.getOrNull(1) ?: "",{ onChange(listOf(response.firstOrNull() ?: "",it)) },Modifier.fillMaxWidth(),label={ Text("Una scoperta, una domanda, una strategia") },minLines=3,readOnly=readOnly)
+        }
+        ActivityType.MATCH -> {
+            val values=if(response.size==a.options.size) response else List(a.options.size) { "" }
+            val choices=remember(a.id) { a.options.map { it.match }.distinct().shuffled(Random(a.id.hashCode())) }
+            a.options.forEachIndexed { index,option -> var open by remember { mutableStateOf(false) }
+                Text(option.text,style=MaterialTheme.typography.titleMedium)
+                Box { OutlinedButton(onClick={ open=true },enabled=!readOnly,modifier=Modifier.fillMaxWidth()) { Text(values[index].ifBlank { "Scegli l’associazione" }) }; DropdownMenu(open,{ open=false }) { choices.forEach { match -> DropdownMenuItem(text={ Text(match) },onClick={ val updated=values.toMutableList(); updated[index]=match; onChange(updated); open=false }) } } }
+            }
+        }
+        ActivityType.ORDER -> {
+            val initial=remember(a.id) { a.options.map { it.id }.shuffled(Random(a.id.hashCode())) }
+            val order=if(response.size==a.options.size) response else initial
+            LaunchedEffect(a.id) { if(response.isEmpty()) onChange(initial) }
+            order.forEachIndexed { index,id -> Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+                Text("${index+1}. ${a.options.first { it.id==id }.text}",Modifier.weight(1f))
+                IconButton(onClick={ val updated=order.toMutableList(); java.util.Collections.swap(updated,index,index-1); onChange(updated) },enabled=index>0 && !readOnly) { Icon(Icons.Default.ArrowUpward,"Sposta ${a.options.first { it.id==id }.text} in alto") }
+                IconButton(onClick={ val updated=order.toMutableList(); java.util.Collections.swap(updated,index,index+1); onChange(updated) },enabled=index<order.lastIndex && !readOnly) { Icon(Icons.Default.ArrowDownward,"Sposta ${a.options.first { it.id==id }.text} in basso") }
+            } }
+        }
+    }
+}
+@Composable fun SpeechButton(text:String,rate:Float) {
+    val context=LocalContext.current; var engine by remember { mutableStateOf<TextToSpeech?>(null) }; var available by remember { mutableStateOf<Boolean?>(null) }
+    DisposableEffect(context) {
+        var tts:TextToSpeech?=null
+        tts=TextToSpeech(context) { status ->
+            if(status==TextToSpeech.SUCCESS) {
+                val voice=tts?.voices?.firstOrNull { !it.isNetworkConnectionRequired && it.locale.language==Locale.ITALIAN.language }
+                available=voice!=null; if(voice!=null) tts?.voice=voice
+            } else available=false
+        }
+        engine=tts
+        onDispose { tts?.stop(); tts?.shutdown() }
+    }
+    if(available==false) Text("Nessuna voce italiana locale disponibile. Puoi continuare leggendo il testo.",style=MaterialTheme.typography.bodySmall)
+    else TextButton(onClick={ engine?.setSpeechRate(rate); engine?.speak(text,TextToSpeech.QUEUE_FLUSH,null,"lumina-reading") },enabled=available==true) { Icon(Icons.AutoMirrored.Filled.VolumeUp,null); Text("Ascolta il testo") }
+}

@@ -1,0 +1,37 @@
+# Architettura
+
+## Confini attuali
+
+`domain` è Kotlin/JVM puro: modelli serializzabili, valutazione, progressione, padronanza, ripetizione dilazionata, validazione, formato pacchetti, crittografia dei backup, contenuto demo. Non dipende da Android.
+
+`app` è organizzato in `ui`, `data`, `security`. Jetpack Compose e Material 3 visualizzano snapshot immutabili; ViewModel e StateFlow osservano Room. Hilt costruisce database, repository e gate docente. Coroutines separa I/O, crittografia e UI. Navigation Compose gestisce le sezioni; una sessione didattica aperta occupa la schermata intera.
+
+La modularizzazione per singola feature è rimandata finché le feature hanno confini stabili: creare decine di moduli vuoti non aggiungerebbe isolamento. Vedere la matrice requisiti per ciò che non è ancora implementato.
+
+## Contratti di responsabilità
+
+| Componente | Dati e dipendenze | Stati e regole | Casi limite e verifica |
+|---|---|---|---|
+| TeacherGate | DataStore, Keystore, KDF | Non configurato / bloccato / autorizzato; capability solo in memoria | Vecchio PIN sempre richiesto; cooldown persistente; chiusura e timeout invalidano la capability |
+| LuminaRepository | Room, TeacherGate, motori domain | Tutte le scritture amministrative verificano il gate; sessioni e premi in transazione | Doppio tap, profilo errato, processo interrotto, sessione su vecchia versione |
+| Evaluator | Activity immutabile | Risposte testuali normalizzabili; risposte aperte non valutate | Accenti, set esatto, ordine, alternative equivalenti |
+| MemoryEngine | Evidenze, configurazione | Nessun punteggio se non verificato; almeno tre evidenze su più attività | Soluzione completa esclusa; ripasso su concetti già incontrati |
+| Progression | Tappa, tentativi e regole | Completamento obbligatorio e soglia configurabile | Informazioni e riflessioni fuori dal denominatore; recupero mirato |
+| Editor | Bozza Adventure, stato selezione | Salvataggio, undo/redo di sessione, anteprima isolata, pubblicazione validata | ID persistenti; copia indipendente rimappa i nuclei; storico non cancellato |
+| TransferHost | SAF, piano in memoria, gate | Selezione file → blocco → nuova autenticazione → trasferimento | Annullamento, file grande, ZIP traversal, schema ignoto, conflitti, passphrase errata |
+
+## Persistenza e versioni
+
+La gerarchia di contenuto è attualmente un documento Kotlinx Serialization dentro una riga Room; il database relazionale conserva i confini di versioni, profili, assegnazioni, sessioni, tentativi e premi. È una scelta esplicita per l’alpha, non lo schema relazionale finale a tutte le entità richiesto dalle specifiche. Gli ID di capitoli, tappe e prove sono UUID persistenti; il seed usa ID leggibili e stabili.
+
+Pubblicare inserisce una `VersionRow` e non modifica versioni precedenti. Ogni sessione conserva `versionId` e la lista delle attività scelta all’avvio. Una nuova assegnazione non interrompe le sessioni già iniziate. La UI non modifica le tabelle direttamente. Le risposte sono append-only e riferite alla versione.
+
+## Commit didattico
+
+Invio risposta: verificare proprietario e cursore → valutare → inserire tentativo unico `(sessionId,cursor)` → registrare premi con chiave unica → aggiornare ripassi → salvare feedback. Tutto nella stessa transazione Room. Un riavvio mostra il feedback salvato. `advance` verifica il cursore prima di passare alla prova successiva. I checkpoint conservano risposta, aiuto massimo e tempo; un checkpoint vecchio non può contaminare il cursore successivo.
+
+## Scelte di piattaforma
+
+API minima 26, JDK 17, compile/target 36. Nessuna rete nell’app. Font inclusi localmente. Arte vettoriale originale disegnata in Canvas. Il database v1 esporta lo schema Room; non esiste ancora una migrazione v1→v2 e non è attivo `fallbackToDestructiveMigration`.
+
+Il riordino drag and drop, i media e i dialoghi a grafo verranno introdotti con test specifici e migrazioni additive, mantenendo i documenti pubblicati. Non esistono endpoint remoti o servizi generativi.
