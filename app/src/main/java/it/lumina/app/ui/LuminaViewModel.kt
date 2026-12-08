@@ -34,13 +34,13 @@ import javax.inject.Inject
     val currentSession=MutableStateFlow<SessionRow?>(null)
     val ready=MutableStateFlow(false)
     val transfer=MutableStateFlow<TransferPlan?>(null)
+    private val actionMutex=Mutex()
+    private var pendingActions=0
     init {
         action { repository.initialize(); ready.value=true }
         viewModelScope.launch { profiles.collect { if(it.none { p -> p.id==selected.value }) selected.value=it.firstOrNull()?.id } }
         viewModelScope.launch { while(isActive) { delay(1000); gate.expire() } }
     }
-    private val actionMutex=Mutex()
-    private var pendingActions=0
     fun action(block:suspend ()->Unit) {
         pendingActions++; busy.value=true
         viewModelScope.launch {
