@@ -1,12 +1,12 @@
 [
   {
     "name": "it.lumina.app.RepositoryTest",
-    "tests": "23",
+    "tests": "25",
     "failures": "0",
     "errors": "0",
     "skipped": "0",
-    "timestamp": "2026-12-08T20:09:37.198Z",
-    "time": "17.577"
+    "timestamp": "2026-12-09T13:04:57.999Z",
+    "time": "24.328"
   },
   {
     "name": "it.lumina.domain.MissionTest",
@@ -14,8 +14,8 @@
     "failures": "0",
     "errors": "0",
     "skipped": "0",
-    "timestamp": "2026-12-08T20:08:56.603Z",
-    "time": "0.282"
+    "timestamp": "2026-12-09T13:02:23.834Z",
+    "time": "0.093"
   },
   {
     "name": "it.lumina.domain.PackageTest",
@@ -23,8 +23,8 @@
     "failures": "0",
     "errors": "0",
     "skipped": "0",
-    "timestamp": "2026-12-08T20:08:56.888Z",
-    "time": "4.666"
+    "timestamp": "2026-12-09T13:02:23.931Z",
+    "time": "5.964"
   },
   {
     "name": "it.lumina.domain.LearningTest",
@@ -32,7 +32,16 @@
     "failures": "0",
     "errors": "0",
     "skipped": "0",
-    "timestamp": "2026-12-08T20:08:56.188Z",
-    "time": "0.397"
+    "timestamp": "2026-12-09T13:02:23.636Z",
+    "time": "0.195"
+  },
+  {
+    "name": "it.lumina.domain.HistoryTest",
+    "tests": "2",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "timestamp": "2026-12-09T13:02:22.819Z",
+    "time": "0.791"
   }
 ]

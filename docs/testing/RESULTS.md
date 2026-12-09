@@ -1,33 +1,38 @@
-# Report di verifica — 0.2.0-alpha
+# Report di verifica — 0.3.0-alpha
 
-Verifiche locali eseguite il 2026-12-08. Nessuna dichiarazione di conformità completa alla specifica 1.0.
+Verifiche del 2026-12-09. Questa alpha non completa tutte le specifiche funzionali originali.
 
-| Verifica | Esito osservato |
+| Verifica | Esito |
 |---|---|
 | LearningTest | 28 test superati |
 | PackageTest | 9 test superati |
 | MissionTest | 7 test superati |
-| RepositoryTest, Room/Robolectric API 28 | 23 test superati |
-| Totale JVM | **67 test, zero errori e zero fallimenti**; dettagli in jvm-results.json |
-| Compilazione Kotlin dell’app | Riuscita |
-| Pacchetto demo | Esportato in schema 2 e validato con JSON Schema |
-| APK debug 0.2.0-alpha | Generato; firma APK v2 verificata, stesso certificato del precedente APK locale 0.1 |
-| Android Lint | **0 errori, 17 avvisi** relativi a dipendenze/Gradle più recenti; nessuna soppressione |
-| Manifest APK | minSdk 26, targetSdk 36, nessun permesso INTERNET |
-| Test Compose, tablet emulato Android 10/API 29 | **1 scenario completo superato**, inclusi PIN, creazione manuale del percorso, missione, pubblicazione e visualizzazione nelle sezioni |
+| HistoryTest | 2 test superati |
+| RepositoryTest, Room/Robolectric | 25 test superati |
+| Totale JVM | **71 test, zero fallimenti** |
+| APK locale 0.3.0-alpha | Compilato, versionCode 3, minSdk 26, targetSdk 36, firma v2 verificata con certificato stabile Lumina Distribution |
+| Android Lint | 0 errori, 17 avvisi sulle versioni delle dipendenze |
+| Test Compose, tablet emulato API 29 | Scenario completo superato, incluso cambio Custode dalla sua sezione e durante una prova |
+| Aggiornamento in-place, API 29 | Entrambe le fasi superate: preparazione dati, installazione con versionCode 3 → 4, verifica PIN e dati nel nuovo processo |
 
 ## Nuova copertura
 
-Catalogo vuoto al primo avvio, esempio facoltativo non assegnato, nuovi profili senza assegnazioni implicite, pubblicazione e visibilità per destinatario, rinomina e cambio Regno, aggiornamento delle assegnazioni, conservazione del completamento per contenuti invariati, conservazione dello storico quando cambiano le prove, conclusione di sessioni sulla versione precedente, rimozione dell’assegnazione senza perdita dello storico, isolamento di profili e avventure, missioni disattivate, premi unici dopo rinomina e modifica della ricompensa, rollback delle pubblicazioni non valide, giorno locale nel cambio dell’ora legale, deduplicazione dei completamenti trasferiti, compatibilità dei pacchetti schema 1 e 2.
+Due avventure distinte nello stesso Regno, 15 tappe ciascuna, tutte le dieci famiglie di attività, soluzioni delle prove valutabili, quattro aiuti, ripasso cumulativo senza anticipazioni, esportazione/importazione, copie indipendenti e riferimenti concettuali fra capitoli. Cambio del Custode senza alterare sessione, risposte o contabilità e senza modificare gli altri profili.
 
-Il test Compose esteso crea manualmente dall’Officina un percorso di Lingue e una missione personalizzata, pubblica verso il profilo e verifica i nomi in Avventura, Mappa e Allenamento. Entrambi i job della [workflow 48151751098](https://github.com/CodingCat92/Lumina/actions/runs/48151751098) sono riusciti sul commit `9c1f34455f7eb3bfa20c78314cd027333934976d`. Sono quindi passati 67 test JVM/Room e 1 scenario Compose. Il [report 0.1](RESULTS-0.1.md) conserva le verifiche precedenti.
+Lo scenario Compose comprende il cambio del Custode nella sua sezione e durante una prova. Il test di aggiornamento installa in successione due APK con versionCode crescente e firma uguale, senza disinstallare, e verifica i dati nel secondo processo. La [workflow 48379764567](https://github.com/CodingCat92/Lumina/actions/runs/48379764567) è terminata con successo in entrambi i job sul commit `58ed4b3c253f9b6c07a961d2d530106a75c43f6e`. Il test dopo la sostituzione del pacchetto verifica esplicitamente versionCode 4, PIN corretto e rifiuto di quello errato, protezione del cambio PIN, Custode Nami con nome personalizzato, sessione al cursore 2, risposta, due aiuti, tempo di 7000 ms, due tentativi, XP, nota e completamento. Sono passati 71 test JVM/Room, uno scenario Compose e le due fasi del test di aggiornamento. La prova in CI usa un certificato coerente fra i due APK generati nello stesso runner; il certificato stabile dell’APK locale è verificato separatamente.
 
-## Limiti della verifica
+## Limiti
 
-Non ancora collaudati tablet fisici/API 26 effettiva, audit TalkBack e tastiera, riavvio del dispositivo e crash nel mezzo di tutte le operazioni, modifica PIN/cooldown su dispositivo, import/export SAF completo, ripristino su secondo dispositivo, prestazioni con archivi grandi e verifica pedagogica professionale. Ricreare un’Activity non equivale a riavviare il tablet. Schema SQL invariato (1); nessuna migrazione distruttiva.
+La firma del vecchio APK pubblico 0.2 non coincide con quella stabile predisposta per gli aggiornamenti futuri: il test non dimostra l’aggiornabilità diretta di quell’APK. Il collegamento GitHub ha rifiutato l’accesso ai repository secrets (403); la firma stabile è configurata per il build locale, mentre la distribuzione automatica resta bloccata finché il proprietario non configura i secrets. Chiavi e password non sono nel repository.
 
-## Difetto individuato durante il collaudo
+Non eseguiti collaudo su tablet fisici, audit TalkBack completo, perdita di alimentazione durante ogni operazione, ripristino su secondo dispositivo e revisione pedagogica professionale. I test sui contenuti non sono una certificazione dell’accuratezza storica. Le sintesi e le chiavi di correzione sono consultabili in docs/HISTORY-CONTENT.md.
 
-La prima esecuzione della 0.2 ([workflow 48150911603](https://github.com/CodingCat92/Lumina/actions/runs/48150911603)) ha superato il job JVM/build/Lint ma il test Compose è fallito al primo avvio. Il mutex della coda di salvataggio veniva inizializzato dopo il blocco `init` del ViewModel: l’avvio non raggiungeva lo stato pronto. L’inizializzazione è stata anticipata; la verifica su dispositivo è stata ripetuta con successo.
+Le verifiche precedenti sono conservate in RESULTS-0.2.md e RESULTS-0.1.md.
 
-APK locale consegnato: `Lumina-0.2.0-alpha-debug.apk`, SHA-256 `8e0c4b514f354d2e5627c6e39f7a0bee193fa91cb184c54868072a3010a160de`. Gli APK ricompilati nei runner CI usano una chiave debug propria e possono avere hash e certificato diversi.
+## Artefatto locale
+
+`Lumina-0.3.0-alpha.apk`: SHA-256 `143283bb6b88298f635dcce591d2d0bacc7cf5e007a72355a1ebeb6d2e0a1241`. Certificato stabile SHA-256 `674fb00c327c7e7c58d9aee9038cdf9f6cd105b9a0b8160cd8de3fbf67b13071`. Verificati firma APK v2, versionCode 3, minSdk 26, targetSdk 36, assenza del permesso INTERNET e presenza effettiva dei due percorsi nell’APK. Pacchetti `.lumina` validati contro lo schema JSON 2.
+
+## Problemi incontrati nel collaudo
+
+Due esecuzioni precedenti si fermavano nello script di lettura dell’esito, prima della sostituzione dell’APK: comando `rg` assente sul runner e successiva interpretazione errata delle parentesi con `grep`. Il controllo è ora letterale (`grep -Fq`) e il flusso completo è stato rieseguito con successo. La compilazione locale è stata ripetuta sequenzialmente dopo una collisione fra due compilatori avviati insieme. Nessuno di questi tentativi falliti viene dichiarato superato.
