@@ -1282,4 +1282,3 @@ Correzione: Giugno 1944: sbarco in Normandia → Maggio 1945: resa tedesca → S
 **OPEN — Scegli tre eventi già studiati. Spiega due collegamenti e un limite di una spiegazione basata su una sola causa.**
 
 **REFLECTION — Quale errore hai corretto? Che cosa riprenderai nella prossima sessione?**
-

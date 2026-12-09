@@ -33,6 +33,9 @@ class UpgradePersistenceTest {
         assertFalse(gate.unlocked.value)
     }
     @Test fun verifyAfterUpdate()=runBlocking {
+        val context=InstrumentationRegistry.getInstrumentation().targetContext
+        @Suppress("DEPRECATION") val version=context.packageManager.getPackageInfo(context.packageName,0).versionCode
+        assertEquals(4,version)
         val access=access(); val gate=access.gate(); val repo=access.repository()
         assertTrue(gate.configured.first()); assertFalse(gate.unlocked.value)
         assertFalse(gate.unlock("584194")); assertTrue(gate.unlock("584193"))
