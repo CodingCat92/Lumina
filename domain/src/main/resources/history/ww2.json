@@ -1,0 +1,2767 @@
+{
+  "id": "history-ww2",
+  "title": "1919–1945: dal dopoguerra alla Seconda guerra mondiale",
+  "subject": "Storia",
+  "chapters": [
+    {
+      "id": "history-ww2-chapter-0",
+      "title": "Il dopoguerra e la crisi delle democrazie",
+      "setting": "Biblioteca arcana",
+      "narrative": "Apri una nuova sala dell’Archivio della memoria. Ricostruisci eventi e conseguenze con il tuo Custode. Le ricompense valorizzano il ragionamento; nessuna vittoria militare assegna punti.",
+      "concepts": [
+        {
+          "id": "history-ww2-0-0-concept",
+          "title": "Ripartire dal 1918",
+          "definition": "Gli armistizi del 1918 fermarono i combattimenti; i trattati del 1919 e degli anni successivi definirono nuove condizioni. Debiti, inflazione e riconversione resero difficile il ritorno alla pace. La scomparsa degli imperi tedesco, austro-ungarico, russo e ottomano trasformò la carta politica attraverso processi diversi. Il secondo conflitto va spiegato con le scelte dei decenni successivi, non come esito automatico del primo.\n\ninflazione: Aumento generale dei prezzi che riduce il potere d’acquisto della moneta."
+        },
+        {
+          "id": "history-ww2-0-1-concept",
+          "title": "Il fascismo in Italia",
+          "definition": "Nel dopoguerra italiano si intrecciarono conflitti sociali, difficoltà economiche e nazionalismo. Le squadre fasciste usarono violenza contro avversari e organizzazioni dei lavoratori. Dopo la marcia su Roma dell’ottobre 1922, il re affidò il governo a Mussolini. L’assassinio di Matteotti nel 1924 e la crisi successiva precedettero il consolidamento della dittatura: fra 1925 e 1926 furono soppresse libertà e opposizioni.\n\ndittatura: Regime che concentra il potere e reprime il pluralismo e le libertà politiche."
+        },
+        {
+          "id": "history-ww2-0-2-concept",
+          "title": "La crisi del 1929 e le risposte",
+          "definition": "Il crollo della Borsa di New York nell’ottobre 1929 aggravò una crisi che si diffuse attraverso banche, credito e commercio. Fallimenti e disoccupazione colpirono molti Paesi. Negli Stati Uniti Roosevelt avviò il New Deal nel 1933, ampliando l’intervento pubblico. In Germania la crisi favorì la crescita nazista, ma non ne fu l’unica causa: contarono anche propaganda, violenza e decisioni delle élite politiche.\n\nNew Deal: Programma di interventi e riforme avviato da Roosevelt dal 1933."
+        },
+        {
+          "id": "history-ww2-0-3-concept",
+          "title": "Nazismo e stalinismo: distinguere e comprendere",
+          "definition": "Hitler fu nominato cancelliere nel gennaio 1933 e costruì rapidamente una dittatura eliminando opposizioni e libertà. Il nazismo unì razzismo, antisemitismo ed espansionismo; le leggi di Norimberga del 1935 privarono gli ebrei di diritti fondamentali. Nell’URSS di Stalin collettivizzazione forzata, repressione, deportazioni e purghe accompagnarono l’industrializzazione. I regimi avevano elementi repressivi comuni, ma ideologie, obiettivi e storie differenti.\n\nantisemitismo: Ostilità, pregiudizio e discriminazione contro gli ebrei."
+        }
+      ],
+      "units": [
+        {
+          "id": "history-ww2-0-0-unit",
+          "title": "Ripartire dal 1918",
+          "activities": [
+            {
+              "id": "history-ww2-0-0-discover",
+              "title": "Scopri: Ripartire dal 1918",
+              "type": "TEXT",
+              "prompt": "Scopri: Ripartire dal 1918",
+              "concepts": [
+                "history-ww2-0-0-concept"
+              ],
+              "body": "Gli armistizi del 1918 fermarono i combattimenti; i trattati del 1919 e degli anni successivi definirono nuove condizioni. Debiti, inflazione e riconversione resero difficile il ritorno alla pace. La scomparsa degli imperi tedesco, austro-ungarico, russo e ottomano trasformò la carta politica attraverso processi diversi. Il secondo conflitto va spiegato con le scelte dei decenni successivi, non come esito automatico del primo.",
+              "reviewable": false
+            },
+            {
+              "id": "history-ww2-0-0-reason",
+              "title": "Quale metodo aiuta a collegare le due guerre?",
+              "type": "SINGLE",
+              "prompt": "Quale metodo aiuta a collegare le due guerre?",
+              "concepts": [
+                "history-ww2-0-0-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww2-0-0-o0",
+                  "text": "Distinguere eredità del primo conflitto e nuove decisioni politiche"
+                },
+                {
+                  "id": "history-ww2-0-0-o1",
+                  "text": "Considerare inevitabile la guerra del 1939 già nel 1918"
+                },
+                {
+                  "id": "history-ww2-0-0-o2",
+                  "text": "Ignorare tutti gli eventi fra le due guerre"
+                }
+              ],
+              "answers": [
+                "history-ww2-0-0-o0"
+              ],
+              "explanation": "Distinguere eredità del primo conflitto e nuove decisioni politiche. Gli armistizi del 1918 fermarono i combattimenti; i trattati del 1919 e degli anni successivi definirono nuove condizioni. Debiti, inflazione e riconversione resero difficile il ritorno alla pace. La scomparsa degli imperi tedesco, austro-ungarico, russo e ottomano trasformò la carta politica attraverso processi diversi. Il secondo conflitto va spiegato con le scelte dei decenni successivi, non come esito automatico del primo.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Distinguere eredità del primo conflitto e nuove decisioni politiche. Gli armistizi del 1918 fermarono i combattimenti; i trattati del 1919 e degli anni successivi definirono nuove condizioni. Debiti, inflazione e riconversione resero difficile il ritorno alla pace. La scomparsa degli imperi tedesco, austro-ungarico, russo e ottomano trasformò la carta politica attraverso processi diversi. Il secondo conflitto va spiegato con le scelte dei decenni successivi, non come esito automatico del primo."
+              ]
+            },
+            {
+              "id": "history-ww2-0-0-evidence",
+              "title": "Seleziona le DUE affermazioni coerenti con la scoperta.",
+              "type": "MULTIPLE",
+              "prompt": "Seleziona le DUE affermazioni coerenti con la scoperta.",
+              "concepts": [
+                "history-ww2-0-0-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww2-0-0-multi0",
+                  "text": "Distinguere eredità del primo conflitto e nuove decisioni politiche"
+                },
+                {
+                  "id": "history-ww2-0-0-multi1",
+                  "text": "Aumento generale dei prezzi che riduce il potere d’acquisto della moneta (definizione di inflazione)"
+                },
+                {
+                  "id": "history-ww2-0-0-multi2",
+                  "text": "Considerare inevitabile la guerra del 1939 già nel 1918"
+                },
+                {
+                  "id": "history-ww2-0-0-multi3",
+                  "text": "Ignorare tutti gli eventi fra le due guerre"
+                }
+              ],
+              "answers": [
+                "history-ww2-0-0-multi0",
+                "history-ww2-0-0-multi1"
+              ],
+              "explanation": "Distinguere eredità del primo conflitto e nuove decisioni politiche. inflazione: Aumento generale dei prezzi che riduce il potere d’acquisto della moneta.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Distinguere eredità del primo conflitto e nuove decisioni politiche. inflazione: Aumento generale dei prezzi che riduce il potere d’acquisto della moneta."
+              ]
+            },
+            {
+              "id": "history-ww2-0-0-retrieve",
+              "title": "Completa: Aumento generale dei prezzi che riduce il potere d’acquisto della moneta. → …",
+              "type": "COMPLETION",
+              "prompt": "Completa: Aumento generale dei prezzi che riduce il potere d’acquisto della moneta. → …",
+              "concepts": [
+                "history-ww2-0-0-concept"
+              ],
+              "answers": [
+                "inflazione"
+              ],
+              "normalization": {
+                "ignoreCase": true,
+                "ignorePunctuation": true,
+                "ignoreAccents": false
+              },
+              "explanation": "inflazione: Aumento generale dei prezzi che riduce il potere d’acquisto della moneta.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: inflazione: Aumento generale dei prezzi che riduce il potere d’acquisto della moneta."
+              ]
+            },
+            {
+              "id": "history-ww2-0-0-connect",
+              "title": "Collega eventi e significati.",
+              "type": "MATCH",
+              "prompt": "Collega eventi e significati.",
+              "concepts": [
+                "history-ww2-0-0-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww2-0-0-pair0",
+                  "text": "Armistizio",
+                  "match": "Sospensione dei combattimenti"
+                },
+                {
+                  "id": "history-ww2-0-0-pair1",
+                  "text": "Trattato di pace",
+                  "match": "Definizione delle condizioni della pace"
+                }
+              ],
+              "answers": [
+                "Sospensione dei combattimenti",
+                "Definizione delle condizioni della pace"
+              ],
+              "explanation": "Armistizio → Sospensione dei combattimenti; Trattato di pace → Definizione delle condizioni della pace",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Armistizio → Sospensione dei combattimenti; Trattato di pace → Definizione delle condizioni della pace"
+              ]
+            },
+            {
+              "id": "history-ww2-0-0-explain",
+              "title": "Spiega un evento e una sua conseguenza, usando due informazioni della scoperta. Distingui ciò che il testo afferma da una tua ipotesi.",
+              "type": "OPEN",
+              "prompt": "Spiega un evento e una sua conseguenza, usando due informazioni della scoperta. Distingui ciò che il testo afferma da una tua ipotesi.",
+              "concepts": [
+                "history-ww2-0-0-concept"
+              ],
+              "required": false,
+              "reviewable": false,
+              "body": "Questa risposta viene letta dal docente. Puoi usare lo schema: «Accadde…; questo contribuì a… perché…»."
+            },
+            {
+              "id": "history-ww2-0-0-reflect",
+              "title": "Quale collegamento causa-conseguenza sai spiegare? Quale passaggio vuoi ripassare?",
+              "type": "REFLECTION",
+              "prompt": "Quale collegamento causa-conseguenza sai spiegare? Quale passaggio vuoi ripassare?",
+              "concepts": [
+                "history-ww2-0-0-concept"
+              ],
+              "reviewable": false
+            }
+          ]
+        },
+        {
+          "id": "history-ww2-0-1-unit",
+          "title": "Il fascismo in Italia",
+          "activities": [
+            {
+              "id": "history-ww2-0-1-discover",
+              "title": "Scopri: Il fascismo in Italia",
+              "type": "TEXT",
+              "prompt": "Scopri: Il fascismo in Italia",
+              "concepts": [
+                "history-ww2-0-1-concept"
+              ],
+              "body": "Nel dopoguerra italiano si intrecciarono conflitti sociali, difficoltà economiche e nazionalismo. Le squadre fasciste usarono violenza contro avversari e organizzazioni dei lavoratori. Dopo la marcia su Roma dell’ottobre 1922, il re affidò il governo a Mussolini. L’assassinio di Matteotti nel 1924 e la crisi successiva precedettero il consolidamento della dittatura: fra 1925 e 1926 furono soppresse libertà e opposizioni.",
+              "reviewable": false
+            },
+            {
+              "id": "history-ww2-0-1-reason",
+              "title": "Come si passò dal governo Mussolini alla dittatura?",
+              "type": "SINGLE",
+              "prompt": "Come si passò dal governo Mussolini alla dittatura?",
+              "concepts": [
+                "history-ww2-0-1-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww2-0-1-o0",
+                  "text": "Attraverso violenza e provvedimenti che eliminarono progressivamente libertà e opposizioni"
+                },
+                {
+                  "id": "history-ww2-0-1-o1",
+                  "text": "Con una sola elezione libera che abolì ogni istituzione nel 1922"
+                },
+                {
+                  "id": "history-ww2-0-1-o2",
+                  "text": "Con la rinuncia volontaria del fascismo al controllo dello Stato"
+                }
+              ],
+              "answers": [
+                "history-ww2-0-1-o0"
+              ],
+              "explanation": "Attraverso violenza e provvedimenti che eliminarono progressivamente libertà e opposizioni. Nel dopoguerra italiano si intrecciarono conflitti sociali, difficoltà economiche e nazionalismo. Le squadre fasciste usarono violenza contro avversari e organizzazioni dei lavoratori. Dopo la marcia su Roma dell’ottobre 1922, il re affidò il governo a Mussolini. L’assassinio di Matteotti nel 1924 e la crisi successiva precedettero il consolidamento della dittatura: fra 1925 e 1926 furono soppresse libertà e opposizioni.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Attraverso violenza e provvedimenti che eliminarono progressivamente libertà e opposizioni. Nel dopoguerra italiano si intrecciarono conflitti sociali, difficoltà economiche e nazionalismo. Le squadre fasciste usarono violenza contro avversari e organizzazioni dei lavoratori. Dopo la marcia su Roma dell’ottobre 1922, il re affidò il governo a Mussolini. L’assassinio di Matteotti nel 1924 e la crisi successiva precedettero il consolidamento della dittatura: fra 1925 e 1926 furono soppresse libertà e opposizioni."
+              ]
+            },
+            {
+              "id": "history-ww2-0-1-misconception",
+              "title": "Valuta questa affermazione: «Con una sola elezione libera che abolì ogni istituzione nel 1922».",
+              "type": "TRUE_FALSE",
+              "prompt": "Valuta questa affermazione: «Attraverso violenza e provvedimenti che eliminarono progressivamente libertà e opposizioni».",
+              "concepts": [
+                "history-ww2-0-1-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww2-0-1-true",
+                  "text": "Vero"
+                },
+                {
+                  "id": "history-ww2-0-1-false",
+                  "text": "Falso"
+                }
+              ],
+              "answers": [
+                "history-ww2-0-1-true"
+              ],
+              "explanation": "Vero. Attraverso violenza e provvedimenti che eliminarono progressivamente libertà e opposizioni.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Vero. Attraverso violenza e provvedimenti che eliminarono progressivamente libertà e opposizioni."
+              ]
+            },
+            {
+              "id": "history-ww2-0-1-retrieve",
+              "title": "Scrivi il termine corrispondente: Regime che concentra il potere e reprime il pluralismo e le libertà politiche. → …",
+              "type": "SHORT",
+              "prompt": "Scrivi il termine corrispondente: Regime che concentra il potere e reprime il pluralismo e le libertà politiche. → …",
+              "concepts": [
+                "history-ww2-0-1-concept"
+              ],
+              "answers": [
+                "dittatura"
+              ],
+              "normalization": {
+                "ignoreCase": true,
+                "ignorePunctuation": true,
+                "ignoreAccents": false
+              },
+              "explanation": "dittatura: Regime che concentra il potere e reprime il pluralismo e le libertà politiche.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: dittatura: Regime che concentra il potere e reprime il pluralismo e le libertà politiche."
+              ]
+            },
+            {
+              "id": "history-ww2-0-1-timeline",
+              "title": "Ricostruisci la successione degli eventi.",
+              "type": "ORDER",
+              "prompt": "Ricostruisci la successione degli eventi.",
+              "concepts": [
+                "history-ww2-0-1-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww2-0-1-date0",
+                  "text": "1922: incarico a Mussolini"
+                },
+                {
+                  "id": "history-ww2-0-1-date1",
+                  "text": "1924: assassinio Matteotti"
+                },
+                {
+                  "id": "history-ww2-0-1-date2",
+                  "text": "1925-1926: consolidamento della dittatura"
+                }
+              ],
+              "answers": [
+                "history-ww2-0-1-date0",
+                "history-ww2-0-1-date1",
+                "history-ww2-0-1-date2"
+              ],
+              "explanation": "1922: incarico a Mussolini → 1924: assassinio Matteotti → 1925-1926: consolidamento della dittatura",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: 1922: incarico a Mussolini → 1924: assassinio Matteotti → 1925-1926: consolidamento della dittatura"
+              ]
+            },
+            {
+              "id": "history-ww2-0-1-explain",
+              "title": "Spiega un evento e una sua conseguenza, usando due informazioni della scoperta. Distingui ciò che il testo afferma da una tua ipotesi.",
+              "type": "OPEN",
+              "prompt": "Spiega un evento e una sua conseguenza, usando due informazioni della scoperta. Distingui ciò che il testo afferma da una tua ipotesi.",
+              "concepts": [
+                "history-ww2-0-1-concept"
+              ],
+              "required": false,
+              "reviewable": false,
+              "body": "Questa risposta viene letta dal docente. Puoi usare lo schema: «Accadde…; questo contribuì a… perché…»."
+            },
+            {
+              "id": "history-ww2-0-1-reflect",
+              "title": "Quale collegamento causa-conseguenza sai spiegare? Quale passaggio vuoi ripassare?",
+              "type": "REFLECTION",
+              "prompt": "Quale collegamento causa-conseguenza sai spiegare? Quale passaggio vuoi ripassare?",
+              "concepts": [
+                "history-ww2-0-1-concept"
+              ],
+              "reviewable": false
+            }
+          ]
+        },
+        {
+          "id": "history-ww2-0-2-unit",
+          "title": "La crisi del 1929 e le risposte",
+          "activities": [
+            {
+              "id": "history-ww2-0-2-discover",
+              "title": "Scopri: La crisi del 1929 e le risposte",
+              "type": "TEXT",
+              "prompt": "Scopri: La crisi del 1929 e le risposte",
+              "concepts": [
+                "history-ww2-0-2-concept"
+              ],
+              "body": "Il crollo della Borsa di New York nell’ottobre 1929 aggravò una crisi che si diffuse attraverso banche, credito e commercio. Fallimenti e disoccupazione colpirono molti Paesi. Negli Stati Uniti Roosevelt avviò il New Deal nel 1933, ampliando l’intervento pubblico. In Germania la crisi favorì la crescita nazista, ma non ne fu l’unica causa: contarono anche propaganda, violenza e decisioni delle élite politiche.",
+              "reviewable": false
+            },
+            {
+              "id": "history-ww2-0-2-reason",
+              "title": "Come una crisi finanziaria può incidere sulla società?",
+              "type": "SINGLE",
+              "prompt": "Come una crisi finanziaria può incidere sulla società?",
+              "concepts": [
+                "history-ww2-0-2-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww2-0-2-o0",
+                  "text": "Il calo del credito e della produzione può far crescere la disoccupazione"
+                },
+                {
+                  "id": "history-ww2-0-2-o1",
+                  "text": "Ogni crisi produce necessariamente la stessa forma di governo"
+                },
+                {
+                  "id": "history-ww2-0-2-o2",
+                  "text": "Il fallimento delle banche non ha conseguenze sul lavoro"
+                }
+              ],
+              "answers": [
+                "history-ww2-0-2-o0"
+              ],
+              "explanation": "Il calo del credito e della produzione può far crescere la disoccupazione. Il crollo della Borsa di New York nell’ottobre 1929 aggravò una crisi che si diffuse attraverso banche, credito e commercio. Fallimenti e disoccupazione colpirono molti Paesi. Negli Stati Uniti Roosevelt avviò il New Deal nel 1933, ampliando l’intervento pubblico. In Germania la crisi favorì la crescita nazista, ma non ne fu l’unica causa: contarono anche propaganda, violenza e decisioni delle élite politiche.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Il calo del credito e della produzione può far crescere la disoccupazione. Il crollo della Borsa di New York nell’ottobre 1929 aggravò una crisi che si diffuse attraverso banche, credito e commercio. Fallimenti e disoccupazione colpirono molti Paesi. Negli Stati Uniti Roosevelt avviò il New Deal nel 1933, ampliando l’intervento pubblico. In Germania la crisi favorì la crescita nazista, ma non ne fu l’unica causa: contarono anche propaganda, violenza e decisioni delle élite politiche."
+              ]
+            },
+            {
+              "id": "history-ww2-0-2-evidence",
+              "title": "Seleziona le DUE affermazioni coerenti con la scoperta.",
+              "type": "MULTIPLE",
+              "prompt": "Seleziona le DUE affermazioni coerenti con la scoperta.",
+              "concepts": [
+                "history-ww2-0-2-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww2-0-2-multi0",
+                  "text": "Il calo del credito e della produzione può far crescere la disoccupazione"
+                },
+                {
+                  "id": "history-ww2-0-2-multi1",
+                  "text": "Programma di interventi e riforme avviato da Roosevelt dal 1933 (definizione di New Deal)"
+                },
+                {
+                  "id": "history-ww2-0-2-multi2",
+                  "text": "Ogni crisi produce necessariamente la stessa forma di governo"
+                },
+                {
+                  "id": "history-ww2-0-2-multi3",
+                  "text": "Il fallimento delle banche non ha conseguenze sul lavoro"
+                }
+              ],
+              "answers": [
+                "history-ww2-0-2-multi0",
+                "history-ww2-0-2-multi1"
+              ],
+              "explanation": "Il calo del credito e della produzione può far crescere la disoccupazione. New Deal: Programma di interventi e riforme avviato da Roosevelt dal 1933.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Il calo del credito e della produzione può far crescere la disoccupazione. New Deal: Programma di interventi e riforme avviato da Roosevelt dal 1933."
+              ]
+            },
+            {
+              "id": "history-ww2-0-2-retrieve",
+              "title": "Completa: Programma di interventi e riforme avviato da Roosevelt dal 1933. → …",
+              "type": "COMPLETION",
+              "prompt": "Completa: Programma di interventi e riforme avviato da Roosevelt dal 1933. → …",
+              "concepts": [
+                "history-ww2-0-2-concept"
+              ],
+              "answers": [
+                "New Deal"
+              ],
+              "normalization": {
+                "ignoreCase": true,
+                "ignorePunctuation": true,
+                "ignoreAccents": false
+              },
+              "explanation": "New Deal: Programma di interventi e riforme avviato da Roosevelt dal 1933.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: New Deal: Programma di interventi e riforme avviato da Roosevelt dal 1933."
+              ]
+            },
+            {
+              "id": "history-ww2-0-2-connect",
+              "title": "Collega eventi e significati.",
+              "type": "MATCH",
+              "prompt": "Collega eventi e significati.",
+              "concepts": [
+                "history-ww2-0-2-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww2-0-2-pair0",
+                  "text": "Disoccupazione",
+                  "match": "Mancanza di lavoro per chi lo cerca"
+                },
+                {
+                  "id": "history-ww2-0-2-pair1",
+                  "text": "Credito",
+                  "match": "Disponibilità di denaro prestato per consumi o investimenti"
+                }
+              ],
+              "answers": [
+                "Mancanza di lavoro per chi lo cerca",
+                "Disponibilità di denaro prestato per consumi o investimenti"
+              ],
+              "explanation": "Disoccupazione → Mancanza di lavoro per chi lo cerca; Credito → Disponibilità di denaro prestato per consumi o investimenti",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Disoccupazione → Mancanza di lavoro per chi lo cerca; Credito → Disponibilità di denaro prestato per consumi o investimenti"
+              ]
+            },
+            {
+              "id": "history-ww2-0-2-explain",
+              "title": "Spiega un evento e una sua conseguenza, usando due informazioni della scoperta. Distingui ciò che il testo afferma da una tua ipotesi.",
+              "type": "OPEN",
+              "prompt": "Spiega un evento e una sua conseguenza, usando due informazioni della scoperta. Distingui ciò che il testo afferma da una tua ipotesi.",
+              "concepts": [
+                "history-ww2-0-2-concept"
+              ],
+              "required": false,
+              "reviewable": false,
+              "body": "Questa risposta viene letta dal docente. Puoi usare lo schema: «Accadde…; questo contribuì a… perché…»."
+            },
+            {
+              "id": "history-ww2-0-2-reflect",
+              "title": "Quale collegamento causa-conseguenza sai spiegare? Quale passaggio vuoi ripassare?",
+              "type": "REFLECTION",
+              "prompt": "Quale collegamento causa-conseguenza sai spiegare? Quale passaggio vuoi ripassare?",
+              "concepts": [
+                "history-ww2-0-2-concept"
+              ],
+              "reviewable": false
+            }
+          ]
+        },
+        {
+          "id": "history-ww2-0-3-unit",
+          "title": "Nazismo e stalinismo: distinguere e comprendere",
+          "activities": [
+            {
+              "id": "history-ww2-0-3-discover",
+              "title": "Scopri: Nazismo e stalinismo: distinguere e comprendere",
+              "type": "TEXT",
+              "prompt": "Scopri: Nazismo e stalinismo: distinguere e comprendere",
+              "concepts": [
+                "history-ww2-0-3-concept"
+              ],
+              "body": "Hitler fu nominato cancelliere nel gennaio 1933 e costruì rapidamente una dittatura eliminando opposizioni e libertà. Il nazismo unì razzismo, antisemitismo ed espansionismo; le leggi di Norimberga del 1935 privarono gli ebrei di diritti fondamentali. Nell’URSS di Stalin collettivizzazione forzata, repressione, deportazioni e purghe accompagnarono l’industrializzazione. I regimi avevano elementi repressivi comuni, ma ideologie, obiettivi e storie differenti.",
+              "reviewable": false
+            },
+            {
+              "id": "history-ww2-0-3-reason",
+              "title": "Perché confrontare i regimi richiede attenzione?",
+              "type": "SINGLE",
+              "prompt": "Perché confrontare i regimi richiede attenzione?",
+              "concepts": [
+                "history-ww2-0-3-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww2-0-3-o0",
+                  "text": "Occorre riconoscere sia strumenti repressivi comuni sia differenze storiche"
+                },
+                {
+                  "id": "history-ww2-0-3-o1",
+                  "text": "Tutti i regimi ebbero identiche ideologie e vittime"
+                },
+                {
+                  "id": "history-ww2-0-3-o2",
+                  "text": "La propaganda sostituì completamente ogni forma di violenza"
+                }
+              ],
+              "answers": [
+                "history-ww2-0-3-o0"
+              ],
+              "explanation": "Occorre riconoscere sia strumenti repressivi comuni sia differenze storiche. Hitler fu nominato cancelliere nel gennaio 1933 e costruì rapidamente una dittatura eliminando opposizioni e libertà. Il nazismo unì razzismo, antisemitismo ed espansionismo; le leggi di Norimberga del 1935 privarono gli ebrei di diritti fondamentali. Nell’URSS di Stalin collettivizzazione forzata, repressione, deportazioni e purghe accompagnarono l’industrializzazione. I regimi avevano elementi repressivi comuni, ma ideologie, obiettivi e storie differenti.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Occorre riconoscere sia strumenti repressivi comuni sia differenze storiche. Hitler fu nominato cancelliere nel gennaio 1933 e costruì rapidamente una dittatura eliminando opposizioni e libertà. Il nazismo unì razzismo, antisemitismo ed espansionismo; le leggi di Norimberga del 1935 privarono gli ebrei di diritti fondamentali. Nell’URSS di Stalin collettivizzazione forzata, repressione, deportazioni e purghe accompagnarono l’industrializzazione. I regimi avevano elementi repressivi comuni, ma ideologie, obiettivi e storie differenti."
+              ]
+            },
+            {
+              "id": "history-ww2-0-3-misconception",
+              "title": "Valuta questa affermazione: «Tutti i regimi ebbero identiche ideologie e vittime».",
+              "type": "TRUE_FALSE",
+              "prompt": "Valuta questa affermazione: «Tutti i regimi ebbero identiche ideologie e vittime».",
+              "concepts": [
+                "history-ww2-0-3-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww2-0-3-true",
+                  "text": "Vero"
+                },
+                {
+                  "id": "history-ww2-0-3-false",
+                  "text": "Falso"
+                }
+              ],
+              "answers": [
+                "history-ww2-0-3-false"
+              ],
+              "explanation": "Falso. Occorre riconoscere sia strumenti repressivi comuni sia differenze storiche.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Falso. Occorre riconoscere sia strumenti repressivi comuni sia differenze storiche."
+              ]
+            },
+            {
+              "id": "history-ww2-0-3-retrieve",
+              "title": "Scrivi il termine corrispondente: Ostilità, pregiudizio e discriminazione contro gli ebrei. → …",
+              "type": "SHORT",
+              "prompt": "Scrivi il termine corrispondente: Ostilità, pregiudizio e discriminazione contro gli ebrei. → …",
+              "concepts": [
+                "history-ww2-0-3-concept"
+              ],
+              "answers": [
+                "antisemitismo"
+              ],
+              "normalization": {
+                "ignoreCase": true,
+                "ignorePunctuation": true,
+                "ignoreAccents": false
+              },
+              "explanation": "antisemitismo: Ostilità, pregiudizio e discriminazione contro gli ebrei.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: antisemitismo: Ostilità, pregiudizio e discriminazione contro gli ebrei."
+              ]
+            },
+            {
+              "id": "history-ww2-0-3-timeline",
+              "title": "Ricostruisci la successione degli eventi.",
+              "type": "ORDER",
+              "prompt": "Ricostruisci la successione degli eventi.",
+              "concepts": [
+                "history-ww2-0-3-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww2-0-3-date0",
+                  "text": "1929: crisi economica mondiale"
+                },
+                {
+                  "id": "history-ww2-0-3-date1",
+                  "text": "1933: Hitler cancelliere"
+                },
+                {
+                  "id": "history-ww2-0-3-date2",
+                  "text": "1935: leggi di Norimberga"
+                }
+              ],
+              "answers": [
+                "history-ww2-0-3-date0",
+                "history-ww2-0-3-date1",
+                "history-ww2-0-3-date2"
+              ],
+              "explanation": "1929: crisi economica mondiale → 1933: Hitler cancelliere → 1935: leggi di Norimberga",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: 1929: crisi economica mondiale → 1933: Hitler cancelliere → 1935: leggi di Norimberga"
+              ]
+            },
+            {
+              "id": "history-ww2-0-3-explain",
+              "title": "Spiega un evento e una sua conseguenza, usando due informazioni della scoperta. Distingui ciò che il testo afferma da una tua ipotesi.",
+              "type": "OPEN",
+              "prompt": "Spiega un evento e una sua conseguenza, usando due informazioni della scoperta. Distingui ciò che il testo afferma da una tua ipotesi.",
+              "concepts": [
+                "history-ww2-0-3-concept"
+              ],
+              "required": false,
+              "reviewable": false,
+              "body": "Questa risposta viene letta dal docente. Puoi usare lo schema: «Accadde…; questo contribuì a… perché…»."
+            },
+            {
+              "id": "history-ww2-0-3-reflect",
+              "title": "Quale collegamento causa-conseguenza sai spiegare? Quale passaggio vuoi ripassare?",
+              "type": "REFLECTION",
+              "prompt": "Quale collegamento causa-conseguenza sai spiegare? Quale passaggio vuoi ripassare?",
+              "concepts": [
+                "history-ww2-0-3-concept"
+              ],
+              "reviewable": false
+            }
+          ]
+        },
+        {
+          "id": "history-ww2-review-0-unit",
+          "title": "Archivio dei collegamenti · ripasso",
+          "activities": [
+            {
+              "id": "history-ww2-review-0-0",
+              "title": "Ripasso: Quale metodo aiuta a collegare le due guerre?",
+              "type": "SINGLE",
+              "prompt": "Quale metodo aiuta a collegare le due guerre?",
+              "concepts": [
+                "history-ww2-0-0-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww2-0-0-o0",
+                  "text": "Distinguere eredità del primo conflitto e nuove decisioni politiche"
+                },
+                {
+                  "id": "history-ww2-0-0-o1",
+                  "text": "Considerare inevitabile la guerra del 1939 già nel 1918"
+                },
+                {
+                  "id": "history-ww2-0-0-o2",
+                  "text": "Ignorare tutti gli eventi fra le due guerre"
+                }
+              ],
+              "answers": [
+                "history-ww2-0-0-o0"
+              ],
+              "explanation": "Distinguere eredità del primo conflitto e nuove decisioni politiche. Gli armistizi del 1918 fermarono i combattimenti; i trattati del 1919 e degli anni successivi definirono nuove condizioni. Debiti, inflazione e riconversione resero difficile il ritorno alla pace. La scomparsa degli imperi tedesco, austro-ungarico, russo e ottomano trasformò la carta politica attraverso processi diversi. Il secondo conflitto va spiegato con le scelte dei decenni successivi, non come esito automatico del primo.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Distinguere eredità del primo conflitto e nuove decisioni politiche. Gli armistizi del 1918 fermarono i combattimenti; i trattati del 1919 e degli anni successivi definirono nuove condizioni. Debiti, inflazione e riconversione resero difficile il ritorno alla pace. La scomparsa degli imperi tedesco, austro-ungarico, russo e ottomano trasformò la carta politica attraverso processi diversi. Il secondo conflitto va spiegato con le scelte dei decenni successivi, non come esito automatico del primo."
+              ]
+            },
+            {
+              "id": "history-ww2-review-0-1",
+              "title": "Ripasso: Come si passò dal governo Mussolini alla dittatura?",
+              "type": "SINGLE",
+              "prompt": "Come si passò dal governo Mussolini alla dittatura?",
+              "concepts": [
+                "history-ww2-0-1-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww2-0-1-o0",
+                  "text": "Attraverso violenza e provvedimenti che eliminarono progressivamente libertà e opposizioni"
+                },
+                {
+                  "id": "history-ww2-0-1-o1",
+                  "text": "Con una sola elezione libera che abolì ogni istituzione nel 1922"
+                },
+                {
+                  "id": "history-ww2-0-1-o2",
+                  "text": "Con la rinuncia volontaria del fascismo al controllo dello Stato"
+                }
+              ],
+              "answers": [
+                "history-ww2-0-1-o0"
+              ],
+              "explanation": "Attraverso violenza e provvedimenti che eliminarono progressivamente libertà e opposizioni. Nel dopoguerra italiano si intrecciarono conflitti sociali, difficoltà economiche e nazionalismo. Le squadre fasciste usarono violenza contro avversari e organizzazioni dei lavoratori. Dopo la marcia su Roma dell’ottobre 1922, il re affidò il governo a Mussolini. L’assassinio di Matteotti nel 1924 e la crisi successiva precedettero il consolidamento della dittatura: fra 1925 e 1926 furono soppresse libertà e opposizioni.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Attraverso violenza e provvedimenti che eliminarono progressivamente libertà e opposizioni. Nel dopoguerra italiano si intrecciarono conflitti sociali, difficoltà economiche e nazionalismo. Le squadre fasciste usarono violenza contro avversari e organizzazioni dei lavoratori. Dopo la marcia su Roma dell’ottobre 1922, il re affidò il governo a Mussolini. L’assassinio di Matteotti nel 1924 e la crisi successiva precedettero il consolidamento della dittatura: fra 1925 e 1926 furono soppresse libertà e opposizioni."
+              ]
+            },
+            {
+              "id": "history-ww2-review-0-2",
+              "title": "Ripasso: Come una crisi finanziaria può incidere sulla società?",
+              "type": "SINGLE",
+              "prompt": "Come una crisi finanziaria può incidere sulla società?",
+              "concepts": [
+                "history-ww2-0-2-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww2-0-2-o0",
+                  "text": "Il calo del credito e della produzione può far crescere la disoccupazione"
+                },
+                {
+                  "id": "history-ww2-0-2-o1",
+                  "text": "Ogni crisi produce necessariamente la stessa forma di governo"
+                },
+                {
+                  "id": "history-ww2-0-2-o2",
+                  "text": "Il fallimento delle banche non ha conseguenze sul lavoro"
+                }
+              ],
+              "answers": [
+                "history-ww2-0-2-o0"
+              ],
+              "explanation": "Il calo del credito e della produzione può far crescere la disoccupazione. Il crollo della Borsa di New York nell’ottobre 1929 aggravò una crisi che si diffuse attraverso banche, credito e commercio. Fallimenti e disoccupazione colpirono molti Paesi. Negli Stati Uniti Roosevelt avviò il New Deal nel 1933, ampliando l’intervento pubblico. In Germania la crisi favorì la crescita nazista, ma non ne fu l’unica causa: contarono anche propaganda, violenza e decisioni delle élite politiche.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Il calo del credito e della produzione può far crescere la disoccupazione. Il crollo della Borsa di New York nell’ottobre 1929 aggravò una crisi che si diffuse attraverso banche, credito e commercio. Fallimenti e disoccupazione colpirono molti Paesi. Negli Stati Uniti Roosevelt avviò il New Deal nel 1933, ampliando l’intervento pubblico. In Germania la crisi favorì la crescita nazista, ma non ne fu l’unica causa: contarono anche propaganda, violenza e decisioni delle élite politiche."
+              ]
+            },
+            {
+              "id": "history-ww2-review-0-3",
+              "title": "Ripasso: Perché confrontare i regimi richiede attenzione?",
+              "type": "SINGLE",
+              "prompt": "Perché confrontare i regimi richiede attenzione?",
+              "concepts": [
+                "history-ww2-0-3-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww2-0-3-o0",
+                  "text": "Occorre riconoscere sia strumenti repressivi comuni sia differenze storiche"
+                },
+                {
+                  "id": "history-ww2-0-3-o1",
+                  "text": "Tutti i regimi ebbero identiche ideologie e vittime"
+                },
+                {
+                  "id": "history-ww2-0-3-o2",
+                  "text": "La propaganda sostituì completamente ogni forma di violenza"
+                }
+              ],
+              "answers": [
+                "history-ww2-0-3-o0"
+              ],
+              "explanation": "Occorre riconoscere sia strumenti repressivi comuni sia differenze storiche. Hitler fu nominato cancelliere nel gennaio 1933 e costruì rapidamente una dittatura eliminando opposizioni e libertà. Il nazismo unì razzismo, antisemitismo ed espansionismo; le leggi di Norimberga del 1935 privarono gli ebrei di diritti fondamentali. Nell’URSS di Stalin collettivizzazione forzata, repressione, deportazioni e purghe accompagnarono l’industrializzazione. I regimi avevano elementi repressivi comuni, ma ideologie, obiettivi e storie differenti.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Occorre riconoscere sia strumenti repressivi comuni sia differenze storiche. Hitler fu nominato cancelliere nel gennaio 1933 e costruì rapidamente una dittatura eliminando opposizioni e libertà. Il nazismo unì razzismo, antisemitismo ed espansionismo; le leggi di Norimberga del 1935 privarono gli ebrei di diritti fondamentali. Nell’URSS di Stalin collettivizzazione forzata, repressione, deportazioni e purghe accompagnarono l’industrializzazione. I regimi avevano elementi repressivi comuni, ma ideologie, obiettivi e storie differenti."
+              ]
+            },
+            {
+              "id": "history-ww2-review-0-open",
+              "title": "Il filo degli eventi",
+              "type": "OPEN",
+              "prompt": "Scegli tre eventi già studiati. Spiega due collegamenti e un limite di una spiegazione basata su una sola causa.",
+              "required": false,
+              "reviewable": false
+            },
+            {
+              "id": "history-ww2-review-0-mirror",
+              "title": "Specchio della conoscenza",
+              "type": "REFLECTION",
+              "prompt": "Quale errore hai corretto? Che cosa riprenderai nella prossima sessione?",
+              "reviewable": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "history-ww2-chapter-1",
+      "title": "Dalle aggressioni alla guerra mondiale",
+      "setting": "Biblioteca arcana",
+      "narrative": "Apri una nuova sala dell’Archivio della memoria. Ricostruisci eventi e conseguenze con il tuo Custode. Le ricompense valorizzano il ragionamento; nessuna vittoria militare assegna punti.",
+      "concepts": [
+        {
+          "id": "history-ww2-1-0-concept",
+          "title": "Le aggressioni degli anni Trenta",
+          "definition": "Il Giappone occupò la Manciuria nel 1931 e ampliò la guerra in Cina nel 1937. L’Italia fascista invase l’Etiopia nel 1935, usando anche armi chimiche, e proclamò l’impero nel 1936. La Germania rioccupò militarmente la Renania nel 1936. Nella guerra civile spagnola Germania e Italia sostennero Franco. La debole risposta internazionale incoraggiò ulteriori aggressioni.\n\nespansionismo: Politica volta ad ampliare territori e influenza, anche con la forza."
+        },
+        {
+          "id": "history-ww2-1-1-concept",
+          "title": "Dal 1938 all’invasione della Polonia",
+          "definition": "Nel 1938 la Germania annesse l’Austria e ottenne i Sudeti dopo gli accordi di Monaco; nel marzo 1939 occupò le terre ceche. Nell’agosto 1939 Germania e URSS firmarono un patto di non aggressione con un protocollo segreto di spartizione di aree dell’Europa orientale. La Germania invase la Polonia il 1° settembre; Regno Unito e Francia dichiararono guerra il 3. L’URSS invase la Polonia orientale il 17 settembre.\n\npatto di non aggressione: Accordo con cui due Stati si impegnano a non attaccarsi."
+        },
+        {
+          "id": "history-ww2-1-2-concept",
+          "title": "Il 1940 e l’ingresso dell’Italia",
+          "definition": "Nel 1940 la Germania occupò diversi Paesi e sconfisse la Francia. L’Italia entrò in guerra il 10 giugno, mentre la sconfitta francese appariva vicina. Il Regno Unito resistette agli attacchi aerei tedeschi nella battaglia d’Inghilterra. Le campagne italiane in Grecia e Africa mostrarono difficoltà militari. La rapida espansione dell’Asse non significò la conclusione del conflitto.\n\nAsse: Schieramento imperniato su Germania, Italia e Giappone."
+        },
+        {
+          "id": "history-ww2-1-3-concept",
+          "title": "Il 1941: URSS e Stati Uniti",
+          "definition": "Nel giugno 1941 la Germania invase l’URSS con l’operazione Barbarossa, rompendo il patto del 1939. La guerra a est fu anche una guerra di sterminio contro popolazioni e gruppi perseguitati. Il 7 dicembre il Giappone attaccò Pearl Harbor; gli Stati Uniti entrarono in guerra contro il Giappone. Germania e Italia dichiararono poi guerra agli Stati Uniti. Il conflitto divenne ancora più vasto e interconnesso.\n\nBarbarossa: Nome dell’invasione tedesca dell’URSS iniziata nel giugno 1941."
+        }
+      ],
+      "units": [
+        {
+          "id": "history-ww2-1-0-unit",
+          "title": "Le aggressioni degli anni Trenta",
+          "activities": [
+            {
+              "id": "history-ww2-1-0-discover",
+              "title": "Scopri: Le aggressioni degli anni Trenta",
+              "type": "TEXT",
+              "prompt": "Scopri: Le aggressioni degli anni Trenta",
+              "concepts": [
+                "history-ww2-1-0-concept"
+              ],
+              "body": "Il Giappone occupò la Manciuria nel 1931 e ampliò la guerra in Cina nel 1937. L’Italia fascista invase l’Etiopia nel 1935, usando anche armi chimiche, e proclamò l’impero nel 1936. La Germania rioccupò militarmente la Renania nel 1936. Nella guerra civile spagnola Germania e Italia sostennero Franco. La debole risposta internazionale incoraggiò ulteriori aggressioni.",
+              "reviewable": false
+            },
+            {
+              "id": "history-ww2-1-0-reason",
+              "title": "Quale conseguenza ebbero le risposte internazionali poco efficaci?",
+              "type": "SINGLE",
+              "prompt": "Quale conseguenza ebbero le risposte internazionali poco efficaci?",
+              "concepts": [
+                "history-ww2-1-0-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww2-1-0-o0",
+                  "text": "Ridussero la capacità di scoraggiare nuove aggressioni"
+                },
+                {
+                  "id": "history-ww2-1-0-o1",
+                  "text": "Garantirono una pace duratura in tutti i continenti"
+                },
+                {
+                  "id": "history-ww2-1-0-o2",
+                  "text": "Impedirono la militarizzazione tedesca"
+                }
+              ],
+              "answers": [
+                "history-ww2-1-0-o0"
+              ],
+              "explanation": "Ridussero la capacità di scoraggiare nuove aggressioni. Il Giappone occupò la Manciuria nel 1931 e ampliò la guerra in Cina nel 1937. L’Italia fascista invase l’Etiopia nel 1935, usando anche armi chimiche, e proclamò l’impero nel 1936. La Germania rioccupò militarmente la Renania nel 1936. Nella guerra civile spagnola Germania e Italia sostennero Franco. La debole risposta internazionale incoraggiò ulteriori aggressioni.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Ridussero la capacità di scoraggiare nuove aggressioni. Il Giappone occupò la Manciuria nel 1931 e ampliò la guerra in Cina nel 1937. L’Italia fascista invase l’Etiopia nel 1935, usando anche armi chimiche, e proclamò l’impero nel 1936. La Germania rioccupò militarmente la Renania nel 1936. Nella guerra civile spagnola Germania e Italia sostennero Franco. La debole risposta internazionale incoraggiò ulteriori aggressioni."
+              ]
+            },
+            {
+              "id": "history-ww2-1-0-evidence",
+              "title": "Seleziona le DUE affermazioni coerenti con la scoperta.",
+              "type": "MULTIPLE",
+              "prompt": "Seleziona le DUE affermazioni coerenti con la scoperta.",
+              "concepts": [
+                "history-ww2-1-0-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww2-1-0-multi0",
+                  "text": "Ridussero la capacità di scoraggiare nuove aggressioni"
+                },
+                {
+                  "id": "history-ww2-1-0-multi1",
+                  "text": "Politica volta ad ampliare territori e influenza, anche con la forza (definizione di espansionismo)"
+                },
+                {
+                  "id": "history-ww2-1-0-multi2",
+                  "text": "Garantirono una pace duratura in tutti i continenti"
+                },
+                {
+                  "id": "history-ww2-1-0-multi3",
+                  "text": "Impedirono la militarizzazione tedesca"
+                }
+              ],
+              "answers": [
+                "history-ww2-1-0-multi0",
+                "history-ww2-1-0-multi1"
+              ],
+              "explanation": "Ridussero la capacità di scoraggiare nuove aggressioni. espansionismo: Politica volta ad ampliare territori e influenza, anche con la forza.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Ridussero la capacità di scoraggiare nuove aggressioni. espansionismo: Politica volta ad ampliare territori e influenza, anche con la forza."
+              ]
+            },
+            {
+              "id": "history-ww2-1-0-retrieve",
+              "title": "Completa: Politica volta ad ampliare territori e influenza, anche con la forza. → …",
+              "type": "COMPLETION",
+              "prompt": "Completa: Politica volta ad ampliare territori e influenza, anche con la forza. → …",
+              "concepts": [
+                "history-ww2-1-0-concept"
+              ],
+              "answers": [
+                "espansionismo"
+              ],
+              "normalization": {
+                "ignoreCase": true,
+                "ignorePunctuation": true,
+                "ignoreAccents": false
+              },
+              "explanation": "espansionismo: Politica volta ad ampliare territori e influenza, anche con la forza.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: espansionismo: Politica volta ad ampliare territori e influenza, anche con la forza."
+              ]
+            },
+            {
+              "id": "history-ww2-1-0-connect",
+              "title": "Collega eventi e significati.",
+              "type": "MATCH",
+              "prompt": "Collega eventi e significati.",
+              "concepts": [
+                "history-ww2-1-0-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww2-1-0-pair0",
+                  "text": "1931",
+                  "match": "Occupazione giapponese della Manciuria"
+                },
+                {
+                  "id": "history-ww2-1-0-pair1",
+                  "text": "1935",
+                  "match": "Invasione italiana dell’Etiopia"
+                }
+              ],
+              "answers": [
+                "Occupazione giapponese della Manciuria",
+                "Invasione italiana dell’Etiopia"
+              ],
+              "explanation": "1931 → Occupazione giapponese della Manciuria; 1935 → Invasione italiana dell’Etiopia",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: 1931 → Occupazione giapponese della Manciuria; 1935 → Invasione italiana dell’Etiopia"
+              ]
+            },
+            {
+              "id": "history-ww2-1-0-explain",
+              "title": "Spiega un evento e una sua conseguenza, usando due informazioni della scoperta. Distingui ciò che il testo afferma da una tua ipotesi.",
+              "type": "OPEN",
+              "prompt": "Spiega un evento e una sua conseguenza, usando due informazioni della scoperta. Distingui ciò che il testo afferma da una tua ipotesi.",
+              "concepts": [
+                "history-ww2-1-0-concept"
+              ],
+              "required": false,
+              "reviewable": false,
+              "body": "Questa risposta viene letta dal docente. Puoi usare lo schema: «Accadde…; questo contribuì a… perché…»."
+            },
+            {
+              "id": "history-ww2-1-0-reflect",
+              "title": "Quale collegamento causa-conseguenza sai spiegare? Quale passaggio vuoi ripassare?",
+              "type": "REFLECTION",
+              "prompt": "Quale collegamento causa-conseguenza sai spiegare? Quale passaggio vuoi ripassare?",
+              "concepts": [
+                "history-ww2-1-0-concept"
+              ],
+              "reviewable": false
+            }
+          ]
+        },
+        {
+          "id": "history-ww2-1-1-unit",
+          "title": "Dal 1938 all’invasione della Polonia",
+          "activities": [
+            {
+              "id": "history-ww2-1-1-discover",
+              "title": "Scopri: Dal 1938 all’invasione della Polonia",
+              "type": "TEXT",
+              "prompt": "Scopri: Dal 1938 all’invasione della Polonia",
+              "concepts": [
+                "history-ww2-1-1-concept"
+              ],
+              "body": "Nel 1938 la Germania annesse l’Austria e ottenne i Sudeti dopo gli accordi di Monaco; nel marzo 1939 occupò le terre ceche. Nell’agosto 1939 Germania e URSS firmarono un patto di non aggressione con un protocollo segreto di spartizione di aree dell’Europa orientale. La Germania invase la Polonia il 1° settembre; Regno Unito e Francia dichiararono guerra il 3. L’URSS invase la Polonia orientale il 17 settembre.",
+              "reviewable": false
+            },
+            {
+              "id": "history-ww2-1-1-reason",
+              "title": "Quale evento avviò la guerra in Europa nel settembre 1939?",
+              "type": "SINGLE",
+              "prompt": "Quale evento avviò la guerra in Europa nel settembre 1939?",
+              "concepts": [
+                "history-ww2-1-1-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww2-1-1-o0",
+                  "text": "L’invasione tedesca della Polonia"
+                },
+                {
+                  "id": "history-ww2-1-1-o1",
+                  "text": "L’attacco a Pearl Harbor"
+                },
+                {
+                  "id": "history-ww2-1-1-o2",
+                  "text": "Lo sbarco in Normandia"
+                }
+              ],
+              "answers": [
+                "history-ww2-1-1-o0"
+              ],
+              "explanation": "L’invasione tedesca della Polonia. Nel 1938 la Germania annesse l’Austria e ottenne i Sudeti dopo gli accordi di Monaco; nel marzo 1939 occupò le terre ceche. Nell’agosto 1939 Germania e URSS firmarono un patto di non aggressione con un protocollo segreto di spartizione di aree dell’Europa orientale. La Germania invase la Polonia il 1° settembre; Regno Unito e Francia dichiararono guerra il 3. L’URSS invase la Polonia orientale il 17 settembre.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: L’invasione tedesca della Polonia. Nel 1938 la Germania annesse l’Austria e ottenne i Sudeti dopo gli accordi di Monaco; nel marzo 1939 occupò le terre ceche. Nell’agosto 1939 Germania e URSS firmarono un patto di non aggressione con un protocollo segreto di spartizione di aree dell’Europa orientale. La Germania invase la Polonia il 1° settembre; Regno Unito e Francia dichiararono guerra il 3. L’URSS invase la Polonia orientale il 17 settembre."
+              ]
+            },
+            {
+              "id": "history-ww2-1-1-misconception",
+              "title": "Valuta questa affermazione: «L’attacco a Pearl Harbor».",
+              "type": "TRUE_FALSE",
+              "prompt": "Valuta questa affermazione: «L’invasione tedesca della Polonia».",
+              "concepts": [
+                "history-ww2-1-1-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww2-1-1-true",
+                  "text": "Vero"
+                },
+                {
+                  "id": "history-ww2-1-1-false",
+                  "text": "Falso"
+                }
+              ],
+              "answers": [
+                "history-ww2-1-1-true"
+              ],
+              "explanation": "Vero. L’invasione tedesca della Polonia.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Vero. L’invasione tedesca della Polonia."
+              ]
+            },
+            {
+              "id": "history-ww2-1-1-retrieve",
+              "title": "Scrivi il termine corrispondente: Accordo con cui due Stati si impegnano a non attaccarsi. → …",
+              "type": "SHORT",
+              "prompt": "Scrivi il termine corrispondente: Accordo con cui due Stati si impegnano a non attaccarsi. → …",
+              "concepts": [
+                "history-ww2-1-1-concept"
+              ],
+              "answers": [
+                "patto di non aggressione"
+              ],
+              "normalization": {
+                "ignoreCase": true,
+                "ignorePunctuation": true,
+                "ignoreAccents": false
+              },
+              "explanation": "patto di non aggressione: Accordo con cui due Stati si impegnano a non attaccarsi.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: patto di non aggressione: Accordo con cui due Stati si impegnano a non attaccarsi."
+              ]
+            },
+            {
+              "id": "history-ww2-1-1-timeline",
+              "title": "Ricostruisci la successione degli eventi.",
+              "type": "ORDER",
+              "prompt": "Ricostruisci la successione degli eventi.",
+              "concepts": [
+                "history-ww2-1-1-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww2-1-1-date0",
+                  "text": "1938: annessione dell’Austria"
+                },
+                {
+                  "id": "history-ww2-1-1-date1",
+                  "text": "Agosto 1939: patto tedesco-sovietico"
+                },
+                {
+                  "id": "history-ww2-1-1-date2",
+                  "text": "Settembre 1939: invasione della Polonia"
+                }
+              ],
+              "answers": [
+                "history-ww2-1-1-date0",
+                "history-ww2-1-1-date1",
+                "history-ww2-1-1-date2"
+              ],
+              "explanation": "1938: annessione dell’Austria → Agosto 1939: patto tedesco-sovietico → Settembre 1939: invasione della Polonia",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: 1938: annessione dell’Austria → Agosto 1939: patto tedesco-sovietico → Settembre 1939: invasione della Polonia"
+              ]
+            },
+            {
+              "id": "history-ww2-1-1-explain",
+              "title": "Spiega un evento e una sua conseguenza, usando due informazioni della scoperta. Distingui ciò che il testo afferma da una tua ipotesi.",
+              "type": "OPEN",
+              "prompt": "Spiega un evento e una sua conseguenza, usando due informazioni della scoperta. Distingui ciò che il testo afferma da una tua ipotesi.",
+              "concepts": [
+                "history-ww2-1-1-concept"
+              ],
+              "required": false,
+              "reviewable": false,
+              "body": "Questa risposta viene letta dal docente. Puoi usare lo schema: «Accadde…; questo contribuì a… perché…»."
+            },
+            {
+              "id": "history-ww2-1-1-reflect",
+              "title": "Quale collegamento causa-conseguenza sai spiegare? Quale passaggio vuoi ripassare?",
+              "type": "REFLECTION",
+              "prompt": "Quale collegamento causa-conseguenza sai spiegare? Quale passaggio vuoi ripassare?",
+              "concepts": [
+                "history-ww2-1-1-concept"
+              ],
+              "reviewable": false
+            }
+          ]
+        },
+        {
+          "id": "history-ww2-1-2-unit",
+          "title": "Il 1940 e l’ingresso dell’Italia",
+          "activities": [
+            {
+              "id": "history-ww2-1-2-discover",
+              "title": "Scopri: Il 1940 e l’ingresso dell’Italia",
+              "type": "TEXT",
+              "prompt": "Scopri: Il 1940 e l’ingresso dell’Italia",
+              "concepts": [
+                "history-ww2-1-2-concept"
+              ],
+              "body": "Nel 1940 la Germania occupò diversi Paesi e sconfisse la Francia. L’Italia entrò in guerra il 10 giugno, mentre la sconfitta francese appariva vicina. Il Regno Unito resistette agli attacchi aerei tedeschi nella battaglia d’Inghilterra. Le campagne italiane in Grecia e Africa mostrarono difficoltà militari. La rapida espansione dell’Asse non significò la conclusione del conflitto.",
+              "reviewable": false
+            },
+            {
+              "id": "history-ww2-1-2-reason",
+              "title": "Quale conseguenza ebbe la resistenza britannica?",
+              "type": "SINGLE",
+              "prompt": "Quale conseguenza ebbe la resistenza britannica?",
+              "concepts": [
+                "history-ww2-1-2-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww2-1-2-o0",
+                  "text": "Impedì alla Germania di ottenere la resa del Regno Unito nel 1940"
+                },
+                {
+                  "id": "history-ww2-1-2-o1",
+                  "text": "Pose fine alla guerra in tutto il mondo"
+                },
+                {
+                  "id": "history-ww2-1-2-o2",
+                  "text": "Provocò immediatamente la caduta di Hitler"
+                }
+              ],
+              "answers": [
+                "history-ww2-1-2-o0"
+              ],
+              "explanation": "Impedì alla Germania di ottenere la resa del Regno Unito nel 1940. Nel 1940 la Germania occupò diversi Paesi e sconfisse la Francia. L’Italia entrò in guerra il 10 giugno, mentre la sconfitta francese appariva vicina. Il Regno Unito resistette agli attacchi aerei tedeschi nella battaglia d’Inghilterra. Le campagne italiane in Grecia e Africa mostrarono difficoltà militari. La rapida espansione dell’Asse non significò la conclusione del conflitto.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Impedì alla Germania di ottenere la resa del Regno Unito nel 1940. Nel 1940 la Germania occupò diversi Paesi e sconfisse la Francia. L’Italia entrò in guerra il 10 giugno, mentre la sconfitta francese appariva vicina. Il Regno Unito resistette agli attacchi aerei tedeschi nella battaglia d’Inghilterra. Le campagne italiane in Grecia e Africa mostrarono difficoltà militari. La rapida espansione dell’Asse non significò la conclusione del conflitto."
+              ]
+            },
+            {
+              "id": "history-ww2-1-2-evidence",
+              "title": "Seleziona le DUE affermazioni coerenti con la scoperta.",
+              "type": "MULTIPLE",
+              "prompt": "Seleziona le DUE affermazioni coerenti con la scoperta.",
+              "concepts": [
+                "history-ww2-1-2-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww2-1-2-multi0",
+                  "text": "Impedì alla Germania di ottenere la resa del Regno Unito nel 1940"
+                },
+                {
+                  "id": "history-ww2-1-2-multi1",
+                  "text": "Schieramento imperniato su Germania, Italia e Giappone (definizione di Asse)"
+                },
+                {
+                  "id": "history-ww2-1-2-multi2",
+                  "text": "Pose fine alla guerra in tutto il mondo"
+                },
+                {
+                  "id": "history-ww2-1-2-multi3",
+                  "text": "Provocò immediatamente la caduta di Hitler"
+                }
+              ],
+              "answers": [
+                "history-ww2-1-2-multi0",
+                "history-ww2-1-2-multi1"
+              ],
+              "explanation": "Impedì alla Germania di ottenere la resa del Regno Unito nel 1940. Asse: Schieramento imperniato su Germania, Italia e Giappone.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Impedì alla Germania di ottenere la resa del Regno Unito nel 1940. Asse: Schieramento imperniato su Germania, Italia e Giappone."
+              ]
+            },
+            {
+              "id": "history-ww2-1-2-retrieve",
+              "title": "Completa: Schieramento imperniato su Germania, Italia e Giappone. → …",
+              "type": "COMPLETION",
+              "prompt": "Completa: Schieramento imperniato su Germania, Italia e Giappone. → …",
+              "concepts": [
+                "history-ww2-1-2-concept"
+              ],
+              "answers": [
+                "Asse"
+              ],
+              "normalization": {
+                "ignoreCase": true,
+                "ignorePunctuation": true,
+                "ignoreAccents": false
+              },
+              "explanation": "Asse: Schieramento imperniato su Germania, Italia e Giappone.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Asse: Schieramento imperniato su Germania, Italia e Giappone."
+              ]
+            },
+            {
+              "id": "history-ww2-1-2-connect",
+              "title": "Collega eventi e significati.",
+              "type": "MATCH",
+              "prompt": "Collega eventi e significati.",
+              "concepts": [
+                "history-ww2-1-2-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww2-1-2-pair0",
+                  "text": "10 giugno 1940",
+                  "match": "Ingresso italiano nella guerra"
+                },
+                {
+                  "id": "history-ww2-1-2-pair1",
+                  "text": "Battaglia d’Inghilterra",
+                  "match": "Resistenza aerea britannica nel 1940"
+                }
+              ],
+              "answers": [
+                "Ingresso italiano nella guerra",
+                "Resistenza aerea britannica nel 1940"
+              ],
+              "explanation": "10 giugno 1940 → Ingresso italiano nella guerra; Battaglia d’Inghilterra → Resistenza aerea britannica nel 1940",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: 10 giugno 1940 → Ingresso italiano nella guerra; Battaglia d’Inghilterra → Resistenza aerea britannica nel 1940"
+              ]
+            },
+            {
+              "id": "history-ww2-1-2-explain",
+              "title": "Spiega un evento e una sua conseguenza, usando due informazioni della scoperta. Distingui ciò che il testo afferma da una tua ipotesi.",
+              "type": "OPEN",
+              "prompt": "Spiega un evento e una sua conseguenza, usando due informazioni della scoperta. Distingui ciò che il testo afferma da una tua ipotesi.",
+              "concepts": [
+                "history-ww2-1-2-concept"
+              ],
+              "required": false,
+              "reviewable": false,
+              "body": "Questa risposta viene letta dal docente. Puoi usare lo schema: «Accadde…; questo contribuì a… perché…»."
+            },
+            {
+              "id": "history-ww2-1-2-reflect",
+              "title": "Quale collegamento causa-conseguenza sai spiegare? Quale passaggio vuoi ripassare?",
+              "type": "REFLECTION",
+              "prompt": "Quale collegamento causa-conseguenza sai spiegare? Quale passaggio vuoi ripassare?",
+              "concepts": [
+                "history-ww2-1-2-concept"
+              ],
+              "reviewable": false
+            }
+          ]
+        },
+        {
+          "id": "history-ww2-1-3-unit",
+          "title": "Il 1941: URSS e Stati Uniti",
+          "activities": [
+            {
+              "id": "history-ww2-1-3-discover",
+              "title": "Scopri: Il 1941: URSS e Stati Uniti",
+              "type": "TEXT",
+              "prompt": "Scopri: Il 1941: URSS e Stati Uniti",
+              "concepts": [
+                "history-ww2-1-3-concept"
+              ],
+              "body": "Nel giugno 1941 la Germania invase l’URSS con l’operazione Barbarossa, rompendo il patto del 1939. La guerra a est fu anche una guerra di sterminio contro popolazioni e gruppi perseguitati. Il 7 dicembre il Giappone attaccò Pearl Harbor; gli Stati Uniti entrarono in guerra contro il Giappone. Germania e Italia dichiararono poi guerra agli Stati Uniti. Il conflitto divenne ancora più vasto e interconnesso.",
+              "reviewable": false
+            },
+            {
+              "id": "history-ww2-1-3-reason",
+              "title": "Perché il 1941 fu una svolta?",
+              "type": "SINGLE",
+              "prompt": "Perché il 1941 fu una svolta?",
+              "concepts": [
+                "history-ww2-1-3-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww2-1-3-o0",
+                  "text": "URSS e Stati Uniti divennero protagonisti militari contro le potenze dell’Asse"
+                },
+                {
+                  "id": "history-ww2-1-3-o1",
+                  "text": "La Germania rispettò il patto con l’URSS fino al 1945"
+                },
+                {
+                  "id": "history-ww2-1-3-o2",
+                  "text": "Gli Stati Uniti uscirono dalla guerra"
+                }
+              ],
+              "answers": [
+                "history-ww2-1-3-o0"
+              ],
+              "explanation": "URSS e Stati Uniti divennero protagonisti militari contro le potenze dell’Asse. Nel giugno 1941 la Germania invase l’URSS con l’operazione Barbarossa, rompendo il patto del 1939. La guerra a est fu anche una guerra di sterminio contro popolazioni e gruppi perseguitati. Il 7 dicembre il Giappone attaccò Pearl Harbor; gli Stati Uniti entrarono in guerra contro il Giappone. Germania e Italia dichiararono poi guerra agli Stati Uniti. Il conflitto divenne ancora più vasto e interconnesso.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: URSS e Stati Uniti divennero protagonisti militari contro le potenze dell’Asse. Nel giugno 1941 la Germania invase l’URSS con l’operazione Barbarossa, rompendo il patto del 1939. La guerra a est fu anche una guerra di sterminio contro popolazioni e gruppi perseguitati. Il 7 dicembre il Giappone attaccò Pearl Harbor; gli Stati Uniti entrarono in guerra contro il Giappone. Germania e Italia dichiararono poi guerra agli Stati Uniti. Il conflitto divenne ancora più vasto e interconnesso."
+              ]
+            },
+            {
+              "id": "history-ww2-1-3-misconception",
+              "title": "Valuta questa affermazione: «La Germania rispettò il patto con l’URSS fino al 1945».",
+              "type": "TRUE_FALSE",
+              "prompt": "Valuta questa affermazione: «La Germania rispettò il patto con l’URSS fino al 1945».",
+              "concepts": [
+                "history-ww2-1-3-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww2-1-3-true",
+                  "text": "Vero"
+                },
+                {
+                  "id": "history-ww2-1-3-false",
+                  "text": "Falso"
+                }
+              ],
+              "answers": [
+                "history-ww2-1-3-false"
+              ],
+              "explanation": "Falso. URSS e Stati Uniti divennero protagonisti militari contro le potenze dell’Asse.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Falso. URSS e Stati Uniti divennero protagonisti militari contro le potenze dell’Asse."
+              ]
+            },
+            {
+              "id": "history-ww2-1-3-retrieve",
+              "title": "Scrivi il termine corrispondente: Nome dell’invasione tedesca dell’URSS iniziata nel giugno 1941. → …",
+              "type": "SHORT",
+              "prompt": "Scrivi il termine corrispondente: Nome dell’invasione tedesca dell’URSS iniziata nel giugno 1941. → …",
+              "concepts": [
+                "history-ww2-1-3-concept"
+              ],
+              "answers": [
+                "Barbarossa"
+              ],
+              "normalization": {
+                "ignoreCase": true,
+                "ignorePunctuation": true,
+                "ignoreAccents": false
+              },
+              "explanation": "Barbarossa: Nome dell’invasione tedesca dell’URSS iniziata nel giugno 1941.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Barbarossa: Nome dell’invasione tedesca dell’URSS iniziata nel giugno 1941."
+              ]
+            },
+            {
+              "id": "history-ww2-1-3-timeline",
+              "title": "Ricostruisci la successione degli eventi.",
+              "type": "ORDER",
+              "prompt": "Ricostruisci la successione degli eventi.",
+              "concepts": [
+                "history-ww2-1-3-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww2-1-3-date0",
+                  "text": "Agosto 1939: patto tedesco-sovietico"
+                },
+                {
+                  "id": "history-ww2-1-3-date1",
+                  "text": "Giugno 1941: Barbarossa"
+                },
+                {
+                  "id": "history-ww2-1-3-date2",
+                  "text": "Dicembre 1941: Pearl Harbor"
+                }
+              ],
+              "answers": [
+                "history-ww2-1-3-date0",
+                "history-ww2-1-3-date1",
+                "history-ww2-1-3-date2"
+              ],
+              "explanation": "Agosto 1939: patto tedesco-sovietico → Giugno 1941: Barbarossa → Dicembre 1941: Pearl Harbor",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Agosto 1939: patto tedesco-sovietico → Giugno 1941: Barbarossa → Dicembre 1941: Pearl Harbor"
+              ]
+            },
+            {
+              "id": "history-ww2-1-3-explain",
+              "title": "Spiega un evento e una sua conseguenza, usando due informazioni della scoperta. Distingui ciò che il testo afferma da una tua ipotesi.",
+              "type": "OPEN",
+              "prompt": "Spiega un evento e una sua conseguenza, usando due informazioni della scoperta. Distingui ciò che il testo afferma da una tua ipotesi.",
+              "concepts": [
+                "history-ww2-1-3-concept"
+              ],
+              "required": false,
+              "reviewable": false,
+              "body": "Questa risposta viene letta dal docente. Puoi usare lo schema: «Accadde…; questo contribuì a… perché…»."
+            },
+            {
+              "id": "history-ww2-1-3-reflect",
+              "title": "Quale collegamento causa-conseguenza sai spiegare? Quale passaggio vuoi ripassare?",
+              "type": "REFLECTION",
+              "prompt": "Quale collegamento causa-conseguenza sai spiegare? Quale passaggio vuoi ripassare?",
+              "concepts": [
+                "history-ww2-1-3-concept"
+              ],
+              "reviewable": false
+            }
+          ]
+        },
+        {
+          "id": "history-ww2-review-1-unit",
+          "title": "Archivio dei collegamenti · ripasso",
+          "activities": [
+            {
+              "id": "history-ww2-review-1-0",
+              "title": "Ripasso: Perché confrontare i regimi richiede attenzione?",
+              "type": "SINGLE",
+              "prompt": "Perché confrontare i regimi richiede attenzione?",
+              "concepts": [
+                "history-ww2-0-3-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww2-0-3-o0",
+                  "text": "Occorre riconoscere sia strumenti repressivi comuni sia differenze storiche"
+                },
+                {
+                  "id": "history-ww2-0-3-o1",
+                  "text": "Tutti i regimi ebbero identiche ideologie e vittime"
+                },
+                {
+                  "id": "history-ww2-0-3-o2",
+                  "text": "La propaganda sostituì completamente ogni forma di violenza"
+                }
+              ],
+              "answers": [
+                "history-ww2-0-3-o0"
+              ],
+              "explanation": "Occorre riconoscere sia strumenti repressivi comuni sia differenze storiche. Hitler fu nominato cancelliere nel gennaio 1933 e costruì rapidamente una dittatura eliminando opposizioni e libertà. Il nazismo unì razzismo, antisemitismo ed espansionismo; le leggi di Norimberga del 1935 privarono gli ebrei di diritti fondamentali. Nell’URSS di Stalin collettivizzazione forzata, repressione, deportazioni e purghe accompagnarono l’industrializzazione. I regimi avevano elementi repressivi comuni, ma ideologie, obiettivi e storie differenti.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Occorre riconoscere sia strumenti repressivi comuni sia differenze storiche. Hitler fu nominato cancelliere nel gennaio 1933 e costruì rapidamente una dittatura eliminando opposizioni e libertà. Il nazismo unì razzismo, antisemitismo ed espansionismo; le leggi di Norimberga del 1935 privarono gli ebrei di diritti fondamentali. Nell’URSS di Stalin collettivizzazione forzata, repressione, deportazioni e purghe accompagnarono l’industrializzazione. I regimi avevano elementi repressivi comuni, ma ideologie, obiettivi e storie differenti."
+              ]
+            },
+            {
+              "id": "history-ww2-review-1-1",
+              "title": "Ripasso: Valuta questa affermazione: «Tutti i regimi ebbero identiche ideologie e vittime».",
+              "type": "TRUE_FALSE",
+              "prompt": "Valuta questa affermazione: «Tutti i regimi ebbero identiche ideologie e vittime».",
+              "concepts": [
+                "history-ww2-0-3-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww2-0-3-true",
+                  "text": "Vero"
+                },
+                {
+                  "id": "history-ww2-0-3-false",
+                  "text": "Falso"
+                }
+              ],
+              "answers": [
+                "history-ww2-0-3-false"
+              ],
+              "explanation": "Falso. Occorre riconoscere sia strumenti repressivi comuni sia differenze storiche.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Falso. Occorre riconoscere sia strumenti repressivi comuni sia differenze storiche."
+              ]
+            },
+            {
+              "id": "history-ww2-review-1-2",
+              "title": "Ripasso: Scrivi il termine corrispondente: Ostilità, pregiudizio e discriminazione contro gli ebrei. → …",
+              "type": "SHORT",
+              "prompt": "Scrivi il termine corrispondente: Ostilità, pregiudizio e discriminazione contro gli ebrei. → …",
+              "concepts": [
+                "history-ww2-0-3-concept"
+              ],
+              "answers": [
+                "antisemitismo"
+              ],
+              "normalization": {
+                "ignoreCase": true,
+                "ignorePunctuation": true,
+                "ignoreAccents": false
+              },
+              "explanation": "antisemitismo: Ostilità, pregiudizio e discriminazione contro gli ebrei.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: antisemitismo: Ostilità, pregiudizio e discriminazione contro gli ebrei."
+              ]
+            },
+            {
+              "id": "history-ww2-review-1-3",
+              "title": "Ripasso: Ricostruisci la successione degli eventi.",
+              "type": "ORDER",
+              "prompt": "Ricostruisci la successione degli eventi.",
+              "concepts": [
+                "history-ww2-0-3-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww2-0-3-date0",
+                  "text": "1929: crisi economica mondiale"
+                },
+                {
+                  "id": "history-ww2-0-3-date1",
+                  "text": "1933: Hitler cancelliere"
+                },
+                {
+                  "id": "history-ww2-0-3-date2",
+                  "text": "1935: leggi di Norimberga"
+                }
+              ],
+              "answers": [
+                "history-ww2-0-3-date0",
+                "history-ww2-0-3-date1",
+                "history-ww2-0-3-date2"
+              ],
+              "explanation": "1929: crisi economica mondiale → 1933: Hitler cancelliere → 1935: leggi di Norimberga",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: 1929: crisi economica mondiale → 1933: Hitler cancelliere → 1935: leggi di Norimberga"
+              ]
+            },
+            {
+              "id": "history-ww2-review-1-4",
+              "title": "Ripasso: Quale conseguenza ebbero le risposte internazionali poco efficaci?",
+              "type": "SINGLE",
+              "prompt": "Quale conseguenza ebbero le risposte internazionali poco efficaci?",
+              "concepts": [
+                "history-ww2-1-0-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww2-1-0-o0",
+                  "text": "Ridussero la capacità di scoraggiare nuove aggressioni"
+                },
+                {
+                  "id": "history-ww2-1-0-o1",
+                  "text": "Garantirono una pace duratura in tutti i continenti"
+                },
+                {
+                  "id": "history-ww2-1-0-o2",
+                  "text": "Impedirono la militarizzazione tedesca"
+                }
+              ],
+              "answers": [
+                "history-ww2-1-0-o0"
+              ],
+              "explanation": "Ridussero la capacità di scoraggiare nuove aggressioni. Il Giappone occupò la Manciuria nel 1931 e ampliò la guerra in Cina nel 1937. L’Italia fascista invase l’Etiopia nel 1935, usando anche armi chimiche, e proclamò l’impero nel 1936. La Germania rioccupò militarmente la Renania nel 1936. Nella guerra civile spagnola Germania e Italia sostennero Franco. La debole risposta internazionale incoraggiò ulteriori aggressioni.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Ridussero la capacità di scoraggiare nuove aggressioni. Il Giappone occupò la Manciuria nel 1931 e ampliò la guerra in Cina nel 1937. L’Italia fascista invase l’Etiopia nel 1935, usando anche armi chimiche, e proclamò l’impero nel 1936. La Germania rioccupò militarmente la Renania nel 1936. Nella guerra civile spagnola Germania e Italia sostennero Franco. La debole risposta internazionale incoraggiò ulteriori aggressioni."
+              ]
+            },
+            {
+              "id": "history-ww2-review-1-5",
+              "title": "Ripasso: Valuta questa affermazione: «L’attacco a Pearl Harbor».",
+              "type": "TRUE_FALSE",
+              "prompt": "Valuta questa affermazione: «L’attacco a Pearl Harbor».",
+              "concepts": [
+                "history-ww2-1-1-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww2-1-1-true",
+                  "text": "Vero"
+                },
+                {
+                  "id": "history-ww2-1-1-false",
+                  "text": "Falso"
+                }
+              ],
+              "answers": [
+                "history-ww2-1-1-false"
+              ],
+              "explanation": "Falso. L’invasione tedesca della Polonia.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Falso. L’invasione tedesca della Polonia."
+              ]
+            },
+            {
+              "id": "history-ww2-review-1-6",
+              "title": "Ripasso: Completa: Schieramento imperniato su Germania, Italia e Giappone. → …",
+              "type": "COMPLETION",
+              "prompt": "Completa: Schieramento imperniato su Germania, Italia e Giappone. → …",
+              "concepts": [
+                "history-ww2-1-2-concept"
+              ],
+              "answers": [
+                "Asse"
+              ],
+              "normalization": {
+                "ignoreCase": true,
+                "ignorePunctuation": true,
+                "ignoreAccents": false
+              },
+              "explanation": "Asse: Schieramento imperniato su Germania, Italia e Giappone.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Asse: Schieramento imperniato su Germania, Italia e Giappone."
+              ]
+            },
+            {
+              "id": "history-ww2-review-1-7",
+              "title": "Ripasso: Ricostruisci la successione degli eventi.",
+              "type": "ORDER",
+              "prompt": "Ricostruisci la successione degli eventi.",
+              "concepts": [
+                "history-ww2-1-3-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww2-1-3-date0",
+                  "text": "Agosto 1939: patto tedesco-sovietico"
+                },
+                {
+                  "id": "history-ww2-1-3-date1",
+                  "text": "Giugno 1941: Barbarossa"
+                },
+                {
+                  "id": "history-ww2-1-3-date2",
+                  "text": "Dicembre 1941: Pearl Harbor"
+                }
+              ],
+              "answers": [
+                "history-ww2-1-3-date0",
+                "history-ww2-1-3-date1",
+                "history-ww2-1-3-date2"
+              ],
+              "explanation": "Agosto 1939: patto tedesco-sovietico → Giugno 1941: Barbarossa → Dicembre 1941: Pearl Harbor",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Agosto 1939: patto tedesco-sovietico → Giugno 1941: Barbarossa → Dicembre 1941: Pearl Harbor"
+              ]
+            },
+            {
+              "id": "history-ww2-review-1-open",
+              "title": "Il filo degli eventi",
+              "type": "OPEN",
+              "prompt": "Scegli tre eventi già studiati. Spiega due collegamenti e un limite di una spiegazione basata su una sola causa.",
+              "required": false,
+              "reviewable": false
+            },
+            {
+              "id": "history-ww2-review-1-mirror",
+              "title": "Specchio della conoscenza",
+              "type": "REFLECTION",
+              "prompt": "Quale errore hai corretto? Che cosa riprenderai nella prossima sessione?",
+              "reviewable": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "history-ww2-chapter-2",
+      "title": "Svolta, liberazione e conseguenze",
+      "setting": "Biblioteca arcana",
+      "narrative": "Apri una nuova sala dell’Archivio della memoria. Ricostruisci eventi e conseguenze con il tuo Custode. Le ricompense valorizzano il ragionamento; nessuna vittoria militare assegna punti.",
+      "concepts": [
+        {
+          "id": "history-ww2-2-0-concept",
+          "title": "Occupazione, Shoah e Resistenze",
+          "definition": "Nei territori occupati i nazisti e i loro collaboratori imposero sfruttamento, deportazioni e persecuzioni. La Shoah fu il genocidio di circa sei milioni di ebrei europei: esclusione dai diritti, ghettizzazione, fucilazioni di massa e centri di sterminio furono parti di un processo radicalizzato durante la guerra. Anche rom e sinti e altri gruppi furono perseguitati e uccisi. Le Resistenze assunsero forme armate e civili; alcuni collaborarono con gli occupanti.\n\ngenocidio: Distruzione intenzionale, totale o parziale, di un gruppo nazionale, etnico, razziale o religioso."
+        },
+        {
+          "id": "history-ww2-2-1-concept",
+          "title": "La svolta del 1942-1943",
+          "definition": "La battaglia di Midway nel giugno 1942 frenò l’espansione giapponese nel Pacifico. El Alamein e gli sbarchi alleati in Nordafrica cambiarono gli equilibri nel Mediterraneo. La resa tedesca a Stalingrado nel febbraio 1943 segnò una grande sconfitta sul fronte orientale. La svolta derivò dall’insieme di fronti, risorse e decisioni: nessuna singola battaglia spiega da sola l’esito mondiale.\n\nAlleati: Coalizione contro l’Asse che comprendeva, fra gli altri, Regno Unito, URSS e Stati Uniti."
+        },
+        {
+          "id": "history-ww2-2-2-concept",
+          "title": "L’Italia dal 1943 alla Liberazione",
+          "definition": "Dopo lo sbarco alleato in Sicilia, Mussolini fu destituito il 25 luglio 1943. L’armistizio con gli Alleati, firmato il 3 settembre, fu annunciato l’8. La Germania occupò gran parte dell’Italia; nel nord nacque la Repubblica sociale italiana. La Resistenza si sviluppò nel contesto dell’occupazione e di una guerra anche civile. Il 25 aprile 1945 ricorda l’insurrezione e la Liberazione, nel quadro dell’avanzata alleata e dell’azione partigiana.\n\nLiberazione: Processo che pose fine all’occupazione nazista e al regime fascista in Italia."
+        },
+        {
+          "id": "history-ww2-2-3-concept",
+          "title": "Il 1945 e la costruzione del dopoguerra",
+          "definition": "Lo sbarco in Normandia del 6 giugno 1944 aprì un nuovo fronte occidentale mentre l’Armata Rossa avanzava da est. La Germania si arrese nel maggio 1945. In agosto gli Stati Uniti sganciarono bombe atomiche su Hiroshima e Nagasaki e l’URSS entrò in guerra contro il Giappone; la resa giapponese fu firmata il 2 settembre. Distruzioni, decine di milioni di morti e sfollamenti segnarono il dopoguerra. Nacque l’ONU; i processi di Norimberga perseguirono dirigenti nazisti. Emersero nuove tensioni fra Stati Uniti e URSS.\n\nONU: Organizzazione delle Nazioni Unite, fondata nel 1945 per la cooperazione e la pace."
+        }
+      ],
+      "units": [
+        {
+          "id": "history-ww2-2-0-unit",
+          "title": "Occupazione, Shoah e Resistenze",
+          "activities": [
+            {
+              "id": "history-ww2-2-0-discover",
+              "title": "Scopri: Occupazione, Shoah e Resistenze",
+              "type": "TEXT",
+              "prompt": "Scopri: Occupazione, Shoah e Resistenze",
+              "concepts": [
+                "history-ww2-2-0-concept"
+              ],
+              "body": "Nei territori occupati i nazisti e i loro collaboratori imposero sfruttamento, deportazioni e persecuzioni. La Shoah fu il genocidio di circa sei milioni di ebrei europei: esclusione dai diritti, ghettizzazione, fucilazioni di massa e centri di sterminio furono parti di un processo radicalizzato durante la guerra. Anche rom e sinti e altri gruppi furono perseguitati e uccisi. Le Resistenze assunsero forme armate e civili; alcuni collaborarono con gli occupanti.",
+              "reviewable": false
+            },
+            {
+              "id": "history-ww2-2-0-reason",
+              "title": "Quale definizione descrive correttamente la Shoah?",
+              "type": "SINGLE",
+              "prompt": "Quale definizione descrive correttamente la Shoah?",
+              "concepts": [
+                "history-ww2-2-0-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww2-2-0-o0",
+                  "text": "Il genocidio degli ebrei europei perpetrato dai nazisti e dai loro collaboratori"
+                },
+                {
+                  "id": "history-ww2-2-0-o1",
+                  "text": "Un sinonimo di tutte le battaglie della guerra"
+                },
+                {
+                  "id": "history-ww2-2-0-o2",
+                  "text": "Un semplice trasferimento volontario di popolazioni"
+                }
+              ],
+              "answers": [
+                "history-ww2-2-0-o0"
+              ],
+              "explanation": "Il genocidio degli ebrei europei perpetrato dai nazisti e dai loro collaboratori. Nei territori occupati i nazisti e i loro collaboratori imposero sfruttamento, deportazioni e persecuzioni. La Shoah fu il genocidio di circa sei milioni di ebrei europei: esclusione dai diritti, ghettizzazione, fucilazioni di massa e centri di sterminio furono parti di un processo radicalizzato durante la guerra. Anche rom e sinti e altri gruppi furono perseguitati e uccisi. Le Resistenze assunsero forme armate e civili; alcuni collaborarono con gli occupanti.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Il genocidio degli ebrei europei perpetrato dai nazisti e dai loro collaboratori. Nei territori occupati i nazisti e i loro collaboratori imposero sfruttamento, deportazioni e persecuzioni. La Shoah fu il genocidio di circa sei milioni di ebrei europei: esclusione dai diritti, ghettizzazione, fucilazioni di massa e centri di sterminio furono parti di un processo radicalizzato durante la guerra. Anche rom e sinti e altri gruppi furono perseguitati e uccisi. Le Resistenze assunsero forme armate e civili; alcuni collaborarono con gli occupanti."
+              ]
+            },
+            {
+              "id": "history-ww2-2-0-evidence",
+              "title": "Seleziona le DUE affermazioni coerenti con la scoperta.",
+              "type": "MULTIPLE",
+              "prompt": "Seleziona le DUE affermazioni coerenti con la scoperta.",
+              "concepts": [
+                "history-ww2-2-0-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww2-2-0-multi0",
+                  "text": "Il genocidio degli ebrei europei perpetrato dai nazisti e dai loro collaboratori"
+                },
+                {
+                  "id": "history-ww2-2-0-multi1",
+                  "text": "Distruzione intenzionale, totale o parziale, di un gruppo nazionale, etnico, razziale o religioso (definizione di genocidio)"
+                },
+                {
+                  "id": "history-ww2-2-0-multi2",
+                  "text": "Un sinonimo di tutte le battaglie della guerra"
+                },
+                {
+                  "id": "history-ww2-2-0-multi3",
+                  "text": "Un semplice trasferimento volontario di popolazioni"
+                }
+              ],
+              "answers": [
+                "history-ww2-2-0-multi0",
+                "history-ww2-2-0-multi1"
+              ],
+              "explanation": "Il genocidio degli ebrei europei perpetrato dai nazisti e dai loro collaboratori. genocidio: Distruzione intenzionale, totale o parziale, di un gruppo nazionale, etnico, razziale o religioso.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Il genocidio degli ebrei europei perpetrato dai nazisti e dai loro collaboratori. genocidio: Distruzione intenzionale, totale o parziale, di un gruppo nazionale, etnico, razziale o religioso."
+              ]
+            },
+            {
+              "id": "history-ww2-2-0-retrieve",
+              "title": "Completa: Distruzione intenzionale, totale o parziale, di un gruppo nazionale, etnico, razziale o religioso. → …",
+              "type": "COMPLETION",
+              "prompt": "Completa: Distruzione intenzionale, totale o parziale, di un gruppo nazionale, etnico, razziale o religioso. → …",
+              "concepts": [
+                "history-ww2-2-0-concept"
+              ],
+              "answers": [
+                "genocidio"
+              ],
+              "normalization": {
+                "ignoreCase": true,
+                "ignorePunctuation": true,
+                "ignoreAccents": false
+              },
+              "explanation": "genocidio: Distruzione intenzionale, totale o parziale, di un gruppo nazionale, etnico, razziale o religioso.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: genocidio: Distruzione intenzionale, totale o parziale, di un gruppo nazionale, etnico, razziale o religioso."
+              ]
+            },
+            {
+              "id": "history-ww2-2-0-connect",
+              "title": "Collega eventi e significati.",
+              "type": "MATCH",
+              "prompt": "Collega eventi e significati.",
+              "concepts": [
+                "history-ww2-2-0-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww2-2-0-pair0",
+                  "text": "Resistenza civile",
+                  "match": "Opposizione anche senza uso delle armi"
+                },
+                {
+                  "id": "history-ww2-2-0-pair1",
+                  "text": "Collaborazionismo",
+                  "match": "Cooperazione con un occupante o con il suo sistema repressivo"
+                }
+              ],
+              "answers": [
+                "Opposizione anche senza uso delle armi",
+                "Cooperazione con un occupante o con il suo sistema repressivo"
+              ],
+              "explanation": "Resistenza civile → Opposizione anche senza uso delle armi; Collaborazionismo → Cooperazione con un occupante o con il suo sistema repressivo",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Resistenza civile → Opposizione anche senza uso delle armi; Collaborazionismo → Cooperazione con un occupante o con il suo sistema repressivo"
+              ]
+            },
+            {
+              "id": "history-ww2-2-0-explain",
+              "title": "Spiega un evento e una sua conseguenza, usando due informazioni della scoperta. Distingui ciò che il testo afferma da una tua ipotesi.",
+              "type": "OPEN",
+              "prompt": "Spiega un evento e una sua conseguenza, usando due informazioni della scoperta. Distingui ciò che il testo afferma da una tua ipotesi.",
+              "concepts": [
+                "history-ww2-2-0-concept"
+              ],
+              "required": false,
+              "reviewable": false,
+              "body": "Questa risposta viene letta dal docente. Puoi usare lo schema: «Accadde…; questo contribuì a… perché…»."
+            },
+            {
+              "id": "history-ww2-2-0-reflect",
+              "title": "Quale collegamento causa-conseguenza sai spiegare? Quale passaggio vuoi ripassare?",
+              "type": "REFLECTION",
+              "prompt": "Quale collegamento causa-conseguenza sai spiegare? Quale passaggio vuoi ripassare?",
+              "concepts": [
+                "history-ww2-2-0-concept"
+              ],
+              "reviewable": false
+            }
+          ]
+        },
+        {
+          "id": "history-ww2-2-1-unit",
+          "title": "La svolta del 1942-1943",
+          "activities": [
+            {
+              "id": "history-ww2-2-1-discover",
+              "title": "Scopri: La svolta del 1942-1943",
+              "type": "TEXT",
+              "prompt": "Scopri: La svolta del 1942-1943",
+              "concepts": [
+                "history-ww2-2-1-concept"
+              ],
+              "body": "La battaglia di Midway nel giugno 1942 frenò l’espansione giapponese nel Pacifico. El Alamein e gli sbarchi alleati in Nordafrica cambiarono gli equilibri nel Mediterraneo. La resa tedesca a Stalingrado nel febbraio 1943 segnò una grande sconfitta sul fronte orientale. La svolta derivò dall’insieme di fronti, risorse e decisioni: nessuna singola battaglia spiega da sola l’esito mondiale.",
+              "reviewable": false
+            },
+            {
+              "id": "history-ww2-2-1-reason",
+              "title": "Quale interpretazione collega correttamente le svolte militari?",
+              "type": "SINGLE",
+              "prompt": "Quale interpretazione collega correttamente le svolte militari?",
+              "concepts": [
+                "history-ww2-2-1-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww2-2-1-o0",
+                  "text": "Successi alleati su fronti diversi indebolirono progressivamente l’Asse"
+                },
+                {
+                  "id": "history-ww2-2-1-o1",
+                  "text": "La guerra terminò subito dopo Midway"
+                },
+                {
+                  "id": "history-ww2-2-1-o2",
+                  "text": "El Alamein si combatté sul fronte russo"
+                }
+              ],
+              "answers": [
+                "history-ww2-2-1-o0"
+              ],
+              "explanation": "Successi alleati su fronti diversi indebolirono progressivamente l’Asse. La battaglia di Midway nel giugno 1942 frenò l’espansione giapponese nel Pacifico. El Alamein e gli sbarchi alleati in Nordafrica cambiarono gli equilibri nel Mediterraneo. La resa tedesca a Stalingrado nel febbraio 1943 segnò una grande sconfitta sul fronte orientale. La svolta derivò dall’insieme di fronti, risorse e decisioni: nessuna singola battaglia spiega da sola l’esito mondiale.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Successi alleati su fronti diversi indebolirono progressivamente l’Asse. La battaglia di Midway nel giugno 1942 frenò l’espansione giapponese nel Pacifico. El Alamein e gli sbarchi alleati in Nordafrica cambiarono gli equilibri nel Mediterraneo. La resa tedesca a Stalingrado nel febbraio 1943 segnò una grande sconfitta sul fronte orientale. La svolta derivò dall’insieme di fronti, risorse e decisioni: nessuna singola battaglia spiega da sola l’esito mondiale."
+              ]
+            },
+            {
+              "id": "history-ww2-2-1-misconception",
+              "title": "Valuta questa affermazione: «La guerra terminò subito dopo Midway».",
+              "type": "TRUE_FALSE",
+              "prompt": "Valuta questa affermazione: «Successi alleati su fronti diversi indebolirono progressivamente l’Asse».",
+              "concepts": [
+                "history-ww2-2-1-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww2-2-1-true",
+                  "text": "Vero"
+                },
+                {
+                  "id": "history-ww2-2-1-false",
+                  "text": "Falso"
+                }
+              ],
+              "answers": [
+                "history-ww2-2-1-true"
+              ],
+              "explanation": "Vero. Successi alleati su fronti diversi indebolirono progressivamente l’Asse.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Vero. Successi alleati su fronti diversi indebolirono progressivamente l’Asse."
+              ]
+            },
+            {
+              "id": "history-ww2-2-1-retrieve",
+              "title": "Scrivi il termine corrispondente: Coalizione contro l’Asse che comprendeva, fra gli altri, Regno Unito, URSS e Stati Uniti. → …",
+              "type": "SHORT",
+              "prompt": "Scrivi il termine corrispondente: Coalizione contro l’Asse che comprendeva, fra gli altri, Regno Unito, URSS e Stati Uniti. → …",
+              "concepts": [
+                "history-ww2-2-1-concept"
+              ],
+              "answers": [
+                "Alleati"
+              ],
+              "normalization": {
+                "ignoreCase": true,
+                "ignorePunctuation": true,
+                "ignoreAccents": false
+              },
+              "explanation": "Alleati: Coalizione contro l’Asse che comprendeva, fra gli altri, Regno Unito, URSS e Stati Uniti.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Alleati: Coalizione contro l’Asse che comprendeva, fra gli altri, Regno Unito, URSS e Stati Uniti."
+              ]
+            },
+            {
+              "id": "history-ww2-2-1-timeline",
+              "title": "Ricostruisci la successione degli eventi.",
+              "type": "ORDER",
+              "prompt": "Ricostruisci la successione degli eventi.",
+              "concepts": [
+                "history-ww2-2-1-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww2-2-1-date0",
+                  "text": "Giugno 1942: Midway"
+                },
+                {
+                  "id": "history-ww2-2-1-date1",
+                  "text": "Ottobre-novembre 1942: seconda battaglia di El Alamein"
+                },
+                {
+                  "id": "history-ww2-2-1-date2",
+                  "text": "Febbraio 1943: resa tedesca a Stalingrado"
+                }
+              ],
+              "answers": [
+                "history-ww2-2-1-date0",
+                "history-ww2-2-1-date1",
+                "history-ww2-2-1-date2"
+              ],
+              "explanation": "Giugno 1942: Midway → Ottobre-novembre 1942: seconda battaglia di El Alamein → Febbraio 1943: resa tedesca a Stalingrado",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Giugno 1942: Midway → Ottobre-novembre 1942: seconda battaglia di El Alamein → Febbraio 1943: resa tedesca a Stalingrado"
+              ]
+            },
+            {
+              "id": "history-ww2-2-1-explain",
+              "title": "Spiega un evento e una sua conseguenza, usando due informazioni della scoperta. Distingui ciò che il testo afferma da una tua ipotesi.",
+              "type": "OPEN",
+              "prompt": "Spiega un evento e una sua conseguenza, usando due informazioni della scoperta. Distingui ciò che il testo afferma da una tua ipotesi.",
+              "concepts": [
+                "history-ww2-2-1-concept"
+              ],
+              "required": false,
+              "reviewable": false,
+              "body": "Questa risposta viene letta dal docente. Puoi usare lo schema: «Accadde…; questo contribuì a… perché…»."
+            },
+            {
+              "id": "history-ww2-2-1-reflect",
+              "title": "Quale collegamento causa-conseguenza sai spiegare? Quale passaggio vuoi ripassare?",
+              "type": "REFLECTION",
+              "prompt": "Quale collegamento causa-conseguenza sai spiegare? Quale passaggio vuoi ripassare?",
+              "concepts": [
+                "history-ww2-2-1-concept"
+              ],
+              "reviewable": false
+            }
+          ]
+        },
+        {
+          "id": "history-ww2-2-2-unit",
+          "title": "L’Italia dal 1943 alla Liberazione",
+          "activities": [
+            {
+              "id": "history-ww2-2-2-discover",
+              "title": "Scopri: L’Italia dal 1943 alla Liberazione",
+              "type": "TEXT",
+              "prompt": "Scopri: L’Italia dal 1943 alla Liberazione",
+              "concepts": [
+                "history-ww2-2-2-concept"
+              ],
+              "body": "Dopo lo sbarco alleato in Sicilia, Mussolini fu destituito il 25 luglio 1943. L’armistizio con gli Alleati, firmato il 3 settembre, fu annunciato l’8. La Germania occupò gran parte dell’Italia; nel nord nacque la Repubblica sociale italiana. La Resistenza si sviluppò nel contesto dell’occupazione e di una guerra anche civile. Il 25 aprile 1945 ricorda l’insurrezione e la Liberazione, nel quadro dell’avanzata alleata e dell’azione partigiana.",
+              "reviewable": false
+            },
+            {
+              "id": "history-ww2-2-2-reason",
+              "title": "Quale conseguenza seguì l’annuncio dell’armistizio italiano?",
+              "type": "SINGLE",
+              "prompt": "Quale conseguenza seguì l’annuncio dell’armistizio italiano?",
+              "concepts": [
+                "history-ww2-2-2-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww2-2-2-o0",
+                  "text": "Occupazione tedesca di gran parte del Paese e divisione dell’Italia"
+                },
+                {
+                  "id": "history-ww2-2-2-o1",
+                  "text": "Fine immediata di ogni combattimento in Italia"
+                },
+                {
+                  "id": "history-ww2-2-2-o2",
+                  "text": "Ingresso dell’Italia nell’Asse per la prima volta"
+                }
+              ],
+              "answers": [
+                "history-ww2-2-2-o0"
+              ],
+              "explanation": "Occupazione tedesca di gran parte del Paese e divisione dell’Italia. Dopo lo sbarco alleato in Sicilia, Mussolini fu destituito il 25 luglio 1943. L’armistizio con gli Alleati, firmato il 3 settembre, fu annunciato l’8. La Germania occupò gran parte dell’Italia; nel nord nacque la Repubblica sociale italiana. La Resistenza si sviluppò nel contesto dell’occupazione e di una guerra anche civile. Il 25 aprile 1945 ricorda l’insurrezione e la Liberazione, nel quadro dell’avanzata alleata e dell’azione partigiana.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Occupazione tedesca di gran parte del Paese e divisione dell’Italia. Dopo lo sbarco alleato in Sicilia, Mussolini fu destituito il 25 luglio 1943. L’armistizio con gli Alleati, firmato il 3 settembre, fu annunciato l’8. La Germania occupò gran parte dell’Italia; nel nord nacque la Repubblica sociale italiana. La Resistenza si sviluppò nel contesto dell’occupazione e di una guerra anche civile. Il 25 aprile 1945 ricorda l’insurrezione e la Liberazione, nel quadro dell’avanzata alleata e dell’azione partigiana."
+              ]
+            },
+            {
+              "id": "history-ww2-2-2-evidence",
+              "title": "Seleziona le DUE affermazioni coerenti con la scoperta.",
+              "type": "MULTIPLE",
+              "prompt": "Seleziona le DUE affermazioni coerenti con la scoperta.",
+              "concepts": [
+                "history-ww2-2-2-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww2-2-2-multi0",
+                  "text": "Occupazione tedesca di gran parte del Paese e divisione dell’Italia"
+                },
+                {
+                  "id": "history-ww2-2-2-multi1",
+                  "text": "Processo che pose fine all’occupazione nazista e al regime fascista in Italia (definizione di Liberazione)"
+                },
+                {
+                  "id": "history-ww2-2-2-multi2",
+                  "text": "Fine immediata di ogni combattimento in Italia"
+                },
+                {
+                  "id": "history-ww2-2-2-multi3",
+                  "text": "Ingresso dell’Italia nell’Asse per la prima volta"
+                }
+              ],
+              "answers": [
+                "history-ww2-2-2-multi0",
+                "history-ww2-2-2-multi1"
+              ],
+              "explanation": "Occupazione tedesca di gran parte del Paese e divisione dell’Italia. Liberazione: Processo che pose fine all’occupazione nazista e al regime fascista in Italia.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Occupazione tedesca di gran parte del Paese e divisione dell’Italia. Liberazione: Processo che pose fine all’occupazione nazista e al regime fascista in Italia."
+              ]
+            },
+            {
+              "id": "history-ww2-2-2-retrieve",
+              "title": "Completa: Processo che pose fine all’occupazione nazista e al regime fascista in Italia. → …",
+              "type": "COMPLETION",
+              "prompt": "Completa: Processo che pose fine all’occupazione nazista e al regime fascista in Italia. → …",
+              "concepts": [
+                "history-ww2-2-2-concept"
+              ],
+              "answers": [
+                "Liberazione"
+              ],
+              "normalization": {
+                "ignoreCase": true,
+                "ignorePunctuation": true,
+                "ignoreAccents": false
+              },
+              "explanation": "Liberazione: Processo che pose fine all’occupazione nazista e al regime fascista in Italia.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Liberazione: Processo che pose fine all’occupazione nazista e al regime fascista in Italia."
+              ]
+            },
+            {
+              "id": "history-ww2-2-2-connect",
+              "title": "Collega eventi e significati.",
+              "type": "MATCH",
+              "prompt": "Collega eventi e significati.",
+              "concepts": [
+                "history-ww2-2-2-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww2-2-2-pair0",
+                  "text": "25 luglio 1943",
+                  "match": "Destituzione di Mussolini"
+                },
+                {
+                  "id": "history-ww2-2-2-pair1",
+                  "text": "8 settembre 1943",
+                  "match": "Annuncio dell’armistizio"
+                },
+                {
+                  "id": "history-ww2-2-2-pair2",
+                  "text": "25 aprile 1945",
+                  "match": "Insurrezione e Liberazione"
+                }
+              ],
+              "answers": [
+                "Destituzione di Mussolini",
+                "Annuncio dell’armistizio",
+                "Insurrezione e Liberazione"
+              ],
+              "explanation": "25 luglio 1943 → Destituzione di Mussolini; 8 settembre 1943 → Annuncio dell’armistizio; 25 aprile 1945 → Insurrezione e Liberazione",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: 25 luglio 1943 → Destituzione di Mussolini; 8 settembre 1943 → Annuncio dell’armistizio; 25 aprile 1945 → Insurrezione e Liberazione"
+              ]
+            },
+            {
+              "id": "history-ww2-2-2-explain",
+              "title": "Spiega un evento e una sua conseguenza, usando due informazioni della scoperta. Distingui ciò che il testo afferma da una tua ipotesi.",
+              "type": "OPEN",
+              "prompt": "Spiega un evento e una sua conseguenza, usando due informazioni della scoperta. Distingui ciò che il testo afferma da una tua ipotesi.",
+              "concepts": [
+                "history-ww2-2-2-concept"
+              ],
+              "required": false,
+              "reviewable": false,
+              "body": "Questa risposta viene letta dal docente. Puoi usare lo schema: «Accadde…; questo contribuì a… perché…»."
+            },
+            {
+              "id": "history-ww2-2-2-reflect",
+              "title": "Quale collegamento causa-conseguenza sai spiegare? Quale passaggio vuoi ripassare?",
+              "type": "REFLECTION",
+              "prompt": "Quale collegamento causa-conseguenza sai spiegare? Quale passaggio vuoi ripassare?",
+              "concepts": [
+                "history-ww2-2-2-concept"
+              ],
+              "reviewable": false
+            }
+          ]
+        },
+        {
+          "id": "history-ww2-2-3-unit",
+          "title": "Il 1945 e la costruzione del dopoguerra",
+          "activities": [
+            {
+              "id": "history-ww2-2-3-discover",
+              "title": "Scopri: Il 1945 e la costruzione del dopoguerra",
+              "type": "TEXT",
+              "prompt": "Scopri: Il 1945 e la costruzione del dopoguerra",
+              "concepts": [
+                "history-ww2-2-3-concept"
+              ],
+              "body": "Lo sbarco in Normandia del 6 giugno 1944 aprì un nuovo fronte occidentale mentre l’Armata Rossa avanzava da est. La Germania si arrese nel maggio 1945. In agosto gli Stati Uniti sganciarono bombe atomiche su Hiroshima e Nagasaki e l’URSS entrò in guerra contro il Giappone; la resa giapponese fu firmata il 2 settembre. Distruzioni, decine di milioni di morti e sfollamenti segnarono il dopoguerra. Nacque l’ONU; i processi di Norimberga perseguirono dirigenti nazisti. Emersero nuove tensioni fra Stati Uniti e URSS.",
+              "reviewable": false
+            },
+            {
+              "id": "history-ww2-2-3-reason",
+              "title": "Quale conseguenza distingue il dopoguerra del 1945?",
+              "type": "SINGLE",
+              "prompt": "Quale conseguenza distingue il dopoguerra del 1945?",
+              "concepts": [
+                "history-ww2-2-3-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww2-2-3-o0",
+                  "text": "Nuove istituzioni internazionali insieme a una crescente rivalità fra USA e URSS"
+                },
+                {
+                  "id": "history-ww2-2-3-o1",
+                  "text": "Scomparsa definitiva di tutte le tensioni internazionali"
+                },
+                {
+                  "id": "history-ww2-2-3-o2",
+                  "text": "Ripristino identico dell’Europa del 1914"
+                }
+              ],
+              "answers": [
+                "history-ww2-2-3-o0"
+              ],
+              "explanation": "Nuove istituzioni internazionali insieme a una crescente rivalità fra USA e URSS. Lo sbarco in Normandia del 6 giugno 1944 aprì un nuovo fronte occidentale mentre l’Armata Rossa avanzava da est. La Germania si arrese nel maggio 1945. In agosto gli Stati Uniti sganciarono bombe atomiche su Hiroshima e Nagasaki e l’URSS entrò in guerra contro il Giappone; la resa giapponese fu firmata il 2 settembre. Distruzioni, decine di milioni di morti e sfollamenti segnarono il dopoguerra. Nacque l’ONU; i processi di Norimberga perseguirono dirigenti nazisti. Emersero nuove tensioni fra Stati Uniti e URSS.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Nuove istituzioni internazionali insieme a una crescente rivalità fra USA e URSS. Lo sbarco in Normandia del 6 giugno 1944 aprì un nuovo fronte occidentale mentre l’Armata Rossa avanzava da est. La Germania si arrese nel maggio 1945. In agosto gli Stati Uniti sganciarono bombe atomiche su Hiroshima e Nagasaki e l’URSS entrò in guerra contro il Giappone; la resa giapponese fu firmata il 2 settembre. Distruzioni, decine di milioni di morti e sfollamenti segnarono il dopoguerra. Nacque l’ONU; i processi di Norimberga perseguirono dirigenti nazisti. Emersero nuove tensioni fra Stati Uniti e URSS."
+              ]
+            },
+            {
+              "id": "history-ww2-2-3-misconception",
+              "title": "Valuta questa affermazione: «Scomparsa definitiva di tutte le tensioni internazionali».",
+              "type": "TRUE_FALSE",
+              "prompt": "Valuta questa affermazione: «Scomparsa definitiva di tutte le tensioni internazionali».",
+              "concepts": [
+                "history-ww2-2-3-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww2-2-3-true",
+                  "text": "Vero"
+                },
+                {
+                  "id": "history-ww2-2-3-false",
+                  "text": "Falso"
+                }
+              ],
+              "answers": [
+                "history-ww2-2-3-false"
+              ],
+              "explanation": "Falso. Nuove istituzioni internazionali insieme a una crescente rivalità fra USA e URSS.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Falso. Nuove istituzioni internazionali insieme a una crescente rivalità fra USA e URSS."
+              ]
+            },
+            {
+              "id": "history-ww2-2-3-retrieve",
+              "title": "Scrivi il termine corrispondente: Organizzazione delle Nazioni Unite, fondata nel 1945 per la cooperazione e la pace. → …",
+              "type": "SHORT",
+              "prompt": "Scrivi il termine corrispondente: Organizzazione delle Nazioni Unite, fondata nel 1945 per la cooperazione e la pace. → …",
+              "concepts": [
+                "history-ww2-2-3-concept"
+              ],
+              "answers": [
+                "ONU"
+              ],
+              "normalization": {
+                "ignoreCase": true,
+                "ignorePunctuation": true,
+                "ignoreAccents": false
+              },
+              "explanation": "ONU: Organizzazione delle Nazioni Unite, fondata nel 1945 per la cooperazione e la pace.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: ONU: Organizzazione delle Nazioni Unite, fondata nel 1945 per la cooperazione e la pace."
+              ]
+            },
+            {
+              "id": "history-ww2-2-3-timeline",
+              "title": "Ricostruisci la successione degli eventi.",
+              "type": "ORDER",
+              "prompt": "Ricostruisci la successione degli eventi.",
+              "concepts": [
+                "history-ww2-2-3-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww2-2-3-date0",
+                  "text": "Giugno 1944: sbarco in Normandia"
+                },
+                {
+                  "id": "history-ww2-2-3-date1",
+                  "text": "Maggio 1945: resa tedesca"
+                },
+                {
+                  "id": "history-ww2-2-3-date2",
+                  "text": "Settembre 1945: firma della resa giapponese"
+                }
+              ],
+              "answers": [
+                "history-ww2-2-3-date0",
+                "history-ww2-2-3-date1",
+                "history-ww2-2-3-date2"
+              ],
+              "explanation": "Giugno 1944: sbarco in Normandia → Maggio 1945: resa tedesca → Settembre 1945: firma della resa giapponese",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Giugno 1944: sbarco in Normandia → Maggio 1945: resa tedesca → Settembre 1945: firma della resa giapponese"
+              ]
+            },
+            {
+              "id": "history-ww2-2-3-explain",
+              "title": "Spiega un evento e una sua conseguenza, usando due informazioni della scoperta. Distingui ciò che il testo afferma da una tua ipotesi.",
+              "type": "OPEN",
+              "prompt": "Spiega un evento e una sua conseguenza, usando due informazioni della scoperta. Distingui ciò che il testo afferma da una tua ipotesi.",
+              "concepts": [
+                "history-ww2-2-3-concept"
+              ],
+              "required": false,
+              "reviewable": false,
+              "body": "Questa risposta viene letta dal docente. Puoi usare lo schema: «Accadde…; questo contribuì a… perché…»."
+            },
+            {
+              "id": "history-ww2-2-3-reflect",
+              "title": "Quale collegamento causa-conseguenza sai spiegare? Quale passaggio vuoi ripassare?",
+              "type": "REFLECTION",
+              "prompt": "Quale collegamento causa-conseguenza sai spiegare? Quale passaggio vuoi ripassare?",
+              "concepts": [
+                "history-ww2-2-3-concept"
+              ],
+              "reviewable": false
+            }
+          ]
+        },
+        {
+          "id": "history-ww2-review-2-unit",
+          "title": "Grande Sfida: il filo degli eventi",
+          "activities": [
+            {
+              "id": "history-ww2-review-2-0",
+              "title": "Ripasso: Perché il 1941 fu una svolta?",
+              "type": "SINGLE",
+              "prompt": "Perché il 1941 fu una svolta?",
+              "concepts": [
+                "history-ww2-1-3-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww2-1-3-o0",
+                  "text": "URSS e Stati Uniti divennero protagonisti militari contro le potenze dell’Asse"
+                },
+                {
+                  "id": "history-ww2-1-3-o1",
+                  "text": "La Germania rispettò il patto con l’URSS fino al 1945"
+                },
+                {
+                  "id": "history-ww2-1-3-o2",
+                  "text": "Gli Stati Uniti uscirono dalla guerra"
+                }
+              ],
+              "answers": [
+                "history-ww2-1-3-o0"
+              ],
+              "explanation": "URSS e Stati Uniti divennero protagonisti militari contro le potenze dell’Asse. Nel giugno 1941 la Germania invase l’URSS con l’operazione Barbarossa, rompendo il patto del 1939. La guerra a est fu anche una guerra di sterminio contro popolazioni e gruppi perseguitati. Il 7 dicembre il Giappone attaccò Pearl Harbor; gli Stati Uniti entrarono in guerra contro il Giappone. Germania e Italia dichiararono poi guerra agli Stati Uniti. Il conflitto divenne ancora più vasto e interconnesso.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: URSS e Stati Uniti divennero protagonisti militari contro le potenze dell’Asse. Nel giugno 1941 la Germania invase l’URSS con l’operazione Barbarossa, rompendo il patto del 1939. La guerra a est fu anche una guerra di sterminio contro popolazioni e gruppi perseguitati. Il 7 dicembre il Giappone attaccò Pearl Harbor; gli Stati Uniti entrarono in guerra contro il Giappone. Germania e Italia dichiararono poi guerra agli Stati Uniti. Il conflitto divenne ancora più vasto e interconnesso."
+              ]
+            },
+            {
+              "id": "history-ww2-review-2-1",
+              "title": "Ripasso: Valuta questa affermazione: «La Germania rispettò il patto con l’URSS fino al 1945».",
+              "type": "TRUE_FALSE",
+              "prompt": "Valuta questa affermazione: «La Germania rispettò il patto con l’URSS fino al 1945».",
+              "concepts": [
+                "history-ww2-1-3-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww2-1-3-true",
+                  "text": "Vero"
+                },
+                {
+                  "id": "history-ww2-1-3-false",
+                  "text": "Falso"
+                }
+              ],
+              "answers": [
+                "history-ww2-1-3-false"
+              ],
+              "explanation": "Falso. URSS e Stati Uniti divennero protagonisti militari contro le potenze dell’Asse.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Falso. URSS e Stati Uniti divennero protagonisti militari contro le potenze dell’Asse."
+              ]
+            },
+            {
+              "id": "history-ww2-review-2-2",
+              "title": "Ripasso: Scrivi il termine corrispondente: Nome dell’invasione tedesca dell’URSS iniziata nel giugno 1941. → …",
+              "type": "SHORT",
+              "prompt": "Scrivi il termine corrispondente: Nome dell’invasione tedesca dell’URSS iniziata nel giugno 1941. → …",
+              "concepts": [
+                "history-ww2-1-3-concept"
+              ],
+              "answers": [
+                "Barbarossa"
+              ],
+              "normalization": {
+                "ignoreCase": true,
+                "ignorePunctuation": true,
+                "ignoreAccents": false
+              },
+              "explanation": "Barbarossa: Nome dell’invasione tedesca dell’URSS iniziata nel giugno 1941.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Barbarossa: Nome dell’invasione tedesca dell’URSS iniziata nel giugno 1941."
+              ]
+            },
+            {
+              "id": "history-ww2-review-2-3",
+              "title": "Ripasso: Ricostruisci la successione degli eventi.",
+              "type": "ORDER",
+              "prompt": "Ricostruisci la successione degli eventi.",
+              "concepts": [
+                "history-ww2-1-3-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww2-1-3-date0",
+                  "text": "Agosto 1939: patto tedesco-sovietico"
+                },
+                {
+                  "id": "history-ww2-1-3-date1",
+                  "text": "Giugno 1941: Barbarossa"
+                },
+                {
+                  "id": "history-ww2-1-3-date2",
+                  "text": "Dicembre 1941: Pearl Harbor"
+                }
+              ],
+              "answers": [
+                "history-ww2-1-3-date0",
+                "history-ww2-1-3-date1",
+                "history-ww2-1-3-date2"
+              ],
+              "explanation": "Agosto 1939: patto tedesco-sovietico → Giugno 1941: Barbarossa → Dicembre 1941: Pearl Harbor",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Agosto 1939: patto tedesco-sovietico → Giugno 1941: Barbarossa → Dicembre 1941: Pearl Harbor"
+              ]
+            },
+            {
+              "id": "history-ww2-review-2-4",
+              "title": "Ripasso: Quale definizione descrive correttamente la Shoah?",
+              "type": "SINGLE",
+              "prompt": "Quale definizione descrive correttamente la Shoah?",
+              "concepts": [
+                "history-ww2-2-0-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww2-2-0-o0",
+                  "text": "Il genocidio degli ebrei europei perpetrato dai nazisti e dai loro collaboratori"
+                },
+                {
+                  "id": "history-ww2-2-0-o1",
+                  "text": "Un sinonimo di tutte le battaglie della guerra"
+                },
+                {
+                  "id": "history-ww2-2-0-o2",
+                  "text": "Un semplice trasferimento volontario di popolazioni"
+                }
+              ],
+              "answers": [
+                "history-ww2-2-0-o0"
+              ],
+              "explanation": "Il genocidio degli ebrei europei perpetrato dai nazisti e dai loro collaboratori. Nei territori occupati i nazisti e i loro collaboratori imposero sfruttamento, deportazioni e persecuzioni. La Shoah fu il genocidio di circa sei milioni di ebrei europei: esclusione dai diritti, ghettizzazione, fucilazioni di massa e centri di sterminio furono parti di un processo radicalizzato durante la guerra. Anche rom e sinti e altri gruppi furono perseguitati e uccisi. Le Resistenze assunsero forme armate e civili; alcuni collaborarono con gli occupanti.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Il genocidio degli ebrei europei perpetrato dai nazisti e dai loro collaboratori. Nei territori occupati i nazisti e i loro collaboratori imposero sfruttamento, deportazioni e persecuzioni. La Shoah fu il genocidio di circa sei milioni di ebrei europei: esclusione dai diritti, ghettizzazione, fucilazioni di massa e centri di sterminio furono parti di un processo radicalizzato durante la guerra. Anche rom e sinti e altri gruppi furono perseguitati e uccisi. Le Resistenze assunsero forme armate e civili; alcuni collaborarono con gli occupanti."
+              ]
+            },
+            {
+              "id": "history-ww2-review-2-5",
+              "title": "Ripasso: Valuta questa affermazione: «La guerra terminò subito dopo Midway».",
+              "type": "TRUE_FALSE",
+              "prompt": "Valuta questa affermazione: «La guerra terminò subito dopo Midway».",
+              "concepts": [
+                "history-ww2-2-1-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww2-2-1-true",
+                  "text": "Vero"
+                },
+                {
+                  "id": "history-ww2-2-1-false",
+                  "text": "Falso"
+                }
+              ],
+              "answers": [
+                "history-ww2-2-1-false"
+              ],
+              "explanation": "Falso. Successi alleati su fronti diversi indebolirono progressivamente l’Asse.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Falso. Successi alleati su fronti diversi indebolirono progressivamente l’Asse."
+              ]
+            },
+            {
+              "id": "history-ww2-review-2-6",
+              "title": "Ripasso: Completa: Processo che pose fine all’occupazione nazista e al regime fascista in Italia. → …",
+              "type": "COMPLETION",
+              "prompt": "Completa: Processo che pose fine all’occupazione nazista e al regime fascista in Italia. → …",
+              "concepts": [
+                "history-ww2-2-2-concept"
+              ],
+              "answers": [
+                "Liberazione"
+              ],
+              "normalization": {
+                "ignoreCase": true,
+                "ignorePunctuation": true,
+                "ignoreAccents": false
+              },
+              "explanation": "Liberazione: Processo che pose fine all’occupazione nazista e al regime fascista in Italia.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Liberazione: Processo che pose fine all’occupazione nazista e al regime fascista in Italia."
+              ]
+            },
+            {
+              "id": "history-ww2-review-2-7",
+              "title": "Ripasso: Ricostruisci la successione degli eventi.",
+              "type": "ORDER",
+              "prompt": "Ricostruisci la successione degli eventi.",
+              "concepts": [
+                "history-ww2-2-3-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww2-2-3-date0",
+                  "text": "Giugno 1944: sbarco in Normandia"
+                },
+                {
+                  "id": "history-ww2-2-3-date1",
+                  "text": "Maggio 1945: resa tedesca"
+                },
+                {
+                  "id": "history-ww2-2-3-date2",
+                  "text": "Settembre 1945: firma della resa giapponese"
+                }
+              ],
+              "answers": [
+                "history-ww2-2-3-date0",
+                "history-ww2-2-3-date1",
+                "history-ww2-2-3-date2"
+              ],
+              "explanation": "Giugno 1944: sbarco in Normandia → Maggio 1945: resa tedesca → Settembre 1945: firma della resa giapponese",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Giugno 1944: sbarco in Normandia → Maggio 1945: resa tedesca → Settembre 1945: firma della resa giapponese"
+              ]
+            },
+            {
+              "id": "history-ww2-review-2-open",
+              "title": "Il filo degli eventi",
+              "type": "OPEN",
+              "prompt": "Scegli tre eventi già studiati. Spiega due collegamenti e un limite di una spiegazione basata su una sola causa.",
+              "required": false,
+              "reviewable": false
+            },
+            {
+              "id": "history-ww2-review-2-mirror",
+              "title": "Specchio della conoscenza",
+              "type": "REFLECTION",
+              "prompt": "Quale errore hai corretto? Che cosa riprenderai nella prossima sessione?",
+              "reviewable": false
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "missions": [
+    {
+      "id": "history-ww2-mission-0",
+      "title": "Ricostruisci il filo",
+      "description": "Completa tre prove valutabili già accessibili.",
+      "objective": "GRADED",
+      "target": 3,
+      "crystals": 3,
+      "enabled": true
+    },
+    {
+      "id": "history-ww2-mission-1",
+      "title": "Torna su un collegamento",
+      "description": "Completa un ripasso quando il motore lo propone.",
+      "objective": "REVIEWS",
+      "target": 1,
+      "crystals": 3,
+      "enabled": true
+    },
+    {
+      "id": "history-ww2-mission-2",
+      "title": "Rifletti sul tuo metodo",
+      "description": "Completa una riflessione: ogni risposta vale allo stesso modo.",
+      "objective": "REFLECTIONS",
+      "target": 1,
+      "crystals": 3,
+      "enabled": true
+    }
+  ]
+}

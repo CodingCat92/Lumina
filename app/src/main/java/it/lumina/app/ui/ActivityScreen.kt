@@ -47,12 +47,15 @@ import kotlin.random.Random
         while(!session.submitted && !session.done && !paused && foreground) { delay(1000); elapsed+=1000; vm.checkpoint(latestResponse,latestHelp,elapsed) }
     }
     LaunchedEffect(response,help) { vm.checkpoint(response,help,elapsed) }
-    fun exit() { vm.checkpoint(response,help,elapsed); vm.currentSession.value=null }
+    var choosingGuardian by remember { mutableStateOf(false) }
+    if(choosingGuardian) GuardianPicker(profile,{ g -> vm.action { vm.repository.changeGuardian(profile.id,g); choosingGuardian=false } },{ choosingGuardian=false })
+    fun exit() { vm.action { vm.repository.checkpoint(session.id,profile.id,response,help,elapsed,session.cursor); vm.currentSession.value=null } }
     BackHandler { exit() }
     Column(Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
         Row(verticalAlignment=Alignment.CenterVertically) {
             IconButton(onClick={ exit() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack,"Salva ed esci") }
             Text(adventure.units().first { it.id==session.unitId }.title,Modifier.weight(1f),style=MaterialTheme.typography.titleMedium)
+            TextButton(onClick={ paused=true; choosingGuardian=true }) { Text("Cambia Custode") }
             if(!session.done) TextButton(onClick={ paused=!paused }) { Icon(if(paused) Icons.Default.PlayArrow else Icons.Default.Pause,null); Text(if(paused) "Riprendi" else "Pausa") }
         }
         LinearProgressIndicator(progress={ if(session.done) 1f else session.cursor.toFloat()/ids.size },modifier=Modifier.fillMaxWidth())

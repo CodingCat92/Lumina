@@ -11,3 +11,5 @@ local.properties
 *.hprof
 .env
 captures/
+*.p12
+*.pfx

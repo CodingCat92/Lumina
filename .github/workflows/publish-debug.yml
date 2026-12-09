@@ -8,7 +8,7 @@ on:
       tag:
         description: Prerelease tag matching the app version
         required: true
-        default: v0.2.0-alpha
+        default: v0.3.0-alpha
 permissions:
   contents: write
   actions: read
@@ -40,12 +40,13 @@ jobs:
           tested_sha=$(python3 -c "import json; print(json.load(open('run.json'))['headSha'])")
           git diff --exit-code "$tested_sha" HEAD -- app domain gradle gradlew gradlew.bat settings.gradle.kts build.gradle.kts gradle.properties scripts demo
           gh run download "$VERIFIED_RUN" --name "Lumina-debug-$tested_sha" --dir release
+          test "$(cat release/signing-mode.txt)" = stable || { echo "Configure stable signing secrets before distributing an update."; exit 1; }
           mv release/app-debug.apk "release/Lumina-${RELEASE_TAG#v}-debug.apk"
           (cd release && sha256sum ./*.apk > SHA256SUMS.txt)
       - name: Publish prerelease
         shell: bash
         run: |
           set -euo pipefail
-          cp docs/RELEASE-0.2.md release-notes.md
+          cp "docs/RELEASE-${RELEASE_TAG#v}.md" release-notes.md
           printf '\nBuild verificata: https://github.com/%s/actions/runs/%s\n' "$GH_REPO" "$VERIFIED_RUN" >> release-notes.md
           gh release create "$RELEASE_TAG" release/*.apk release/SHA256SUMS.txt --target "$GITHUB_SHA" --prerelease --title "Lumina ${RELEASE_TAG#v}" --notes-file release-notes.md

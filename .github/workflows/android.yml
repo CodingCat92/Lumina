@@ -19,6 +19,20 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Restore stable signing key
+        if: github.event_name != 'pull_request'
+        env:
+          SIGNING_BASE64: ${{ secrets.LUMINA_KEYSTORE_BASE64 }}
+          SIGNING_PASSWORD: ${{ secrets.LUMINA_STORE_PASSWORD }}
+        run: |
+          if [ -n "$SIGNING_BASE64" ] && [ -n "$SIGNING_PASSWORD" ]; then
+            printf '%s' "$SIGNING_BASE64" | base64 --decode > "$RUNNER_TEMP/lumina.p12"
+            chmod 600 "$RUNNER_TEMP/lumina.p12"
+            printf 'LUMINA_KEYSTORE=%s/lumina.p12\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
+            printf 'LUMINA_STORE_PASSWORD=%s\n' "$SIGNING_PASSWORD" >> "$GITHUB_ENV"
+          else
+            echo 'Signing secrets absent: tests only, distribution remains disabled.'
+          fi
       - uses: gradle/actions/setup-gradle@v4
       - uses: android-actions/setup-android@v3
         with:
@@ -26,11 +40,16 @@ jobs:
           packages: 'platform-tools'
       - run: sdkmanager 'platforms;android-36' 'build-tools;35.0.0'
       - run: ./gradlew --no-daemon :domain:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest
+      - name: Prepare distribution metadata
+        run: |
+          mkdir -p app/build/distribution
+          cp app/build/outputs/apk/debug/app-debug.apk app/build/distribution/
+          if [ -n "${LUMINA_KEYSTORE:-}" ]; then echo stable > app/build/distribution/signing-mode.txt; else echo temporary-test-key > app/build/distribution/signing-mode.txt; fi
       - uses: actions/upload-artifact@v4
         if: success()
         with:
           name: Lumina-debug-${{ github.sha }}
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: app/build/distribution/
           retention-days: 14
       - uses: actions/upload-artifact@v4
         if: always()
@@ -49,6 +68,20 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Restore stable signing key
+        if: github.event_name != 'pull_request'
+        env:
+          SIGNING_BASE64: ${{ secrets.LUMINA_KEYSTORE_BASE64 }}
+          SIGNING_PASSWORD: ${{ secrets.LUMINA_STORE_PASSWORD }}
+        run: |
+          if [ -n "$SIGNING_BASE64" ] && [ -n "$SIGNING_PASSWORD" ]; then
+            printf '%s' "$SIGNING_BASE64" | base64 --decode > "$RUNNER_TEMP/lumina.p12"
+            chmod 600 "$RUNNER_TEMP/lumina.p12"
+            printf 'LUMINA_KEYSTORE=%s/lumina.p12\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
+            printf 'LUMINA_STORE_PASSWORD=%s\n' "$SIGNING_PASSWORD" >> "$GITHUB_ENV"
+          else
+            echo 'Signing secrets absent: tests only, distribution remains disabled.'
+          fi
       - uses: gradle/actions/setup-gradle@v4
       - name: Enable KVM
         run: |
@@ -69,3 +102,4 @@ jobs:
           path: |
             app/build/reports/androidTests/
             app/build/device-screenshots/
+            app/build/upgrade-test/

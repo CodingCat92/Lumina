@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0-alpha — 2026-12-09
+
+- Due avventure nel Regno Storia: Prima guerra mondiale; dopoguerra e Seconda guerra mondiale. Tutte le dieci famiglie di attività, 30 tappe, ripassi cumulativi, nuclei, aiuti e missioni.
+- Libreria dei percorsi nell’Officina e pacchetti importabili; ogni inserimento crea una bozza indipendente.
+- Cambio del Custode dalla sua sezione e durante le prove, con pausa e conservazione di nome personalizzato, dati e premi.
+- Salva ed esci attende la scrittura; riferimenti concettuali fra capitoli supportati anche dall’editor.
+- Configurazione di firma stabile, blocco della pubblicazione CI senza secrets e test di aggiornamento in-place. I limiti del passaggio dalla vecchia firma debug sono espliciti in docs/UPDATES.md.
+
 ## 0.2.0-alpha — 2026-12-08
 
 - Catalogo iniziale vuoto; demo sui vulcani facoltativa e modificabile dall’Officina.

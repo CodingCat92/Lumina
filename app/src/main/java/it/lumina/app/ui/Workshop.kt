@@ -37,6 +37,9 @@ import kotlinx.serialization.encodeToString
             "Percorsi" -> LazyColumn(verticalArrangement=Arrangement.spacedBy(14.dp)) {
                 item { PrimaryButton("Crea un’avventura da zero",{ val a=Adventure(); vm.action { vm.repository.saveDraft(a); editing=a.id } }) }
                 item { OutlinedButton(onClick={ vm.action { editing=vm.repository.addExample() } },modifier=Modifier.fillMaxWidth()) { Text("Aggiungi l’esempio facoltativo sui vulcani") }; Text("Gli esempi sono copie modificabili: nessuna disciplina è obbligatoria.",style=MaterialTheme.typography.bodySmall) }
+                item { Text("Percorsi di Storia · terza media",style=MaterialTheme.typography.titleMedium) }
+                item { OutlinedButton(onClick={ vm.action { editing=vm.repository.addHistory("ww1") } },modifier=Modifier.fillMaxWidth()) { Text("Aggiungi Prima guerra mondiale") } }
+                item { OutlinedButton(onClick={ vm.action { editing=vm.repository.addHistory("ww2") } },modifier=Modifier.fillMaxWidth()) { Text("Aggiungi Dopoguerra e Seconda guerra mondiale") }; Text("Due avventure indipendenti nel Regno Storia. Sono bozze modificabili: pubblicale per i profili scelti.") }
                 items(data.adventures,key={ it.id }) { a -> LuminaCard(Modifier.fillMaxWidth()) {
                     Text(a.title.ifBlank { "Avventura da nominare" },style=MaterialTheme.typography.titleLarge)
                     val versions=data.versions.filter { it.adventureId==a.id }
@@ -125,12 +128,12 @@ import kotlinx.serialization.encodeToString
                 when(pane) {
                     0 -> HierarchyPanel(draft,chapterId,unitId,::change,::chapterChange,{ c,u -> chapterId=c; unitId=u; activityId=null; pane=1 },{ pendingDelete=it })
                     1 -> UnitPanel(unit,::unitChange,{ activityId=it; pane=2 },{ pendingDelete=it })
-                    2 -> if(activity!=null) ActivityEditor(activity,chapter.concepts,::activityChange) else Text("Seleziona una prova dal pannello Prove.")
+                    2 -> if(activity!=null) ActivityEditor(activity,draft.chapters.flatMap { it.concepts },::activityChange) else Text("Seleziona una prova dal pannello Prove.")
                 }
             } } else Row(Modifier.fillMaxSize(),horizontalArrangement=Arrangement.spacedBy(18.dp)) {
                 Box(Modifier.weight(.28f)) { HierarchyPanel(draft,chapterId,unitId,::change,::chapterChange,{ c,u -> chapterId=c; unitId=u; activityId=null },{ pendingDelete=it }) }
                 Box(Modifier.weight(.25f)) { UnitPanel(unit,::unitChange,{ activityId=it },{ pendingDelete=it }) }
-                Box(Modifier.weight(.47f)) { if(activity!=null) ActivityEditor(activity,chapter.concepts,::activityChange) else Text("Seleziona una prova per modificarne contenuti, aiuti e soluzioni.") }
+                Box(Modifier.weight(.47f)) { if(activity!=null) ActivityEditor(activity,draft.chapters.flatMap { it.concepts },::activityChange) else Text("Seleziona una prova per modificarne contenuti, aiuti e soluzioni.") }
             }
         }
     }

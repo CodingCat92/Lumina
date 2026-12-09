@@ -149,4 +149,21 @@ class RepositoryTest {
         assertEquals(old,db.dao().assignments().first { it.adventureId==a.id }.versionId)
     }
 
+    @Test fun `guardian change preserves profile history balances and active session`()=runBlocking {
+        val v=db.dao().versions().first(); val session=repo.begin("a",v.id,"demo-unit-0")
+        repo.submit(session,"a",emptyList(),0,1); repo.advance(session,"a")
+        repo.submit(session,"a",listOf("demo-0-option-0"),0,1)
+        val rewards=db.dao().rewards(); val attempts=db.dao().attempts(); val saved=db.dao().session(session)
+        repo.changeGuardian("a",Guardian.NAMI)
+        assertEquals("NAMI",db.dao().profiles().first { it.id=="a" }.guardian)
+        assertEquals("FENN",db.dao().profiles().first { it.id=="b" }.guardian)
+        assertEquals(saved,db.dao().session(session)); assertEquals(rewards,db.dao().rewards()); assertEquals(attempts,db.dao().attempts())
+    }
+    @Test fun `history courses enter workshop as independent editable drafts`()=runBlocking {
+        auth.allowed=true
+        val first=repo.addHistory("ww1"); val second=repo.addHistory("ww2")
+        assertNotEquals(first,second)
+        listOf(first,second).forEach { id -> assertEquals("Storia",LuminaJson.decodeFromString<Adventure>(db.dao().adventure(id)!!.draft).subject); assertTrue(db.dao().assignments().none { it.adventureId==id }) }
+    }
+
 }

@@ -95,7 +95,7 @@ val destinations=listOf(
                                 NavHost(nav,startDestination="adventure",modifier=Modifier.weight(1f)) {
                                     composable("adventure") { AdventureScreen(scoped,profile,prefs,vm,false) }
                                     composable("world") { WorldMapScreen(scoped,profile,prefs,vm) }
-                                    composable("guardian") { GuardianScreen(data,profile) }
+                                    composable("guardian") { GuardianScreen(data,profile,vm) }
                                     composable("review") { ReviewScreen(scoped,profile,vm) }
                                     composable("grimoire") { GrimoireScreen(scoped,profile) }
                                     composable("achievements") { AchievementScreen(data,profile) }

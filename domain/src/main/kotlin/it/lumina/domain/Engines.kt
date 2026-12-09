@@ -104,7 +104,7 @@ object Validator {
                 if(u.title.isBlank() || u.activities.isEmpty()) add("${u.title}: aggiungi nome e attività.")
                 u.activities.forEach { activity ->
                     addAll(activity(activity).map { "${u.title} / ${activity.title}: $it" })
-                    if(!activity.concepts.all { id -> c.concepts.any { it.id == id } }) add("${activity.title}: nucleo concettuale mancante.")
+                    if(!activity.concepts.all { id -> a.chapters.flatMap { it.concepts }.any { it.id == id } }) add("${activity.title}: nucleo concettuale mancante.")
                 }
             }
         }

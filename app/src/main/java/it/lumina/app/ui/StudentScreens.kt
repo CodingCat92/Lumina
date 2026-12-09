@@ -71,12 +71,15 @@ import kotlin.math.*
         }
     }
 }
-@Composable fun GuardianScreen(data:AppData,profile:ProfileRow) {
+@Composable fun GuardianScreen(data:AppData,profile:ProfileRow,vm:LuminaViewModel) {
+    var choosing by remember { mutableStateOf(false) }
+    if(choosing) GuardianPicker(profile,{ g -> vm.action { vm.repository.changeGuardian(profile.id,g); choosing=false } },{ choosing=false })
     val points=data.points(profile.id); val level=Progression.level(points.xp); val guardian=Guardian.valueOf(profile.guardian)
     val stats=listOf("Potere arcano" to points.intelligence,"Forza interiore" to points.effort,"Precisione magica" to points.concentration,"Energia vitale" to points.growth)
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),verticalArrangement=Arrangement.spacedBy(20.dp),horizontalAlignment=Alignment.CenterHorizontally) {
         SectionTitle(profile.guardianName,"${guardian.creature} · ${level.stage} · Livello ${level.number}")
         GuardianArt(guardian,Modifier.size(260.dp),if(level.number>=25) 3 else if(level.number>=10) 2 else 1)
+        OutlinedButton(onClick={ choosing=true }) { Text("Cambia Custode") }
         Text(guardian.motto,style=MaterialTheme.typography.titleMedium)
         LuminaCard(Modifier.fillMaxWidth()) { Text("${points.xp} XP complessivi · ${points.crystals} cristalli"); LinearProgressIndicator(progress={ level.current.toFloat()/level.next },modifier=Modifier.fillMaxWidth()); Text("${level.current} / ${level.next} XP verso il prossimo livello") }
         LuminaCard(Modifier.fillMaxWidth()) {
@@ -204,7 +207,7 @@ val achievementRules=linkedMapOf("La prima scintilla" to "Completa una tappa.","
         SettingToggle("Disattiva i timer",prefs.timerDisabled) { save(prefs.copy(timerDisabled=it)) }
         SettingToggle("Lettura ad alta voce facoltativa",prefs.tts) { save(prefs.copy(tts=it)) }
         if(prefs.tts) { Text("Velocità della voce"); Slider(prefs.speechRate,{ save(prefs.copy(speechRate=it)) },valueRange=.5f..1.5f); Text("Vengono usate solo voci locali. Se non sono disponibili, tutte le attività restano utilizzabili.") }
-        Text("Lumina 0.2.0-alpha · Dati conservati sul dispositivo. Nessun account, pubblicità o tracciamento. Prima di disinstallare, chiedi al docente un backup.",style=MaterialTheme.typography.bodySmall)
+        Text("Lumina 0.3.0-alpha · Dati conservati sul dispositivo. Nessun account, pubblicità o tracciamento. Prima di disinstallare, chiedi al docente un backup.",style=MaterialTheme.typography.bodySmall)
     }
 }
 @Composable fun SettingToggle(label:String,checked:Boolean,onChange:(Boolean)->Unit) { Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) { Text(label,Modifier.weight(1f)); Switch(checked,onChange) } }

@@ -1,0 +1,2761 @@
+{
+  "id": "history-ww1",
+  "title": "1914–1918: la Prima guerra mondiale",
+  "subject": "Storia",
+  "chapters": [
+    {
+      "id": "history-ww1-chapter-0",
+      "title": "Le origini e il 1914",
+      "setting": "Biblioteca arcana",
+      "narrative": "Apri una nuova sala dell’Archivio della memoria. Ricostruisci eventi e conseguenze con il tuo Custode. Le ricompense valorizzano il ragionamento; nessuna vittoria militare assegna punti.",
+      "concepts": [
+        {
+          "id": "history-ww1-0-0-concept",
+          "title": "Un’Europa in tensione",
+          "definition": "Prima del 1914 nazionalismi, rivalità imperiali e corsa agli armamenti alimentarono tensioni. La Triplice Alleanza legava Germania, Austria-Ungheria e Italia; la Triplice Intesa avvicinava Francia, Russia e Regno Unito. Le alleanze aumentarono il rischio di allargamento di una crisi, ma furono decisioni politiche concrete a trasformarla in guerra.\n\nalleanze: Accordi fra Stati che potevano estendere un conflitto."
+        },
+        {
+          "id": "history-ww1-0-1-concept",
+          "title": "Sarajevo e la crisi di luglio",
+          "definition": "Il 28 giugno 1914 l’arciduca Francesco Ferdinando fu assassinato a Sarajevo. L’Austria-Ungheria inviò un ultimatum alla Serbia e il 28 luglio le dichiarò guerra. Mobilitazioni e dichiarazioni di guerra allargarono il conflitto. L’attentato fu il fattore scatenante, non l’unica causa: le tensioni precedenti aiutano a spiegare l’escalation.\n\nultimatum: Richiesta accompagnata dalla minaccia di conseguenze in caso di rifiuto."
+        },
+        {
+          "id": "history-ww1-0-2-concept",
+          "title": "Dalla Marna alle trincee",
+          "definition": "Nell’agosto 1914 la Germania invase il Belgio neutrale per attaccare la Francia. Il Regno Unito entrò in guerra. La battaglia della Marna, nel settembre 1914, fermò l’avanzata tedesca. Sul fronte occidentale si stabilizzò una guerra di posizione: trincee, artiglieria e mitragliatrici resero difficili avanzate rapide. Su altri fronti la situazione fu diversa.\n\ntrincee: Scavi fortificati usati per proteggere i combattenti e mantenere le posizioni."
+        },
+        {
+          "id": "history-ww1-0-3-concept",
+          "title": "Una guerra mondiale e totale",
+          "definition": "Gli imperi coinvolsero territori, soldati e lavoratori delle colonie. Si combatté anche fuori dall’Europa, mentre fabbriche, trasporti e agricoltura furono mobilitati. La guerra sottomarina e i blocchi navali colpirono rifornimenti e commerci. I civili subirono scarsità, sfollamenti e violenze. Il genocidio degli armeni nell’Impero ottomano, iniziato nel 1915, comportò deportazioni e uccisioni di massa.\n\nfronte interno: Insieme delle attività e delle condizioni della società civile durante la guerra."
+        }
+      ],
+      "units": [
+        {
+          "id": "history-ww1-0-0-unit",
+          "title": "Un’Europa in tensione",
+          "activities": [
+            {
+              "id": "history-ww1-0-0-discover",
+              "title": "Scopri: Un’Europa in tensione",
+              "type": "TEXT",
+              "prompt": "Scopri: Un’Europa in tensione",
+              "concepts": [
+                "history-ww1-0-0-concept"
+              ],
+              "body": "Prima del 1914 nazionalismi, rivalità imperiali e corsa agli armamenti alimentarono tensioni. La Triplice Alleanza legava Germania, Austria-Ungheria e Italia; la Triplice Intesa avvicinava Francia, Russia e Regno Unito. Le alleanze aumentarono il rischio di allargamento di una crisi, ma furono decisioni politiche concrete a trasformarla in guerra.",
+              "reviewable": false
+            },
+            {
+              "id": "history-ww1-0-0-reason",
+              "title": "Perché le alleanze contribuirono al rischio di una guerra più ampia?",
+              "type": "SINGLE",
+              "prompt": "Perché le alleanze contribuirono al rischio di una guerra più ampia?",
+              "concepts": [
+                "history-ww1-0-0-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww1-0-0-o0",
+                  "text": "Potevano coinvolgere altri Stati in una crisi"
+                },
+                {
+                  "id": "history-ww1-0-0-o1",
+                  "text": "Impedivano qualsiasi mobilitazione"
+                },
+                {
+                  "id": "history-ww1-0-0-o2",
+                  "text": "Obbligavano tutti gli Stati europei a combattere nello stesso schieramento"
+                }
+              ],
+              "answers": [
+                "history-ww1-0-0-o0"
+              ],
+              "explanation": "Potevano coinvolgere altri Stati in una crisi. Prima del 1914 nazionalismi, rivalità imperiali e corsa agli armamenti alimentarono tensioni. La Triplice Alleanza legava Germania, Austria-Ungheria e Italia; la Triplice Intesa avvicinava Francia, Russia e Regno Unito. Le alleanze aumentarono il rischio di allargamento di una crisi, ma furono decisioni politiche concrete a trasformarla in guerra.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Potevano coinvolgere altri Stati in una crisi. Prima del 1914 nazionalismi, rivalità imperiali e corsa agli armamenti alimentarono tensioni. La Triplice Alleanza legava Germania, Austria-Ungheria e Italia; la Triplice Intesa avvicinava Francia, Russia e Regno Unito. Le alleanze aumentarono il rischio di allargamento di una crisi, ma furono decisioni politiche concrete a trasformarla in guerra."
+              ]
+            },
+            {
+              "id": "history-ww1-0-0-evidence",
+              "title": "Seleziona le DUE affermazioni coerenti con la scoperta.",
+              "type": "MULTIPLE",
+              "prompt": "Seleziona le DUE affermazioni coerenti con la scoperta.",
+              "concepts": [
+                "history-ww1-0-0-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww1-0-0-multi0",
+                  "text": "Potevano coinvolgere altri Stati in una crisi"
+                },
+                {
+                  "id": "history-ww1-0-0-multi1",
+                  "text": "Accordi fra Stati che potevano estendere un conflitto (definizione di alleanze)"
+                },
+                {
+                  "id": "history-ww1-0-0-multi2",
+                  "text": "Impedivano qualsiasi mobilitazione"
+                },
+                {
+                  "id": "history-ww1-0-0-multi3",
+                  "text": "Obbligavano tutti gli Stati europei a combattere nello stesso schieramento"
+                }
+              ],
+              "answers": [
+                "history-ww1-0-0-multi0",
+                "history-ww1-0-0-multi1"
+              ],
+              "explanation": "Potevano coinvolgere altri Stati in una crisi. alleanze: Accordi fra Stati che potevano estendere un conflitto.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Potevano coinvolgere altri Stati in una crisi. alleanze: Accordi fra Stati che potevano estendere un conflitto."
+              ]
+            },
+            {
+              "id": "history-ww1-0-0-retrieve",
+              "title": "Completa: Accordi fra Stati che potevano estendere un conflitto. → …",
+              "type": "COMPLETION",
+              "prompt": "Completa: Accordi fra Stati che potevano estendere un conflitto. → …",
+              "concepts": [
+                "history-ww1-0-0-concept"
+              ],
+              "answers": [
+                "alleanze"
+              ],
+              "normalization": {
+                "ignoreCase": true,
+                "ignorePunctuation": true,
+                "ignoreAccents": false
+              },
+              "explanation": "alleanze: Accordi fra Stati che potevano estendere un conflitto.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: alleanze: Accordi fra Stati che potevano estendere un conflitto."
+              ]
+            },
+            {
+              "id": "history-ww1-0-0-connect",
+              "title": "Collega eventi e significati.",
+              "type": "MATCH",
+              "prompt": "Collega eventi e significati.",
+              "concepts": [
+                "history-ww1-0-0-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww1-0-0-pair0",
+                  "text": "Rivalità imperiali",
+                  "match": "Competizione per territori e influenza"
+                },
+                {
+                  "id": "history-ww1-0-0-pair1",
+                  "text": "Corsa agli armamenti",
+                  "match": "Potenziamento degli eserciti e delle armi"
+                }
+              ],
+              "answers": [
+                "Competizione per territori e influenza",
+                "Potenziamento degli eserciti e delle armi"
+              ],
+              "explanation": "Rivalità imperiali → Competizione per territori e influenza; Corsa agli armamenti → Potenziamento degli eserciti e delle armi",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Rivalità imperiali → Competizione per territori e influenza; Corsa agli armamenti → Potenziamento degli eserciti e delle armi"
+              ]
+            },
+            {
+              "id": "history-ww1-0-0-explain",
+              "title": "Spiega un evento e una sua conseguenza, usando due informazioni della scoperta. Distingui ciò che il testo afferma da una tua ipotesi.",
+              "type": "OPEN",
+              "prompt": "Spiega un evento e una sua conseguenza, usando due informazioni della scoperta. Distingui ciò che il testo afferma da una tua ipotesi.",
+              "concepts": [
+                "history-ww1-0-0-concept"
+              ],
+              "required": false,
+              "reviewable": false,
+              "body": "Questa risposta viene letta dal docente. Puoi usare lo schema: «Accadde…; questo contribuì a… perché…»."
+            },
+            {
+              "id": "history-ww1-0-0-reflect",
+              "title": "Quale collegamento causa-conseguenza sai spiegare? Quale passaggio vuoi ripassare?",
+              "type": "REFLECTION",
+              "prompt": "Quale collegamento causa-conseguenza sai spiegare? Quale passaggio vuoi ripassare?",
+              "concepts": [
+                "history-ww1-0-0-concept"
+              ],
+              "reviewable": false
+            }
+          ]
+        },
+        {
+          "id": "history-ww1-0-1-unit",
+          "title": "Sarajevo e la crisi di luglio",
+          "activities": [
+            {
+              "id": "history-ww1-0-1-discover",
+              "title": "Scopri: Sarajevo e la crisi di luglio",
+              "type": "TEXT",
+              "prompt": "Scopri: Sarajevo e la crisi di luglio",
+              "concepts": [
+                "history-ww1-0-1-concept"
+              ],
+              "body": "Il 28 giugno 1914 l’arciduca Francesco Ferdinando fu assassinato a Sarajevo. L’Austria-Ungheria inviò un ultimatum alla Serbia e il 28 luglio le dichiarò guerra. Mobilitazioni e dichiarazioni di guerra allargarono il conflitto. L’attentato fu il fattore scatenante, non l’unica causa: le tensioni precedenti aiutano a spiegare l’escalation.",
+              "reviewable": false
+            },
+            {
+              "id": "history-ww1-0-1-reason",
+              "title": "Quale distinzione spiega meglio lo scoppio del conflitto?",
+              "type": "SINGLE",
+              "prompt": "Quale distinzione spiega meglio lo scoppio del conflitto?",
+              "concepts": [
+                "history-ww1-0-1-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww1-0-1-o0",
+                  "text": "Attentato come fattore scatenante, tensioni precedenti come cause di fondo"
+                },
+                {
+                  "id": "history-ww1-0-1-o1",
+                  "text": "L’attentato cancellò ogni scelta dei governi"
+                },
+                {
+                  "id": "history-ww1-0-1-o2",
+                  "text": "La guerra dipese soltanto da un singolo episodio"
+                }
+              ],
+              "answers": [
+                "history-ww1-0-1-o0"
+              ],
+              "explanation": "Attentato come fattore scatenante, tensioni precedenti come cause di fondo. Il 28 giugno 1914 l’arciduca Francesco Ferdinando fu assassinato a Sarajevo. L’Austria-Ungheria inviò un ultimatum alla Serbia e il 28 luglio le dichiarò guerra. Mobilitazioni e dichiarazioni di guerra allargarono il conflitto. L’attentato fu il fattore scatenante, non l’unica causa: le tensioni precedenti aiutano a spiegare l’escalation.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Attentato come fattore scatenante, tensioni precedenti come cause di fondo. Il 28 giugno 1914 l’arciduca Francesco Ferdinando fu assassinato a Sarajevo. L’Austria-Ungheria inviò un ultimatum alla Serbia e il 28 luglio le dichiarò guerra. Mobilitazioni e dichiarazioni di guerra allargarono il conflitto. L’attentato fu il fattore scatenante, non l’unica causa: le tensioni precedenti aiutano a spiegare l’escalation."
+              ]
+            },
+            {
+              "id": "history-ww1-0-1-misconception",
+              "title": "Valuta questa affermazione: «L’attentato cancellò ogni scelta dei governi».",
+              "type": "TRUE_FALSE",
+              "prompt": "Valuta questa affermazione: «Attentato come fattore scatenante, tensioni precedenti come cause di fondo».",
+              "concepts": [
+                "history-ww1-0-1-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww1-0-1-true",
+                  "text": "Vero"
+                },
+                {
+                  "id": "history-ww1-0-1-false",
+                  "text": "Falso"
+                }
+              ],
+              "answers": [
+                "history-ww1-0-1-true"
+              ],
+              "explanation": "Vero. Attentato come fattore scatenante, tensioni precedenti come cause di fondo.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Vero. Attentato come fattore scatenante, tensioni precedenti come cause di fondo."
+              ]
+            },
+            {
+              "id": "history-ww1-0-1-retrieve",
+              "title": "Scrivi il termine corrispondente: Richiesta accompagnata dalla minaccia di conseguenze in caso di rifiuto. → …",
+              "type": "SHORT",
+              "prompt": "Scrivi il termine corrispondente: Richiesta accompagnata dalla minaccia di conseguenze in caso di rifiuto. → …",
+              "concepts": [
+                "history-ww1-0-1-concept"
+              ],
+              "answers": [
+                "ultimatum"
+              ],
+              "normalization": {
+                "ignoreCase": true,
+                "ignorePunctuation": true,
+                "ignoreAccents": false
+              },
+              "explanation": "ultimatum: Richiesta accompagnata dalla minaccia di conseguenze in caso di rifiuto.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: ultimatum: Richiesta accompagnata dalla minaccia di conseguenze in caso di rifiuto."
+              ]
+            },
+            {
+              "id": "history-ww1-0-1-timeline",
+              "title": "Ricostruisci la successione degli eventi.",
+              "type": "ORDER",
+              "prompt": "Ricostruisci la successione degli eventi.",
+              "concepts": [
+                "history-ww1-0-1-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww1-0-1-date0",
+                  "text": "28 giugno: attentato"
+                },
+                {
+                  "id": "history-ww1-0-1-date1",
+                  "text": "23 luglio: ultimatum alla Serbia"
+                },
+                {
+                  "id": "history-ww1-0-1-date2",
+                  "text": "28 luglio: dichiarazione di guerra"
+                }
+              ],
+              "answers": [
+                "history-ww1-0-1-date0",
+                "history-ww1-0-1-date1",
+                "history-ww1-0-1-date2"
+              ],
+              "explanation": "28 giugno: attentato → 23 luglio: ultimatum alla Serbia → 28 luglio: dichiarazione di guerra",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: 28 giugno: attentato → 23 luglio: ultimatum alla Serbia → 28 luglio: dichiarazione di guerra"
+              ]
+            },
+            {
+              "id": "history-ww1-0-1-explain",
+              "title": "Spiega un evento e una sua conseguenza, usando due informazioni della scoperta. Distingui ciò che il testo afferma da una tua ipotesi.",
+              "type": "OPEN",
+              "prompt": "Spiega un evento e una sua conseguenza, usando due informazioni della scoperta. Distingui ciò che il testo afferma da una tua ipotesi.",
+              "concepts": [
+                "history-ww1-0-1-concept"
+              ],
+              "required": false,
+              "reviewable": false,
+              "body": "Questa risposta viene letta dal docente. Puoi usare lo schema: «Accadde…; questo contribuì a… perché…»."
+            },
+            {
+              "id": "history-ww1-0-1-reflect",
+              "title": "Quale collegamento causa-conseguenza sai spiegare? Quale passaggio vuoi ripassare?",
+              "type": "REFLECTION",
+              "prompt": "Quale collegamento causa-conseguenza sai spiegare? Quale passaggio vuoi ripassare?",
+              "concepts": [
+                "history-ww1-0-1-concept"
+              ],
+              "reviewable": false
+            }
+          ]
+        },
+        {
+          "id": "history-ww1-0-2-unit",
+          "title": "Dalla Marna alle trincee",
+          "activities": [
+            {
+              "id": "history-ww1-0-2-discover",
+              "title": "Scopri: Dalla Marna alle trincee",
+              "type": "TEXT",
+              "prompt": "Scopri: Dalla Marna alle trincee",
+              "concepts": [
+                "history-ww1-0-2-concept"
+              ],
+              "body": "Nell’agosto 1914 la Germania invase il Belgio neutrale per attaccare la Francia. Il Regno Unito entrò in guerra. La battaglia della Marna, nel settembre 1914, fermò l’avanzata tedesca. Sul fronte occidentale si stabilizzò una guerra di posizione: trincee, artiglieria e mitragliatrici resero difficili avanzate rapide. Su altri fronti la situazione fu diversa.",
+              "reviewable": false
+            },
+            {
+              "id": "history-ww1-0-2-reason",
+              "title": "Quale conseguenza ebbe la Marna sul fronte occidentale?",
+              "type": "SINGLE",
+              "prompt": "Quale conseguenza ebbe la Marna sul fronte occidentale?",
+              "concepts": [
+                "history-ww1-0-2-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww1-0-2-o0",
+                  "text": "Contribuì al fallimento della rapida vittoria tedesca"
+                },
+                {
+                  "id": "history-ww1-0-2-o1",
+                  "text": "Concluse la guerra nel 1914"
+                },
+                {
+                  "id": "history-ww1-0-2-o2",
+                  "text": "Determinò l’immediata resa britannica"
+                }
+              ],
+              "answers": [
+                "history-ww1-0-2-o0"
+              ],
+              "explanation": "Contribuì al fallimento della rapida vittoria tedesca. Nell’agosto 1914 la Germania invase il Belgio neutrale per attaccare la Francia. Il Regno Unito entrò in guerra. La battaglia della Marna, nel settembre 1914, fermò l’avanzata tedesca. Sul fronte occidentale si stabilizzò una guerra di posizione: trincee, artiglieria e mitragliatrici resero difficili avanzate rapide. Su altri fronti la situazione fu diversa.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Contribuì al fallimento della rapida vittoria tedesca. Nell’agosto 1914 la Germania invase il Belgio neutrale per attaccare la Francia. Il Regno Unito entrò in guerra. La battaglia della Marna, nel settembre 1914, fermò l’avanzata tedesca. Sul fronte occidentale si stabilizzò una guerra di posizione: trincee, artiglieria e mitragliatrici resero difficili avanzate rapide. Su altri fronti la situazione fu diversa."
+              ]
+            },
+            {
+              "id": "history-ww1-0-2-evidence",
+              "title": "Seleziona le DUE affermazioni coerenti con la scoperta.",
+              "type": "MULTIPLE",
+              "prompt": "Seleziona le DUE affermazioni coerenti con la scoperta.",
+              "concepts": [
+                "history-ww1-0-2-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww1-0-2-multi0",
+                  "text": "Contribuì al fallimento della rapida vittoria tedesca"
+                },
+                {
+                  "id": "history-ww1-0-2-multi1",
+                  "text": "Scavi fortificati usati per proteggere i combattenti e mantenere le posizioni (definizione di trincee)"
+                },
+                {
+                  "id": "history-ww1-0-2-multi2",
+                  "text": "Concluse la guerra nel 1914"
+                },
+                {
+                  "id": "history-ww1-0-2-multi3",
+                  "text": "Determinò l’immediata resa britannica"
+                }
+              ],
+              "answers": [
+                "history-ww1-0-2-multi0",
+                "history-ww1-0-2-multi1"
+              ],
+              "explanation": "Contribuì al fallimento della rapida vittoria tedesca. trincee: Scavi fortificati usati per proteggere i combattenti e mantenere le posizioni.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Contribuì al fallimento della rapida vittoria tedesca. trincee: Scavi fortificati usati per proteggere i combattenti e mantenere le posizioni."
+              ]
+            },
+            {
+              "id": "history-ww1-0-2-retrieve",
+              "title": "Completa: Scavi fortificati usati per proteggere i combattenti e mantenere le posizioni. → …",
+              "type": "COMPLETION",
+              "prompt": "Completa: Scavi fortificati usati per proteggere i combattenti e mantenere le posizioni. → …",
+              "concepts": [
+                "history-ww1-0-2-concept"
+              ],
+              "answers": [
+                "trincee"
+              ],
+              "normalization": {
+                "ignoreCase": true,
+                "ignorePunctuation": true,
+                "ignoreAccents": false
+              },
+              "explanation": "trincee: Scavi fortificati usati per proteggere i combattenti e mantenere le posizioni.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: trincee: Scavi fortificati usati per proteggere i combattenti e mantenere le posizioni."
+              ]
+            },
+            {
+              "id": "history-ww1-0-2-connect",
+              "title": "Collega eventi e significati.",
+              "type": "MATCH",
+              "prompt": "Collega eventi e significati.",
+              "concepts": [
+                "history-ww1-0-2-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww1-0-2-pair0",
+                  "text": "Guerra di movimento",
+                  "match": "Rapidi spostamenti degli eserciti"
+                },
+                {
+                  "id": "history-ww1-0-2-pair1",
+                  "text": "Guerra di posizione",
+                  "match": "Fronti relativamente stabili e logoramento"
+                }
+              ],
+              "answers": [
+                "Rapidi spostamenti degli eserciti",
+                "Fronti relativamente stabili e logoramento"
+              ],
+              "explanation": "Guerra di movimento → Rapidi spostamenti degli eserciti; Guerra di posizione → Fronti relativamente stabili e logoramento",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Guerra di movimento → Rapidi spostamenti degli eserciti; Guerra di posizione → Fronti relativamente stabili e logoramento"
+              ]
+            },
+            {
+              "id": "history-ww1-0-2-explain",
+              "title": "Spiega un evento e una sua conseguenza, usando due informazioni della scoperta. Distingui ciò che il testo afferma da una tua ipotesi.",
+              "type": "OPEN",
+              "prompt": "Spiega un evento e una sua conseguenza, usando due informazioni della scoperta. Distingui ciò che il testo afferma da una tua ipotesi.",
+              "concepts": [
+                "history-ww1-0-2-concept"
+              ],
+              "required": false,
+              "reviewable": false,
+              "body": "Questa risposta viene letta dal docente. Puoi usare lo schema: «Accadde…; questo contribuì a… perché…»."
+            },
+            {
+              "id": "history-ww1-0-2-reflect",
+              "title": "Quale collegamento causa-conseguenza sai spiegare? Quale passaggio vuoi ripassare?",
+              "type": "REFLECTION",
+              "prompt": "Quale collegamento causa-conseguenza sai spiegare? Quale passaggio vuoi ripassare?",
+              "concepts": [
+                "history-ww1-0-2-concept"
+              ],
+              "reviewable": false
+            }
+          ]
+        },
+        {
+          "id": "history-ww1-0-3-unit",
+          "title": "Una guerra mondiale e totale",
+          "activities": [
+            {
+              "id": "history-ww1-0-3-discover",
+              "title": "Scopri: Una guerra mondiale e totale",
+              "type": "TEXT",
+              "prompt": "Scopri: Una guerra mondiale e totale",
+              "concepts": [
+                "history-ww1-0-3-concept"
+              ],
+              "body": "Gli imperi coinvolsero territori, soldati e lavoratori delle colonie. Si combatté anche fuori dall’Europa, mentre fabbriche, trasporti e agricoltura furono mobilitati. La guerra sottomarina e i blocchi navali colpirono rifornimenti e commerci. I civili subirono scarsità, sfollamenti e violenze. Il genocidio degli armeni nell’Impero ottomano, iniziato nel 1915, comportò deportazioni e uccisioni di massa.",
+              "reviewable": false
+            },
+            {
+              "id": "history-ww1-0-3-reason",
+              "title": "Perché si parla di guerra totale?",
+              "type": "SINGLE",
+              "prompt": "Perché si parla di guerra totale?",
+              "concepts": [
+                "history-ww1-0-3-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww1-0-3-o0",
+                  "text": "Furono mobilitate risorse militari, economiche e civili"
+                },
+                {
+                  "id": "history-ww1-0-3-o1",
+                  "text": "Combatterono soltanto i soldati europei"
+                },
+                {
+                  "id": "history-ww1-0-3-o2",
+                  "text": "Le popolazioni civili rimasero estranee al conflitto"
+                }
+              ],
+              "answers": [
+                "history-ww1-0-3-o0"
+              ],
+              "explanation": "Furono mobilitate risorse militari, economiche e civili. Gli imperi coinvolsero territori, soldati e lavoratori delle colonie. Si combatté anche fuori dall’Europa, mentre fabbriche, trasporti e agricoltura furono mobilitati. La guerra sottomarina e i blocchi navali colpirono rifornimenti e commerci. I civili subirono scarsità, sfollamenti e violenze. Il genocidio degli armeni nell’Impero ottomano, iniziato nel 1915, comportò deportazioni e uccisioni di massa.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Furono mobilitate risorse militari, economiche e civili. Gli imperi coinvolsero territori, soldati e lavoratori delle colonie. Si combatté anche fuori dall’Europa, mentre fabbriche, trasporti e agricoltura furono mobilitati. La guerra sottomarina e i blocchi navali colpirono rifornimenti e commerci. I civili subirono scarsità, sfollamenti e violenze. Il genocidio degli armeni nell’Impero ottomano, iniziato nel 1915, comportò deportazioni e uccisioni di massa."
+              ]
+            },
+            {
+              "id": "history-ww1-0-3-misconception",
+              "title": "Valuta questa affermazione: «Combatterono soltanto i soldati europei».",
+              "type": "TRUE_FALSE",
+              "prompt": "Valuta questa affermazione: «Combatterono soltanto i soldati europei».",
+              "concepts": [
+                "history-ww1-0-3-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww1-0-3-true",
+                  "text": "Vero"
+                },
+                {
+                  "id": "history-ww1-0-3-false",
+                  "text": "Falso"
+                }
+              ],
+              "answers": [
+                "history-ww1-0-3-false"
+              ],
+              "explanation": "Falso. Furono mobilitate risorse militari, economiche e civili.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Falso. Furono mobilitate risorse militari, economiche e civili."
+              ]
+            },
+            {
+              "id": "history-ww1-0-3-retrieve",
+              "title": "Scrivi il termine corrispondente: Insieme delle attività e delle condizioni della società civile durante la guerra. → …",
+              "type": "SHORT",
+              "prompt": "Scrivi il termine corrispondente: Insieme delle attività e delle condizioni della società civile durante la guerra. → …",
+              "concepts": [
+                "history-ww1-0-3-concept"
+              ],
+              "answers": [
+                "fronte interno"
+              ],
+              "normalization": {
+                "ignoreCase": true,
+                "ignorePunctuation": true,
+                "ignoreAccents": false
+              },
+              "explanation": "fronte interno: Insieme delle attività e delle condizioni della società civile durante la guerra.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: fronte interno: Insieme delle attività e delle condizioni della società civile durante la guerra."
+              ]
+            },
+            {
+              "id": "history-ww1-0-3-timeline",
+              "title": "Ricostruisci la successione degli eventi.",
+              "type": "ORDER",
+              "prompt": "Ricostruisci la successione degli eventi.",
+              "concepts": [
+                "history-ww1-0-3-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww1-0-3-date0",
+                  "text": "1914: inizio della guerra"
+                },
+                {
+                  "id": "history-ww1-0-3-date1",
+                  "text": "1915: avvio del genocidio armeno"
+                },
+                {
+                  "id": "history-ww1-0-3-date2",
+                  "text": "1917: ingresso degli Stati Uniti"
+                }
+              ],
+              "answers": [
+                "history-ww1-0-3-date0",
+                "history-ww1-0-3-date1",
+                "history-ww1-0-3-date2"
+              ],
+              "explanation": "1914: inizio della guerra → 1915: avvio del genocidio armeno → 1917: ingresso degli Stati Uniti",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: 1914: inizio della guerra → 1915: avvio del genocidio armeno → 1917: ingresso degli Stati Uniti"
+              ]
+            },
+            {
+              "id": "history-ww1-0-3-explain",
+              "title": "Spiega un evento e una sua conseguenza, usando due informazioni della scoperta. Distingui ciò che il testo afferma da una tua ipotesi.",
+              "type": "OPEN",
+              "prompt": "Spiega un evento e una sua conseguenza, usando due informazioni della scoperta. Distingui ciò che il testo afferma da una tua ipotesi.",
+              "concepts": [
+                "history-ww1-0-3-concept"
+              ],
+              "required": false,
+              "reviewable": false,
+              "body": "Questa risposta viene letta dal docente. Puoi usare lo schema: «Accadde…; questo contribuì a… perché…»."
+            },
+            {
+              "id": "history-ww1-0-3-reflect",
+              "title": "Quale collegamento causa-conseguenza sai spiegare? Quale passaggio vuoi ripassare?",
+              "type": "REFLECTION",
+              "prompt": "Quale collegamento causa-conseguenza sai spiegare? Quale passaggio vuoi ripassare?",
+              "concepts": [
+                "history-ww1-0-3-concept"
+              ],
+              "reviewable": false
+            }
+          ]
+        },
+        {
+          "id": "history-ww1-review-0-unit",
+          "title": "Archivio dei collegamenti · ripasso",
+          "activities": [
+            {
+              "id": "history-ww1-review-0-0",
+              "title": "Ripasso: Perché le alleanze contribuirono al rischio di una guerra più ampia?",
+              "type": "SINGLE",
+              "prompt": "Perché le alleanze contribuirono al rischio di una guerra più ampia?",
+              "concepts": [
+                "history-ww1-0-0-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww1-0-0-o0",
+                  "text": "Potevano coinvolgere altri Stati in una crisi"
+                },
+                {
+                  "id": "history-ww1-0-0-o1",
+                  "text": "Impedivano qualsiasi mobilitazione"
+                },
+                {
+                  "id": "history-ww1-0-0-o2",
+                  "text": "Obbligavano tutti gli Stati europei a combattere nello stesso schieramento"
+                }
+              ],
+              "answers": [
+                "history-ww1-0-0-o0"
+              ],
+              "explanation": "Potevano coinvolgere altri Stati in una crisi. Prima del 1914 nazionalismi, rivalità imperiali e corsa agli armamenti alimentarono tensioni. La Triplice Alleanza legava Germania, Austria-Ungheria e Italia; la Triplice Intesa avvicinava Francia, Russia e Regno Unito. Le alleanze aumentarono il rischio di allargamento di una crisi, ma furono decisioni politiche concrete a trasformarla in guerra.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Potevano coinvolgere altri Stati in una crisi. Prima del 1914 nazionalismi, rivalità imperiali e corsa agli armamenti alimentarono tensioni. La Triplice Alleanza legava Germania, Austria-Ungheria e Italia; la Triplice Intesa avvicinava Francia, Russia e Regno Unito. Le alleanze aumentarono il rischio di allargamento di una crisi, ma furono decisioni politiche concrete a trasformarla in guerra."
+              ]
+            },
+            {
+              "id": "history-ww1-review-0-1",
+              "title": "Ripasso: Quale distinzione spiega meglio lo scoppio del conflitto?",
+              "type": "SINGLE",
+              "prompt": "Quale distinzione spiega meglio lo scoppio del conflitto?",
+              "concepts": [
+                "history-ww1-0-1-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww1-0-1-o0",
+                  "text": "Attentato come fattore scatenante, tensioni precedenti come cause di fondo"
+                },
+                {
+                  "id": "history-ww1-0-1-o1",
+                  "text": "L’attentato cancellò ogni scelta dei governi"
+                },
+                {
+                  "id": "history-ww1-0-1-o2",
+                  "text": "La guerra dipese soltanto da un singolo episodio"
+                }
+              ],
+              "answers": [
+                "history-ww1-0-1-o0"
+              ],
+              "explanation": "Attentato come fattore scatenante, tensioni precedenti come cause di fondo. Il 28 giugno 1914 l’arciduca Francesco Ferdinando fu assassinato a Sarajevo. L’Austria-Ungheria inviò un ultimatum alla Serbia e il 28 luglio le dichiarò guerra. Mobilitazioni e dichiarazioni di guerra allargarono il conflitto. L’attentato fu il fattore scatenante, non l’unica causa: le tensioni precedenti aiutano a spiegare l’escalation.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Attentato come fattore scatenante, tensioni precedenti come cause di fondo. Il 28 giugno 1914 l’arciduca Francesco Ferdinando fu assassinato a Sarajevo. L’Austria-Ungheria inviò un ultimatum alla Serbia e il 28 luglio le dichiarò guerra. Mobilitazioni e dichiarazioni di guerra allargarono il conflitto. L’attentato fu il fattore scatenante, non l’unica causa: le tensioni precedenti aiutano a spiegare l’escalation."
+              ]
+            },
+            {
+              "id": "history-ww1-review-0-2",
+              "title": "Ripasso: Quale conseguenza ebbe la Marna sul fronte occidentale?",
+              "type": "SINGLE",
+              "prompt": "Quale conseguenza ebbe la Marna sul fronte occidentale?",
+              "concepts": [
+                "history-ww1-0-2-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww1-0-2-o0",
+                  "text": "Contribuì al fallimento della rapida vittoria tedesca"
+                },
+                {
+                  "id": "history-ww1-0-2-o1",
+                  "text": "Concluse la guerra nel 1914"
+                },
+                {
+                  "id": "history-ww1-0-2-o2",
+                  "text": "Determinò l’immediata resa britannica"
+                }
+              ],
+              "answers": [
+                "history-ww1-0-2-o0"
+              ],
+              "explanation": "Contribuì al fallimento della rapida vittoria tedesca. Nell’agosto 1914 la Germania invase il Belgio neutrale per attaccare la Francia. Il Regno Unito entrò in guerra. La battaglia della Marna, nel settembre 1914, fermò l’avanzata tedesca. Sul fronte occidentale si stabilizzò una guerra di posizione: trincee, artiglieria e mitragliatrici resero difficili avanzate rapide. Su altri fronti la situazione fu diversa.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Contribuì al fallimento della rapida vittoria tedesca. Nell’agosto 1914 la Germania invase il Belgio neutrale per attaccare la Francia. Il Regno Unito entrò in guerra. La battaglia della Marna, nel settembre 1914, fermò l’avanzata tedesca. Sul fronte occidentale si stabilizzò una guerra di posizione: trincee, artiglieria e mitragliatrici resero difficili avanzate rapide. Su altri fronti la situazione fu diversa."
+              ]
+            },
+            {
+              "id": "history-ww1-review-0-3",
+              "title": "Ripasso: Perché si parla di guerra totale?",
+              "type": "SINGLE",
+              "prompt": "Perché si parla di guerra totale?",
+              "concepts": [
+                "history-ww1-0-3-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww1-0-3-o0",
+                  "text": "Furono mobilitate risorse militari, economiche e civili"
+                },
+                {
+                  "id": "history-ww1-0-3-o1",
+                  "text": "Combatterono soltanto i soldati europei"
+                },
+                {
+                  "id": "history-ww1-0-3-o2",
+                  "text": "Le popolazioni civili rimasero estranee al conflitto"
+                }
+              ],
+              "answers": [
+                "history-ww1-0-3-o0"
+              ],
+              "explanation": "Furono mobilitate risorse militari, economiche e civili. Gli imperi coinvolsero territori, soldati e lavoratori delle colonie. Si combatté anche fuori dall’Europa, mentre fabbriche, trasporti e agricoltura furono mobilitati. La guerra sottomarina e i blocchi navali colpirono rifornimenti e commerci. I civili subirono scarsità, sfollamenti e violenze. Il genocidio degli armeni nell’Impero ottomano, iniziato nel 1915, comportò deportazioni e uccisioni di massa.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Furono mobilitate risorse militari, economiche e civili. Gli imperi coinvolsero territori, soldati e lavoratori delle colonie. Si combatté anche fuori dall’Europa, mentre fabbriche, trasporti e agricoltura furono mobilitati. La guerra sottomarina e i blocchi navali colpirono rifornimenti e commerci. I civili subirono scarsità, sfollamenti e violenze. Il genocidio degli armeni nell’Impero ottomano, iniziato nel 1915, comportò deportazioni e uccisioni di massa."
+              ]
+            },
+            {
+              "id": "history-ww1-review-0-open",
+              "title": "Il filo degli eventi",
+              "type": "OPEN",
+              "prompt": "Scegli tre eventi già studiati. Spiega due collegamenti e un limite di una spiegazione basata su una sola causa.",
+              "required": false,
+              "reviewable": false
+            },
+            {
+              "id": "history-ww1-review-0-mirror",
+              "title": "Specchio della conoscenza",
+              "type": "REFLECTION",
+              "prompt": "Quale errore hai corretto? Che cosa riprenderai nella prossima sessione?",
+              "reviewable": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "history-ww1-chapter-1",
+      "title": "L’Italia e la svolta del conflitto",
+      "setting": "Biblioteca arcana",
+      "narrative": "Apri una nuova sala dell’Archivio della memoria. Ricostruisci eventi e conseguenze con il tuo Custode. Le ricompense valorizzano il ragionamento; nessuna vittoria militare assegna punti.",
+      "concepts": [
+        {
+          "id": "history-ww1-1-0-concept",
+          "title": "L’Italia fra neutralità e intervento",
+          "definition": "Nel 1914 l’Italia rimase neutrale. Neutralisti e interventisti avevano posizioni diverse e non erano gruppi omogenei. Il governo firmò segretamente il Patto di Londra nell’aprile 1915, ottenendo promesse territoriali dall’Intesa. Il 24 maggio 1915 iniziarono le operazioni contro l’Austria-Ungheria. L’intervento fu una scelta politica, non una conseguenza automatica della Triplice Alleanza.\n\nneutralità: Condizione di uno Stato che non partecipa al conflitto."
+        },
+        {
+          "id": "history-ww1-1-1-concept",
+          "title": "Isonzo, Verdun e Somme",
+          "definition": "Sul fronte italiano si combatterono ripetute battaglie sull’Isonzo e in montagna. Nel 1916 Verdun e la Somme mostrarono sul fronte occidentale i costi della guerra di logoramento: enormi perdite e risultati territoriali limitati. Industria e rifornimenti divennero decisivi. Non basta conoscere i nomi delle battaglie: bisogna collegare strategie, mezzi disponibili e conseguenze umane.\n\nlogoramento: Strategia che mira a consumare le risorse e la capacità di resistenza avversarie."
+        },
+        {
+          "id": "history-ww1-1-2-concept",
+          "title": "Il 1917: Russia e Stati Uniti",
+          "definition": "Nel 1917 due rivoluzioni trasformarono la Russia: quella di febbraio portò alla caduta dello zar; quella di ottobre portò al potere i bolscevichi. Nel marzo 1918 il nuovo governo firmò la pace di Brest-Litovsk. Gli Stati Uniti entrarono in guerra nell’aprile 1917: fra le ragioni vi furono la guerra sottomarina indiscriminata e tensioni diplomatiche. Il loro contributo di uomini e risorse pesò soprattutto nel 1918.\n\nbolscevichi: Movimento rivoluzionario che prese il potere in Russia nell’ottobre 1917."
+        },
+        {
+          "id": "history-ww1-1-3-concept",
+          "title": "Caporetto e la riorganizzazione italiana",
+          "definition": "Nell’ottobre 1917 l’offensiva austro-tedesca provocò la rottura del fronte a Caporetto. L’esercito italiano si ritirò fino al Piave; molti civili dovettero fuggire. Armando Diaz sostituì Luigi Cadorna. La riorganizzazione militare e il sostegno degli alleati contribuirono alla resistenza. La sconfitta non può essere spiegata attribuendo indistintamente la colpa ai soldati.\n\nPiave: Fiume lungo il quale si stabilizzò una parte del fronte italiano dopo Caporetto."
+        }
+      ],
+      "units": [
+        {
+          "id": "history-ww1-1-0-unit",
+          "title": "L’Italia fra neutralità e intervento",
+          "activities": [
+            {
+              "id": "history-ww1-1-0-discover",
+              "title": "Scopri: L’Italia fra neutralità e intervento",
+              "type": "TEXT",
+              "prompt": "Scopri: L’Italia fra neutralità e intervento",
+              "concepts": [
+                "history-ww1-1-0-concept"
+              ],
+              "body": "Nel 1914 l’Italia rimase neutrale. Neutralisti e interventisti avevano posizioni diverse e non erano gruppi omogenei. Il governo firmò segretamente il Patto di Londra nell’aprile 1915, ottenendo promesse territoriali dall’Intesa. Il 24 maggio 1915 iniziarono le operazioni contro l’Austria-Ungheria. L’intervento fu una scelta politica, non una conseguenza automatica della Triplice Alleanza.",
+              "reviewable": false
+            },
+            {
+              "id": "history-ww1-1-0-reason",
+              "title": "Perché il 1915 segna una svolta per l’Italia?",
+              "type": "SINGLE",
+              "prompt": "Perché il 1915 segna una svolta per l’Italia?",
+              "concepts": [
+                "history-ww1-1-0-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww1-1-0-o0",
+                  "text": "Entrò in guerra contro l’Austria-Ungheria dopo la neutralità"
+                },
+                {
+                  "id": "history-ww1-1-0-o1",
+                  "text": "Entrò in guerra al fianco dell’Austria-Ungheria"
+                },
+                {
+                  "id": "history-ww1-1-0-o2",
+                  "text": "Firmò l’armistizio conclusivo"
+                }
+              ],
+              "answers": [
+                "history-ww1-1-0-o0"
+              ],
+              "explanation": "Entrò in guerra contro l’Austria-Ungheria dopo la neutralità. Nel 1914 l’Italia rimase neutrale. Neutralisti e interventisti avevano posizioni diverse e non erano gruppi omogenei. Il governo firmò segretamente il Patto di Londra nell’aprile 1915, ottenendo promesse territoriali dall’Intesa. Il 24 maggio 1915 iniziarono le operazioni contro l’Austria-Ungheria. L’intervento fu una scelta politica, non una conseguenza automatica della Triplice Alleanza.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Entrò in guerra contro l’Austria-Ungheria dopo la neutralità. Nel 1914 l’Italia rimase neutrale. Neutralisti e interventisti avevano posizioni diverse e non erano gruppi omogenei. Il governo firmò segretamente il Patto di Londra nell’aprile 1915, ottenendo promesse territoriali dall’Intesa. Il 24 maggio 1915 iniziarono le operazioni contro l’Austria-Ungheria. L’intervento fu una scelta politica, non una conseguenza automatica della Triplice Alleanza."
+              ]
+            },
+            {
+              "id": "history-ww1-1-0-evidence",
+              "title": "Seleziona le DUE affermazioni coerenti con la scoperta.",
+              "type": "MULTIPLE",
+              "prompt": "Seleziona le DUE affermazioni coerenti con la scoperta.",
+              "concepts": [
+                "history-ww1-1-0-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww1-1-0-multi0",
+                  "text": "Entrò in guerra contro l’Austria-Ungheria dopo la neutralità"
+                },
+                {
+                  "id": "history-ww1-1-0-multi1",
+                  "text": "Condizione di uno Stato che non partecipa al conflitto (definizione di neutralità)"
+                },
+                {
+                  "id": "history-ww1-1-0-multi2",
+                  "text": "Entrò in guerra al fianco dell’Austria-Ungheria"
+                },
+                {
+                  "id": "history-ww1-1-0-multi3",
+                  "text": "Firmò l’armistizio conclusivo"
+                }
+              ],
+              "answers": [
+                "history-ww1-1-0-multi0",
+                "history-ww1-1-0-multi1"
+              ],
+              "explanation": "Entrò in guerra contro l’Austria-Ungheria dopo la neutralità. neutralità: Condizione di uno Stato che non partecipa al conflitto.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Entrò in guerra contro l’Austria-Ungheria dopo la neutralità. neutralità: Condizione di uno Stato che non partecipa al conflitto."
+              ]
+            },
+            {
+              "id": "history-ww1-1-0-retrieve",
+              "title": "Completa: Condizione di uno Stato che non partecipa al conflitto. → …",
+              "type": "COMPLETION",
+              "prompt": "Completa: Condizione di uno Stato che non partecipa al conflitto. → …",
+              "concepts": [
+                "history-ww1-1-0-concept"
+              ],
+              "answers": [
+                "neutralità"
+              ],
+              "normalization": {
+                "ignoreCase": true,
+                "ignorePunctuation": true,
+                "ignoreAccents": false
+              },
+              "explanation": "neutralità: Condizione di uno Stato che non partecipa al conflitto.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: neutralità: Condizione di uno Stato che non partecipa al conflitto."
+              ]
+            },
+            {
+              "id": "history-ww1-1-0-connect",
+              "title": "Collega eventi e significati.",
+              "type": "MATCH",
+              "prompt": "Collega eventi e significati.",
+              "concepts": [
+                "history-ww1-1-0-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww1-1-0-pair0",
+                  "text": "Patto di Londra",
+                  "match": "Accordo segreto con l’Intesa"
+                },
+                {
+                  "id": "history-ww1-1-0-pair1",
+                  "text": "Neutralismo",
+                  "match": "Opposizione all’ingresso in guerra"
+                }
+              ],
+              "answers": [
+                "Accordo segreto con l’Intesa",
+                "Opposizione all’ingresso in guerra"
+              ],
+              "explanation": "Patto di Londra → Accordo segreto con l’Intesa; Neutralismo → Opposizione all’ingresso in guerra",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Patto di Londra → Accordo segreto con l’Intesa; Neutralismo → Opposizione all’ingresso in guerra"
+              ]
+            },
+            {
+              "id": "history-ww1-1-0-explain",
+              "title": "Spiega un evento e una sua conseguenza, usando due informazioni della scoperta. Distingui ciò che il testo afferma da una tua ipotesi.",
+              "type": "OPEN",
+              "prompt": "Spiega un evento e una sua conseguenza, usando due informazioni della scoperta. Distingui ciò che il testo afferma da una tua ipotesi.",
+              "concepts": [
+                "history-ww1-1-0-concept"
+              ],
+              "required": false,
+              "reviewable": false,
+              "body": "Questa risposta viene letta dal docente. Puoi usare lo schema: «Accadde…; questo contribuì a… perché…»."
+            },
+            {
+              "id": "history-ww1-1-0-reflect",
+              "title": "Quale collegamento causa-conseguenza sai spiegare? Quale passaggio vuoi ripassare?",
+              "type": "REFLECTION",
+              "prompt": "Quale collegamento causa-conseguenza sai spiegare? Quale passaggio vuoi ripassare?",
+              "concepts": [
+                "history-ww1-1-0-concept"
+              ],
+              "reviewable": false
+            }
+          ]
+        },
+        {
+          "id": "history-ww1-1-1-unit",
+          "title": "Isonzo, Verdun e Somme",
+          "activities": [
+            {
+              "id": "history-ww1-1-1-discover",
+              "title": "Scopri: Isonzo, Verdun e Somme",
+              "type": "TEXT",
+              "prompt": "Scopri: Isonzo, Verdun e Somme",
+              "concepts": [
+                "history-ww1-1-1-concept"
+              ],
+              "body": "Sul fronte italiano si combatterono ripetute battaglie sull’Isonzo e in montagna. Nel 1916 Verdun e la Somme mostrarono sul fronte occidentale i costi della guerra di logoramento: enormi perdite e risultati territoriali limitati. Industria e rifornimenti divennero decisivi. Non basta conoscere i nomi delle battaglie: bisogna collegare strategie, mezzi disponibili e conseguenze umane.",
+              "reviewable": false
+            },
+            {
+              "id": "history-ww1-1-1-reason",
+              "title": "Che cosa caratterizzò molte offensive di logoramento?",
+              "type": "SINGLE",
+              "prompt": "Che cosa caratterizzò molte offensive di logoramento?",
+              "concepts": [
+                "history-ww1-1-1-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww1-1-1-o0",
+                  "text": "Grandi perdite e avanzamenti spesso limitati"
+                },
+                {
+                  "id": "history-ww1-1-1-o1",
+                  "text": "Assenza di artiglieria"
+                },
+                {
+                  "id": "history-ww1-1-1-o2",
+                  "text": "Vittorie rapide prive di conseguenze sui civili"
+                }
+              ],
+              "answers": [
+                "history-ww1-1-1-o0"
+              ],
+              "explanation": "Grandi perdite e avanzamenti spesso limitati. Sul fronte italiano si combatterono ripetute battaglie sull’Isonzo e in montagna. Nel 1916 Verdun e la Somme mostrarono sul fronte occidentale i costi della guerra di logoramento: enormi perdite e risultati territoriali limitati. Industria e rifornimenti divennero decisivi. Non basta conoscere i nomi delle battaglie: bisogna collegare strategie, mezzi disponibili e conseguenze umane.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Grandi perdite e avanzamenti spesso limitati. Sul fronte italiano si combatterono ripetute battaglie sull’Isonzo e in montagna. Nel 1916 Verdun e la Somme mostrarono sul fronte occidentale i costi della guerra di logoramento: enormi perdite e risultati territoriali limitati. Industria e rifornimenti divennero decisivi. Non basta conoscere i nomi delle battaglie: bisogna collegare strategie, mezzi disponibili e conseguenze umane."
+              ]
+            },
+            {
+              "id": "history-ww1-1-1-misconception",
+              "title": "Valuta questa affermazione: «Assenza di artiglieria».",
+              "type": "TRUE_FALSE",
+              "prompt": "Valuta questa affermazione: «Grandi perdite e avanzamenti spesso limitati».",
+              "concepts": [
+                "history-ww1-1-1-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww1-1-1-true",
+                  "text": "Vero"
+                },
+                {
+                  "id": "history-ww1-1-1-false",
+                  "text": "Falso"
+                }
+              ],
+              "answers": [
+                "history-ww1-1-1-true"
+              ],
+              "explanation": "Vero. Grandi perdite e avanzamenti spesso limitati.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Vero. Grandi perdite e avanzamenti spesso limitati."
+              ]
+            },
+            {
+              "id": "history-ww1-1-1-retrieve",
+              "title": "Scrivi il termine corrispondente: Strategia che mira a consumare le risorse e la capacità di resistenza avversarie. → …",
+              "type": "SHORT",
+              "prompt": "Scrivi il termine corrispondente: Strategia che mira a consumare le risorse e la capacità di resistenza avversarie. → …",
+              "concepts": [
+                "history-ww1-1-1-concept"
+              ],
+              "answers": [
+                "logoramento"
+              ],
+              "normalization": {
+                "ignoreCase": true,
+                "ignorePunctuation": true,
+                "ignoreAccents": false
+              },
+              "explanation": "logoramento: Strategia che mira a consumare le risorse e la capacità di resistenza avversarie.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: logoramento: Strategia che mira a consumare le risorse e la capacità di resistenza avversarie."
+              ]
+            },
+            {
+              "id": "history-ww1-1-1-timeline",
+              "title": "Ricostruisci la successione degli eventi.",
+              "type": "ORDER",
+              "prompt": "Ricostruisci la successione degli eventi.",
+              "concepts": [
+                "history-ww1-1-1-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww1-1-1-date0",
+                  "text": "1915: prime battaglie dell’Isonzo"
+                },
+                {
+                  "id": "history-ww1-1-1-date1",
+                  "text": "Febbraio 1916: inizio di Verdun"
+                },
+                {
+                  "id": "history-ww1-1-1-date2",
+                  "text": "Luglio 1916: inizio della Somme"
+                }
+              ],
+              "answers": [
+                "history-ww1-1-1-date0",
+                "history-ww1-1-1-date1",
+                "history-ww1-1-1-date2"
+              ],
+              "explanation": "1915: prime battaglie dell’Isonzo → Febbraio 1916: inizio di Verdun → Luglio 1916: inizio della Somme",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: 1915: prime battaglie dell’Isonzo → Febbraio 1916: inizio di Verdun → Luglio 1916: inizio della Somme"
+              ]
+            },
+            {
+              "id": "history-ww1-1-1-explain",
+              "title": "Spiega un evento e una sua conseguenza, usando due informazioni della scoperta. Distingui ciò che il testo afferma da una tua ipotesi.",
+              "type": "OPEN",
+              "prompt": "Spiega un evento e una sua conseguenza, usando due informazioni della scoperta. Distingui ciò che il testo afferma da una tua ipotesi.",
+              "concepts": [
+                "history-ww1-1-1-concept"
+              ],
+              "required": false,
+              "reviewable": false,
+              "body": "Questa risposta viene letta dal docente. Puoi usare lo schema: «Accadde…; questo contribuì a… perché…»."
+            },
+            {
+              "id": "history-ww1-1-1-reflect",
+              "title": "Quale collegamento causa-conseguenza sai spiegare? Quale passaggio vuoi ripassare?",
+              "type": "REFLECTION",
+              "prompt": "Quale collegamento causa-conseguenza sai spiegare? Quale passaggio vuoi ripassare?",
+              "concepts": [
+                "history-ww1-1-1-concept"
+              ],
+              "reviewable": false
+            }
+          ]
+        },
+        {
+          "id": "history-ww1-1-2-unit",
+          "title": "Il 1917: Russia e Stati Uniti",
+          "activities": [
+            {
+              "id": "history-ww1-1-2-discover",
+              "title": "Scopri: Il 1917: Russia e Stati Uniti",
+              "type": "TEXT",
+              "prompt": "Scopri: Il 1917: Russia e Stati Uniti",
+              "concepts": [
+                "history-ww1-1-2-concept"
+              ],
+              "body": "Nel 1917 due rivoluzioni trasformarono la Russia: quella di febbraio portò alla caduta dello zar; quella di ottobre portò al potere i bolscevichi. Nel marzo 1918 il nuovo governo firmò la pace di Brest-Litovsk. Gli Stati Uniti entrarono in guerra nell’aprile 1917: fra le ragioni vi furono la guerra sottomarina indiscriminata e tensioni diplomatiche. Il loro contributo di uomini e risorse pesò soprattutto nel 1918.",
+              "reviewable": false
+            },
+            {
+              "id": "history-ww1-1-2-reason",
+              "title": "Quale cambiamento alterò gli equilibri del conflitto?",
+              "type": "SINGLE",
+              "prompt": "Quale cambiamento alterò gli equilibri del conflitto?",
+              "concepts": [
+                "history-ww1-1-2-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww1-1-2-o0",
+                  "text": "Uscita della Russia e ingresso degli Stati Uniti"
+                },
+                {
+                  "id": "history-ww1-1-2-o1",
+                  "text": "Ingresso simultaneo di Russia e Italia nel 1917"
+                },
+                {
+                  "id": "history-ww1-1-2-o2",
+                  "text": "Neutralità statunitense fino al 1919"
+                }
+              ],
+              "answers": [
+                "history-ww1-1-2-o0"
+              ],
+              "explanation": "Uscita della Russia e ingresso degli Stati Uniti. Nel 1917 due rivoluzioni trasformarono la Russia: quella di febbraio portò alla caduta dello zar; quella di ottobre portò al potere i bolscevichi. Nel marzo 1918 il nuovo governo firmò la pace di Brest-Litovsk. Gli Stati Uniti entrarono in guerra nell’aprile 1917: fra le ragioni vi furono la guerra sottomarina indiscriminata e tensioni diplomatiche. Il loro contributo di uomini e risorse pesò soprattutto nel 1918.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Uscita della Russia e ingresso degli Stati Uniti. Nel 1917 due rivoluzioni trasformarono la Russia: quella di febbraio portò alla caduta dello zar; quella di ottobre portò al potere i bolscevichi. Nel marzo 1918 il nuovo governo firmò la pace di Brest-Litovsk. Gli Stati Uniti entrarono in guerra nell’aprile 1917: fra le ragioni vi furono la guerra sottomarina indiscriminata e tensioni diplomatiche. Il loro contributo di uomini e risorse pesò soprattutto nel 1918."
+              ]
+            },
+            {
+              "id": "history-ww1-1-2-evidence",
+              "title": "Seleziona le DUE affermazioni coerenti con la scoperta.",
+              "type": "MULTIPLE",
+              "prompt": "Seleziona le DUE affermazioni coerenti con la scoperta.",
+              "concepts": [
+                "history-ww1-1-2-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww1-1-2-multi0",
+                  "text": "Uscita della Russia e ingresso degli Stati Uniti"
+                },
+                {
+                  "id": "history-ww1-1-2-multi1",
+                  "text": "Movimento rivoluzionario che prese il potere in Russia nell’ottobre 1917 (definizione di bolscevichi)"
+                },
+                {
+                  "id": "history-ww1-1-2-multi2",
+                  "text": "Ingresso simultaneo di Russia e Italia nel 1917"
+                },
+                {
+                  "id": "history-ww1-1-2-multi3",
+                  "text": "Neutralità statunitense fino al 1919"
+                }
+              ],
+              "answers": [
+                "history-ww1-1-2-multi0",
+                "history-ww1-1-2-multi1"
+              ],
+              "explanation": "Uscita della Russia e ingresso degli Stati Uniti. bolscevichi: Movimento rivoluzionario che prese il potere in Russia nell’ottobre 1917.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Uscita della Russia e ingresso degli Stati Uniti. bolscevichi: Movimento rivoluzionario che prese il potere in Russia nell’ottobre 1917."
+              ]
+            },
+            {
+              "id": "history-ww1-1-2-retrieve",
+              "title": "Completa: Movimento rivoluzionario che prese il potere in Russia nell’ottobre 1917. → …",
+              "type": "COMPLETION",
+              "prompt": "Completa: Movimento rivoluzionario che prese il potere in Russia nell’ottobre 1917. → …",
+              "concepts": [
+                "history-ww1-1-2-concept"
+              ],
+              "answers": [
+                "bolscevichi"
+              ],
+              "normalization": {
+                "ignoreCase": true,
+                "ignorePunctuation": true,
+                "ignoreAccents": false
+              },
+              "explanation": "bolscevichi: Movimento rivoluzionario che prese il potere in Russia nell’ottobre 1917.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: bolscevichi: Movimento rivoluzionario che prese il potere in Russia nell’ottobre 1917."
+              ]
+            },
+            {
+              "id": "history-ww1-1-2-connect",
+              "title": "Collega eventi e significati.",
+              "type": "MATCH",
+              "prompt": "Collega eventi e significati.",
+              "concepts": [
+                "history-ww1-1-2-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww1-1-2-pair0",
+                  "text": "Brest-Litovsk",
+                  "match": "Pace separata della Russia nel 1918"
+                },
+                {
+                  "id": "history-ww1-1-2-pair1",
+                  "text": "Aprile 1917",
+                  "match": "Ingresso statunitense nella guerra"
+                }
+              ],
+              "answers": [
+                "Pace separata della Russia nel 1918",
+                "Ingresso statunitense nella guerra"
+              ],
+              "explanation": "Brest-Litovsk → Pace separata della Russia nel 1918; Aprile 1917 → Ingresso statunitense nella guerra",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Brest-Litovsk → Pace separata della Russia nel 1918; Aprile 1917 → Ingresso statunitense nella guerra"
+              ]
+            },
+            {
+              "id": "history-ww1-1-2-explain",
+              "title": "Spiega un evento e una sua conseguenza, usando due informazioni della scoperta. Distingui ciò che il testo afferma da una tua ipotesi.",
+              "type": "OPEN",
+              "prompt": "Spiega un evento e una sua conseguenza, usando due informazioni della scoperta. Distingui ciò che il testo afferma da una tua ipotesi.",
+              "concepts": [
+                "history-ww1-1-2-concept"
+              ],
+              "required": false,
+              "reviewable": false,
+              "body": "Questa risposta viene letta dal docente. Puoi usare lo schema: «Accadde…; questo contribuì a… perché…»."
+            },
+            {
+              "id": "history-ww1-1-2-reflect",
+              "title": "Quale collegamento causa-conseguenza sai spiegare? Quale passaggio vuoi ripassare?",
+              "type": "REFLECTION",
+              "prompt": "Quale collegamento causa-conseguenza sai spiegare? Quale passaggio vuoi ripassare?",
+              "concepts": [
+                "history-ww1-1-2-concept"
+              ],
+              "reviewable": false
+            }
+          ]
+        },
+        {
+          "id": "history-ww1-1-3-unit",
+          "title": "Caporetto e la riorganizzazione italiana",
+          "activities": [
+            {
+              "id": "history-ww1-1-3-discover",
+              "title": "Scopri: Caporetto e la riorganizzazione italiana",
+              "type": "TEXT",
+              "prompt": "Scopri: Caporetto e la riorganizzazione italiana",
+              "concepts": [
+                "history-ww1-1-3-concept"
+              ],
+              "body": "Nell’ottobre 1917 l’offensiva austro-tedesca provocò la rottura del fronte a Caporetto. L’esercito italiano si ritirò fino al Piave; molti civili dovettero fuggire. Armando Diaz sostituì Luigi Cadorna. La riorganizzazione militare e il sostegno degli alleati contribuirono alla resistenza. La sconfitta non può essere spiegata attribuendo indistintamente la colpa ai soldati.",
+              "reviewable": false
+            },
+            {
+              "id": "history-ww1-1-3-reason",
+              "title": "Quale fu una conseguenza immediata di Caporetto?",
+              "type": "SINGLE",
+              "prompt": "Quale fu una conseguenza immediata di Caporetto?",
+              "concepts": [
+                "history-ww1-1-3-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww1-1-3-o0",
+                  "text": "Ritirata italiana e arretramento del fronte fino al Piave"
+                },
+                {
+                  "id": "history-ww1-1-3-o1",
+                  "text": "Conclusione di tutti i combattimenti in Europa"
+                },
+                {
+                  "id": "history-ww1-1-3-o2",
+                  "text": "Ingresso dell’Italia nella guerra"
+                }
+              ],
+              "answers": [
+                "history-ww1-1-3-o0"
+              ],
+              "explanation": "Ritirata italiana e arretramento del fronte fino al Piave. Nell’ottobre 1917 l’offensiva austro-tedesca provocò la rottura del fronte a Caporetto. L’esercito italiano si ritirò fino al Piave; molti civili dovettero fuggire. Armando Diaz sostituì Luigi Cadorna. La riorganizzazione militare e il sostegno degli alleati contribuirono alla resistenza. La sconfitta non può essere spiegata attribuendo indistintamente la colpa ai soldati.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Ritirata italiana e arretramento del fronte fino al Piave. Nell’ottobre 1917 l’offensiva austro-tedesca provocò la rottura del fronte a Caporetto. L’esercito italiano si ritirò fino al Piave; molti civili dovettero fuggire. Armando Diaz sostituì Luigi Cadorna. La riorganizzazione militare e il sostegno degli alleati contribuirono alla resistenza. La sconfitta non può essere spiegata attribuendo indistintamente la colpa ai soldati."
+              ]
+            },
+            {
+              "id": "history-ww1-1-3-misconception",
+              "title": "Valuta questa affermazione: «Conclusione di tutti i combattimenti in Europa».",
+              "type": "TRUE_FALSE",
+              "prompt": "Valuta questa affermazione: «Conclusione di tutti i combattimenti in Europa».",
+              "concepts": [
+                "history-ww1-1-3-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww1-1-3-true",
+                  "text": "Vero"
+                },
+                {
+                  "id": "history-ww1-1-3-false",
+                  "text": "Falso"
+                }
+              ],
+              "answers": [
+                "history-ww1-1-3-false"
+              ],
+              "explanation": "Falso. Ritirata italiana e arretramento del fronte fino al Piave.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Falso. Ritirata italiana e arretramento del fronte fino al Piave."
+              ]
+            },
+            {
+              "id": "history-ww1-1-3-retrieve",
+              "title": "Scrivi il termine corrispondente: Fiume lungo il quale si stabilizzò una parte del fronte italiano dopo Caporetto. → …",
+              "type": "SHORT",
+              "prompt": "Scrivi il termine corrispondente: Fiume lungo il quale si stabilizzò una parte del fronte italiano dopo Caporetto. → …",
+              "concepts": [
+                "history-ww1-1-3-concept"
+              ],
+              "answers": [
+                "Piave"
+              ],
+              "normalization": {
+                "ignoreCase": true,
+                "ignorePunctuation": true,
+                "ignoreAccents": false
+              },
+              "explanation": "Piave: Fiume lungo il quale si stabilizzò una parte del fronte italiano dopo Caporetto.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Piave: Fiume lungo il quale si stabilizzò una parte del fronte italiano dopo Caporetto."
+              ]
+            },
+            {
+              "id": "history-ww1-1-3-timeline",
+              "title": "Ricostruisci la successione degli eventi.",
+              "type": "ORDER",
+              "prompt": "Ricostruisci la successione degli eventi.",
+              "concepts": [
+                "history-ww1-1-3-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww1-1-3-date0",
+                  "text": "Maggio 1915: intervento italiano"
+                },
+                {
+                  "id": "history-ww1-1-3-date1",
+                  "text": "Ottobre 1917: Caporetto"
+                },
+                {
+                  "id": "history-ww1-1-3-date2",
+                  "text": "Novembre 1917: nuovo comando e linea del Piave"
+                }
+              ],
+              "answers": [
+                "history-ww1-1-3-date0",
+                "history-ww1-1-3-date1",
+                "history-ww1-1-3-date2"
+              ],
+              "explanation": "Maggio 1915: intervento italiano → Ottobre 1917: Caporetto → Novembre 1917: nuovo comando e linea del Piave",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Maggio 1915: intervento italiano → Ottobre 1917: Caporetto → Novembre 1917: nuovo comando e linea del Piave"
+              ]
+            },
+            {
+              "id": "history-ww1-1-3-explain",
+              "title": "Spiega un evento e una sua conseguenza, usando due informazioni della scoperta. Distingui ciò che il testo afferma da una tua ipotesi.",
+              "type": "OPEN",
+              "prompt": "Spiega un evento e una sua conseguenza, usando due informazioni della scoperta. Distingui ciò che il testo afferma da una tua ipotesi.",
+              "concepts": [
+                "history-ww1-1-3-concept"
+              ],
+              "required": false,
+              "reviewable": false,
+              "body": "Questa risposta viene letta dal docente. Puoi usare lo schema: «Accadde…; questo contribuì a… perché…»."
+            },
+            {
+              "id": "history-ww1-1-3-reflect",
+              "title": "Quale collegamento causa-conseguenza sai spiegare? Quale passaggio vuoi ripassare?",
+              "type": "REFLECTION",
+              "prompt": "Quale collegamento causa-conseguenza sai spiegare? Quale passaggio vuoi ripassare?",
+              "concepts": [
+                "history-ww1-1-3-concept"
+              ],
+              "reviewable": false
+            }
+          ]
+        },
+        {
+          "id": "history-ww1-review-1-unit",
+          "title": "Archivio dei collegamenti · ripasso",
+          "activities": [
+            {
+              "id": "history-ww1-review-1-0",
+              "title": "Ripasso: Perché si parla di guerra totale?",
+              "type": "SINGLE",
+              "prompt": "Perché si parla di guerra totale?",
+              "concepts": [
+                "history-ww1-0-3-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww1-0-3-o0",
+                  "text": "Furono mobilitate risorse militari, economiche e civili"
+                },
+                {
+                  "id": "history-ww1-0-3-o1",
+                  "text": "Combatterono soltanto i soldati europei"
+                },
+                {
+                  "id": "history-ww1-0-3-o2",
+                  "text": "Le popolazioni civili rimasero estranee al conflitto"
+                }
+              ],
+              "answers": [
+                "history-ww1-0-3-o0"
+              ],
+              "explanation": "Furono mobilitate risorse militari, economiche e civili. Gli imperi coinvolsero territori, soldati e lavoratori delle colonie. Si combatté anche fuori dall’Europa, mentre fabbriche, trasporti e agricoltura furono mobilitati. La guerra sottomarina e i blocchi navali colpirono rifornimenti e commerci. I civili subirono scarsità, sfollamenti e violenze. Il genocidio degli armeni nell’Impero ottomano, iniziato nel 1915, comportò deportazioni e uccisioni di massa.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Furono mobilitate risorse militari, economiche e civili. Gli imperi coinvolsero territori, soldati e lavoratori delle colonie. Si combatté anche fuori dall’Europa, mentre fabbriche, trasporti e agricoltura furono mobilitati. La guerra sottomarina e i blocchi navali colpirono rifornimenti e commerci. I civili subirono scarsità, sfollamenti e violenze. Il genocidio degli armeni nell’Impero ottomano, iniziato nel 1915, comportò deportazioni e uccisioni di massa."
+              ]
+            },
+            {
+              "id": "history-ww1-review-1-1",
+              "title": "Ripasso: Valuta questa affermazione: «Combatterono soltanto i soldati europei».",
+              "type": "TRUE_FALSE",
+              "prompt": "Valuta questa affermazione: «Combatterono soltanto i soldati europei».",
+              "concepts": [
+                "history-ww1-0-3-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww1-0-3-true",
+                  "text": "Vero"
+                },
+                {
+                  "id": "history-ww1-0-3-false",
+                  "text": "Falso"
+                }
+              ],
+              "answers": [
+                "history-ww1-0-3-false"
+              ],
+              "explanation": "Falso. Furono mobilitate risorse militari, economiche e civili.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Falso. Furono mobilitate risorse militari, economiche e civili."
+              ]
+            },
+            {
+              "id": "history-ww1-review-1-2",
+              "title": "Ripasso: Scrivi il termine corrispondente: Insieme delle attività e delle condizioni della società civile durante la guerra. → …",
+              "type": "SHORT",
+              "prompt": "Scrivi il termine corrispondente: Insieme delle attività e delle condizioni della società civile durante la guerra. → …",
+              "concepts": [
+                "history-ww1-0-3-concept"
+              ],
+              "answers": [
+                "fronte interno"
+              ],
+              "normalization": {
+                "ignoreCase": true,
+                "ignorePunctuation": true,
+                "ignoreAccents": false
+              },
+              "explanation": "fronte interno: Insieme delle attività e delle condizioni della società civile durante la guerra.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: fronte interno: Insieme delle attività e delle condizioni della società civile durante la guerra."
+              ]
+            },
+            {
+              "id": "history-ww1-review-1-3",
+              "title": "Ripasso: Ricostruisci la successione degli eventi.",
+              "type": "ORDER",
+              "prompt": "Ricostruisci la successione degli eventi.",
+              "concepts": [
+                "history-ww1-0-3-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww1-0-3-date0",
+                  "text": "1914: inizio della guerra"
+                },
+                {
+                  "id": "history-ww1-0-3-date1",
+                  "text": "1915: avvio del genocidio armeno"
+                },
+                {
+                  "id": "history-ww1-0-3-date2",
+                  "text": "1917: ingresso degli Stati Uniti"
+                }
+              ],
+              "answers": [
+                "history-ww1-0-3-date0",
+                "history-ww1-0-3-date1",
+                "history-ww1-0-3-date2"
+              ],
+              "explanation": "1914: inizio della guerra → 1915: avvio del genocidio armeno → 1917: ingresso degli Stati Uniti",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: 1914: inizio della guerra → 1915: avvio del genocidio armeno → 1917: ingresso degli Stati Uniti"
+              ]
+            },
+            {
+              "id": "history-ww1-review-1-4",
+              "title": "Ripasso: Perché il 1915 segna una svolta per l’Italia?",
+              "type": "SINGLE",
+              "prompt": "Perché il 1915 segna una svolta per l’Italia?",
+              "concepts": [
+                "history-ww1-1-0-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww1-1-0-o0",
+                  "text": "Entrò in guerra contro l’Austria-Ungheria dopo la neutralità"
+                },
+                {
+                  "id": "history-ww1-1-0-o1",
+                  "text": "Entrò in guerra al fianco dell’Austria-Ungheria"
+                },
+                {
+                  "id": "history-ww1-1-0-o2",
+                  "text": "Firmò l’armistizio conclusivo"
+                }
+              ],
+              "answers": [
+                "history-ww1-1-0-o0"
+              ],
+              "explanation": "Entrò in guerra contro l’Austria-Ungheria dopo la neutralità. Nel 1914 l’Italia rimase neutrale. Neutralisti e interventisti avevano posizioni diverse e non erano gruppi omogenei. Il governo firmò segretamente il Patto di Londra nell’aprile 1915, ottenendo promesse territoriali dall’Intesa. Il 24 maggio 1915 iniziarono le operazioni contro l’Austria-Ungheria. L’intervento fu una scelta politica, non una conseguenza automatica della Triplice Alleanza.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Entrò in guerra contro l’Austria-Ungheria dopo la neutralità. Nel 1914 l’Italia rimase neutrale. Neutralisti e interventisti avevano posizioni diverse e non erano gruppi omogenei. Il governo firmò segretamente il Patto di Londra nell’aprile 1915, ottenendo promesse territoriali dall’Intesa. Il 24 maggio 1915 iniziarono le operazioni contro l’Austria-Ungheria. L’intervento fu una scelta politica, non una conseguenza automatica della Triplice Alleanza."
+              ]
+            },
+            {
+              "id": "history-ww1-review-1-5",
+              "title": "Ripasso: Valuta questa affermazione: «Assenza di artiglieria».",
+              "type": "TRUE_FALSE",
+              "prompt": "Valuta questa affermazione: «Assenza di artiglieria».",
+              "concepts": [
+                "history-ww1-1-1-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww1-1-1-true",
+                  "text": "Vero"
+                },
+                {
+                  "id": "history-ww1-1-1-false",
+                  "text": "Falso"
+                }
+              ],
+              "answers": [
+                "history-ww1-1-1-false"
+              ],
+              "explanation": "Falso. Grandi perdite e avanzamenti spesso limitati.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Falso. Grandi perdite e avanzamenti spesso limitati."
+              ]
+            },
+            {
+              "id": "history-ww1-review-1-6",
+              "title": "Ripasso: Completa: Movimento rivoluzionario che prese il potere in Russia nell’ottobre 1917. → …",
+              "type": "COMPLETION",
+              "prompt": "Completa: Movimento rivoluzionario che prese il potere in Russia nell’ottobre 1917. → …",
+              "concepts": [
+                "history-ww1-1-2-concept"
+              ],
+              "answers": [
+                "bolscevichi"
+              ],
+              "normalization": {
+                "ignoreCase": true,
+                "ignorePunctuation": true,
+                "ignoreAccents": false
+              },
+              "explanation": "bolscevichi: Movimento rivoluzionario che prese il potere in Russia nell’ottobre 1917.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: bolscevichi: Movimento rivoluzionario che prese il potere in Russia nell’ottobre 1917."
+              ]
+            },
+            {
+              "id": "history-ww1-review-1-7",
+              "title": "Ripasso: Ricostruisci la successione degli eventi.",
+              "type": "ORDER",
+              "prompt": "Ricostruisci la successione degli eventi.",
+              "concepts": [
+                "history-ww1-1-3-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww1-1-3-date0",
+                  "text": "Maggio 1915: intervento italiano"
+                },
+                {
+                  "id": "history-ww1-1-3-date1",
+                  "text": "Ottobre 1917: Caporetto"
+                },
+                {
+                  "id": "history-ww1-1-3-date2",
+                  "text": "Novembre 1917: nuovo comando e linea del Piave"
+                }
+              ],
+              "answers": [
+                "history-ww1-1-3-date0",
+                "history-ww1-1-3-date1",
+                "history-ww1-1-3-date2"
+              ],
+              "explanation": "Maggio 1915: intervento italiano → Ottobre 1917: Caporetto → Novembre 1917: nuovo comando e linea del Piave",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Maggio 1915: intervento italiano → Ottobre 1917: Caporetto → Novembre 1917: nuovo comando e linea del Piave"
+              ]
+            },
+            {
+              "id": "history-ww1-review-1-open",
+              "title": "Il filo degli eventi",
+              "type": "OPEN",
+              "prompt": "Scegli tre eventi già studiati. Spiega due collegamenti e un limite di una spiegazione basata su una sola causa.",
+              "required": false,
+              "reviewable": false
+            },
+            {
+              "id": "history-ww1-review-1-mirror",
+              "title": "Specchio della conoscenza",
+              "type": "REFLECTION",
+              "prompt": "Quale errore hai corretto? Che cosa riprenderai nella prossima sessione?",
+              "reviewable": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "history-ww1-chapter-2",
+      "title": "La fine della guerra e le sue eredità",
+      "setting": "Biblioteca arcana",
+      "narrative": "Apri una nuova sala dell’Archivio della memoria. Ricostruisci eventi e conseguenze con il tuo Custode. Le ricompense valorizzano il ragionamento; nessuna vittoria militare assegna punti.",
+      "concepts": [
+        {
+          "id": "history-ww1-2-0-concept",
+          "title": "Il 1918 e gli armistizi",
+          "definition": "Nel 1918 le ultime offensive tedesche non ottennero una vittoria decisiva. Gli Alleati passarono alla controffensiva. Sul fronte italiano la battaglia di Vittorio Veneto precedette l’armistizio di Villa Giusti, firmato il 3 novembre ed entrato in vigore il 4. L’armistizio con la Germania dell’11 novembre fermò i combattimenti sul fronte occidentale. Gli accordi di pace furono successivi.\n\narmistizio: Accordo che sospende le ostilità."
+        },
+        {
+          "id": "history-ww1-2-1-concept",
+          "title": "Parigi e Versailles",
+          "definition": "Nel 1919 la conferenza di Parigi ridefinì l’assetto europeo con più trattati. Versailles riguardò la Germania: perdite territoriali, limitazioni militari e riparazioni alimentarono risentimento. Nacquero o si ampliarono Stati, ma rimasero minoranze e controversie. Il principio di autodeterminazione fu applicato in modo diseguale e non pose fine al colonialismo.\n\nriparazioni: Pagamenti imposti per compensare danni attribuiti alla guerra."
+        },
+        {
+          "id": "history-ww1-2-2-concept",
+          "title": "Società delle Nazioni e fragilità della pace",
+          "definition": "La Società delle Nazioni nacque per favorire la cooperazione e prevenire nuovi conflitti. Gli Stati Uniti non vi aderirono, nonostante il ruolo del presidente Wilson nella sua ideazione. L’assenza di una propria forza militare e le divergenze tra gli Stati ne limitarono l’efficacia. Questi limiti aiutarono a rendere fragile la pace, ma una nuova guerra non era inevitabile.\n\nSocietà delle Nazioni: Organizzazione internazionale nata dopo la Prima guerra mondiale per promuovere la pace."
+        },
+        {
+          "id": "history-ww1-2-3-concept",
+          "title": "Le conseguenze e il ponte verso il dopoguerra",
+          "definition": "La guerra lasciò milioni di morti, feriti e mutilati, debiti e infrastrutture distrutte. La riconversione dell’industria e il ritorno dei combattenti alimentarono difficoltà economiche e sociali. Mutarono rapporti di genere e aspettative politiche, con percorsi differenti nei diversi Paesi. Crisi e risentimenti favorirono conflitti, ma le scelte successive di governi, movimenti e cittadini restarono decisive.\n\nriconversione: Passaggio dalla produzione di guerra a quella destinata alla vita civile."
+        }
+      ],
+      "units": [
+        {
+          "id": "history-ww1-2-0-unit",
+          "title": "Il 1918 e gli armistizi",
+          "activities": [
+            {
+              "id": "history-ww1-2-0-discover",
+              "title": "Scopri: Il 1918 e gli armistizi",
+              "type": "TEXT",
+              "prompt": "Scopri: Il 1918 e gli armistizi",
+              "concepts": [
+                "history-ww1-2-0-concept"
+              ],
+              "body": "Nel 1918 le ultime offensive tedesche non ottennero una vittoria decisiva. Gli Alleati passarono alla controffensiva. Sul fronte italiano la battaglia di Vittorio Veneto precedette l’armistizio di Villa Giusti, firmato il 3 novembre ed entrato in vigore il 4. L’armistizio con la Germania dell’11 novembre fermò i combattimenti sul fronte occidentale. Gli accordi di pace furono successivi.",
+              "reviewable": false
+            },
+            {
+              "id": "history-ww1-2-0-reason",
+              "title": "Che cosa distingue un armistizio da un trattato di pace?",
+              "type": "SINGLE",
+              "prompt": "Che cosa distingue un armistizio da un trattato di pace?",
+              "concepts": [
+                "history-ww1-2-0-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww1-2-0-o0",
+                  "text": "L’armistizio sospende i combattimenti; il trattato definisce le condizioni della pace"
+                },
+                {
+                  "id": "history-ww1-2-0-o1",
+                  "text": "Sono sempre lo stesso documento"
+                },
+                {
+                  "id": "history-ww1-2-0-o2",
+                  "text": "L’armistizio stabilisce necessariamente tutti i nuovi confini"
+                }
+              ],
+              "answers": [
+                "history-ww1-2-0-o0"
+              ],
+              "explanation": "L’armistizio sospende i combattimenti; il trattato definisce le condizioni della pace. Nel 1918 le ultime offensive tedesche non ottennero una vittoria decisiva. Gli Alleati passarono alla controffensiva. Sul fronte italiano la battaglia di Vittorio Veneto precedette l’armistizio di Villa Giusti, firmato il 3 novembre ed entrato in vigore il 4. L’armistizio con la Germania dell’11 novembre fermò i combattimenti sul fronte occidentale. Gli accordi di pace furono successivi.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: L’armistizio sospende i combattimenti; il trattato definisce le condizioni della pace. Nel 1918 le ultime offensive tedesche non ottennero una vittoria decisiva. Gli Alleati passarono alla controffensiva. Sul fronte italiano la battaglia di Vittorio Veneto precedette l’armistizio di Villa Giusti, firmato il 3 novembre ed entrato in vigore il 4. L’armistizio con la Germania dell’11 novembre fermò i combattimenti sul fronte occidentale. Gli accordi di pace furono successivi."
+              ]
+            },
+            {
+              "id": "history-ww1-2-0-evidence",
+              "title": "Seleziona le DUE affermazioni coerenti con la scoperta.",
+              "type": "MULTIPLE",
+              "prompt": "Seleziona le DUE affermazioni coerenti con la scoperta.",
+              "concepts": [
+                "history-ww1-2-0-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww1-2-0-multi0",
+                  "text": "L’armistizio sospende i combattimenti; il trattato definisce le condizioni della pace"
+                },
+                {
+                  "id": "history-ww1-2-0-multi1",
+                  "text": "Accordo che sospende le ostilità (definizione di armistizio)"
+                },
+                {
+                  "id": "history-ww1-2-0-multi2",
+                  "text": "Sono sempre lo stesso documento"
+                },
+                {
+                  "id": "history-ww1-2-0-multi3",
+                  "text": "L’armistizio stabilisce necessariamente tutti i nuovi confini"
+                }
+              ],
+              "answers": [
+                "history-ww1-2-0-multi0",
+                "history-ww1-2-0-multi1"
+              ],
+              "explanation": "L’armistizio sospende i combattimenti; il trattato definisce le condizioni della pace. armistizio: Accordo che sospende le ostilità.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: L’armistizio sospende i combattimenti; il trattato definisce le condizioni della pace. armistizio: Accordo che sospende le ostilità."
+              ]
+            },
+            {
+              "id": "history-ww1-2-0-retrieve",
+              "title": "Completa: Accordo che sospende le ostilità. → …",
+              "type": "COMPLETION",
+              "prompt": "Completa: Accordo che sospende le ostilità. → …",
+              "concepts": [
+                "history-ww1-2-0-concept"
+              ],
+              "answers": [
+                "armistizio"
+              ],
+              "normalization": {
+                "ignoreCase": true,
+                "ignorePunctuation": true,
+                "ignoreAccents": false
+              },
+              "explanation": "armistizio: Accordo che sospende le ostilità.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: armistizio: Accordo che sospende le ostilità."
+              ]
+            },
+            {
+              "id": "history-ww1-2-0-connect",
+              "title": "Collega eventi e significati.",
+              "type": "MATCH",
+              "prompt": "Collega eventi e significati.",
+              "concepts": [
+                "history-ww1-2-0-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww1-2-0-pair0",
+                  "text": "4 novembre 1918",
+                  "match": "Entrata in vigore dell’armistizio con l’Austria-Ungheria"
+                },
+                {
+                  "id": "history-ww1-2-0-pair1",
+                  "text": "11 novembre 1918",
+                  "match": "Armistizio con la Germania"
+                }
+              ],
+              "answers": [
+                "Entrata in vigore dell’armistizio con l’Austria-Ungheria",
+                "Armistizio con la Germania"
+              ],
+              "explanation": "4 novembre 1918 → Entrata in vigore dell’armistizio con l’Austria-Ungheria; 11 novembre 1918 → Armistizio con la Germania",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: 4 novembre 1918 → Entrata in vigore dell’armistizio con l’Austria-Ungheria; 11 novembre 1918 → Armistizio con la Germania"
+              ]
+            },
+            {
+              "id": "history-ww1-2-0-explain",
+              "title": "Spiega un evento e una sua conseguenza, usando due informazioni della scoperta. Distingui ciò che il testo afferma da una tua ipotesi.",
+              "type": "OPEN",
+              "prompt": "Spiega un evento e una sua conseguenza, usando due informazioni della scoperta. Distingui ciò che il testo afferma da una tua ipotesi.",
+              "concepts": [
+                "history-ww1-2-0-concept"
+              ],
+              "required": false,
+              "reviewable": false,
+              "body": "Questa risposta viene letta dal docente. Puoi usare lo schema: «Accadde…; questo contribuì a… perché…»."
+            },
+            {
+              "id": "history-ww1-2-0-reflect",
+              "title": "Quale collegamento causa-conseguenza sai spiegare? Quale passaggio vuoi ripassare?",
+              "type": "REFLECTION",
+              "prompt": "Quale collegamento causa-conseguenza sai spiegare? Quale passaggio vuoi ripassare?",
+              "concepts": [
+                "history-ww1-2-0-concept"
+              ],
+              "reviewable": false
+            }
+          ]
+        },
+        {
+          "id": "history-ww1-2-1-unit",
+          "title": "Parigi e Versailles",
+          "activities": [
+            {
+              "id": "history-ww1-2-1-discover",
+              "title": "Scopri: Parigi e Versailles",
+              "type": "TEXT",
+              "prompt": "Scopri: Parigi e Versailles",
+              "concepts": [
+                "history-ww1-2-1-concept"
+              ],
+              "body": "Nel 1919 la conferenza di Parigi ridefinì l’assetto europeo con più trattati. Versailles riguardò la Germania: perdite territoriali, limitazioni militari e riparazioni alimentarono risentimento. Nacquero o si ampliarono Stati, ma rimasero minoranze e controversie. Il principio di autodeterminazione fu applicato in modo diseguale e non pose fine al colonialismo.",
+              "reviewable": false
+            },
+            {
+              "id": "history-ww1-2-1-reason",
+              "title": "Perché la pace lasciò tensioni irrisolte?",
+              "type": "SINGLE",
+              "prompt": "Perché la pace lasciò tensioni irrisolte?",
+              "concepts": [
+                "history-ww1-2-1-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww1-2-1-o0",
+                  "text": "Confini, riparazioni e applicazione diseguale dei principi crearono contrasti"
+                },
+                {
+                  "id": "history-ww1-2-1-o1",
+                  "text": "Ogni popolazione ottenne automaticamente uno Stato indipendente"
+                },
+                {
+                  "id": "history-ww1-2-1-o2",
+                  "text": "Tutti gli imperi coloniali furono aboliti nel 1919"
+                }
+              ],
+              "answers": [
+                "history-ww1-2-1-o0"
+              ],
+              "explanation": "Confini, riparazioni e applicazione diseguale dei principi crearono contrasti. Nel 1919 la conferenza di Parigi ridefinì l’assetto europeo con più trattati. Versailles riguardò la Germania: perdite territoriali, limitazioni militari e riparazioni alimentarono risentimento. Nacquero o si ampliarono Stati, ma rimasero minoranze e controversie. Il principio di autodeterminazione fu applicato in modo diseguale e non pose fine al colonialismo.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Confini, riparazioni e applicazione diseguale dei principi crearono contrasti. Nel 1919 la conferenza di Parigi ridefinì l’assetto europeo con più trattati. Versailles riguardò la Germania: perdite territoriali, limitazioni militari e riparazioni alimentarono risentimento. Nacquero o si ampliarono Stati, ma rimasero minoranze e controversie. Il principio di autodeterminazione fu applicato in modo diseguale e non pose fine al colonialismo."
+              ]
+            },
+            {
+              "id": "history-ww1-2-1-misconception",
+              "title": "Valuta questa affermazione: «Ogni popolazione ottenne automaticamente uno Stato indipendente».",
+              "type": "TRUE_FALSE",
+              "prompt": "Valuta questa affermazione: «Confini, riparazioni e applicazione diseguale dei principi crearono contrasti».",
+              "concepts": [
+                "history-ww1-2-1-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww1-2-1-true",
+                  "text": "Vero"
+                },
+                {
+                  "id": "history-ww1-2-1-false",
+                  "text": "Falso"
+                }
+              ],
+              "answers": [
+                "history-ww1-2-1-true"
+              ],
+              "explanation": "Vero. Confini, riparazioni e applicazione diseguale dei principi crearono contrasti.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Vero. Confini, riparazioni e applicazione diseguale dei principi crearono contrasti."
+              ]
+            },
+            {
+              "id": "history-ww1-2-1-retrieve",
+              "title": "Scrivi il termine corrispondente: Pagamenti imposti per compensare danni attribuiti alla guerra. → …",
+              "type": "SHORT",
+              "prompt": "Scrivi il termine corrispondente: Pagamenti imposti per compensare danni attribuiti alla guerra. → …",
+              "concepts": [
+                "history-ww1-2-1-concept"
+              ],
+              "answers": [
+                "riparazioni"
+              ],
+              "normalization": {
+                "ignoreCase": true,
+                "ignorePunctuation": true,
+                "ignoreAccents": false
+              },
+              "explanation": "riparazioni: Pagamenti imposti per compensare danni attribuiti alla guerra.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: riparazioni: Pagamenti imposti per compensare danni attribuiti alla guerra."
+              ]
+            },
+            {
+              "id": "history-ww1-2-1-timeline",
+              "title": "Ricostruisci la successione degli eventi.",
+              "type": "ORDER",
+              "prompt": "Ricostruisci la successione degli eventi.",
+              "concepts": [
+                "history-ww1-2-1-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww1-2-1-date0",
+                  "text": "Novembre 1918: armistizio"
+                },
+                {
+                  "id": "history-ww1-2-1-date1",
+                  "text": "Gennaio 1919: apertura della conferenza di Parigi"
+                },
+                {
+                  "id": "history-ww1-2-1-date2",
+                  "text": "Giugno 1919: firma di Versailles"
+                }
+              ],
+              "answers": [
+                "history-ww1-2-1-date0",
+                "history-ww1-2-1-date1",
+                "history-ww1-2-1-date2"
+              ],
+              "explanation": "Novembre 1918: armistizio → Gennaio 1919: apertura della conferenza di Parigi → Giugno 1919: firma di Versailles",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Novembre 1918: armistizio → Gennaio 1919: apertura della conferenza di Parigi → Giugno 1919: firma di Versailles"
+              ]
+            },
+            {
+              "id": "history-ww1-2-1-explain",
+              "title": "Spiega un evento e una sua conseguenza, usando due informazioni della scoperta. Distingui ciò che il testo afferma da una tua ipotesi.",
+              "type": "OPEN",
+              "prompt": "Spiega un evento e una sua conseguenza, usando due informazioni della scoperta. Distingui ciò che il testo afferma da una tua ipotesi.",
+              "concepts": [
+                "history-ww1-2-1-concept"
+              ],
+              "required": false,
+              "reviewable": false,
+              "body": "Questa risposta viene letta dal docente. Puoi usare lo schema: «Accadde…; questo contribuì a… perché…»."
+            },
+            {
+              "id": "history-ww1-2-1-reflect",
+              "title": "Quale collegamento causa-conseguenza sai spiegare? Quale passaggio vuoi ripassare?",
+              "type": "REFLECTION",
+              "prompt": "Quale collegamento causa-conseguenza sai spiegare? Quale passaggio vuoi ripassare?",
+              "concepts": [
+                "history-ww1-2-1-concept"
+              ],
+              "reviewable": false
+            }
+          ]
+        },
+        {
+          "id": "history-ww1-2-2-unit",
+          "title": "Società delle Nazioni e fragilità della pace",
+          "activities": [
+            {
+              "id": "history-ww1-2-2-discover",
+              "title": "Scopri: Società delle Nazioni e fragilità della pace",
+              "type": "TEXT",
+              "prompt": "Scopri: Società delle Nazioni e fragilità della pace",
+              "concepts": [
+                "history-ww1-2-2-concept"
+              ],
+              "body": "La Società delle Nazioni nacque per favorire la cooperazione e prevenire nuovi conflitti. Gli Stati Uniti non vi aderirono, nonostante il ruolo del presidente Wilson nella sua ideazione. L’assenza di una propria forza militare e le divergenze tra gli Stati ne limitarono l’efficacia. Questi limiti aiutarono a rendere fragile la pace, ma una nuova guerra non era inevitabile.",
+              "reviewable": false
+            },
+            {
+              "id": "history-ww1-2-2-reason",
+              "title": "Quale limite indebolì la Società delle Nazioni?",
+              "type": "SINGLE",
+              "prompt": "Quale limite indebolì la Società delle Nazioni?",
+              "concepts": [
+                "history-ww1-2-2-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww1-2-2-o0",
+                  "text": "Difficoltà a far rispettare decisioni condivise fra Stati"
+                },
+                {
+                  "id": "history-ww1-2-2-o1",
+                  "text": "La partecipazione obbligatoria di ogni Stato del mondo"
+                },
+                {
+                  "id": "history-ww1-2-2-o2",
+                  "text": "Il controllo diretto di tutti gli eserciti nazionali"
+                }
+              ],
+              "answers": [
+                "history-ww1-2-2-o0"
+              ],
+              "explanation": "Difficoltà a far rispettare decisioni condivise fra Stati. La Società delle Nazioni nacque per favorire la cooperazione e prevenire nuovi conflitti. Gli Stati Uniti non vi aderirono, nonostante il ruolo del presidente Wilson nella sua ideazione. L’assenza di una propria forza militare e le divergenze tra gli Stati ne limitarono l’efficacia. Questi limiti aiutarono a rendere fragile la pace, ma una nuova guerra non era inevitabile.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Difficoltà a far rispettare decisioni condivise fra Stati. La Società delle Nazioni nacque per favorire la cooperazione e prevenire nuovi conflitti. Gli Stati Uniti non vi aderirono, nonostante il ruolo del presidente Wilson nella sua ideazione. L’assenza di una propria forza militare e le divergenze tra gli Stati ne limitarono l’efficacia. Questi limiti aiutarono a rendere fragile la pace, ma una nuova guerra non era inevitabile."
+              ]
+            },
+            {
+              "id": "history-ww1-2-2-evidence",
+              "title": "Seleziona le DUE affermazioni coerenti con la scoperta.",
+              "type": "MULTIPLE",
+              "prompt": "Seleziona le DUE affermazioni coerenti con la scoperta.",
+              "concepts": [
+                "history-ww1-2-2-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww1-2-2-multi0",
+                  "text": "Difficoltà a far rispettare decisioni condivise fra Stati"
+                },
+                {
+                  "id": "history-ww1-2-2-multi1",
+                  "text": "Organizzazione internazionale nata dopo la Prima guerra mondiale per promuovere la pace (definizione di Società delle Nazioni)"
+                },
+                {
+                  "id": "history-ww1-2-2-multi2",
+                  "text": "La partecipazione obbligatoria di ogni Stato del mondo"
+                },
+                {
+                  "id": "history-ww1-2-2-multi3",
+                  "text": "Il controllo diretto di tutti gli eserciti nazionali"
+                }
+              ],
+              "answers": [
+                "history-ww1-2-2-multi0",
+                "history-ww1-2-2-multi1"
+              ],
+              "explanation": "Difficoltà a far rispettare decisioni condivise fra Stati. Società delle Nazioni: Organizzazione internazionale nata dopo la Prima guerra mondiale per promuovere la pace.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Difficoltà a far rispettare decisioni condivise fra Stati. Società delle Nazioni: Organizzazione internazionale nata dopo la Prima guerra mondiale per promuovere la pace."
+              ]
+            },
+            {
+              "id": "history-ww1-2-2-retrieve",
+              "title": "Completa: Organizzazione internazionale nata dopo la Prima guerra mondiale per promuovere la pace. → …",
+              "type": "COMPLETION",
+              "prompt": "Completa: Organizzazione internazionale nata dopo la Prima guerra mondiale per promuovere la pace. → …",
+              "concepts": [
+                "history-ww1-2-2-concept"
+              ],
+              "answers": [
+                "Società delle Nazioni"
+              ],
+              "normalization": {
+                "ignoreCase": true,
+                "ignorePunctuation": true,
+                "ignoreAccents": false
+              },
+              "explanation": "Società delle Nazioni: Organizzazione internazionale nata dopo la Prima guerra mondiale per promuovere la pace.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Società delle Nazioni: Organizzazione internazionale nata dopo la Prima guerra mondiale per promuovere la pace."
+              ]
+            },
+            {
+              "id": "history-ww1-2-2-connect",
+              "title": "Collega eventi e significati.",
+              "type": "MATCH",
+              "prompt": "Collega eventi e significati.",
+              "concepts": [
+                "history-ww1-2-2-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww1-2-2-pair0",
+                  "text": "Cooperazione",
+                  "match": "Ricerca di accordi tra Stati"
+                },
+                {
+                  "id": "history-ww1-2-2-pair1",
+                  "text": "Sanzioni",
+                  "match": "Misure di pressione contro uno Stato"
+                }
+              ],
+              "answers": [
+                "Ricerca di accordi tra Stati",
+                "Misure di pressione contro uno Stato"
+              ],
+              "explanation": "Cooperazione → Ricerca di accordi tra Stati; Sanzioni → Misure di pressione contro uno Stato",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Cooperazione → Ricerca di accordi tra Stati; Sanzioni → Misure di pressione contro uno Stato"
+              ]
+            },
+            {
+              "id": "history-ww1-2-2-explain",
+              "title": "Spiega un evento e una sua conseguenza, usando due informazioni della scoperta. Distingui ciò che il testo afferma da una tua ipotesi.",
+              "type": "OPEN",
+              "prompt": "Spiega un evento e una sua conseguenza, usando due informazioni della scoperta. Distingui ciò che il testo afferma da una tua ipotesi.",
+              "concepts": [
+                "history-ww1-2-2-concept"
+              ],
+              "required": false,
+              "reviewable": false,
+              "body": "Questa risposta viene letta dal docente. Puoi usare lo schema: «Accadde…; questo contribuì a… perché…»."
+            },
+            {
+              "id": "history-ww1-2-2-reflect",
+              "title": "Quale collegamento causa-conseguenza sai spiegare? Quale passaggio vuoi ripassare?",
+              "type": "REFLECTION",
+              "prompt": "Quale collegamento causa-conseguenza sai spiegare? Quale passaggio vuoi ripassare?",
+              "concepts": [
+                "history-ww1-2-2-concept"
+              ],
+              "reviewable": false
+            }
+          ]
+        },
+        {
+          "id": "history-ww1-2-3-unit",
+          "title": "Le conseguenze e il ponte verso il dopoguerra",
+          "activities": [
+            {
+              "id": "history-ww1-2-3-discover",
+              "title": "Scopri: Le conseguenze e il ponte verso il dopoguerra",
+              "type": "TEXT",
+              "prompt": "Scopri: Le conseguenze e il ponte verso il dopoguerra",
+              "concepts": [
+                "history-ww1-2-3-concept"
+              ],
+              "body": "La guerra lasciò milioni di morti, feriti e mutilati, debiti e infrastrutture distrutte. La riconversione dell’industria e il ritorno dei combattenti alimentarono difficoltà economiche e sociali. Mutarono rapporti di genere e aspettative politiche, con percorsi differenti nei diversi Paesi. Crisi e risentimenti favorirono conflitti, ma le scelte successive di governi, movimenti e cittadini restarono decisive.",
+              "reviewable": false
+            },
+            {
+              "id": "history-ww1-2-3-reason",
+              "title": "Quale collegamento fra guerra e dopoguerra è corretto?",
+              "type": "SINGLE",
+              "prompt": "Quale collegamento fra guerra e dopoguerra è corretto?",
+              "concepts": [
+                "history-ww1-2-3-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww1-2-3-o0",
+                  "text": "Debiti e riconversione contribuirono alle tensioni sociali"
+                },
+                {
+                  "id": "history-ww1-2-3-o1",
+                  "text": "Il conflitto rese inevitabile ogni evento successivo"
+                },
+                {
+                  "id": "history-ww1-2-3-o2",
+                  "text": "Nel 1919 scomparvero tutte le differenze sociali"
+                }
+              ],
+              "answers": [
+                "history-ww1-2-3-o0"
+              ],
+              "explanation": "Debiti e riconversione contribuirono alle tensioni sociali. La guerra lasciò milioni di morti, feriti e mutilati, debiti e infrastrutture distrutte. La riconversione dell’industria e il ritorno dei combattenti alimentarono difficoltà economiche e sociali. Mutarono rapporti di genere e aspettative politiche, con percorsi differenti nei diversi Paesi. Crisi e risentimenti favorirono conflitti, ma le scelte successive di governi, movimenti e cittadini restarono decisive.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Debiti e riconversione contribuirono alle tensioni sociali. La guerra lasciò milioni di morti, feriti e mutilati, debiti e infrastrutture distrutte. La riconversione dell’industria e il ritorno dei combattenti alimentarono difficoltà economiche e sociali. Mutarono rapporti di genere e aspettative politiche, con percorsi differenti nei diversi Paesi. Crisi e risentimenti favorirono conflitti, ma le scelte successive di governi, movimenti e cittadini restarono decisive."
+              ]
+            },
+            {
+              "id": "history-ww1-2-3-misconception",
+              "title": "Valuta questa affermazione: «Il conflitto rese inevitabile ogni evento successivo».",
+              "type": "TRUE_FALSE",
+              "prompt": "Valuta questa affermazione: «Il conflitto rese inevitabile ogni evento successivo».",
+              "concepts": [
+                "history-ww1-2-3-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww1-2-3-true",
+                  "text": "Vero"
+                },
+                {
+                  "id": "history-ww1-2-3-false",
+                  "text": "Falso"
+                }
+              ],
+              "answers": [
+                "history-ww1-2-3-false"
+              ],
+              "explanation": "Falso. Debiti e riconversione contribuirono alle tensioni sociali.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Falso. Debiti e riconversione contribuirono alle tensioni sociali."
+              ]
+            },
+            {
+              "id": "history-ww1-2-3-retrieve",
+              "title": "Scrivi il termine corrispondente: Passaggio dalla produzione di guerra a quella destinata alla vita civile. → …",
+              "type": "SHORT",
+              "prompt": "Scrivi il termine corrispondente: Passaggio dalla produzione di guerra a quella destinata alla vita civile. → …",
+              "concepts": [
+                "history-ww1-2-3-concept"
+              ],
+              "answers": [
+                "riconversione"
+              ],
+              "normalization": {
+                "ignoreCase": true,
+                "ignorePunctuation": true,
+                "ignoreAccents": false
+              },
+              "explanation": "riconversione: Passaggio dalla produzione di guerra a quella destinata alla vita civile.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: riconversione: Passaggio dalla produzione di guerra a quella destinata alla vita civile."
+              ]
+            },
+            {
+              "id": "history-ww1-2-3-timeline",
+              "title": "Ricostruisci la successione degli eventi.",
+              "type": "ORDER",
+              "prompt": "Ricostruisci la successione degli eventi.",
+              "concepts": [
+                "history-ww1-2-3-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww1-2-3-date0",
+                  "text": "1914: mobilitazione per la guerra"
+                },
+                {
+                  "id": "history-ww1-2-3-date1",
+                  "text": "1918: armistizi"
+                },
+                {
+                  "id": "history-ww1-2-3-date2",
+                  "text": "1919: ricostruzione e conflitti del dopoguerra"
+                }
+              ],
+              "answers": [
+                "history-ww1-2-3-date0",
+                "history-ww1-2-3-date1",
+                "history-ww1-2-3-date2"
+              ],
+              "explanation": "1914: mobilitazione per la guerra → 1918: armistizi → 1919: ricostruzione e conflitti del dopoguerra",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: 1914: mobilitazione per la guerra → 1918: armistizi → 1919: ricostruzione e conflitti del dopoguerra"
+              ]
+            },
+            {
+              "id": "history-ww1-2-3-explain",
+              "title": "Spiega un evento e una sua conseguenza, usando due informazioni della scoperta. Distingui ciò che il testo afferma da una tua ipotesi.",
+              "type": "OPEN",
+              "prompt": "Spiega un evento e una sua conseguenza, usando due informazioni della scoperta. Distingui ciò che il testo afferma da una tua ipotesi.",
+              "concepts": [
+                "history-ww1-2-3-concept"
+              ],
+              "required": false,
+              "reviewable": false,
+              "body": "Questa risposta viene letta dal docente. Puoi usare lo schema: «Accadde…; questo contribuì a… perché…»."
+            },
+            {
+              "id": "history-ww1-2-3-reflect",
+              "title": "Quale collegamento causa-conseguenza sai spiegare? Quale passaggio vuoi ripassare?",
+              "type": "REFLECTION",
+              "prompt": "Quale collegamento causa-conseguenza sai spiegare? Quale passaggio vuoi ripassare?",
+              "concepts": [
+                "history-ww1-2-3-concept"
+              ],
+              "reviewable": false
+            }
+          ]
+        },
+        {
+          "id": "history-ww1-review-2-unit",
+          "title": "Grande Sfida: il filo degli eventi",
+          "activities": [
+            {
+              "id": "history-ww1-review-2-0",
+              "title": "Ripasso: Quale fu una conseguenza immediata di Caporetto?",
+              "type": "SINGLE",
+              "prompt": "Quale fu una conseguenza immediata di Caporetto?",
+              "concepts": [
+                "history-ww1-1-3-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww1-1-3-o0",
+                  "text": "Ritirata italiana e arretramento del fronte fino al Piave"
+                },
+                {
+                  "id": "history-ww1-1-3-o1",
+                  "text": "Conclusione di tutti i combattimenti in Europa"
+                },
+                {
+                  "id": "history-ww1-1-3-o2",
+                  "text": "Ingresso dell’Italia nella guerra"
+                }
+              ],
+              "answers": [
+                "history-ww1-1-3-o0"
+              ],
+              "explanation": "Ritirata italiana e arretramento del fronte fino al Piave. Nell’ottobre 1917 l’offensiva austro-tedesca provocò la rottura del fronte a Caporetto. L’esercito italiano si ritirò fino al Piave; molti civili dovettero fuggire. Armando Diaz sostituì Luigi Cadorna. La riorganizzazione militare e il sostegno degli alleati contribuirono alla resistenza. La sconfitta non può essere spiegata attribuendo indistintamente la colpa ai soldati.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Ritirata italiana e arretramento del fronte fino al Piave. Nell’ottobre 1917 l’offensiva austro-tedesca provocò la rottura del fronte a Caporetto. L’esercito italiano si ritirò fino al Piave; molti civili dovettero fuggire. Armando Diaz sostituì Luigi Cadorna. La riorganizzazione militare e il sostegno degli alleati contribuirono alla resistenza. La sconfitta non può essere spiegata attribuendo indistintamente la colpa ai soldati."
+              ]
+            },
+            {
+              "id": "history-ww1-review-2-1",
+              "title": "Ripasso: Valuta questa affermazione: «Conclusione di tutti i combattimenti in Europa».",
+              "type": "TRUE_FALSE",
+              "prompt": "Valuta questa affermazione: «Conclusione di tutti i combattimenti in Europa».",
+              "concepts": [
+                "history-ww1-1-3-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww1-1-3-true",
+                  "text": "Vero"
+                },
+                {
+                  "id": "history-ww1-1-3-false",
+                  "text": "Falso"
+                }
+              ],
+              "answers": [
+                "history-ww1-1-3-false"
+              ],
+              "explanation": "Falso. Ritirata italiana e arretramento del fronte fino al Piave.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Falso. Ritirata italiana e arretramento del fronte fino al Piave."
+              ]
+            },
+            {
+              "id": "history-ww1-review-2-2",
+              "title": "Ripasso: Scrivi il termine corrispondente: Fiume lungo il quale si stabilizzò una parte del fronte italiano dopo Caporetto. → …",
+              "type": "SHORT",
+              "prompt": "Scrivi il termine corrispondente: Fiume lungo il quale si stabilizzò una parte del fronte italiano dopo Caporetto. → …",
+              "concepts": [
+                "history-ww1-1-3-concept"
+              ],
+              "answers": [
+                "Piave"
+              ],
+              "normalization": {
+                "ignoreCase": true,
+                "ignorePunctuation": true,
+                "ignoreAccents": false
+              },
+              "explanation": "Piave: Fiume lungo il quale si stabilizzò una parte del fronte italiano dopo Caporetto.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Piave: Fiume lungo il quale si stabilizzò una parte del fronte italiano dopo Caporetto."
+              ]
+            },
+            {
+              "id": "history-ww1-review-2-3",
+              "title": "Ripasso: Ricostruisci la successione degli eventi.",
+              "type": "ORDER",
+              "prompt": "Ricostruisci la successione degli eventi.",
+              "concepts": [
+                "history-ww1-1-3-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww1-1-3-date0",
+                  "text": "Maggio 1915: intervento italiano"
+                },
+                {
+                  "id": "history-ww1-1-3-date1",
+                  "text": "Ottobre 1917: Caporetto"
+                },
+                {
+                  "id": "history-ww1-1-3-date2",
+                  "text": "Novembre 1917: nuovo comando e linea del Piave"
+                }
+              ],
+              "answers": [
+                "history-ww1-1-3-date0",
+                "history-ww1-1-3-date1",
+                "history-ww1-1-3-date2"
+              ],
+              "explanation": "Maggio 1915: intervento italiano → Ottobre 1917: Caporetto → Novembre 1917: nuovo comando e linea del Piave",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Maggio 1915: intervento italiano → Ottobre 1917: Caporetto → Novembre 1917: nuovo comando e linea del Piave"
+              ]
+            },
+            {
+              "id": "history-ww1-review-2-4",
+              "title": "Ripasso: Che cosa distingue un armistizio da un trattato di pace?",
+              "type": "SINGLE",
+              "prompt": "Che cosa distingue un armistizio da un trattato di pace?",
+              "concepts": [
+                "history-ww1-2-0-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww1-2-0-o0",
+                  "text": "L’armistizio sospende i combattimenti; il trattato definisce le condizioni della pace"
+                },
+                {
+                  "id": "history-ww1-2-0-o1",
+                  "text": "Sono sempre lo stesso documento"
+                },
+                {
+                  "id": "history-ww1-2-0-o2",
+                  "text": "L’armistizio stabilisce necessariamente tutti i nuovi confini"
+                }
+              ],
+              "answers": [
+                "history-ww1-2-0-o0"
+              ],
+              "explanation": "L’armistizio sospende i combattimenti; il trattato definisce le condizioni della pace. Nel 1918 le ultime offensive tedesche non ottennero una vittoria decisiva. Gli Alleati passarono alla controffensiva. Sul fronte italiano la battaglia di Vittorio Veneto precedette l’armistizio di Villa Giusti, firmato il 3 novembre ed entrato in vigore il 4. L’armistizio con la Germania dell’11 novembre fermò i combattimenti sul fronte occidentale. Gli accordi di pace furono successivi.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: L’armistizio sospende i combattimenti; il trattato definisce le condizioni della pace. Nel 1918 le ultime offensive tedesche non ottennero una vittoria decisiva. Gli Alleati passarono alla controffensiva. Sul fronte italiano la battaglia di Vittorio Veneto precedette l’armistizio di Villa Giusti, firmato il 3 novembre ed entrato in vigore il 4. L’armistizio con la Germania dell’11 novembre fermò i combattimenti sul fronte occidentale. Gli accordi di pace furono successivi."
+              ]
+            },
+            {
+              "id": "history-ww1-review-2-5",
+              "title": "Ripasso: Valuta questa affermazione: «Ogni popolazione ottenne automaticamente uno Stato indipendente».",
+              "type": "TRUE_FALSE",
+              "prompt": "Valuta questa affermazione: «Ogni popolazione ottenne automaticamente uno Stato indipendente».",
+              "concepts": [
+                "history-ww1-2-1-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww1-2-1-true",
+                  "text": "Vero"
+                },
+                {
+                  "id": "history-ww1-2-1-false",
+                  "text": "Falso"
+                }
+              ],
+              "answers": [
+                "history-ww1-2-1-false"
+              ],
+              "explanation": "Falso. Confini, riparazioni e applicazione diseguale dei principi crearono contrasti.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Falso. Confini, riparazioni e applicazione diseguale dei principi crearono contrasti."
+              ]
+            },
+            {
+              "id": "history-ww1-review-2-6",
+              "title": "Ripasso: Completa: Organizzazione internazionale nata dopo la Prima guerra mondiale per promuovere la pace. → …",
+              "type": "COMPLETION",
+              "prompt": "Completa: Organizzazione internazionale nata dopo la Prima guerra mondiale per promuovere la pace. → …",
+              "concepts": [
+                "history-ww1-2-2-concept"
+              ],
+              "answers": [
+                "Società delle Nazioni"
+              ],
+              "normalization": {
+                "ignoreCase": true,
+                "ignorePunctuation": true,
+                "ignoreAccents": false
+              },
+              "explanation": "Società delle Nazioni: Organizzazione internazionale nata dopo la Prima guerra mondiale per promuovere la pace.",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: Società delle Nazioni: Organizzazione internazionale nata dopo la Prima guerra mondiale per promuovere la pace."
+              ]
+            },
+            {
+              "id": "history-ww1-review-2-7",
+              "title": "Ripasso: Ricostruisci la successione degli eventi.",
+              "type": "ORDER",
+              "prompt": "Ricostruisci la successione degli eventi.",
+              "concepts": [
+                "history-ww1-2-3-concept"
+              ],
+              "options": [
+                {
+                  "id": "history-ww1-2-3-date0",
+                  "text": "1914: mobilitazione per la guerra"
+                },
+                {
+                  "id": "history-ww1-2-3-date1",
+                  "text": "1918: armistizi"
+                },
+                {
+                  "id": "history-ww1-2-3-date2",
+                  "text": "1919: ricostruzione e conflitti del dopoguerra"
+                }
+              ],
+              "answers": [
+                "history-ww1-2-3-date0",
+                "history-ww1-2-3-date1",
+                "history-ww1-2-3-date2"
+              ],
+              "explanation": "1914: mobilitazione per la guerra → 1918: armistizi → 1919: ricostruzione e conflitti del dopoguerra",
+              "hints": [
+                "Individua prima il periodo e gli Stati coinvolti.",
+                "Separa l’evento dalle sue conseguenze. Cerca un collegamento nel testo.",
+                "Esempio di metodo: confronta la data dell’evento con ciò che cambia dopo; escludi spiegazioni assolute come «sempre» o «inevitabile».",
+                "Soluzione spiegata: 1914: mobilitazione per la guerra → 1918: armistizi → 1919: ricostruzione e conflitti del dopoguerra"
+              ]
+            },
+            {
+              "id": "history-ww1-review-2-open",
+              "title": "Il filo degli eventi",
+              "type": "OPEN",
+              "prompt": "Scegli tre eventi già studiati. Spiega due collegamenti e un limite di una spiegazione basata su una sola causa.",
+              "required": false,
+              "reviewable": false
+            },
+            {
+              "id": "history-ww1-review-2-mirror",
+              "title": "Specchio della conoscenza",
+              "type": "REFLECTION",
+              "prompt": "Quale errore hai corretto? Che cosa riprenderai nella prossima sessione?",
+              "reviewable": false
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "missions": [
+    {
+      "id": "history-ww1-mission-0",
+      "title": "Ricostruisci il filo",
+      "description": "Completa tre prove valutabili già accessibili.",
+      "objective": "GRADED",
+      "target": 3,
+      "crystals": 3,
+      "enabled": true
+    },
+    {
+      "id": "history-ww1-mission-1",
+      "title": "Torna su un collegamento",
+      "description": "Completa un ripasso quando il motore lo propone.",
+      "objective": "REVIEWS",
+      "target": 1,
+      "crystals": 3,
+      "enabled": true
+    },
+    {
+      "id": "history-ww1-mission-2",
+      "title": "Rifletti sul tuo metodo",
+      "description": "Completa una riflessione: ogni risposta vale allo stesso modo.",
+      "objective": "REFLECTIONS",
+      "target": 1,
+      "crystals": 3,
+      "enabled": true
+    }
+  ]
+}

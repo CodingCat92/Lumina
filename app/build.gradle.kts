@@ -13,10 +13,19 @@ android {
         applicationId = "it.lumina.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "0.2.0-alpha"
+        versionCode = providers.gradleProperty("luminaVersionCode").orNull?.toInt() ?: 3
+        versionName = "0.3.0-alpha"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
+    signingConfigs {
+        if(System.getenv("LUMINA_KEYSTORE")!=null) create("distribution") {
+            storeFile=file(System.getenv("LUMINA_KEYSTORE"))
+            storePassword=System.getenv("LUMINA_STORE_PASSWORD")
+            keyAlias="lumina"
+            keyPassword=System.getenv("LUMINA_STORE_PASSWORD")
+        }
+    }
+    buildTypes.all { if(System.getenv("LUMINA_KEYSTORE")!=null) signingConfig=signingConfigs.getByName("distribution") }
     buildFeatures { compose = true }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     buildTypes { release { isMinifyEnabled = false; proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro") } }

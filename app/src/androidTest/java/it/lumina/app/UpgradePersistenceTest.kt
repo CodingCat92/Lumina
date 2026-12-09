@@ -1,0 +1,52 @@
+package it.lumina.app
+
+import androidx.test.platform.app.InstrumentationRegistry
+import dagger.hilt.EntryPoint
+import dagger.hilt.InstallIn
+import dagger.hilt.android.EntryPointAccessors
+import dagger.hilt.components.SingletonComponent
+import it.lumina.app.data.*
+import it.lumina.app.security.TeacherGate
+import it.lumina.domain.*
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.flow.first
+import org.junit.Test
+import org.junit.Assert.*
+
+/** Executed in two separate instrumentation processes, with adb install -r between them.
+ * Synthetic credentials only inside the test APK, never a production recovery PIN. */
+class UpgradePersistenceTest {
+    private fun access()=EntryPointAccessors.fromApplication(InstrumentationRegistry.getInstrumentation().targetContext.applicationContext,UpgradeAccess::class.java)
+    @Test fun seedBeforeUpdate()=runBlocking {
+        val access=access(); val gate=access.gate(); val repo=access.repository()
+        assertFalse(gate.configured.first()); gate.setup("584193","584193")
+        val profile=repo.createProfile("Aggiornamento test",Guardian.FENN,"Aurora")
+        val course=HistoryCourses.adventure("ww1"); val version=repo.publish(course,setOf(profile))
+        val session=repo.begin(profile,version,course.units().first().id)
+        repo.submit(session,profile,emptyList(),0,1); repo.advance(session,profile)
+        repo.submit(session,profile,course.units().first().activities[1].answers,0,500); repo.advance(session,profile)
+        repo.checkpoint(session,profile,listOf("Risposta da riprendere"),2,7000)
+        repo.changeGuardian(profile,Guardian.NAMI)
+        repo.saveNote(profile,"upgrade-note","Il mio appunto","Un collegamento fra eventi")
+        repo.unlockUnit(profile,version,course.units().first().id)
+        gate.close()
+        assertFalse(gate.unlocked.value)
+    }
+    @Test fun verifyAfterUpdate()=runBlocking {
+        val access=access(); val gate=access.gate(); val repo=access.repository()
+        assertTrue(gate.configured.first()); assertFalse(gate.unlocked.value)
+        assertFalse(gate.unlock("584194")); assertTrue(gate.unlock("584193"))
+        val profile=repo.dao.profiles().single()
+        assertEquals("NAMI",profile.guardian); assertEquals("Aurora",profile.guardianName)
+        val session=repo.dao.sessions().single()
+        assertEquals(2,session.cursor); assertEquals(2,session.help); assertEquals(7000L,session.elapsedMs)
+        assertTrue(session.response.contains("Risposta da riprendere"))
+        assertEquals(2,repo.dao.attempts().size)
+        assertTrue(repo.dao.rewards().sumOf { it.intelligence }>0)
+        assertTrue(repo.dao.progress().single().completed)
+        assertEquals("Il mio appunto",repo.dao.journal().single().title)
+        assertEquals(session.id,repo.begin(profile.id,session.versionId,session.unitId))
+        try { gate.change("584194","584195","584195"); fail("Old PIN required") } catch(_:IllegalArgumentException) {}
+        assertTrue(gate.unlock("584193")); gate.close()
+    }
+}

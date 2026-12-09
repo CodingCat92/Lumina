@@ -30,6 +30,11 @@ class OnboardingTest {
         FileOutputStream(File(compose.activity.getExternalFilesDir(null),"tablet-adventure.png")).use { screenshot.compress(Bitmap.CompressFormat.PNG,100,it) }
         compose.activityRule.scenario.recreate()
         compose.waitUntil(30000) { compose.onAllNodesWithText("Bentornato, Esploratore test").fetchSemanticsNodes().isNotEmpty() }
+        navigate("Custode")
+        compose.onNodeWithText("Cambia Custode").performScrollTo().performClick()
+        compose.onNodeWithText("Nami · Spirito delle acque").performScrollTo().performClick()
+        compose.waitUntil(30000) { compose.onAllNodesWithText("Nami").fetchSemanticsNodes().isNotEmpty() }
+        navigate("Avventura")
         compose.onAllNodesWithText("Officina del docente").onFirst().performClick()
         compose.onNodeWithText("PIN docente").performTextInput(wrong)
         compose.onNodeWithText("Apri l’Officina").performClick()
@@ -71,6 +76,12 @@ class OnboardingTest {
         navigate("Avventura")
         compose.onNodeWithText("Regno: Lingue").assertExists()
         compose.onNodeWithText("Avventura: Parole in viaggio").assertExists()
+        compose.onNode(hasText("Saluti") and hasClickAction()).performScrollTo().performClick()
+        compose.onNodeWithText("Cambia Custode").performClick()
+        compose.onNodeWithText("Drako · Drago dei cristalli").performScrollTo().performClick()
+        compose.onNodeWithText("Una pausa per respirare").assertExists()
+        compose.onNodeWithContentDescription("Salva ed esci").performClick()
+        compose.waitUntil(30000) { compose.onAllNodesWithText("Un viaggio da riprendere").fetchSemanticsNodes().isNotEmpty() }
         navigate("Mappa del mondo")
         compose.onNodeWithText("Avventura: Parole in viaggio").assertExists()
         compose.onNodeWithText("Incontri",substring=true).assertExists()

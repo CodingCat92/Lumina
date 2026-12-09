@@ -26,6 +26,21 @@ import javax.inject.Singleton
         saveDraft(example)
         return example.id
     }
+    suspend fun addHistory(key:String):String {
+        gate.authorize()
+        val original=HistoryCourses.adventure(key)
+        val copy=original.independentCopy().copy(title=original.title)
+        saveDraft(copy)
+        return copy.id
+    }
+    /** Cosmetic choice only: all learning records remain attached to the same profile ID. */
+    suspend fun changeGuardian(profileId:String,guardian:Guardian) {
+        db.withTransaction {
+            val p=requireNotNull(dao.profiles().find { it.id==profileId })
+            val name=if(p.guardianName==Guardian.valueOf(p.guardian).title) guardian.title else p.guardianName
+            dao.profile(p.copy(guardian=guardian.name,guardianName=name))
+        }
+    }
     suspend fun createProfile(name:String,guardian:Guardian,guardianName:String):String {
         val cap=gate.authorize(); require(name.isNotBlank()) { "Inserisci un nome o pseudonimo." }
         val id=newId()

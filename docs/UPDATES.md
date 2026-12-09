@@ -1,0 +1,30 @@
+# Salvataggi, PIN e aggiornamenti
+
+## Cosa viene conservato
+
+Room salva profili, contenuti, assegnazioni, versioni, tentativi, premi, diario, progressi e sessioni. Le risposte sono salvate quando cambiano e il tempo viene aggiornato periodicamente; **Salva ed esci** attende la scrittura prima di lasciare la prova. Il cambio del Custode modifica soltanto creatura e, se non personalizzato, nome predefinito. Il profilo mantiene ID, livello, XP, cristalli e tutto lo storico.
+
+Il PIN è già persistente: il verifier con salt è cifrato mediante Android Keystore e conservato in DataStore (`teacher_security`); la chiave mantiene l’alias `lumina.teacher.v1`. La versione 0.3 non cancella né ricrea queste informazioni. Il database resta allo schema 1; non è previsto alcun reset distruttivo.
+
+Un aggiornamento Android conserva i dati locali quando mantiene **applicationId `it.lumina.app`, certificato di firma e installazione esistente**, con un versionCode crescente. Usare l’installer Android o `adb install -r`; non disinstallare e non cancellare i dati. Questo non protegge da perdita del dispositivo, disinstallazione, cancellazione manuale dei dati o guasti: esportare il backup cifrato dall’Officina prima di aggiornamenti importanti.
+
+## Firma stabile dalla 0.3
+
+Gradle accetta `LUMINA_KEYSTORE` (percorso PKCS12), `LUMINA_STORE_PASSWORD` e alias `lumina`. Conservare la stessa chiave per tutte le versioni future; una chiave nuova con lo stesso nome non è equivalente. Non mettere chiavi o password nel repository.
+
+Per GitHub Actions, un amministratore deve configurare in **Settings → Secrets and variables → Actions**:
+
+- `LUMINA_KEYSTORE_BASE64`: contenuto base64 del PKCS12 privato.
+- `LUMINA_STORE_PASSWORD`: password del PKCS12.
+
+Il collegamento GitHub usato in questa sessione ha rifiutato l’accesso ai secrets (HTTP 403). La chiave stabile locale è pronta, ma non è stata caricata nei secrets. Se mancano, Actions esegue i test con una chiave temporanea e la workflow di pubblicazione **rifiuta** la distribuzione: non deve presentare come aggiornamento stabile un APK con firma casuale. Il proprietario deve conservare una copia privata e sicura del PKCS12 e della password.
+
+## Passaggio dalla precedente alpha 0.2
+
+L’APK pubblico 0.2 era firmato con una chiave debug del runner. La sua chiave privata non è inclusa nell’APK e non è stata conservata nei repository secrets; non è possibile ricostruirla dal certificato. Non è quindi garantibile l’aggiornamento diretto di quell’APK con la nuova firma. Android rifiuterà l’installazione con firma incompatibile, preservando l’app esistente.
+
+Prima di un eventuale passaggio a una nuova installazione, esportare un backup completo cifrato dall’Officina, custodire file e passphrase e verificarne la leggibilità. Su nuova installazione il docente configura il PIN (può reinserire volontariamente quello conosciuto) e ripristina il backup. Il backup non trasporta il PIN o le chiavi Keystore, né consente di aggirare l’autenticazione. Non disinstallare finché non è disponibile il backup. La conservazione automatica del PIN vale per gli aggiornamenti compatibili, non per la disinstallazione.
+
+## Test di aggiornamento
+
+Lo script dispositivo esegue un test in due processi: configura un PIN, salva risposte, XP, nota, completamento e sessione interrotta, cambia Custode; quindi installa un APK con versionCode maggiore mediante `adb install -r`, senza cancellare dati. Il secondo processo verifica PIN corretto/errato, blocco docente, nome personalizzato, Custode, risposta, tempo, aiuti, premi e ripresa della sessione. Questo verifica la sostituzione del pacchetto con firma coerente; non dimostra compatibilità con il vecchio certificato della release 0.2.
