@@ -10,7 +10,7 @@ Un aggiornamento Android conserva i dati locali quando mantiene **applicationId 
 
 ## Firma stabile dalla 0.3
 
-Gradle accetta `LUMINA_KEYSTORE` (percorso PKCS12), `LUMINA_STORE_PASSWORD` e alias `lumina`. Conservare la stessa chiave per tutte le versioni future; una chiave nuova con lo stesso nome non è equivalente. Non mettere chiavi o password nel repository.
+Gradle accetta `LUMINA_KEYSTORE` (percorso PKCS12), `LUMINA_STORE_PASSWORD` e alias `lumina`. Conservare la stessa chiave per tutte le versioni future; una chiave nuova con lo stesso nome non è equivalente. Non mettere chiavi o password nel repository. L’impronta pubblica del certificato è in `docs/SIGNING-CERTIFICATE.txt`: la pipeline confronta quella dell’APK e blocca una distribuzione con chiave diversa.
 
 Per GitHub Actions, un amministratore deve configurare in **Settings → Secrets and variables → Actions**:
 

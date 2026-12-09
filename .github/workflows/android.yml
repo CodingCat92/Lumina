@@ -44,7 +44,12 @@ jobs:
         run: |
           mkdir -p app/build/distribution
           cp app/build/outputs/apk/debug/app-debug.apk app/build/distribution/
-          if [ -n "${LUMINA_KEYSTORE:-}" ]; then echo stable > app/build/distribution/signing-mode.txt; else echo temporary-test-key > app/build/distribution/signing-mode.txt; fi
+          if [ -n "${LUMINA_KEYSTORE:-}" ]; then
+            "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs app/build/distribution/app-debug.apk | grep -F "$(cat docs/SIGNING-CERTIFICATE.txt)"
+            echo stable > app/build/distribution/signing-mode.txt
+          else
+            echo temporary-test-key > app/build/distribution/signing-mode.txt
+          fi
       - uses: actions/upload-artifact@v4
         if: success()
         with:
