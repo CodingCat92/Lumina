@@ -17,7 +17,7 @@ Per GitHub Actions, un amministratore deve configurare in **Settings → Secrets
 - `LUMINA_KEYSTORE_BASE64`: contenuto base64 del PKCS12 privato.
 - `LUMINA_STORE_PASSWORD`: password del PKCS12.
 
-Il collegamento GitHub usato in questa sessione ha rifiutato l’accesso ai secrets (HTTP 403). La chiave stabile locale è pronta, ma non è stata caricata nei secrets. Se mancano, Actions esegue i test con una chiave temporanea e la workflow di pubblicazione **rifiuta** la distribuzione: non deve presentare come aggiornamento stabile un APK con firma casuale. Il proprietario deve conservare una copia privata e sicura del PKCS12 e della password.
+Il proprietario ha configurato entrambi i repository secrets. La [workflow 48390845927](https://github.com/CodingCat92/Lumina/actions/runs/48390845927) ha verificato la firma stabile, i test e la conservazione di PIN e dati dopo aggiornamento. Se mancano, Actions esegue i test con una chiave temporanea e la workflow di pubblicazione **rifiuta** la distribuzione: non deve presentare come aggiornamento stabile un APK con firma casuale. Il proprietario deve conservare una copia privata e sicura del PKCS12 e della password.
 
 ## Passaggio dalla precedente alpha 0.2
 

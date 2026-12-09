@@ -56,9 +56,11 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 Su tablet: copiare l’APK, aprirlo e autorizzare l’installazione dalla fonte scelta. Al primo avvio creare il PIN, confermare l’avviso e creare il primo profilo. Il catalogo iniziale è vuoto: il docente crea un’avventura oppure aggiunge volontariamente l’esempio sui vulcani. Con **Pubblica e aggiorna** sceglie i profili destinatari.
 
-Usare sempre lo stesso applicationId e la stessa chiave di firma per aggiornare senza perdere dati. Non disinstallare per aggirare un errore di firma: esportare prima un backup. Le chiavi debug generate da runner GitHub differenti possono essere differenti; per aggiornamenti distribuiti usare una chiave release stabile. Vedere [distribuzione](docs/INSTALLATION.md).
+Usare sempre lo stesso applicationId e la stessa chiave di firma per aggiornare senza perdere dati. Non disinstallare per aggirare un errore di firma: esportare prima un backup. Dalla 0.3 la pubblicazione richiede la chiave stabile di distribuzione; il vecchio APK pubblico 0.2 ha una firma diversa. Vedere [distribuzione](docs/INSTALLATION.md).
 
 ## GitHub Actions e APK
+
+[Scarica la prerelease 0.3.0-alpha con firma stabile](https://github.com/CodingCat92/Lumina/releases/tag/v0.3.0-alpha).
 
 La workflow `Android` compila, esegue test JVM/Room, Android Lint, compila i test Compose e avvia un job emulator. Aprire **Actions → Android → esecuzione completata → Artifacts → Lumina-debug-…**. L’artefatto resta disponibile 14 giorni. Il report dei test effettivamente eseguiti in questo incremento è in [docs/testing/RESULTS.md](docs/testing/RESULTS.md); una workflow configurata non equivale a un’esecuzione riuscita.
 

@@ -28,16 +28,16 @@ Il primo build e il primo test Robolectric scaricano dipendenze; le esecuzioni s
 
 ## APK di release
 
-Non è inclusa una chiave release. In Android Studio usare **Build → Generate Signed App Bundle or APK → APK → Create new keystore** e conservare chiave e password fuori dal repository, con backup sicuro. Usare sempre la stessa chiave negli aggiornamenti. Non condividere il keystore con gli alunni.
+La chiave privata di distribuzione non è inclusa nel repository. Per gli APK ufficiali usare sempre il PKCS12 esistente e la sua password, conservati privatamente, con alias `lumina`: **non creare una nuova chiave per un aggiornamento**. GitHub Actions li legge dai due repository secrets descritti in [UPDATES.md](UPDATES.md). La pipeline controlla il certificato contro `SIGNING-CERTIFICATE.txt` prima di consentire la pubblicazione.
 
-Da terminale, generare un APK release non firmato, allinearlo e firmarlo con gli strumenti SDK; lasciare che `apksigner` richieda la password, senza inserirla nella cronologia del terminale:
+Per compilare localmente una release firmata, impostare `LUMINA_KEYSTORE` al percorso privato del PKCS12 e fornire `LUMINA_STORE_PASSWORD` tramite un gestore di segreti o un prompt, senza salvarla nei file del progetto o nella cronologia. Poi eseguire:
 
 ```sh
 ./gradlew :app:assembleRelease
-zipalign -p -f 4 app/build/outputs/apk/release/app-release-unsigned.apk lumina-aligned.apk
-apksigner sign --ks /percorso/privato/lumina-release.jks --out Lumina-release.apk lumina-aligned.apk
-apksigner verify --verbose --print-certs Lumina-release.apk
+apksigner verify --verbose --print-certs app/build/outputs/apk/release/app-release.apk
 ```
+
+Senza queste variabili la build release non è firmata. Solo per un'app indipendente, con un nuovo applicationId, è appropriato generare un nuovo keystore in Android Studio. Conservare una copia privata sicura della chiave e della password.
 
 Una release deve completare prima i criteri della Fase V. L’APK alpha debug serve al collaudo.
 
@@ -53,4 +53,4 @@ Android 8.0 o superiore. Con ADB: `adb install -r file.apk`. Senza ADB: trasferi
 4. Verificare PIN, profili e progressi dopo l’aggiornamento.
 5. Per modifiche schema aggiungere e testare migrazioni Room, conservando lo storico.
 
-Gli APK debug dei runner CI possono usare firme differenti: non sostituiscono una distribuzione release con firma stabile. In caso di `INSTALL_FAILED_UPDATE_INCOMPATIBLE`, non cancellare i dati per risolvere senza aver prima esportato un backup utilizzabile.
+Dalla 0.3 gli APK ufficiali pubblicati usano la firma stabile, anche se restano build debug alpha. Le build di test senza secrets usano invece chiavi temporanee e non possono essere pubblicate dalla workflow. Il vecchio APK pubblico 0.2 ha una firma diversa: vedere [la procedura di passaggio](UPDATES.md). In caso di `INSTALL_FAILED_UPDATE_INCOMPATIBLE`, non cancellare i dati per risolvere senza aver prima esportato un backup utilizzabile.
