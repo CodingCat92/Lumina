@@ -58,10 +58,10 @@ import kotlin.random.Random
     BackHandler { exit() }
     Column(Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
         Row(verticalAlignment=Alignment.CenterVertically) {
-            IconButton(onClick={ exit() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack,"Salva ed esci") }
+            IconButton(onClick={ exit() }) { CinematicIcon(Icons.AutoMirrored.Filled.ArrowBack,"Salva ed esci") }
             Text(adventure.units().first { it.id==session.unitId }.title,Modifier.weight(1f),style=MaterialTheme.typography.titleMedium)
 
-            if(!session.done) TextButton(onClick={ paused=!paused }) { Icon(if(paused) Icons.Default.PlayArrow else Icons.Default.Pause,null); Text(if(paused) "Riprendi" else "Pausa") }
+            if(!session.done) TextButton(onClick={ paused=!paused }) { CinematicIcon(if(paused) Icons.Default.PlayArrow else Icons.Default.Pause,null); Text(if(paused) "Riprendi" else "Pausa") }
         }
         LinearProgressIndicator(progress={ if(session.done) 1f else session.cursor.toFloat()/ids.size },modifier=Modifier.fillMaxWidth())
         if(session.done) {
@@ -91,7 +91,7 @@ import kotlin.random.Random
                 PrimaryButton("Torna al sentiero",{ vm.currentSession.value=null },Modifier.widthIn(max=450.dp))
             }
         } else if(paused) {
-            Box(Modifier.weight(1f).fillMaxWidth(),contentAlignment=Alignment.Center) { LuminaCard { Icon(Icons.Default.Spa,null); Text("Una pausa per respirare",style=MaterialTheme.typography.headlineMedium); Text("Il tempo è fermo. Riprendi quando ti senti pronto."); PrimaryButton("Continua",{ paused=false }) } }
+            Box(Modifier.weight(1f).fillMaxWidth(),contentAlignment=Alignment.Center) { LuminaCard { CinematicIcon(Icons.Default.Spa,null); Text("Una pausa per respirare",style=MaterialTheme.typography.headlineMedium); Text("Il tempo è fermo. Riprendi quando ti senti pronto."); PrimaryButton("Continua",{ paused=false }) } }
         } else {
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(16.dp)) {
                 Text("PROVA ${session.cursor+1} DI ${ids.size} · ${activity.type.title.uppercase()}",style=MaterialTheme.typography.labelLarge,color=MaterialTheme.colorScheme.primary)
@@ -113,14 +113,14 @@ import kotlin.random.Random
                     if(activity.explanation.isNotBlank()) Text(activity.explanation)
                 }
                 if(session.submitted) LuminaCard(Modifier.fillMaxWidth()) {
-                    Icon(if(session.correct==true) Icons.Default.CheckCircle else Icons.Default.Lightbulb,null,tint=if(session.correct==true) Emerald else MaterialTheme.colorScheme.primary)
+                    CinematicIcon(if(session.correct==true) Icons.Default.CheckCircle else Icons.Default.Lightbulb,null,tint=if(session.correct==true) Emerald else MaterialTheme.colorScheme.primary)
                     Text(session.feedback,style=MaterialTheme.typography.bodyLarge)
                 }
             }
             if(activity.type.graded) TextButton(onClick={ rereading=true }) { Text("Rileggi") }
             if(activity.type.graded && help<4) TextButton(onClick={ vm.revealSolution() },enabled=!busy) { Text("Mostra soluzione") }
             if(session.submitted && session.correct==false) OutlinedButton(onClick={ vm.retry() },enabled=!busy,modifier=Modifier.fillMaxWidth()) { Text("Riprova questa risposta") }
-            if(!session.submitted && activity.hints.isNotEmpty()) OutlinedButton(onClick={ help=(help+1).coerceAtMost(activity.hints.size.coerceAtMost(4)) },enabled=help<activity.hints.size.coerceAtMost(4),modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)) { Icon(Icons.Default.Lightbulb,null); Spacer(Modifier.width(8.dp)); Text(if(help==0) "Chiedi un aiuto" else "Un altro aiuto") }
+            if(!session.submitted && activity.hints.isNotEmpty()) OutlinedButton(onClick={ help=(help+1).coerceAtMost(activity.hints.size.coerceAtMost(4)) },enabled=help<activity.hints.size.coerceAtMost(4),modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)) { CinematicIcon(Icons.Default.Lightbulb,null); Spacer(Modifier.width(8.dp)); Text(if(help==0) "Chiedi un aiuto" else "Un altro aiuto") }
             if(!activity.required && !session.submitted) TextButton(onClick={ vm.skip() },enabled=!busy) { Text("Salta questa prova facoltativa") }
             PrimaryButton(if(session.submitted) "Continua" else if(activity.type==ActivityType.TEXT) "Ho esplorato questa scoperta" else "Conferma la risposta",{ if(session.submitted) vm.advance() else vm.submit(response,help,elapsed) },enabled=!busy && (session.submitted || activity.type==ActivityType.TEXT || response.isNotEmpty() && response.all { it.isNotBlank() }))
         }
@@ -131,7 +131,7 @@ import kotlin.random.Random
         ActivityType.TEXT -> Unit
         ActivityType.SINGLE,ActivityType.TRUE_FALSE,ActivityType.MULTIPLE -> {
             val options=remember(a.id) { a.options.shuffled(Random(a.id.hashCode())) }
-            options.forEach { option -> OutlinedCard(onClick={ if(a.type==ActivityType.MULTIPLE) onChange(if(option.id in response) response-option.id else response+option.id) else onChange(listOf(option.id)) },enabled=!readOnly,modifier=Modifier.fillMaxWidth()) {
+            options.forEach { option -> FramedCard(onClick={ if(a.type==ActivityType.MULTIPLE) onChange(if(option.id in response) response-option.id else response+option.id) else onChange(listOf(option.id)) },enabled=!readOnly,modifier=Modifier.fillMaxWidth()) {
                 Row(Modifier.padding(12.dp),verticalAlignment=Alignment.CenterVertically) {
                     if(a.type==ActivityType.MULTIPLE) Checkbox(option.id in response,null) else RadioButton(option.id in response,null)
                     Spacer(Modifier.width(12.dp)); Text(option.text,style=MaterialTheme.typography.bodyLarge)
@@ -157,8 +157,8 @@ import kotlin.random.Random
             LaunchedEffect(a.id) { if(response.isEmpty()) onChange(initial) }
             order.forEachIndexed { index,id -> Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
                 Text("${index+1}. ${a.options.first { it.id==id }.text}",Modifier.weight(1f))
-                IconButton(onClick={ val updated=order.toMutableList(); java.util.Collections.swap(updated,index,index-1); onChange(updated) },enabled=index>0 && !readOnly) { Icon(Icons.Default.ArrowUpward,"Sposta ${a.options.first { it.id==id }.text} in alto") }
-                IconButton(onClick={ val updated=order.toMutableList(); java.util.Collections.swap(updated,index,index+1); onChange(updated) },enabled=index<order.lastIndex && !readOnly) { Icon(Icons.Default.ArrowDownward,"Sposta ${a.options.first { it.id==id }.text} in basso") }
+                IconButton(onClick={ val updated=order.toMutableList(); java.util.Collections.swap(updated,index,index-1); onChange(updated) },enabled=index>0 && !readOnly) { CinematicIcon(Icons.Default.ArrowUpward,"Sposta ${a.options.first { it.id==id }.text} in alto") }
+                IconButton(onClick={ val updated=order.toMutableList(); java.util.Collections.swap(updated,index,index+1); onChange(updated) },enabled=index<order.lastIndex && !readOnly) { CinematicIcon(Icons.Default.ArrowDownward,"Sposta ${a.options.first { it.id==id }.text} in basso") }
             } }
         }
     }
@@ -177,5 +177,5 @@ import kotlin.random.Random
         onDispose { tts?.stop(); tts?.shutdown() }
     }
     if(available==false) Text("Nessuna voce italiana locale disponibile. Puoi continuare leggendo il testo.",style=MaterialTheme.typography.bodySmall)
-    else TextButton(onClick={ engine?.setSpeechRate(rate); engine?.speak(text,TextToSpeech.QUEUE_FLUSH,null,"lumina-reading") },enabled=available==true) { Icon(Icons.AutoMirrored.Filled.VolumeUp,null); Text("Ascolta il testo") }
+    else TextButton(onClick={ engine?.setSpeechRate(rate); engine?.speak(text,TextToSpeech.QUEUE_FLUSH,null,"lumina-reading") },enabled=available==true) { CinematicIcon(Icons.AutoMirrored.Filled.VolumeUp,null); Text("Ascolta il testo") }
 }

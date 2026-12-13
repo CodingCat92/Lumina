@@ -26,6 +26,7 @@ import it.lumina.domain.*
         OutlinedTextField(count,{ count=it.filter(Char::isDigit) },label={ Text("Quiz per giocatore per tappa") })
         Text("Occorrono almeno ${(count.toIntOrNull() ?: 0)*2} quiz distinti per tappa. Le tappe selezionate devono essere consecutive.")
         Text("Custode dell’ospite")
+        GuardianArt(guardian,Modifier.width(100.dp).height(150.dp))
         Guardian.entries.forEach { g -> FilterChip(guardian==g,{ guardian=g },label={ Text(g.title) }) }
         PrimaryButton("Avvia sessione multiplayer",{ vm.action {
             vm.repository.startGame(requireNotNull(profileId),requireNotNull(versionId),requireNotNull(course).units().filter { it.id in selected }.map { it.id },guardian,count.toInt())
@@ -53,7 +54,7 @@ import it.lumina.domain.*
     BackHandler { suspendGame() }
     if(reread) AlertDialog(onDismissRequest={ reread=false },title={ Text("Letture condivise") },text={ Column(Modifier.verticalScroll(rememberScrollState())) { unit.activities.filter { it.type==ActivityType.TEXT }.forEach { Text(it.prompt); Text(it.body) } } },confirmButton={ TextButton(onClick={ reread=false }) { Text("Torna al turno") } })
     Column(Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(14.dp)) {
-        Text("Multiplayer · ${unit.title}",style=MaterialTheme.typography.headlineMedium)
+        SceneHeader("Multiplayer · ${unit.title}",art=ArtLibrary.setting(course.chapters.first { chapter -> chapter.units.any { it.id==unit.id } }.setting))
         TextButton(onClick={ suspendGame() }) { Text("Salva e sospendi multiplayer") }
         TextButton(onClick={ abandoning=true }) { Text("Abbandona e cancella i dati dell’ospite") }
         if(finished) {

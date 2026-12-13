@@ -49,7 +49,7 @@ import it.lumina.domain.*
         SettingToggle("Misura in righe anziché parole",lines) { lines=it }
         OutlinedButton(onClick={ copy(AiAuthoring.prompt(scope,"$topic. Numero di avventure richieste nel Regno: ${adventures.toIntOrNull() ?: 1}. ${if(multiplayer) "Prepara domande tutte differenti ma di difficoltà comparabile per due giocatori sulle stesse letture, senza riformulazioni della stessa domanda." else ""}",school,chapters.toIntOrNull() ?: 1,units.toIntOrNull() ?: 1,readings.toIntOrNull() ?: 1,(quizzes.toIntOrNull() ?: 1)*(if(multiplayer) 2 else 1),length.toIntOrNull() ?: 100,lines,listOfNotNull(destination?.subject,destination?.title,chapter?.title,unit?.title,unit?.activities?.filter { it.type==ActivityType.TEXT }?.joinToString("\n") { it.prompt+"\n"+it.body },chapter?.concepts?.joinToString("\n") { it.title+": "+it.definition }).joinToString(" / "))) },enabled=topic.isNotBlank()) { Text("Copia prompt") }
         OutlinedTextField(input,{ input=it; parsed=null },label={ Text("Incolla il risultato strutturato dell’AI") },modifier=Modifier.fillMaxWidth().heightIn(max=260.dp),minLines=6,maxLines=8,enabled=!checking)
-        Button(onClick={
+        MetalButton(onClick={
             keyboard?.hide(); val source=input; checking=true; parsed=null
             coroutineScope.launch {
                 try {
@@ -72,7 +72,7 @@ import it.lumina.domain.*
             TextButton(onClick={ preview=true }) { Text("Anteprima ${a.title}") }
             if(preview) PreviewDialog(a.activities()) { preview=false }
         }
-        if(parsed!=null) Button(onClick={ confirming=true },enabled=!busy && (scope in listOf("Regno","Avventura") || destination!=null && (scope=="Capitolo" || chapter!=null) && (scope !in listOf("Letture","Quiz") && !(scope=="Tappa" && replace) || unit!=null))) { Text("Salva come bozza") }
+        if(parsed!=null) MetalButton(onClick={ confirming=true },enabled=!busy && (scope in listOf("Regno","Avventura") || destination!=null && (scope=="Capitolo" || chapter!=null) && (scope !in listOf("Letture","Quiz") && !(scope=="Tappa" && replace) || unit!=null))) { Text("Salva come bozza") }
     }
     if(showResult) AlertDialog(onDismissRequest={ showResult=false },title={ Text(if(resultSuccess) "Documento pronto per l’anteprima" else "Importazione da correggere") },text={ Text(resultText,Modifier.heightIn(max=420.dp).verticalScroll(rememberScrollState())) },confirmButton={ TextButton(onClick={ showResult=false; if(resultSuccess) resultPreview=parsed?.firstOrNull()?.activities() }) { Text(if(resultSuccess) "Apri anteprima" else "Torna al testo") } },dismissButton={ TextButton(onClick={ showResult=false }) { Text("Chiudi") } })
     resultPreview?.let { activities -> PreviewDialog(activities) { resultPreview=null } }

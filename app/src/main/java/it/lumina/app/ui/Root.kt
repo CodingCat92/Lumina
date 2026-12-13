@@ -53,7 +53,7 @@ val destinations=listOf(
     val profile=data.profiles.find { it.id==selected }; val prefs=profile?.let { LuminaJson.decodeFromString<Preferences>(it.settings) } ?: Preferences()
     LuminaTheme(prefs) {
         TransferHost(vm)
-        Surface(Modifier.fillMaxSize(),color=MaterialTheme.colorScheme.background) {
+        AppBackdrop {
             when {
                 !ready || configured==null -> Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center) { CircularProgressIndicator() }
                 configured==false -> SetupScreen(vm,busy)
@@ -81,11 +81,12 @@ val destinations=listOf(
                     BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
                         val wide=maxWidth>=900.dp
                         Row(Modifier.fillMaxSize()) {
-                            if(wide) Surface(Modifier.width(232.dp).fillMaxHeight(),color=MaterialTheme.colorScheme.surface) {
+                            if(wide) Surface(Modifier.width(232.dp).fillMaxHeight(),color=Night,contentColor=Parchment) {
                                 Column(Modifier.padding(18.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)) {
-                                    Text("LUMINA",style=MaterialTheme.typography.headlineMedium,color=MaterialTheme.colorScheme.primary,modifier=Modifier.padding(vertical=18.dp))
+                                    CinematicArt(ArtLibrary.emblem,Modifier.size(64.dp))
+                                    Text("LUMINA",style=MaterialTheme.typography.headlineMedium,color=Gold,modifier=Modifier.padding(vertical=10.dp))
                                     Text("IL TUO MONDO DI SCOPERTE",style=MaterialTheme.typography.labelSmall,modifier=Modifier.padding(bottom=18.dp))
-                                    destinations.forEach { d -> NavigationDrawerItem(label={ Text(d.title) },selected=route==d.route,onClick={ navigate(d.route) },icon={ Icon(d.icon,null) },modifier=Modifier.heightIn(min=50.dp)) }
+                                    destinations.forEach { d -> NavigationDrawerItem(label={ Text(d.title) },selected=route==d.route,onClick={ navigate(d.route) },icon={ CinematicIcon(d.icon,null) },modifier=Modifier.heightIn(min=54.dp),colors=NavigationDrawerItemDefaults.colors(selectedContainerColor=androidx.compose.ui.graphics.Color(0xFF3B4146),unselectedContainerColor=androidx.compose.ui.graphics.Color.Transparent,selectedTextColor=Gold,unselectedTextColor=Parchment,selectedIconColor=Gold,unselectedIconColor=Parchment)) }
                                     Spacer(Modifier.weight(1f)); Text("Il sapere è un mondo\nda esplorare.",style=MaterialTheme.typography.bodyMedium,modifier=Modifier.padding(12.dp))
                                 }
                             }
@@ -93,8 +94,8 @@ val destinations=listOf(
                                 Row(Modifier.fillMaxWidth().padding(horizontal=20.dp,vertical=10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
                                     if(!wide) Text("Lumina",style=MaterialTheme.typography.titleLarge)
                                     Text(destinations.find { it.route==route }?.title ?: "",modifier=Modifier.weight(1f),style=MaterialTheme.typography.titleMedium)
-                                    AssistChip(onClick={ navigate("guardian") },label={ Text("${data.points(profile.id).crystals} cristalli") },leadingIcon={ Icon(Icons.Default.Diamond,null,Modifier.size(18.dp)) })
-                                    Box { TextButton(onClick={ profileMenu=true }) { Icon(Icons.Default.AccountCircle,null); Spacer(Modifier.width(6.dp)); Text(profile.name) }
+                                    AssistChip(onClick={ navigate("guardian") },label={ Text("${data.points(profile.id).crystals} cristalli") },leadingIcon={ CinematicIcon(Icons.Default.Diamond,null,Modifier.size(18.dp)) })
+                                    Box { TextButton(onClick={ profileMenu=true }) { CinematicIcon(Icons.Default.AccountCircle,null); Spacer(Modifier.width(6.dp)); Text(profile.name) }
                                         DropdownMenu(profileMenu,{ profileMenu=false }) { data.profiles.forEach { p -> DropdownMenuItem(text={ Text(p.name) },onClick={ profileMenu=false; vm.choose(p.id); navigate("adventure") }) } }
                                     }
                                 }
@@ -114,14 +115,14 @@ val destinations=listOf(
                                     composable("settings") { SettingsScreen(profile,prefs,vm) }
                                     composable("workshop") { if(unlocked) WorkshopScreen(data,vm,busy) else PinScreen(vm,busy) }
                                 }
-                                if(!wide) NavigationBar {
-                                    destinations.filter { it.route in listOf("adventure","guardian","review") }.forEach { d -> NavigationBarItem(selected=route==d.route,onClick={ navigate(d.route) },icon={ Icon(d.icon,d.title) },label={ Text(d.title) }) }
-                                    NavigationBarItem(selected=more,onClick={ more=true },icon={ Icon(Icons.Default.MoreHoriz,"Altre sezioni") },label={ Text("Altro") })
+                                if(!wide) NavigationBar(containerColor=MaterialTheme.colorScheme.surface) {
+                                    destinations.filter { it.route in listOf("adventure","guardian","review") }.forEach { d -> NavigationBarItem(selected=route==d.route,onClick={ navigate(d.route) },icon={ CinematicIcon(d.icon,d.title) },label={ Text(d.title) }) }
+                                    NavigationBarItem(selected=more,onClick={ more=true },icon={ CinematicIcon(Icons.Default.MoreHoriz,"Altre sezioni") },label={ Text("Altro") })
                                 }
                             }
                         }
                     }
-                    if(more) AlertDialog(onDismissRequest={ more=false },title={ Text("Esplora Lumina") },text={ Column(Modifier.verticalScroll(rememberScrollState())) { destinations.drop(1).forEach { d -> TextButton(onClick={ more=false; navigate(d.route) },Modifier.fillMaxWidth()) { Icon(d.icon,null); Spacer(Modifier.width(12.dp)); Text(d.title) } } } },confirmButton={ TextButton(onClick={ more=false }) { Text("Chiudi") } })
+                    if(more) AlertDialog(onDismissRequest={ more=false },title={ Text("Esplora Lumina") },text={ Column(Modifier.verticalScroll(rememberScrollState())) { destinations.drop(1).forEach { d -> TextButton(onClick={ more=false; navigate(d.route) },Modifier.fillMaxWidth()) { CinematicIcon(d.icon,null); Spacer(Modifier.width(12.dp)); Text(d.title) } } } },confirmButton={ TextButton(onClick={ more=false }) { Text("Chiudi") } })
                 }
             }
             if(error!=null) AlertDialog(onDismissRequest={ vm.error.value=null },title={ Text("Un momento…") },text={ Text(error!!) },confirmButton={ TextButton(onClick={ vm.error.value=null }) { Text("Ho capito") } })
@@ -132,7 +133,7 @@ val destinations=listOf(
     var pin by remember { mutableStateOf("") }; var confirm by remember { mutableStateOf("") }; var acknowledged by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(28.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(18.dp)) {
         Text("LUMINA",style=MaterialTheme.typography.headlineLarge,color=MaterialTheme.colorScheme.primary)
-        GuardianArt(Guardian.FENN,Modifier.size(180.dp))
+        SceneHeader("Un mondo da esplorare",art=ArtLibrary.world)
         SectionTitle("Ogni scoperta accende un mondo", "Il sapere è un mondo da esplorare.")
         LuminaCard(Modifier.widthIn(max=600.dp).fillMaxWidth()) {
             Text("Benvenuto, docente",style=MaterialTheme.typography.titleLarge)
@@ -148,7 +149,7 @@ val destinations=listOf(
 @Composable fun PinScreen(vm:LuminaViewModel,busy:Boolean) {
     var pin by remember { mutableStateOf("") }
     Box(Modifier.fillMaxSize().padding(24.dp),contentAlignment=Alignment.Center) { LuminaCard(Modifier.widthIn(max=520.dp).verticalScroll(rememberScrollState())) {
-        Icon(Icons.Default.Lock,null,Modifier.size(40.dp),tint=MaterialTheme.colorScheme.primary)
+        CinematicIcon(Icons.Default.Lock,null,Modifier.size(40.dp),tint=MaterialTheme.colorScheme.primary)
         SectionTitle("Officina del docente","Uno spazio protetto per costruire nuove avventure.")
         PinField("PIN docente",pin,{ pin=it })
         PrimaryButton("Apri l’Officina",{ val entered=pin; pin=""; vm.action { require(vm.gate.unlock(entered)) { "PIN non corretto. Riprova con calma." } } },enabled=pin.length==6 && !busy)
@@ -160,7 +161,7 @@ val destinations=listOf(
     Column(Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(16.dp)) {
         SectionTitle(title,"Scegli un nome o uno pseudonimo. Non occorrono dati personali.")
         OutlinedTextField(name,{ name=it.take(80) },label={ Text("Nome dell’esploratore") },modifier=Modifier.fillMaxWidth())
-        Guardian.entries.forEach { g -> OutlinedCard(onClick={ guardian=g },Modifier.fillMaxWidth()) { Row(Modifier.padding(10.dp),verticalAlignment=Alignment.CenterVertically) { GuardianArt(g,Modifier.size(85.dp)); Column(Modifier.weight(1f)) { Text("${g.title} · ${g.creature}",style=MaterialTheme.typography.titleMedium); Text(g.motto) }; RadioButton(guardian==g,{ guardian=g }) } } }
+        Guardian.entries.forEach { g -> FramedCard(onClick={ guardian=g },Modifier.fillMaxWidth()) { Row(Modifier.padding(10.dp),verticalAlignment=Alignment.CenterVertically) { GuardianArt(g,Modifier.width(90.dp).height(126.dp)); Column(Modifier.weight(1f)) { Text("${g.title} · ${g.creature}",style=MaterialTheme.typography.titleMedium); Text(g.motto) }; RadioButton(guardian==g,{ guardian=g }) } } }
         OutlinedTextField(guardianName,{ guardianName=it.take(80) },label={ Text("Nome del Custode (facoltativo)") },modifier=Modifier.fillMaxWidth())
         Text("Ogni Custode offre le stesse opportunità. Potrai personalizzare accessibilità e dimensione del testo dalla sezione Accessibilità.")
         PrimaryButton("Inizia l’avventura",{ onSave(name,guardian,guardianName) },enabled=name.isNotBlank() && !busy)

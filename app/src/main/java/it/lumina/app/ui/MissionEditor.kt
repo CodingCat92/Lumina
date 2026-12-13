@@ -24,7 +24,7 @@ import it.lumina.domain.*
                     if(missions.isEmpty()) Text("Nessuna missione preimpostata. Aggiungi gli obiettivi utili al tuo percorso.")
                     missions.forEach { mission -> key(mission.id) {
                         fun update(next:MissionDefinition) { onChange(missions.map { if(it.id==next.id) next else it }) }
-                        OutlinedCard(Modifier.fillMaxWidth()) { Column(Modifier.padding(18.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+                        FramedCard(Modifier.fillMaxWidth()) { Column(Modifier.padding(18.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
                             OutlinedTextField(mission.title,{ update(mission.copy(title=it)) },Modifier.fillMaxWidth().testTag("mission-title"),label={ Text("Titolo della missione") })
                             OutlinedTextField(mission.description,{ update(mission.copy(description=it)) },Modifier.fillMaxWidth(),label={ Text("Descrizione per l’alunno") },minLines=2)
                             var expanded by remember { mutableStateOf(false) }

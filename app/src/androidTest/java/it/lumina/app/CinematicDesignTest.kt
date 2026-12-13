@@ -1,0 +1,80 @@
+package it.lumina.app
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.core.graphics.ColorUtils
+import androidx.test.platform.app.InstrumentationRegistry
+import it.lumina.app.ui.*
+import it.lumina.domain.*
+import org.junit.Assert.*
+import org.junit.Rule
+import org.junit.Test
+
+class CinematicDesignTest {
+    @get:Rule val compose=createComposeRule()
+    @Test fun portraitsEnvironmentsAndAccessibleReading() {
+        val resources=InstrumentationRegistry.getInstrumentation().targetContext.resources
+        // Decode the actual shipped regions: every stage, environment and inventory icon.
+        val regions=Guardian.entries.flatMap { g -> (1..3).map { ArtLibrary.guardian(g,it) } }+
+            ArtLibrary.settings.map(ArtLibrary::setting)+(0..15).map(ArtLibrary::artifact)+listOf(ArtLibrary.world,ArtLibrary.emblem,ArtLibrary.journal,ArtLibrary.workshop)
+        regions.forEach { region ->
+            val bitmap=ArtBitmaps.load(resources,region,512)
+            assertTrue(bitmap.width>0 && bitmap.height>0)
+        }
+        assertEquals(ArtLibrary.world,ArtLibrary.setting("Il mondo scritto dal docente"))
+        var mode by mutableIntStateOf(0)
+        var stage by mutableIntStateOf(1)
+        var prefs by mutableStateOf(Preferences(readableFont=false))
+        var colors:ColorScheme?=null
+        compose.setContent { LuminaTheme(prefs) {
+            colors=MaterialTheme.colorScheme
+            AppBackdrop { Column(Modifier.fillMaxSize().padding(24.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(14.dp)) {
+                if(mode==0) {
+                    SceneHeader("I Custodi di Lumina","Stadio $stage · Il sapere è un mondo da esplorare")
+                    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                        Guardian.entries.forEach { guardian -> Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                            GuardianArt(guardian,Modifier.fillMaxWidth().height(270.dp),stage)
+                            Text(guardian.title,style=MaterialTheme.typography.titleLarge)
+                        } }
+                    }
+                } else {
+                    SceneHeader("La biblioteca delle scoperte","Un viaggio di lettura e conoscenza",ArtLibrary.setting("Biblioteca arcana"))
+                    LuminaCard(Modifier.fillMaxWidth()) {
+                        Text("Prima osserva, poi scegli",style=MaterialTheme.typography.titleLarge)
+                        Text("La conoscenza cresce quando colleghiamo una nuova scoperta alle informazioni che già conosciamo.",style=MaterialTheme.typography.bodyLarge)
+                        ActivityInput(Activity(type=ActivityType.SINGLE,options=listOf(Option(id="a",text="Collegare le idee"),Option(id="b",text="Ignorare le informazioni"))),listOf("a"),{},false)
+                        PrimaryButton("Continua il viaggio",{})
+                    }
+                }
+            } }
+        } }
+        for(i in 1..3) {
+            compose.runOnIdle { stage=i }
+            compose.onNodeWithContentDescription("Fenn, Volpe arcana, stadio $i").assertExists()
+            Guardian.entries.forEach { guardian ->
+                val art=ArtLibrary.guardian(guardian,i)
+                compose.waitUntil(10000) { compose.onAllNodesWithTag("art-${art.resource}-${art.index}",useUnmergedTree=true).fetchSemanticsNodes().isNotEmpty() }
+            }
+            compose.captureVisual("custodi-stadio-$i")
+        }
+        compose.runOnIdle { mode=1 }
+        compose.captureVisual("lettura-chiara")
+        compose.runOnIdle { prefs=Preferences(dark=true) }
+        compose.runOnIdle {
+            assertTrue(ColorUtils.calculateContrast(colors!!.onSurface.toArgb(),colors!!.surface.toArgb())>=4.5)
+            assertTrue(ColorUtils.calculateContrast(colors!!.onPrimary.toArgb(),colors!!.primary.toArgb())>=4.5)
+        }
+        compose.captureVisual("lettura-scura")
+        compose.runOnIdle { prefs=Preferences(highContrast=true,focus=true,readableFont=true,textScale=1.6f) }
+        compose.onNodeWithText("Continua il viaggio").performScrollTo().assertIsDisplayed()
+        compose.captureVisual("lettura-focus-testo160")
+    }
+}

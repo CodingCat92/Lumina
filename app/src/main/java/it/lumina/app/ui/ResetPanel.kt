@@ -27,7 +27,7 @@ import it.lumina.app.data.*
             }
         } }
         data.adventures.forEach { a -> OutlinedButton(onClick={ confirmation="Eliminare definitivamente ${a.title}? Verranno eliminati contenuti, versioni, assegnazioni, risposte e progressi collegati di tutti i profili. I premi già ottenuti restano. Esporta prima un backup." to { vm.action { vm.repository.deleteCourse(a.id) } } },enabled=!busy) { Text("Elimina percorso: ${a.title}") } }
-        Button(onClick={ factory=true },enabled=!busy) { Text("Ripristina tutta l’app") }
+        MetalButton(onClick={ factory=true },enabled=!busy) { Text("Ripristina tutta l’app") }
     }
     guardian?.let { p -> GuardianPicker(p,{ g -> vm.action { vm.repository.changeGuardian(p.id,g); guardian=null } },{ guardian=null }) }
     confirmation?.let { (message,operation) -> AlertDialog(onDismissRequest={ confirmation=null },title={ Text("Conferma eliminazione") },text={ Text(message) },confirmButton={ TextButton(onClick={ operation(); confirmation=null },enabled=!busy) { Text("Confermo") } },dismissButton={ TextButton(onClick={ confirmation=null }) { Text("Annulla") } }) }

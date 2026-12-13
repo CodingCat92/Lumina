@@ -84,20 +84,20 @@ private fun makePdf(csv:String):ByteArray {
         Text("Dopo la scelta del file, reinserisci il PIN: il selettore Android porta l’app in background e blocca l’Officina.")
         Text("Pacchetti didattici",style=MaterialTheme.typography.titleMedium)
         data.adventures.forEach { a -> FilterChip(adventure==a.id,{ adventure=a.id },label={ Text(a.title) }) }
-        Button(onClick={ start("content",adventure) },enabled=adventure.isNotBlank()) { Text("Esporta percorso .lumina") }
+        MetalButton(onClick={ start("content",adventure) },enabled=adventure.isNotBlank()) { Text("Esporta percorso .lumina") }
         OutlinedButton(onClick={ start("import") }) { Text("Importa come nuova avventura") }
         Text("I pacchetti di questa versione contengono attività testuali, concetti e regole. Gli allegati multimediali non sono ancora supportati.")
         HorizontalDivider()
         Text("Backup completo cifrato",style=MaterialTheme.typography.titleMedium)
         Text("Usa una passphrase di almeno 12 caratteri, diversa dal PIN, e conservala separatamente. Il backup include profili, risposte e diario; non include il PIN o le chiavi del dispositivo.")
         OutlinedTextField(password,{ password=it },Modifier.fillMaxWidth(),label={ Text("Passphrase del backup") },visualTransformation=PasswordVisualTransformation())
-        Button(onClick={ start("backup") },enabled=password.length>=12) { Text("Salva backup cifrato") }
+        MetalButton(onClick={ start("backup") },enabled=password.length>=12) { Text("Salva backup cifrato") }
         OutlinedButton(onClick={ start("restore") },enabled=password.length>=12) { Text("Ripristina da backup") }
         Text("Il ripristino aggiunge i dati su un’installazione nuova già configurata con un proprio PIN. I conflitti vengono rifiutati, senza sovrascrivere progressi esistenti.")
         HorizontalDivider()
         Text("Esporta report",style=MaterialTheme.typography.titleMedium)
         data.profiles.forEach { p -> FilterChip(profile==p.id,{ profile=p.id },label={ Text(p.name) }) }
-        Row(horizontalArrangement=Arrangement.spacedBy(12.dp)) { Button(onClick={ start("csv",profile) },enabled=profile.isNotBlank()) { Text("CSV") }; OutlinedButton(onClick={ start("pdf",profile) },enabled=profile.isNotBlank()) { Text("PDF") } }
+        Row(horizontalArrangement=Arrangement.spacedBy(12.dp)) { MetalButton(onClick={ start("csv",profile) },enabled=profile.isNotBlank()) { Text("CSV") }; OutlinedButton(onClick={ start("pdf",profile) },enabled=profile.isNotBlank()) { Text("PDF") } }
         Text("I report esportati contengono dati dell’alunno in chiaro. Scegli una destinazione riservata e condividili solo con persone autorizzate.",style=MaterialTheme.typography.bodySmall)
     }
 }

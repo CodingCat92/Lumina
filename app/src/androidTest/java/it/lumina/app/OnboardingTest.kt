@@ -26,11 +26,13 @@ class OnboardingTest {
         compose.onNodeWithText("Nome dell’esploratore").performScrollTo().performTextInput("Esploratore test")
         compose.onNodeWithText("Inizia l’avventura").performScrollTo().performClick()
         compose.waitUntil(30000) { compose.onAllNodesWithText("Bentornato, Esploratore test").fetchSemanticsNodes().isNotEmpty() }
+        compose.captureVisual("app-avventura")
         val screenshot=compose.onRoot().captureToImage().asAndroidBitmap()
         FileOutputStream(File(compose.activity.getExternalFilesDir(null),"tablet-adventure.png")).use { screenshot.compress(Bitmap.CompressFormat.PNG,100,it) }
         compose.activityRule.scenario.recreate()
         compose.waitUntil(30000) { compose.onAllNodesWithText("Bentornato, Esploratore test").fetchSemanticsNodes().isNotEmpty() }
         navigate("Custode")
+        compose.captureVisual("app-custode")
         compose.onNodeWithText("Cambia Custode").assertDoesNotExist()
         navigate("Avventura")
         compose.onAllNodesWithText("Officina del docente").onFirst().performClick()
@@ -81,14 +83,17 @@ class OnboardingTest {
         navigate("Mappa del mondo")
         compose.onNodeWithText("Avventura: Parole in viaggio").assertExists()
         compose.onNodeWithText("Incontri",substring=true).assertExists()
+        compose.captureVisual("app-mappa")
         navigate("Allenamento")
         compose.onNodeWithText("Il saluto del giorno").performScrollTo().assertIsDisplayed()
+        compose.captureVisual("app-missioni")
         compose.onNodeWithText("Regno: Lingue").assertExists()
         navigate("Officina del docente")
         compose.onNodeWithText("Apri l’Officina").assertExists()
         compose.onNodeWithText("PIN docente").performTextInput(pin)
         compose.onNodeWithText("Apri l’Officina").performClick()
         compose.waitUntil(60000) { compose.onAllNodesWithText("Testo AI").fetchSemanticsNodes().isNotEmpty() }
+        compose.captureVisual("app-officina")
         compose.onNodeWithText("Testo AI").performScrollTo().performClick()
         compose.onNodeWithText("Incolla il risultato strutturato dell’AI").performScrollTo().performTextReplacement("{non valido}")
         compose.onNodeWithText("Controlla e mostra anteprima").performScrollTo().performClick()
