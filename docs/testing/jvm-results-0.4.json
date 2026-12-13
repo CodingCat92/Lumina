@@ -1,0 +1,44 @@
+[
+  {
+    "name": "it.lumina.domain.AuthoringTest",
+    "tests": "4",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-13T10:56:49.234Z"
+  },
+  {
+    "name": "it.lumina.domain.MissionTest",
+    "tests": "7",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-13T10:56:50.203Z"
+  },
+  {
+    "name": "it.lumina.domain.PackageTest",
+    "tests": "9",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-13T10:56:50.334Z"
+  },
+  {
+    "name": "it.lumina.domain.LearningTest",
+    "tests": "28",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-13T10:56:50.061Z"
+  },
+  {
+    "name": "it.lumina.domain.HistoryTest",
+    "tests": "2",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-13T10:56:49.626Z"
+  },
+  {
+    "name": "it.lumina.app.RepositoryTest",
+    "tests": "29",
+    "failures": "0",
+    "errors": "0",
+    "timestamp": "2026-12-13T11:02:46.265Z"
+  }
+]

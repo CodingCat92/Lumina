@@ -1,4 +1,4 @@
-## 0.4.0-alpha — in verifica
+## 0.4.0-alpha — 2026-12-13
 
 - Officina: reset di percorso/profilo, ripristino Android completo, eliminazione dei percorsi e cambio Custode protetto.
 - Soluzioni consultabili, revisione, nuovi tentativi conservati e avanzamento per completamento.

@@ -1,4 +1,4 @@
-> Sviluppo 0.4 in verifica: [nuove funzioni e modalità d’uso](docs/UPDATE-0.4.md). La release pubblica 0.3 rimane disponibile finché non termina il collaudo.
+> Versione 0.4.0-alpha: [APK e release](https://github.com/CodingCat92/Lumina/releases/tag/v0.4.0-alpha) · [nuove funzioni e modalità d’uso](docs/UPDATE-0.4.md) · [verifiche eseguite](docs/testing/RESULTS.md).
 
 # Lumina
 

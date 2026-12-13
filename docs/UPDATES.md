@@ -4,7 +4,7 @@
 
 Room salva profili, contenuti, assegnazioni, versioni, tentativi, premi, diario, progressi e sessioni. Le risposte sono salvate quando cambiano e il tempo viene aggiornato periodicamente; **Salva ed esci** attende la scrittura prima di lasciare la prova. Il cambio del Custode modifica soltanto creatura e, se non personalizzato, nome predefinito. Il profilo mantiene ID, livello, XP, cristalli e tutto lo storico.
 
-Il PIN è già persistente: il verifier con salt è cifrato mediante Android Keystore e conservato in DataStore (`teacher_security`); la chiave mantiene l’alias `lumina.teacher.v1`. La versione 0.3 non cancella né ricrea queste informazioni. Il database resta allo schema 1; non è previsto alcun reset distruttivo.
+Il PIN è già persistente: il verifier con salt è cifrato mediante Android Keystore e conservato in DataStore (`teacher_security`); la chiave mantiene l’alias `lumina.teacher.v1`. La versione 0.3 non cancella né ricrea queste informazioni. La 0.3 conserva lo schema 1; la 0.4 applica la migrazione non distruttiva 1→2. Il reset distruttivo è disponibile soltanto come operazione esplicita e confermata nell’Officina.
 
 Un aggiornamento Android conserva i dati locali quando mantiene **applicationId `it.lumina.app`, certificato di firma e installazione esistente**, con un versionCode crescente. Usare l’installer Android o `adb install -r`; non disinstallare e non cancellare i dati. Questo non protegge da perdita del dispositivo, disinstallazione, cancellazione manuale dei dati o guasti: esportare il backup cifrato dall’Officina prima di aggiornamenti importanti.
 
