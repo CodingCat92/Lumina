@@ -11,6 +11,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import kotlinx.coroutines.*
 import it.lumina.domain.*
 
 @Composable fun AiPanel(data:AppData,vm:LuminaViewModel,busy:Boolean) {
@@ -21,6 +23,10 @@ import it.lumina.domain.*
     var input by remember { mutableStateOf("") }; var parsed by remember { mutableStateOf<List<Adventure>?>(null) }; var message by remember { mutableStateOf("") }
     var multiplayer by remember { mutableStateOf(false) }
     var replace by remember { mutableStateOf(false) }; var confirming by remember { mutableStateOf(false) }
+    var checking by remember { mutableStateOf(false) }; var showResult by remember { mutableStateOf(false) }
+    var resultSuccess by remember { mutableStateOf(false) }; var resultText by remember { mutableStateOf("") }
+    var resultPreview by remember { mutableStateOf<List<Activity>?>(null) }
+    val coroutineScope=rememberCoroutineScope(); val keyboard=LocalSoftwareKeyboardController.current
     val context=LocalContext.current
     val destination=data.adventures.find { it.id==target }?.let { LuminaJson.decodeFromString<Adventure>(it.draft) }
     val chapter=destination?.chapters?.find { it.id==chapterId }; val unit=chapter?.units?.find { it.id==unitId }
@@ -42,8 +48,21 @@ import it.lumina.domain.*
         SettingToggle("Prepara quiz distinti per due giocatori",multiplayer) { multiplayer=it }
         SettingToggle("Misura in righe anziché parole",lines) { lines=it }
         OutlinedButton(onClick={ copy(AiAuthoring.prompt(scope,"$topic. Numero di avventure richieste nel Regno: ${adventures.toIntOrNull() ?: 1}. ${if(multiplayer) "Prepara domande tutte differenti ma di difficoltà comparabile per due giocatori sulle stesse letture, senza riformulazioni della stessa domanda." else ""}",school,chapters.toIntOrNull() ?: 1,units.toIntOrNull() ?: 1,readings.toIntOrNull() ?: 1,(quizzes.toIntOrNull() ?: 1)*(if(multiplayer) 2 else 1),length.toIntOrNull() ?: 100,lines,listOfNotNull(destination?.subject,destination?.title,chapter?.title,unit?.title,unit?.activities?.filter { it.type==ActivityType.TEXT }?.joinToString("\n") { it.prompt+"\n"+it.body },chapter?.concepts?.joinToString("\n") { it.title+": "+it.definition }).joinToString(" / "))) },enabled=topic.isNotBlank()) { Text("Copia prompt") }
-        OutlinedTextField(input,{ input=it; parsed=null },label={ Text("Incolla il risultato strutturato dell’AI") },modifier=Modifier.fillMaxWidth(),minLines=6)
-        Button(onClick={ try { parsed=AiAuthoring.parse(input); message="Struttura valida. Controlla l’anteprima: le quantità richieste restano obiettivi modificabili." } catch(e:Exception) { parsed=null; message=e.message.orEmpty() } },enabled=!busy) { Text("Controlla e mostra anteprima") }
+        OutlinedTextField(input,{ input=it; parsed=null },label={ Text("Incolla il risultato strutturato dell’AI") },modifier=Modifier.fillMaxWidth().heightIn(max=260.dp),minLines=6,maxLines=8,enabled=!checking)
+        Button(onClick={
+            keyboard?.hide(); val source=input; checking=true; parsed=null
+            coroutineScope.launch {
+                try {
+                    val result=withContext(Dispatchers.Default) { AiAuthoring.inspect(source) }
+                    parsed=result.adventures; resultSuccess=true
+                    resultText="${result.adventures.size} avventure · ${result.adventures.sumOf { it.chapters.size }} capitoli · ${result.adventures.sumOf { it.units().size }} tappe · ${result.adventures.sumOf { it.activities().count { a -> a.type in AiAuthoring.quizTypes } }} quiz.\n"+result.warnings.joinToString("\n")+"\nControlla l’anteprima, poi usa Salva come bozza. Nulla è ancora stato salvato."
+                } catch(e:CancellationException) { throw e }
+                catch(e:Exception) { resultSuccess=false; resultText=e.message ?: "Controllo non riuscito: verifica il testo incollato." }
+                finally { checking=false }
+                message=resultText; showResult=true
+            }
+        },enabled=!busy && !checking) { Text(if(checking) "Controllo in corso…" else "Controlla e mostra anteprima") }
+        if(checking) LinearProgressIndicator(Modifier.fillMaxWidth())
         if(message.isNotBlank()) Text(message)
         if(parsed==null && message.isNotBlank()) TextButton(onClick={ copy("Correggi il precedente documento Lumina mantenendo i contenuti validi. Errori segnalati: $message. Restituisci l’intero JSON corretto.") }) { Text("Copia richiesta di correzione") }
         parsed?.forEach { a ->
@@ -55,6 +74,8 @@ import it.lumina.domain.*
         }
         if(parsed!=null) Button(onClick={ confirming=true },enabled=!busy && (scope in listOf("Regno","Avventura") || destination!=null && (scope=="Capitolo" || chapter!=null) && (scope !in listOf("Letture","Quiz") && !(scope=="Tappa" && replace) || unit!=null))) { Text("Salva come bozza") }
     }
+    if(showResult) AlertDialog(onDismissRequest={ showResult=false },title={ Text(if(resultSuccess) "Documento pronto per l’anteprima" else "Importazione da correggere") },text={ Text(resultText,Modifier.heightIn(max=420.dp).verticalScroll(rememberScrollState())) },confirmButton={ TextButton(onClick={ showResult=false; if(resultSuccess) resultPreview=parsed?.firstOrNull()?.activities() }) { Text(if(resultSuccess) "Apri anteprima" else "Torna al testo") } },dismissButton={ TextButton(onClick={ showResult=false }) { Text("Chiudi") } })
+    resultPreview?.let { activities -> PreviewDialog(activities) { resultPreview=null } }
     if(confirming) AlertDialog(onDismissRequest={ confirming=false },title={ Text("Conferma inserimento") },text={ Text("${if(replace) "Sostituzione" else "Aggiunta"} nell’ambito $scope. Le versioni pubblicate e lo storico restano conservati. Dovrai pubblicare la bozza per renderla visibile agli alunni.") },confirmButton={ TextButton(onClick={ vm.action {
         val generated=requireNotNull(parsed)
         if(scope in listOf("Regno","Avventura")) generated.forEach { vm.repository.saveDraft(it) }
