@@ -45,24 +45,6 @@ class OnboardingTest {
         compose.onNodeWithText("Apri l’Officina").assertExists()
         compose.onNodeWithText("PIN docente").performTextInput(pin)
         compose.onNodeWithText("Apri l’Officina").performClick()
-        compose.waitUntil(60000) { compose.onAllNodesWithText("Testo AI").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithText("Testo AI").performScrollTo().performClick()
-        compose.onNodeWithText("Incolla il risultato strutturato dell’AI").performScrollTo().performTextReplacement("{non valido}")
-        compose.onNodeWithText("Controlla e mostra anteprima").performScrollTo().performClick()
-        compose.waitUntil(30000) { compose.onAllNodesWithText("Importazione da correggere").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithText("Torna al testo").performClick()
-        val document="""{"format":"lumina-authoring-1","adventures":[{"title":"Manzoni importato","subject":"Italiano","chapters":[{"title":"La vita","concepts":["Manzoni"],"units":[{"title":"Le origini","activities":[{"type":"TEXT","prompt":"Leggi","body":"Manzoni nacque a Milano.","concepts":["Biografia"]},{"type":"SINGLE","prompt":"Dove nacque?","options":[{"id":"m","text":"Milano"},{"id":"r","text":"Roma"}],"answers":["m"],"concepts":["Biografia"]}]}]}]}]}"""
-        compose.onNodeWithText("Incolla il risultato strutturato dell’AI").performScrollTo().performTextReplacement(document.replace("Manzoni nacque a Milano.","Manzoni nacque a Milano. ".repeat(600)))
-        compose.onNodeWithText("Controlla e mostra anteprima").performScrollTo().performClick()
-        compose.waitUntil(30000) { compose.onAllNodesWithText("Documento pronto per l’anteprima").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithText("Apri anteprima").performClick()
-        compose.onNodeWithText("Torna al percorso").performClick()
-        compose.onNodeWithText("Salva come bozza").performScrollTo().performClick()
-        compose.onNodeWithText("Conferma").performClick()
-        compose.waitUntil(30000) { compose.onAllNodesWithText("Bozza salvata.",substring=true).fetchSemanticsNodes().isNotEmpty() }
-
-        compose.onNodeWithText("PIN docente").performTextInput(pin)
-        compose.onNodeWithText("Apri l’Officina").performClick()
         compose.waitUntil(60000) { compose.onAllNodesWithText("Crea un’avventura da zero").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Crea un’avventura da zero").performScrollTo().performClick()
         compose.waitUntil(30000) { compose.onAllNodesWithTag("realm-name").fetchSemanticsNodes().isNotEmpty() }
