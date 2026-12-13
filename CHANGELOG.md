@@ -1,3 +1,10 @@
+## 0.4.1-alpha — 2026-12-13
+
+- Importazione AI: compatibilità con escape Markdown degli array e nuclei espressi per nome, con avvisi sulle definizioni mancanti.
+- Analisi fuori dal thread UI, campo di incollaggio limitato in altezza e risultato in una finestra esplicita.
+- Prompt con JSON Schema, contratto rigoroso e un esempio completo di riferimenti concettuali.
+- Regressioni su formato Manzoni, conservazione dei testi, errori strutturali e anteprima/salvataggio UI con lettura lunga.
+
 ## 0.4.0-alpha — 2026-12-13
 
 - Officina: reset di percorso/profilo, ripristino Android completo, eliminazione dei percorsi e cambio Custode protetto.

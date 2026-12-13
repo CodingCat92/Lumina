@@ -29,3 +29,11 @@ Riprendi multiplayer riapre la sessione salvata. Risposte confermate e risultati
 Database 1 → 2: rimozione dell’unicità di sessione/cursore nei tentativi per conservare i nuovi tentativi dopo errore; aggiunta della tabella games con cancellazione a cascata sul profilo. Nessuna cancellazione automatica di contenuti o PIN. Il certificato stabile resta invariato.
 
 Le copie delle guerre mondiali già create restano di proprietà del docente: eliminarle esplicitamente se non servono. La rimozione riguarda le proposte iniziali nell’Officina, non una cancellazione remota dei dati.
+
+## Correzione 0.4.1: Testo AI
+
+Il pulsante di controllo esegue l’analisi in background e apre una finestra di risultato. Il campo di incollaggio ha altezza limitata: errori e comandi non vengono spinti fuori dalla schermata da un testo lungo. Il documento valido si apre in anteprima; occorre comunque Salva come bozza e confermare, poi pubblicare dall’Officina.
+
+Il prompt include il contratto di output, uno schema JSON completo (domain/src/main/resources/authoring/schema.json), un esempio con nucleo dichiarato e collegato, e una lista di controlli finali. La generazione richiede oggetti concepts con id/title/definition e riferimenti per ID nelle attività. Un prompt non può garantire il comportamento di un servizio AI esterno; l’importatore verifica struttura e riferimenti.
+
+Per compatibilità con il testo Manzoni segnalato, si accettano gli escape Markdown delle parentesi solo fuori dalle stringhe e gli elenchi di nomi dei nuclei. I nomi sono collegati a identificativi interni; quelli non ancora dichiarati sono aggiunti solo nel formato per nomi. Le schede nuove hanno definizione vuota e sono segnalate al docente: l’app non inventa spiegazioni. ID mancanti nel formato canonico, riferimenti ambigui e risposte corrette inesistenti restano errori bloccanti. Non vengono corretti automaticamente i fatti storici, le risposte o il testo delle letture. I nomi diversi non vengono unificati per somiglianza semantica.
