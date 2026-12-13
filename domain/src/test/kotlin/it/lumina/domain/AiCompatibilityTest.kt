@@ -44,4 +44,14 @@ class AiCompatibilityTest {
     @Test fun `invalid correct answer is not repaired or discarded`() {
         assertThrows(IllegalArgumentException::class.java) { AiAuthoring.inspect(source.replace("\"answers\":[\"q01b\"]","\"answers\":[\"missing\"]")) }
     }
+    @Test fun `prompt includes strict schema and an example with valid concept ids`() {
+        val prompt=AiAuthoring.prompt("Avventura","Manzoni","Terza media",2,5,1,5,100,true,"")
+        assertTrue(prompt.contains("CONTRATTO OBBLIGATORIO DI OUTPUT"))
+        val schema=LuminaJson.parseToJsonElement(AiAuthoring.outputSchema()).toString()
+        assertTrue(schema.contains("additionalProperties")); assertFalse(schema.contains("OPEN"))
+        val example=prompt.substringAfter("conserva la struttura)\n")
+        val result=AiAuthoring.inspect(example)
+        assertTrue(result.warnings.isEmpty()); assertEquals(1,result.adventures.single().chapters.single().concepts.size)
+    }
+
 }
