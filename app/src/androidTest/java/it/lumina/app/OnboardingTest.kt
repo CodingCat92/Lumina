@@ -99,7 +99,7 @@ class OnboardingTest {
         compose.onNodeWithText("Controlla e mostra anteprima").performScrollTo().performClick()
         compose.waitUntil(30000) { compose.onAllNodesWithText("Documento pronto per l’anteprima").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Apri anteprima").performClick()
-        compose.onNodeWithText("Torna al percorso").performClick()
+        compose.onNodeWithText("Esci").performClick()
         compose.onNodeWithText("Salva come bozza").performScrollTo().performClick()
         compose.onNodeWithText("Conferma").performClick()
         compose.waitUntil(30000) { compose.onAllNodesWithText("Bozza salvata.",substring=true).fetchSemanticsNodes().isNotEmpty() }
