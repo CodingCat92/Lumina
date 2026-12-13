@@ -15,9 +15,11 @@ import it.lumina.domain.*
 
 @Composable fun AiPanel(data:AppData,vm:LuminaViewModel,busy:Boolean) {
     var scope by remember { mutableStateOf("Avventura") }; var topic by remember { mutableStateOf("") }; var school by remember { mutableStateOf("Terza media") }
+    var adventures by remember { mutableStateOf("1") }
     var chapters by remember { mutableStateOf("1") }; var units by remember { mutableStateOf("3") }; var readings by remember { mutableStateOf("2") }; var quizzes by remember { mutableStateOf("5") }; var length by remember { mutableStateOf("100") }; var lines by remember { mutableStateOf(false) }
     var target by remember { mutableStateOf<String?>(null) }; var chapterId by remember { mutableStateOf<String?>(null) }; var unitId by remember { mutableStateOf<String?>(null) }
     var input by remember { mutableStateOf("") }; var parsed by remember { mutableStateOf<List<Adventure>?>(null) }; var message by remember { mutableStateOf("") }
+    var multiplayer by remember { mutableStateOf(false) }
     var replace by remember { mutableStateOf(false) }; var confirming by remember { mutableStateOf(false) }
     val context=LocalContext.current
     val destination=data.adventures.find { it.id==target }?.let { LuminaJson.decodeFromString<Adventure>(it.draft) }
@@ -36,9 +38,10 @@ import it.lumina.domain.*
         }
         OutlinedTextField(topic,{ topic=it },label={ Text("Argomenti e obiettivi") },modifier=Modifier.fillMaxWidth())
         OutlinedTextField(school,{ school=it },label={ Text("Classe / destinatari") })
-        listOf(Triple("Capitoli per avventura",chapters,{ s:String -> chapters=s }),Triple("Tappe per capitolo",units,{ s:String -> units=s }),Triple("Letture per tappa",readings,{ s:String -> readings=s }),Triple("Quiz per tappa",quizzes,{ s:String -> quizzes=s }),Triple("Lunghezza indicativa per lettura",length,{ s:String -> length=s })).forEach { (label,value,update) -> OutlinedTextField(value,{ update(it.filter(Char::isDigit)) },label={ Text(label) }) }
+        listOf(Triple("Avventure nel Regno",adventures,{ s:String -> adventures=s }),Triple("Capitoli per avventura",chapters,{ s:String -> chapters=s }),Triple("Tappe per capitolo",units,{ s:String -> units=s }),Triple("Letture per tappa",readings,{ s:String -> readings=s }),Triple(if(multiplayer) "Quiz per giocatore per tappa" else "Quiz per tappa",quizzes,{ s:String -> quizzes=s }),Triple("Lunghezza indicativa per lettura",length,{ s:String -> length=s })).forEach { (label,value,update) -> OutlinedTextField(value,{ update(it.filter(Char::isDigit)) },label={ Text(label) }) }
+        SettingToggle("Prepara quiz distinti per due giocatori",multiplayer) { multiplayer=it }
         SettingToggle("Misura in righe anziché parole",lines) { lines=it }
-        OutlinedButton(onClick={ copy(AiAuthoring.prompt(scope,topic,school,chapters.toIntOrNull() ?: 1,units.toIntOrNull() ?: 1,readings.toIntOrNull() ?: 1,quizzes.toIntOrNull() ?: 1,length.toIntOrNull() ?: 100,lines,listOfNotNull(destination?.subject,destination?.title,chapter?.title,unit?.title).joinToString(" / "))) },enabled=topic.isNotBlank()) { Text("Copia prompt") }
+        OutlinedButton(onClick={ copy(AiAuthoring.prompt(scope,"$topic. Numero di avventure richieste nel Regno: ${adventures.toIntOrNull() ?: 1}. ${if(multiplayer) "Prepara domande tutte differenti ma di difficoltà comparabile per due giocatori sulle stesse letture, senza riformulazioni della stessa domanda." else ""}",school,chapters.toIntOrNull() ?: 1,units.toIntOrNull() ?: 1,readings.toIntOrNull() ?: 1,(quizzes.toIntOrNull() ?: 1)*(if(multiplayer) 2 else 1),length.toIntOrNull() ?: 100,lines,listOfNotNull(destination?.subject,destination?.title,chapter?.title,unit?.title,unit?.activities?.filter { it.type==ActivityType.TEXT }?.joinToString("\n") { it.prompt+"\n"+it.body },chapter?.concepts?.joinToString("\n") { it.title+": "+it.definition }).joinToString(" / "))) },enabled=topic.isNotBlank()) { Text("Copia prompt") }
         OutlinedTextField(input,{ input=it; parsed=null },label={ Text("Incolla il risultato strutturato dell’AI") },modifier=Modifier.fillMaxWidth(),minLines=6)
         Button(onClick={ try { parsed=AiAuthoring.parse(input); message="Struttura valida. Controlla l’anteprima: le quantità richieste restano obiettivi modificabili." } catch(e:Exception) { parsed=null; message=e.message.orEmpty() } },enabled=!busy) { Text("Controlla e mostra anteprima") }
         if(message.isNotBlank()) Text(message)

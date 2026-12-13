@@ -284,7 +284,10 @@ import javax.inject.Singleton
             require(indices.zipWithNext().all { (x,y) -> y==x+1 }) { "Seleziona tappe consecutive nell’ordine del percorso." }
             val completed=dao.progress().filter { it.profileId==profileId && it.versionId==versionId && it.completed }.map { it.unitId }
             require(indices.first()==0 || a.units()[indices.first()-1].id in completed || units.first().id in completed) { "La prima tappa non è ancora accessibile." }
-            val splits=units.map { Multiplayer.split(it,count) }; val id=newId()
+            val splits=units.map { Multiplayer.split(it,count) }
+            fun normalized(activities:List<Activity>)=activities.map { Evaluator.normalize(it.prompt,Normalization(ignorePunctuation=true)) }.toSet()
+            require(normalized(splits.flatMap { it.first }).intersect(normalized(splits.flatMap { it.second })).isEmpty()) { "Una domanda si ripete tra i due giocatori in tappe differenti. Modifica le domande prima di avviare." }
+            val id=newId()
             val sessions=units.mapIndexed { i,u ->
                 val activities=u.activities.filter { it.type==ActivityType.TEXT }+splits[i].first
                 val row=SessionRow(newId(),profileId,versionId,u.id,LuminaJson.encodeToString(activities.map { it.id }),reviewKey="game:$id")
