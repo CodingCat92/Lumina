@@ -1,3 +1,5 @@
+> Sviluppo 0.4 in verifica: [nuove funzioni e modalità d’uso](docs/UPDATE-0.4.md). La release pubblica 0.3 rimane disponibile finché non termina il collaudo.
+
 # Lumina
 
 **Il sapere è un mondo da esplorare.**

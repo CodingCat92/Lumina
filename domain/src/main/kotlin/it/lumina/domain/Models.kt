@@ -20,6 +20,7 @@ fun newId(): String = UUID.randomUUID().toString()
     val positive: String = "Hai trovato la strada!", val corrective: String = "Proviamo a ragionare insieme.",
     val explanation: String = "", val concepts: List<String> = emptyList(), val required: Boolean = true,
     val reviewable: Boolean = true, val difficulty: Int = 1,
+    val readingTarget: Int = 0, val readingTargetLines: Boolean = false,
     val normalization: Normalization = Normalization(), val timer: TimerMode = TimerMode.FREE, val seconds: Int = 60
 )
 @Serializable data class UnitContent(val id: String = newId(), val title: String = "Nuova tappa", val activities: List<Activity> = emptyList())
@@ -30,7 +31,7 @@ fun newId(): String = UUID.randomUUID().toString()
 )
 @Serializable enum class UnlockMode { COMPLETION, MASTERY }
 @Serializable data class LearningRules(
-    val unlock: UnlockMode = UnlockMode.MASTERY, val threshold: Double = .7,
+    val unlock: UnlockMode = UnlockMode.COMPLETION, val threshold: Double = .7,
     val reviewDays: List<Int> = listOf(1,3,7,14,30), val recentWeight: Double = 1.15,
     val evidenceWindow: Int = 10, val baseXp: Int = 100, val stepXp: Int = 50,
     val noviceUntil: Int = 9, val explorerUntil: Int = 24,
@@ -53,7 +54,7 @@ fun newId(): String = UUID.randomUUID().toString()
 @Serializable data class Preferences(
     val textScale: Float = 1f, val dark: Boolean = false, val highContrast: Boolean = false,
     val reducedMotion: Boolean = false, val focus: Boolean = false, val timerDisabled: Boolean = true,
-    val readableFont: Boolean = true, val tts: Boolean = false, val speechRate: Float = .9f
+    val readableFont: Boolean = true, val tts: Boolean = false, val speechRate: Float = .9f, val guardianSelectionRequired: Boolean = false
 )
 @Serializable data class Evidence(val activityId: String, val correct: Boolean, val help: Int, val at: Long)
 @Serializable data class Mastery(val score: Double?, val state: String, val validEvidence: Int, val independent: Int)

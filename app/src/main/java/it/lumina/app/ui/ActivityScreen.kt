@@ -32,6 +32,11 @@ import kotlin.random.Random
     var response by rememberSaveable(session.id,session.cursor) { mutableStateOf(LuminaJson.decodeFromString<List<String>>(session.response)) }
     var help by rememberSaveable(session.id,session.cursor) { mutableIntStateOf(session.help) }
     var elapsed by rememberSaveable(session.id,session.cursor) { mutableLongStateOf(session.elapsedMs) }
+    LaunchedEffect(session.submitted) { if(!session.submitted) response=LuminaJson.decodeFromString(session.response) }
+    LaunchedEffect(session.help) { help=maxOf(help,session.help) }
+    var rereading by remember { mutableStateOf(false) }
+    if(rereading) AlertDialog(onDismissRequest={ rereading=false },title={ Text("Rileggi le informazioni") },text={ Column(Modifier.verticalScroll(rememberScrollState())) { adventure.units().first { it.id==session.unitId }.activities.filter { it.type==ActivityType.TEXT }.forEach { Text(it.prompt,style=MaterialTheme.typography.titleMedium); Text(it.body,Modifier.padding(vertical=12.dp)) } } },confirmButton={ TextButton(onClick={ rereading=false }) { Text("Torna al quiz") } })
+    var reviewing by rememberSaveable(session.id) { mutableStateOf(false) }
     var paused by rememberSaveable(session.id) { mutableStateOf(false) }; var foreground by remember { mutableStateOf(true) }
     val owner=LocalLifecycleOwner.current
     val latestResponse by rememberUpdatedState(response); val latestHelp by rememberUpdatedState(help); val latestElapsed by rememberUpdatedState(elapsed)
@@ -48,14 +53,14 @@ import kotlin.random.Random
     }
     LaunchedEffect(response,help) { vm.checkpoint(response,help,elapsed) }
     var choosingGuardian by remember { mutableStateOf(false) }
-    if(choosingGuardian) GuardianPicker(profile,{ g -> vm.action { vm.repository.changeGuardian(profile.id,g); choosingGuardian=false } },{ choosingGuardian=false })
+
     fun exit() { vm.action { vm.repository.checkpoint(session.id,profile.id,response,help,elapsed,session.cursor); vm.currentSession.value=null } }
     BackHandler { exit() }
     Column(Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
         Row(verticalAlignment=Alignment.CenterVertically) {
             IconButton(onClick={ exit() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack,"Salva ed esci") }
             Text(adventure.units().first { it.id==session.unitId }.title,Modifier.weight(1f),style=MaterialTheme.typography.titleMedium)
-            TextButton(onClick={ paused=true; choosingGuardian=true }) { Text("Cambia Custode") }
+
             if(!session.done) TextButton(onClick={ paused=!paused }) { Icon(if(paused) Icons.Default.PlayArrow else Icons.Default.Pause,null); Text(if(paused) "Riprendi" else "Pausa") }
         }
         LinearProgressIndicator(progress={ if(session.done) 1f else session.cursor.toFloat()/ids.size },modifier=Modifier.fillMaxWidth())
@@ -67,6 +72,22 @@ import kotlin.random.Random
                 Text("${own.size} prove completate · ${graded.count { it.correct==true }}/${graded.size} risposte corrette valutabili")
                 Text("Gli aiuti fanno parte dell’apprendimento. I tuoi progressi sono stati salvati.")
                 Text("Custode: ${data.points(profile.id).xp} XP complessivi · ${data.points(profile.id).crystals} cristalli")
+                OutlinedButton(onClick={ reviewing=!reviewing }) { Text(if(reviewing) "Chiudi revisione" else "Rivedi le risposte") }
+                if(reviewing) {
+                    own.forEach { attempt ->
+                        val reviewed=adventure.activities().first { it.id==attempt.activityId }
+                        LuminaCard(Modifier.fillMaxWidth()) {
+                            Text(reviewed.prompt,style=MaterialTheme.typography.titleMedium)
+                            Text("La tua risposta: "+AnswerReview.response(reviewed,LuminaJson.decodeFromString(attempt.response)).ifBlank { "Contenuto consultato" })
+                            Text(when(attempt.correct) { true -> if(attempt.help==4) "Corretta dopo aver visto la soluzione" else "Corretta"; false -> "Da approfondire"; null -> "Non valutata automaticamente" })
+                            if(reviewed.type.graded) Text("Soluzione: "+AnswerReview.solution(reviewed))
+                            if(reviewed.explanation.isNotBlank()) Text(reviewed.explanation)
+                        }
+                    }
+                }
+                val next=adventure.units().dropWhile { it.id!=session.unitId }.drop(1).firstOrNull()
+                if(next!=null && data.progress.any { it.profileId==profile.id && it.versionId==session.versionId && it.unitId==session.unitId && it.completed } && data.assignments.any { it.profileId==profile.id && it.versionId==session.versionId })
+                    PrimaryButton("Vai alla tappa successiva",{ vm.begin(session.versionId,next.id) },enabled=!busy)
                 PrimaryButton("Torna al sentiero",{ vm.currentSession.value=null },Modifier.widthIn(max=450.dp))
             }
         } else if(paused) {
@@ -86,11 +107,19 @@ import kotlin.random.Random
                     ActivityInput(activity,response,{ if(!session.submitted) response=it },session.submitted)
                 }
                 if(help>0) LuminaCard(Modifier.fillMaxWidth()) { Text("Un aiuto dal tuo Custode · livello $help",style=MaterialTheme.typography.titleMedium); Text(activity.hints.getOrElse(help-1) { activity.explanation.ifBlank { activity.answers.joinToString() } }); if(help==4) Text("Hai esplorato la soluzione. Potrai provare in autonomia in un secondo momento.",style=MaterialTheme.typography.bodySmall) }
+                if(help==4 && activity.type.graded) LuminaCard(Modifier.fillMaxWidth()) {
+                    Text("Soluzione",style=MaterialTheme.typography.titleMedium)
+                    Text(AnswerReview.solution(activity))
+                    if(activity.explanation.isNotBlank()) Text(activity.explanation)
+                }
                 if(session.submitted) LuminaCard(Modifier.fillMaxWidth()) {
                     Icon(if(session.correct==true) Icons.Default.CheckCircle else Icons.Default.Lightbulb,null,tint=if(session.correct==true) Emerald else MaterialTheme.colorScheme.primary)
                     Text(session.feedback,style=MaterialTheme.typography.bodyLarge)
                 }
             }
+            if(activity.type.graded) TextButton(onClick={ rereading=true }) { Text("Rileggi") }
+            if(activity.type.graded && help<4) TextButton(onClick={ vm.revealSolution() },enabled=!busy) { Text("Mostra soluzione") }
+            if(session.submitted && session.correct==false) OutlinedButton(onClick={ vm.retry() },enabled=!busy,modifier=Modifier.fillMaxWidth()) { Text("Riprova questa risposta") }
             if(!session.submitted && activity.hints.isNotEmpty()) OutlinedButton(onClick={ help=(help+1).coerceAtMost(activity.hints.size.coerceAtMost(4)) },enabled=help<activity.hints.size.coerceAtMost(4),modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)) { Icon(Icons.Default.Lightbulb,null); Spacer(Modifier.width(8.dp)); Text(if(help==0) "Chiedi un aiuto" else "Un altro aiuto") }
             if(!activity.required && !session.submitted) TextButton(onClick={ vm.skip() },enabled=!busy) { Text("Salta questa prova facoltativa") }
             PrimaryButton(if(session.submitted) "Continua" else if(activity.type==ActivityType.TEXT) "Ho esplorato questa scoperta" else "Conferma la risposta",{ if(session.submitted) vm.advance() else vm.submit(response,help,elapsed) },enabled=!busy && (session.submitted || activity.type==ActivityType.TEXT || response.isNotEmpty() && response.all { it.isNotBlank() }))
@@ -112,8 +141,7 @@ import kotlin.random.Random
         ActivityType.SHORT,ActivityType.COMPLETION,ActivityType.OPEN -> OutlinedTextField(response.firstOrNull() ?: "",{ onChange(listOf(it)) },Modifier.fillMaxWidth(),label={ Text(if(a.type==ActivityType.OPEN) "Racconta il tuo ragionamento" else "La tua risposta") },readOnly=readOnly,minLines=if(a.type==ActivityType.OPEN) 4 else 1)
         ActivityType.REFLECTION -> {
             Text("Come senti la tua comprensione? Ogni risposta ha lo stesso valore.")
-            listOf("Vorrei un altro esempio","Sto costruendo le idee","Mi sento pronto a spiegare").forEach { label -> FilterChip(selected=response.firstOrNull()==label,onClick={ onChange(listOf(label,response.getOrNull(1) ?: "")) },label={ Text(label) },enabled=!readOnly) }
-            OutlinedTextField(response.getOrNull(1) ?: "",{ onChange(listOf(response.firstOrNull() ?: "",it)) },Modifier.fillMaxWidth(),label={ Text("Una scoperta, una domanda, una strategia") },minLines=3,readOnly=readOnly)
+            listOf("Vorrei un altro esempio","Sto costruendo le idee","Mi sento pronto a spiegare").forEach { label -> FilterChip(selected=response.firstOrNull()==label,onClick={ onChange(listOf(label)) },label={ Text(label) },enabled=!readOnly) }
         }
         ActivityType.MATCH -> {
             val values=if(response.size==a.options.size) response else List(a.options.size) { "" }

@@ -52,4 +52,20 @@ class UpgradePersistenceTest {
         try { gate.change("584194","584195","584195"); fail("Old PIN required") } catch(_:IllegalArgumentException) {}
         assertTrue(gate.unlock("584193")); gate.close()
     }
+    @Test fun requestFactoryReset()=runBlocking {
+        val gate=access().gate(); assertTrue(gate.unlock("584193"))
+        val reset=it.lumina.app.security.FactoryReset(InstrumentationRegistry.getInstrumentation().targetContext,gate)
+        try { reset.execute("000000"); fail("Wrong PIN must not reset") } catch(_:IllegalArgumentException) {}
+        assertTrue(gate.configured.first())
+        reset.execute("584193") // Android stops this instrumentation process as part of data clearing.
+    }
+    @Test fun verifyFactoryReset()=runBlocking {
+        val access=access(); val gate=access.gate(); val repo=access.repository()
+        assertFalse(gate.configured.first()); assertFalse(gate.unlocked.value)
+        assertTrue(repo.dao.profiles().isEmpty()); assertTrue(repo.dao.adventures().isEmpty())
+        assertTrue(repo.dao.versions().isEmpty()); assertTrue(repo.dao.sessions().isEmpty()); assertTrue(repo.dao.rewards().isEmpty())
+        gate.setup("193485","193485"); gate.close(); assertTrue(gate.unlock("193485"))
+        assertFalse(gate.unlock("584193"))
+    }
+
 }

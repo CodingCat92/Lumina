@@ -31,9 +31,7 @@ class OnboardingTest {
         compose.activityRule.scenario.recreate()
         compose.waitUntil(30000) { compose.onAllNodesWithText("Bentornato, Esploratore test").fetchSemanticsNodes().isNotEmpty() }
         navigate("Custode")
-        compose.onNodeWithText("Cambia Custode").performScrollTo().performClick()
-        compose.onNodeWithText("Nami · Spirito delle acque").performScrollTo().performClick()
-        compose.waitUntil(30000) { compose.onAllNodesWithText("Nami").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Cambia Custode").assertDoesNotExist()
         navigate("Avventura")
         compose.onAllNodesWithText("Officina del docente").onFirst().performClick()
         compose.onNodeWithText("PIN docente").performTextInput(wrong)
@@ -77,9 +75,7 @@ class OnboardingTest {
         compose.onNodeWithText("Regno: Lingue").assertExists()
         compose.onNodeWithText("Avventura: Parole in viaggio").assertExists()
         compose.onNode(hasText("Saluti") and hasClickAction()).performScrollTo().performClick()
-        compose.onNodeWithText("Cambia Custode").performClick()
-        compose.onNodeWithText("Drako · Drago dei cristalli").performScrollTo().performClick()
-        compose.onNodeWithText("Una pausa per respirare").assertExists()
+        compose.onNodeWithText("Cambia Custode").assertDoesNotExist()
         compose.onNodeWithContentDescription("Salva ed esci").performClick()
         compose.waitUntil(30000) { compose.onAllNodesWithText("Un viaggio da riprendere").fetchSemanticsNodes().isNotEmpty() }
         navigate("Mappa del mondo")

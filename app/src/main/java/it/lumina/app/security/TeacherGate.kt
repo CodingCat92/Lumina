@@ -83,6 +83,13 @@ private val Context.securityStore by preferencesDataStore("teacher_security")
         }
         return ok
     }
+    /** A factory reset requires a live teacher session and the current PIN again. */
+    suspend fun confirmDestructiveReset(pin:String):Long = withContext(Dispatchers.IO) { lock.withLock {
+        val cap=authorize()
+        require(verifyLocked(pin)) { "PIN non corretto. Nessun dato eliminato." }
+        check(cap)
+        cap
+    } }
     suspend fun change(old:String,new:String,confirm:String)=withContext(Dispatchers.IO) { lock.withLock {
         val cap=authorize()
         require(new.matches(Regex("[0-9]{6}")) && new==confirm) { "Il nuovo PIN deve avere sei cifre e coincidere con la conferma." }

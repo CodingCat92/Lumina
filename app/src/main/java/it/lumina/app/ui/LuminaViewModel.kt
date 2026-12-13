@@ -12,8 +12,10 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 
-@HiltViewModel class LuminaViewModel @Inject constructor(val repository:LuminaRepository,val gate:TeacherGate):ViewModel() {
+@HiltViewModel class LuminaViewModel @Inject constructor(val repository:LuminaRepository,val gate:TeacherGate,private val factoryReset:it.lumina.app.security.FactoryReset):ViewModel() {
     private val dao=repository.dao
+    val games=dao.gamesFlow().stateIn(viewModelScope,SharingStarted.Eagerly,emptyList())
+    val gameOpen=MutableStateFlow(false)
     val profiles=dao.profilesFlow().stateIn(viewModelScope,SharingStarted.Eagerly,emptyList())
     val adventures=dao.adventuresFlow().stateIn(viewModelScope,SharingStarted.Eagerly,emptyList())
     val versions=dao.versionsFlow().stateIn(viewModelScope,SharingStarted.Eagerly,emptyList())
@@ -56,5 +58,13 @@ import javax.inject.Inject
     fun submit(response:List<String>,help:Int,elapsed:Long) { val session=currentSession.value ?: return; action { currentSession.value=repository.submit(session.id,session.profileId,response,help,elapsed,session.cursor) } }
     fun skip() { val s=currentSession.value ?: return; action { currentSession.value=repository.skipOptional(s.id,s.profileId) } }
     fun advance() { val s=currentSession.value ?: return; action { currentSession.value=repository.advance(s.id,s.profileId,s.cursor) } }
+    fun revealSolution() { val s=currentSession.value ?: return; action { currentSession.value=repository.revealSolution(s.id,s.profileId,s.cursor) } }
+    fun retry() { val s=currentSession.value ?: return; action { currentSession.value=repository.retry(s.id,s.profileId,s.cursor) } }
+    fun factoryReset(pin:String) { action { factoryReset.execute(pin) } }
+    fun resetProfile(id:String) { action {
+        repository.resetProfile(id)
+        currentSession.value=null; realm.value=null; adventure.value=null
+        selected.value=id
+    } }
     fun checkpoint(response:List<String>,help:Int,elapsed:Long) { val s=currentSession.value ?: return; viewModelScope.launch { try { repository.checkpoint(s.id,s.profileId,response,help,elapsed,s.cursor) } catch(e:Exception) { error.value="Impossibile salvare la sessione: ${e.message}" } } }
 }

@@ -1,3 +1,12 @@
+## 0.4.0-alpha — in verifica
+
+- Officina: reset di percorso/profilo, ripristino Android completo, eliminazione dei percorsi e cambio Custode protetto.
+- Soluzioni consultabili, revisione, nuovi tentativi conservati e avanzamento per completamento.
+- Prompt e importazione AI offline a livelli multipli, letture con obiettivo flessibile di lunghezza.
+- Multiplayer con ospite temporaneo, quiz distinti, turni, riepilogo e sessione persistente.
+- Rimosse le proposte iniziali delle guerre mondiali. Dati preesistenti conservati.
+- Migrazione database 1→2 senza reset dei dati.
+
 # Changelog
 
 ## 0.3.0-alpha — 2026-12-09

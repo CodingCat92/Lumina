@@ -14,7 +14,7 @@ data class VersionRow(@PrimaryKey val id: String, val adventureId: String, val n
 data class AssignmentRow(val profileId: String,val adventureId: String,val versionId: String)
 @Serializable @Entity(tableName="sessions",foreignKeys=[ForeignKey(entity=ProfileRow::class,parentColumns=["id"],childColumns=["profileId"],onDelete=ForeignKey.CASCADE),ForeignKey(entity=VersionRow::class,parentColumns=["id"],childColumns=["versionId"],onDelete=ForeignKey.RESTRICT)],indices=[Index("profileId"),Index("versionId")])
 data class SessionRow(@PrimaryKey val id: String,val profileId: String,val versionId: String,val unitId: String,val activityIds: String,val cursor: Int=0,val help: Int=0,val elapsedMs: Long=0,val response: String="[]",val submitted: Boolean=false,val feedback: String="",val correct: Boolean?=null,val done: Boolean=false,val reviewKey: String?=null)
-@Serializable @Entity(tableName="attempts",foreignKeys=[ForeignKey(entity=ProfileRow::class,parentColumns=["id"],childColumns=["profileId"],onDelete=ForeignKey.CASCADE),ForeignKey(entity=VersionRow::class,parentColumns=["id"],childColumns=["versionId"],onDelete=ForeignKey.RESTRICT),ForeignKey(entity=SessionRow::class,parentColumns=["id"],childColumns=["sessionId"],onDelete=ForeignKey.CASCADE)],indices=[Index("profileId"),Index("versionId"),Index("sessionId"),Index(value=["sessionId","cursor"],unique=true)])
+@Serializable @Entity(tableName="attempts",foreignKeys=[ForeignKey(entity=ProfileRow::class,parentColumns=["id"],childColumns=["profileId"],onDelete=ForeignKey.CASCADE),ForeignKey(entity=VersionRow::class,parentColumns=["id"],childColumns=["versionId"],onDelete=ForeignKey.RESTRICT),ForeignKey(entity=SessionRow::class,parentColumns=["id"],childColumns=["sessionId"],onDelete=ForeignKey.CASCADE)],indices=[Index("profileId"),Index("versionId"),Index("sessionId"),Index(value=["sessionId","cursor"])])
 data class AttemptRow(@PrimaryKey val id: String,val profileId: String,val versionId: String,val sessionId: String,val cursor: Int,val unitId: String,val activityId: String,val concepts: String,val response: String,val correct: Boolean?,val help: Int,val elapsedMs: Long,val at: Long)
 @Serializable @Entity(tableName="rewards",primaryKeys=["profileId","eventKey"],foreignKeys=[ForeignKey(entity=ProfileRow::class,parentColumns=["id"],childColumns=["profileId"],onDelete=ForeignKey.CASCADE)],indices=[Index("profileId")])
 data class RewardRow(val profileId: String,val eventKey: String,val intelligence: Int=0,val effort: Int=0,val concentration: Int=0,val growth: Int=0,val crystals: Int=0,val at: Long)
@@ -27,7 +27,16 @@ data class JournalRow(@PrimaryKey val id: String,val profileId: String,val title
 @Serializable @Entity(tableName="unlocks",primaryKeys=["profileId","key"],foreignKeys=[ForeignKey(entity=ProfileRow::class,parentColumns=["id"],childColumns=["profileId"],onDelete=ForeignKey.CASCADE)],indices=[Index("profileId")])
 data class UnlockRow(val profileId: String,val key: String,val at: Long)
 
+@Entity(tableName="games",foreignKeys=[ForeignKey(entity=ProfileRow::class,parentColumns=["id"],childColumns=["profileId"],onDelete=ForeignKey.CASCADE)],indices=[Index("profileId",unique=true)])
+data class GameRow(@PrimaryKey val id:String,val profileId:String,val state:String)
+
 @Dao interface LuminaDao {
+    @Query("SELECT * FROM games") fun gamesFlow():Flow<List<GameRow>>
+    @Query("SELECT * FROM games WHERE id=:id") suspend fun game(id:String):GameRow?
+    @Query("SELECT * FROM games WHERE profileId=:profileId") suspend fun gameForProfile(profileId:String):GameRow?
+    @Upsert suspend fun game(row:GameRow)
+    @Query("DELETE FROM games WHERE id=:id") suspend fun deleteGame(id:String)
+
     @Query("SELECT * FROM profiles ORDER BY name") fun profilesFlow(): Flow<List<ProfileRow>>
     @Query("SELECT * FROM adventures ORDER BY title") fun adventuresFlow(): Flow<List<AdventureRow>>
     @Query("SELECT * FROM attempts ORDER BY at") fun attemptsFlow(): Flow<List<AttemptRow>>
@@ -35,7 +44,7 @@ data class UnlockRow(val profileId: String,val key: String,val at: Long)
     @Query("SELECT * FROM progress") fun progressFlow(): Flow<List<ProgressRow>>
     @Query("SELECT * FROM assignments") fun assignmentsFlow(): Flow<List<AssignmentRow>>
     @Query("SELECT * FROM versions") fun versionsFlow(): Flow<List<VersionRow>>
-    @Query("SELECT * FROM sessions WHERE done=0") fun sessionsFlow(): Flow<List<SessionRow>>
+    @Query("SELECT * FROM sessions WHERE done=0 AND (reviewKey IS NULL OR reviewKey NOT LIKE 'game:%')") fun sessionsFlow(): Flow<List<SessionRow>>
     @Query("SELECT * FROM reviews") fun reviewsFlow(): Flow<List<ReviewRow>>
     @Query("SELECT * FROM journal ORDER BY at DESC") fun journalFlow(): Flow<List<JournalRow>>
     @Query("SELECT * FROM unlocks") fun unlocksFlow(): Flow<List<UnlockRow>>
@@ -50,6 +59,7 @@ data class UnlockRow(val profileId: String,val key: String,val at: Long)
     @Query("SELECT * FROM sessions") suspend fun sessions(): List<SessionRow>
     @Query("SELECT * FROM journal") suspend fun journal(): List<JournalRow>
     @Query("SELECT * FROM unlocks") suspend fun unlocks(): List<UnlockRow>
+    @Query("SELECT * FROM sessions WHERE id=:id") fun observeSession(id:String):Flow<SessionRow?>
     @Query("SELECT * FROM sessions WHERE id=:id") suspend fun session(id:String): SessionRow?
     @Query("SELECT * FROM versions WHERE id=:id") suspend fun version(id:String): VersionRow?
     @Query("SELECT * FROM adventures WHERE id=:id") suspend fun adventure(id:String): AdventureRow?
@@ -64,9 +74,25 @@ data class UnlockRow(val profileId: String,val key: String,val at: Long)
     @Upsert suspend fun review(row:ReviewRow)
     @Upsert suspend fun journal(row:JournalRow)
     @Insert(onConflict=OnConflictStrategy.IGNORE) suspend fun unlock(row:UnlockRow): Long
+    @Query("DELETE FROM sessions WHERE profileId=:profileId AND versionId IN (SELECT id FROM versions WHERE adventureId=:adventureId)") suspend fun clearCourseSessions(profileId:String,adventureId:String)
+    @Query("DELETE FROM progress WHERE profileId=:profileId AND versionId IN (SELECT id FROM versions WHERE adventureId=:adventureId)") suspend fun clearCourseProgress(profileId:String,adventureId:String)
+    @Query("DELETE FROM reviews WHERE profileId=:profileId AND conceptId IN (:conceptIds)") suspend fun clearReviews(profileId:String,conceptIds:List<String>)
+    @Query("DELETE FROM assignments WHERE adventureId=:id") suspend fun deleteAssignments(id:String)
+    @Query("DELETE FROM versions WHERE adventureId=:id") suspend fun deleteVersions(id:String)
+    @Query("DELETE FROM adventures WHERE id=:id") suspend fun deleteAdventure(id:String)
     @Query("DELETE FROM assignments WHERE profileId=:profileId AND adventureId=:adventureId") suspend fun unassign(profileId:String,adventureId:String)
     @Query("DELETE FROM profiles WHERE id=:id") suspend fun deleteProfile(id:String)
     @Query("DELETE FROM journal WHERE id=:id AND profileId=:profileId") suspend fun deleteNote(id:String,profileId:String)
 }
-@Database(entities=[ProfileRow::class,AdventureRow::class,VersionRow::class,AssignmentRow::class,SessionRow::class,AttemptRow::class,RewardRow::class,ProgressRow::class,ReviewRow::class,JournalRow::class,UnlockRow::class],version=1,exportSchema=true)
+@Database(entities=[ProfileRow::class,AdventureRow::class,VersionRow::class,AssignmentRow::class,SessionRow::class,AttemptRow::class,RewardRow::class,ProgressRow::class,ReviewRow::class,JournalRow::class,UnlockRow::class,GameRow::class],version=2,exportSchema=true)
 abstract class LuminaDatabase : RoomDatabase() { abstract fun dao(): LuminaDao }
+
+/** Retain every retry; submission remains serialized and idempotent while submitted=true. */
+val MIGRATION_1_2 = object : androidx.room.migration.Migration(1,2) {
+    override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS games (id TEXT NOT NULL, profileId TEXT NOT NULL, state TEXT NOT NULL, PRIMARY KEY(id), FOREIGN KEY(profileId) REFERENCES profiles(id) ON UPDATE NO ACTION ON DELETE CASCADE)")
+        db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_games_profileId ON games(profileId)")
+        db.execSQL("DROP INDEX IF EXISTS index_attempts_sessionId_cursor")
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_attempts_sessionId_cursor ON attempts(sessionId,cursor)")
+    }
+}

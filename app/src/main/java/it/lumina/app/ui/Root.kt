@@ -45,6 +45,7 @@ val destinations=listOf(
     Destination("settings","Accessibilità",Icons.Default.AccessibilityNew),Destination("workshop","Officina del docente",Icons.Default.Handyman)
 )
 @Composable fun LuminaRoot(vm:LuminaViewModel=hiltViewModel()) {
+    val games by vm.games.collectAsStateWithLifecycle(); val gameOpen by vm.gameOpen.collectAsStateWithLifecycle()
     val data=snapshot(vm); val selected by vm.selected.collectAsStateWithLifecycle(); val configured by vm.configured.collectAsStateWithLifecycle()
     val ready by vm.ready.collectAsStateWithLifecycle(); val unlocked by vm.gate.unlocked.collectAsStateWithLifecycle()
     val error by vm.error.collectAsStateWithLifecycle(); val busy by vm.busy.collectAsStateWithLifecycle(); val session by vm.currentSession.collectAsStateWithLifecycle()
@@ -58,6 +59,14 @@ val destinations=listOf(
                 configured==false -> SetupScreen(vm,busy)
                 data.profiles.isEmpty() -> if(!unlocked) PinScreen(vm,busy) else ProfileForm("Il tuo primo esploratore",busy) { name,g,gn -> vm.action { val id=vm.repository.createProfile(name,g,gn); vm.selected.value=id; vm.gate.close() } }
                 profile==null -> Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center) { CircularProgressIndicator() }
+                prefs.guardianSelectionRequired && !unlocked -> PinScreen(vm,busy)
+                prefs.guardianSelectionRequired -> Column(Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(16.dp)) {
+                    SectionTitle("Una nuova avventura, ${profile.name}","Scegli nuovamente il tuo Custode. I percorsi assegnati sono pronti dall’inizio.")
+                    Guardian.entries.forEach { g -> OutlinedButton(onClick={ vm.action { vm.repository.chooseInitialGuardian(profile.id,g); vm.gate.close() } },enabled=!busy,modifier=Modifier.fillMaxWidth()) {
+                        GuardianArt(g,Modifier.size(80.dp)); Text("${g.title} · ${g.creature}")
+                    } }
+                }
+                gameOpen && games.any { it.profileId==profile.id } -> GameScreen(games.first { it.profileId==profile.id },data,profile,vm,busy)
                 session!=null -> ActivityScreen(vm,session!!,data,profile,prefs,busy)
                 else -> {
                     val catalog=data.catalog(profile.id)
@@ -89,6 +98,7 @@ val destinations=listOf(
                                         DropdownMenu(profileMenu,{ profileMenu=false }) { data.profiles.forEach { p -> DropdownMenuItem(text={ Text(p.name) },onClick={ profileMenu=false; vm.choose(p.id); navigate("adventure") }) } }
                                     }
                                 }
+                                if(games.any { it.profileId==profile.id }) TextButton(onClick={ vm.gameOpen.value=true; vm.gate.close() }) { Text("Riprendi multiplayer") }
                                 if(route in listOf("adventure","world","review","grimoire","progress")) CatalogSelector(catalog,activeRealm,activeAdventure,
                                     onRealm={ vm.realm.value=it; vm.adventure.value=null },
                                     onAdventure={ id -> vm.adventure.value=id; if(id!=null) vm.realm.value=catalog.first { it.content.id==id }.content.subject })

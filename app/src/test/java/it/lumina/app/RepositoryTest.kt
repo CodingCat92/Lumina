@@ -67,10 +67,10 @@ class RepositoryTest {
         u.activities.forEach { activity -> val response=if(activity.type==ActivityType.REFLECTION) listOf("Sto costruendo le idee","Ho scoperto gli strati") else activity.answers; repo.submit(id,"a",response,0,2000); repo.advance(id,"a") }
         assertTrue(db.dao().session(id)!!.done); assertTrue(db.dao().progress().any { it.unitId==u.id && it.completed }); assertNotNull(repo.begin("a",v.id,a.units()[1].id)); assertTrue(db.dao().rewards().sumOf { it.intelligence+it.effort+it.growth }>0)
     }
-    @Test fun `shown solution leads to focused recovery instead of whole tappa`()=runBlocking {
+    @Test fun `shown solution still permits completion without awarding correctness points`()=runBlocking {
         val v=db.dao().versions().first(); val a=LuminaJson.decodeFromString<Adventure>(v.content); val u=a.units().first(); val id=repo.begin("a",v.id,u.id)
         u.activities.forEach { activity -> repo.submit(id,"a",if(activity.type==ActivityType.REFLECTION) listOf("Rifletto","Una scoperta") else activity.answers,if(activity.type.graded) 4 else 0,2000); repo.advance(id,"a") }
-        assertTrue(db.dao().progress().isEmpty()); val recovery=repo.begin("a",v.id,u.id); val ids=LuminaJson.decodeFromString<List<String>>(db.dao().session(recovery)!!.activityIds); assertEquals(u.activities.count { it.type.graded },ids.size)
+        assertTrue(db.dao().progress().any { it.completed }); assertEquals(0,db.dao().rewards().sumOf { it.intelligence })
     }
     @Test fun `stale checkpoint cannot write into next activity`()=runBlocking {
         val id=repo.begin("a",db.dao().versions().first().id,"demo-unit-0")
@@ -154,7 +154,7 @@ class RepositoryTest {
         repo.submit(session,"a",emptyList(),0,1); repo.advance(session,"a")
         repo.submit(session,"a",listOf("demo-0-option-0"),0,1)
         val rewards=db.dao().rewards(); val attempts=db.dao().attempts(); val saved=db.dao().session(session)
-        repo.changeGuardian("a",Guardian.NAMI)
+        auth.allowed=true; repo.changeGuardian("a",Guardian.NAMI)
         assertEquals("NAMI",db.dao().profiles().first { it.id=="a" }.guardian)
         assertEquals("FENN",db.dao().profiles().first { it.id=="b" }.guardian)
         assertEquals(saved,db.dao().session(session)); assertEquals(rewards,db.dao().rewards()); assertEquals(attempts,db.dao().attempts())
@@ -164,6 +164,54 @@ class RepositoryTest {
         val first=repo.addHistory("ww1"); val second=repo.addHistory("ww2")
         assertNotEquals(first,second)
         listOf(first,second).forEach { id -> assertEquals("Storia",LuminaJson.decodeFromString<Adventure>(db.dao().adventure(id)!!.draft).subject); assertTrue(db.dao().assignments().none { it.adventureId==id }) }
+    }
+
+    @Test fun `profile reset is protected isolated and preserves assignments`()=runBlocking {
+        val version=db.dao().versions().first(); val session=repo.begin("a",version.id,"demo-unit-0")
+        repo.submit(session,"a",emptyList(),0,1)
+        db.dao().reward(RewardRow("a","test",intelligence=10,at=1)); db.dao().reward(RewardRow("b","other",intelligence=20,at=1))
+        try { repo.resetProfile("a"); fail("Locked") } catch(_:IllegalStateException) {}
+        auth.allowed=true; repo.resetProfile("a")
+        assertTrue(db.dao().attempts().isEmpty()); assertTrue(db.dao().sessions().isEmpty())
+        assertEquals(listOf("b"),db.dao().rewards().map { it.profileId }); assertEquals(2,db.dao().assignments().size)
+        val p=db.dao().profiles().first { it.id=="a" }; assertTrue(LuminaJson.decodeFromString<Preferences>(p.settings).guardianSelectionRequired)
+        auth.allowed=false
+        try { repo.chooseInitialGuardian("a",Guardian.NYX); fail("Locked") } catch(_:IllegalStateException) {}
+        auth.allowed=true; repo.chooseInitialGuardian("a",Guardian.NYX)
+        assertEquals("NYX",db.dao().profiles().first { it.id=="a" }.guardian)
+    }
+    @Test fun `course restart preserves rewards and deletion preserves other profiles`()=runBlocking {
+        val v=db.dao().versions().first(); val session=repo.begin("a",v.id,"demo-unit-0"); repo.submit(session,"a",emptyList(),0,1)
+        db.dao().reward(RewardRow("a","kept",intelligence=10,at=1))
+        auth.allowed=true; repo.resetCourse("a",v.adventureId)
+        assertTrue(db.dao().attempts().isEmpty()); assertEquals(1,db.dao().rewards().size)
+        repo.deleteCourse(v.adventureId)
+        assertTrue(db.dao().versions().isEmpty()); assertTrue(db.dao().assignments().isEmpty()); assertEquals(2,db.dao().profiles().size)
+    }
+    @Test fun `retry retains error and solution exposure prevents autonomous rewards`()=runBlocking {
+        val v=db.dao().versions().first(); val session=repo.begin("a",v.id,"demo-unit-0")
+        repo.submit(session,"a",emptyList(),0,1); repo.advance(session,"a")
+        repo.submit(session,"a",listOf("wrong"),0,1)
+        repo.revealSolution(session,"a",1); repo.retry(session,"a",1)
+        repo.submit(session,"a",listOf("demo-0-option-0"),0,2)
+        val attempts=db.dao().attempts().filter { it.cursor==1 }
+        assertEquals(2,attempts.size); assertEquals(false,attempts.first().correct); assertEquals(4,attempts.last().help)
+        assertEquals(0,db.dao().rewards().sumOf { it.intelligence })
+    }
+    @Test fun `guest answers stay temporary and never enter learner attempts`()=runBlocking {
+        auth.allowed=true
+        val questions=List(4) { n -> Activity(prompt="Domanda $n",options=listOf(Option(id="yes$n",text="Sì"),Option(id="no$n",text="No")),answers=listOf("yes$n")) }
+        val a=Adventure(title="Partita",subject="Materia",chapters=listOf(Chapter(units=listOf(UnitContent(activities=questions)))))
+        val v=repo.publish(a,setOf("a")); val id=repo.startGame("a",v,a.units().map { it.id },Guardian.NYX,2)
+        val game=LuminaJson.decodeFromString<GameState>(db.dao().game(id)!!.state); val session=game.sessionIds.single()
+        val ownIds=LuminaJson.decodeFromString<List<String>>(db.dao().session(session)!!.activityIds)
+        ownIds.forEachIndexed { index,q ->
+            repo.submit(session,"a",a.activities().first { it.id==q }.answers,0,1); repo.advance(session,"a")
+            val guestId=game.guestQuizIds.single()[index]; repo.guestAnswer(id,"a",a.activities().first { it.id==guestId }.answers)
+        }
+        assertEquals(2,db.dao().attempts().count { it.sessionId==session }); assertTrue(db.dao().progress().any { it.versionId==v && it.completed })
+        assertEquals(2,LuminaJson.decodeFromString<GameState>(db.dao().game(id)!!.state).answers.size)
+        repo.endGame(id,"a"); assertNull(db.dao().game(id)); assertEquals(2,db.dao().attempts().count { it.sessionId==session })
     }
 
 }

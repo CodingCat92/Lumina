@@ -1,0 +1,75 @@
+package it.lumina.app.ui
+
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import it.lumina.domain.*
+
+@Composable fun AiPanel(data:AppData,vm:LuminaViewModel,busy:Boolean) {
+    var scope by remember { mutableStateOf("Avventura") }; var topic by remember { mutableStateOf("") }; var school by remember { mutableStateOf("Terza media") }
+    var chapters by remember { mutableStateOf("1") }; var units by remember { mutableStateOf("3") }; var readings by remember { mutableStateOf("2") }; var quizzes by remember { mutableStateOf("5") }; var length by remember { mutableStateOf("100") }; var lines by remember { mutableStateOf(false) }
+    var target by remember { mutableStateOf<String?>(null) }; var chapterId by remember { mutableStateOf<String?>(null) }; var unitId by remember { mutableStateOf<String?>(null) }
+    var input by remember { mutableStateOf("") }; var parsed by remember { mutableStateOf<List<Adventure>?>(null) }; var message by remember { mutableStateOf("") }
+    var replace by remember { mutableStateOf(false) }; var confirming by remember { mutableStateOf(false) }
+    val context=LocalContext.current
+    val destination=data.adventures.find { it.id==target }?.let { LuminaJson.decodeFromString<Adventure>(it.draft) }
+    val chapter=destination?.chapters?.find { it.id==chapterId }; val unit=chapter?.units?.find { it.id==unitId }
+    fun copy(text:String) { context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Lumina",text)); message="Copiato negli appunti." }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+        Text("Crea da testo AI",style=MaterialTheme.typography.headlineMedium)
+        Text("Usa un assistente esterno a tua scelta. Lumina non invia dati e non richiede chiavi API. Rivedi sempre accuratezza e soluzioni prima di pubblicare.")
+        listOf("Regno","Avventura","Capitolo","Tappa","Letture","Quiz").forEach { value -> FilterChip(scope==value,{ scope=value; parsed=null },label={ Text(value) }) }
+        if(scope !in listOf("Regno","Avventura")) {
+            Text("Destinazione nella bozza")
+            data.adventures.forEach { a -> FilterChip(target==a.id,{ target=a.id; chapterId=null; unitId=null },label={ Text(a.title) }) }
+            if(scope!="Capitolo" || replace) destination?.chapters?.forEach { c -> FilterChip(chapterId==c.id,{ chapterId=c.id; unitId=null },label={ Text(c.title) }) }
+            if(scope in listOf("Letture","Quiz") || scope=="Tappa" && replace) chapter?.units?.forEach { u -> FilterChip(unitId==u.id,{ unitId=u.id },label={ Text(u.title) }) }
+            SettingToggle("Sostituisci l’elemento selezionato anziché aggiungere",replace) { replace=it }
+        }
+        OutlinedTextField(topic,{ topic=it },label={ Text("Argomenti e obiettivi") },modifier=Modifier.fillMaxWidth())
+        OutlinedTextField(school,{ school=it },label={ Text("Classe / destinatari") })
+        listOf(Triple("Capitoli per avventura",chapters,{ s:String -> chapters=s }),Triple("Tappe per capitolo",units,{ s:String -> units=s }),Triple("Letture per tappa",readings,{ s:String -> readings=s }),Triple("Quiz per tappa",quizzes,{ s:String -> quizzes=s }),Triple("Lunghezza indicativa per lettura",length,{ s:String -> length=s })).forEach { (label,value,update) -> OutlinedTextField(value,{ update(it.filter(Char::isDigit)) },label={ Text(label) }) }
+        SettingToggle("Misura in righe anziché parole",lines) { lines=it }
+        OutlinedButton(onClick={ copy(AiAuthoring.prompt(scope,topic,school,chapters.toIntOrNull() ?: 1,units.toIntOrNull() ?: 1,readings.toIntOrNull() ?: 1,quizzes.toIntOrNull() ?: 1,length.toIntOrNull() ?: 100,lines,listOfNotNull(destination?.subject,destination?.title,chapter?.title,unit?.title).joinToString(" / "))) },enabled=topic.isNotBlank()) { Text("Copia prompt") }
+        OutlinedTextField(input,{ input=it; parsed=null },label={ Text("Incolla il risultato strutturato dell’AI") },modifier=Modifier.fillMaxWidth(),minLines=6)
+        Button(onClick={ try { parsed=AiAuthoring.parse(input); message="Struttura valida. Controlla l’anteprima: le quantità richieste restano obiettivi modificabili." } catch(e:Exception) { parsed=null; message=e.message.orEmpty() } },enabled=!busy) { Text("Controlla e mostra anteprima") }
+        if(message.isNotBlank()) Text(message)
+        if(parsed==null && message.isNotBlank()) TextButton(onClick={ copy("Correggi il precedente documento Lumina mantenendo i contenuti validi. Errori segnalati: $message. Restituisci l’intero JSON corretto.") }) { Text("Copia richiesta di correzione") }
+        parsed?.forEach { a ->
+            Text("${a.subject} / ${a.title}: ${a.chapters.size} capitoli, ${a.units().size} tappe")
+            a.units().forEach { u -> Text("${u.title}: ${u.activities.count { it.type==ActivityType.TEXT }} letture, ${u.activities.count { it.type in AiAuthoring.quizTypes }} quiz") }
+            var preview by remember { mutableStateOf(false) }
+            TextButton(onClick={ preview=true }) { Text("Anteprima ${a.title}") }
+            if(preview) PreviewDialog(a.activities()) { preview=false }
+        }
+        if(parsed!=null) Button(onClick={ confirming=true },enabled=!busy && (scope in listOf("Regno","Avventura") || destination!=null && (scope=="Capitolo" || chapter!=null) && (scope !in listOf("Letture","Quiz") && !(scope=="Tappa" && replace) || unit!=null))) { Text("Salva come bozza") }
+    }
+    if(confirming) AlertDialog(onDismissRequest={ confirming=false },title={ Text("Conferma inserimento") },text={ Text("${if(replace) "Sostituzione" else "Aggiunta"} nell’ambito $scope. Le versioni pubblicate e lo storico restano conservati. Dovrai pubblicare la bozza per renderla visibile agli alunni.") },confirmButton={ TextButton(onClick={ vm.action {
+        val generated=requireNotNull(parsed)
+        if(scope in listOf("Regno","Avventura")) generated.forEach { vm.repository.saveDraft(it) }
+        else {
+            require(generated.size==1) { "Per un inserimento parziale serve una sola avventura contenitore." }
+            val source=generated.single(); val dest=requireNotNull(destination)
+            val updated=when(scope) {
+                "Capitolo" -> { require(source.chapters.size==1); dest.copy(chapters=if(replace) dest.chapters.map { if(it.id==chapterId) source.chapters.single() else it } else dest.chapters+source.chapters) }
+                else -> {
+                    require(source.chapters.size==1 && source.units().size==1) { "Serve una sola tappa contenitore." }
+                    val incoming=source.units().single(); val c=requireNotNull(chapter)
+                    val next=if(scope=="Tappa") c.copy(units=if(replace) c.units.map { if(it.id==unitId) incoming else it } else c.units+incoming)
+                    else { val u=requireNotNull(unit); val selected=incoming.activities.filter { if(scope=="Letture") it.type==ActivityType.TEXT else it.type in AiAuthoring.quizTypes }; val retained=if(replace) u.activities.filterNot { if(scope=="Letture") it.type==ActivityType.TEXT else it.type in AiAuthoring.quizTypes } else u.activities; val activities=(retained+selected).sortedBy { it.type!=ActivityType.TEXT }; c.copy(units=c.units.map { if(it.id==u.id) u.copy(activities=activities) else it }) }
+                    dest.copy(chapters=dest.chapters.map { if(it.id==c.id) next.copy(concepts=next.concepts+source.chapters.single().concepts) else it })
+                }
+            }
+            vm.repository.saveDraft(updated)
+        }
+        confirming=false; parsed=null; input=""; message="Bozza salvata. Aprila in Percorsi per modificarla e pubblicarla."
+    } },enabled=!busy) { Text("Conferma") } },dismissButton={ TextButton(onClick={ confirming=false }) { Text("Annulla") } })
+}
