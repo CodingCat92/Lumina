@@ -1,6 +1,7 @@
 package it.lumina.app.ui
 
 import android.graphics.Bitmap
+import android.annotation.SuppressLint
 import android.graphics.BitmapFactory
 import android.graphics.BitmapRegionDecoder
 import android.graphics.Rect
@@ -58,6 +59,9 @@ internal object ArtBitmaps {
     private val cache=object:LruCache<String,Bitmap>(24*1024*1024) {
         override fun sizeOf(key:String,value:Bitmap)=value.allocationByteCount
     }
+    // openRawResource supports original PNG bytes in drawable-nodpi too; all callers use our PNG catalog.
+    // The DrawableRes annotation deliberately prevents callers from passing unrelated IDs.
+    @SuppressLint("ResourceType")
     @Suppress("DEPRECATION")
     fun load(resources:Resources,art:ArtRegion,target:Int):Bitmap {
         val bucket=when { target<=96->96; target<=256->256; target<=512->512; else->1024 }

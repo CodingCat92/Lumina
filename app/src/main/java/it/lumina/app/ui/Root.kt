@@ -11,6 +11,9 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import android.app.Activity
+import androidx.core.view.WindowCompat
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -52,6 +55,15 @@ val destinations=listOf(
     val realmChoice by vm.realm.collectAsStateWithLifecycle(); val adventureChoice by vm.adventure.collectAsStateWithLifecycle()
     val profile=data.profiles.find { it.id==selected }; val prefs=profile?.let { LuminaJson.decodeFromString<Preferences>(it.settings) } ?: Preferences()
     LuminaTheme(prefs) {
+        val view=LocalView.current
+        SideEffect {
+            (view.context as? Activity)?.window?.let { window ->
+                WindowCompat.getInsetsController(window,view).apply {
+                    isAppearanceLightStatusBars=!prefs.dark
+                    isAppearanceLightNavigationBars=!prefs.dark
+                }
+            }
+        }
         TransferHost(vm)
         AppBackdrop {
             when {
