@@ -1,4 +1,4 @@
-> Versione 0.4.1-alpha: [APK e release](https://github.com/CodingCat92/Lumina/releases/tag/v0.4.1-alpha) · [nuove funzioni e modalità d’uso](docs/UPDATE-0.4.md) · [verifiche eseguite](docs/testing/RESULTS.md).
+> Versione 0.5.0-alpha: [APK e release](https://github.com/CodingCat92/Lumina/releases/tag/v0.5.0-alpha) · [restyling cinematografico](docs/CINEMATIC-DESIGN.md) · [funzioni e modalità d’uso](docs/UPDATE-0.4.md) · [verifiche eseguite](docs/testing/RESULTS.md).
 
 # Lumina
 
@@ -6,18 +6,21 @@
 
 Applicazione Android nativa, offline, per costruire ed esplorare percorsi didattici con un Custode fantasy. Progetto in italiano, pensato per tablet e per l’uso sullo stesso dispositivo da parte di docente e alunni.
 
-## Stato: 0.3.0-alpha
+## Stato: 0.5.0-alpha
 
 Questo repository contiene un incremento funzionante del progetto, **non la versione finale delle specifiche 1.0**. Il ciclo essenziale collega editor, pubblicazione, assegnazione, prove, progressi persistenti e ricompense. [ROADMAP.md](ROADMAP.md) e [matrice dei requisiti](docs/REQUIREMENTS.md) distinguono implementazione attuale, parti parziali e lavoro restante. Non usare l’alpha come unica copia di dati scolastici importanti.
 
-[Due avventure di Storia per la terza media](docs/HISTORY.md) · [Conservazione dei dati, PIN e firma degli aggiornamenti](docs/UPDATES.md)
+[Direzione grafica cinematografica](docs/CINEMATIC-DESIGN.md) · [Conservazione dei dati, PIN e firma degli aggiornamenti](docs/UPDATES.md)
 
 ### Funzioni presenti
 
 - PIN docente a sei cifre, PBKDF2 con salt casuale, verifier cifrato mediante Android Keystore, attesa progressiva, blocco in background e dopo inattività, controlli nelle operazioni amministrative.
-- Profili locali indipendenti, cinque Custodi originali illustrati con Compose Canvas, impostazioni individuali e cambio del Custode anche durante una prova senza perdita di progressi.
-- Officina visuale per regno, avventura, capitoli, tappe, concetti e dieci famiglie di prove; bozze, duplicazione, riordinamento con pulsanti e trascinamento delle prove, annulla/ripristina, anteprima senza progressi, validazione e versioni pubblicate immutabili.
-- Microtesti, scelta singola e multipla, vero/falso, completamento, risposta breve e aperta, associazioni, ordinamento, riflessione. Feedback esplicativi e quattro livelli di aiuto.
+- Profili locali indipendenti, cinque Custodi con quindici ritratti cinematici, impostazioni individuali e cambio del Custode protetto nell’Officina senza perdita di progressi.
+- Officina visuale per regno, avventura, capitoli, tappe, concetti, letture e quiz; bozze, duplicazione, riordinamento con pulsanti e trascinamento delle prove, annulla/ripristina, anteprima senza progressi, validazione e versioni pubblicate immutabili.
+- Nuove attività: microtesti, scelta singola e multipla, vero/falso e riflessione. Le tipologie precedenti restano leggibili per compatibilità con i dati già salvati. Feedback esplicativi, aiuti, soluzioni consultabili e revisione delle risposte.
+- Importazione di testo AI strutturato, prompt con schema rigoroso, anteprima e salvataggio come bozza: nessuna API o generazione remota nell’app.
+- Multiplayer locale con ospite temporaneo e quiz distinti; reset di percorsi, profili e dati dell’app protetti dal docente.
+- Dieci ambientazioni cinematiche, navigazione con oggetti illustrati, temi chiaro/scuro, Focus e font ad alta leggibilità.
 - Progressione lineare, recupero mirato, sessioni riprendibili, timer facoltativi che non modificano la correttezza, transazioni atomiche e premi idempotenti.
 - XP, quattro caratteristiche, livelli, tre stadi estetici, cristalli, cinque traguardi, primi incantesimi simbolici, mappa navigabile.
 - Stima di padronanza, ripasso deterministico con intervalli, allenamento su contenuti incontrati, missioni facoltative create dal docente (titolo, descrizione, obiettivo, quantità, cristalli, attivazione).

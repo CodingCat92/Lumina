@@ -1,3 +1,12 @@
+## 0.5.0-alpha — 2026-12-14
+
+- Direzione cinematografica comune a tutte le sezioni, con nuovi pannelli, pulsanti, icone, colori e titoli.
+- Cinque Custodi con tre stadi illustrati, dieci ambientazioni, sedici oggetti e nuovo emblema Android.
+- Ambientazioni collegate alle impostazioni dei capitoli; mappa con elementi lazy per percorsi lunghi.
+- Decodifica asincrona delle regioni degli atlanti, campionamento e cache limitata, funzionamento offline.
+- Preferenze di accessibilità conservate; schermate di lettura uniformi e decorazioni ridotte in Focus/contrasto elevato.
+- Scenari di verifica grafica per ritratti, lettura chiara/scura e testo al 160%; acquisizioni delle schermate reali in CI.
+
 ## 0.4.1-alpha — 2026-12-13
 
 - Importazione AI: compatibilità con escape Markdown degli array e nuclei espressi per nome, con avvisi sulle definizioni mancanti.
