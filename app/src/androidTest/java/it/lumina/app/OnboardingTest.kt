@@ -1,6 +1,8 @@
 package it.lumina.app
 
 import androidx.compose.ui.test.*
+import android.content.pm.ActivityInfo
+import android.content.res.Configuration
 import androidx.compose.ui.graphics.asAndroidBitmap
 import android.graphics.Bitmap
 import java.io.File
@@ -27,6 +29,11 @@ class OnboardingTest {
         compose.onNodeWithText("Inizia l’avventura").performScrollTo().performClick()
         compose.waitUntil(30000) { compose.onAllNodesWithText("Bentornato, Esploratore test").fetchSemanticsNodes().isNotEmpty() }
         compose.captureVisual("app-avventura")
+        compose.activityRule.scenario.onActivity { it.requestedOrientation=ActivityInfo.SCREEN_ORIENTATION_PORTRAIT }
+        compose.waitUntil(30000) { compose.activity.resources.configuration.orientation==Configuration.ORIENTATION_PORTRAIT && compose.onAllNodesWithText("Altro").fetchSemanticsNodes().isNotEmpty() }
+        compose.captureVisual("app-avventura-verticale")
+        compose.activityRule.scenario.onActivity { it.requestedOrientation=ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE }
+        compose.waitUntil(30000) { compose.activity.resources.configuration.orientation==Configuration.ORIENTATION_LANDSCAPE && compose.onAllNodesWithText("Officina del docente").fetchSemanticsNodes().isNotEmpty() }
         val screenshot=compose.onRoot().captureToImage().asAndroidBitmap()
         FileOutputStream(File(compose.activity.getExternalFilesDir(null),"tablet-adventure.png")).use { screenshot.compress(Bitmap.CompressFormat.PNG,100,it) }
         compose.activityRule.scenario.recreate()

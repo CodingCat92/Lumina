@@ -216,38 +216,63 @@ val achievementRules=linkedMapOf("La prima scintilla" to "Completa una tappa.","
 
 fun guardianStage(data:AppData,profile:ProfileRow):Int = Progression.level(data.points(profile.id).xp).number.let { if(it>=25) 3 else if(it>=10) 2 else 1 }
 @Composable fun WorldMapScreen(data:AppData,profile:ProfileRow,prefs:Preferences,vm:LuminaViewModel) {
-    LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(24.dp),verticalArrangement=Arrangement.spacedBy(24.dp)) {
-        item { SceneHeader("L’atlante di Lumina","Segui il sentiero: le conoscenze acquisite illuminano il mondo.") }
+    LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(24.dp)) {
+        item { SceneHeader("L’atlante di Lumina","Segui il sentiero: le conoscenze acquisite illuminano il mondo."); Spacer(Modifier.height(24.dp)) }
         if(data.assigned(profile.id).isEmpty()) item { LuminaCard { Text("La mappa prenderà forma con i Regni e le Avventure creati nell’Officina."); Text("Non ci sono percorsi pubblicati per questo profilo.") } }
         data.assigned(profile.id).forEach { version ->
             val a=LuminaJson.decodeFromString<Adventure>(version.content)
             val allUnits=a.units()
             val completed=data.progress.filter { it.profileId==profile.id && it.versionId==version.id && it.completed }.map { it.unitId }.toSet()
-            item(key=version.id) { SectionTitle(a.subject,a.title) }
+            item(key=version.id) { SectionTitle(a.subject,a.title); Spacer(Modifier.height(24.dp)) }
             a.chapters.forEach { chapter ->
-                item(key="map-${version.id}-${chapter.id}") { SectionTitle(chapter.title,chapter.setting) }
-                // One lazy item per node: an arbitrarily large teacher chapter never allocates a huge Canvas.
+                item(key="map-${version.id}-${chapter.id}") { SectionTitle(chapter.title,chapter.setting); Spacer(Modifier.height(16.dp)) }
+                // Adjacent lazy segments preserve the winding map without an unbounded Canvas.
                 items(chapter.units,key={ "node-${version.id}-${it.id}" }) { unit ->
                     val index=allUnits.indexOf(unit)
                     val available=index==0 || unit.id in completed || allUnits[index-1].id in completed
-                    FramedCard(onClick={ vm.begin(version.id,unit.id) },enabled=available,modifier=Modifier.fillMaxWidth()) {
-                        Box(Modifier.fillMaxWidth().heightIn(min=154.dp)) {
-                            if(!prefs.focus && !prefs.highContrast) {
-                                Landscape(Modifier.matchParentSize(),chapter.setting)
-                                Box(Modifier.matchParentSize().background(Night.copy(alpha=.78f)))
-                            }
-                            val onMap=if(prefs.focus || prefs.highContrast) MaterialTheme.colorScheme.onSurface else Parchment
-                            Row(Modifier.padding(22.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(18.dp)) {
-                                if(prefs.focus || prefs.highContrast) CinematicIcon(if(available) Icons.Default.Route else Icons.Default.Lock,null,Modifier.size(48.dp),tint=onMap)
-                                else Artifact(if(!available) 11 else if(unit.id in completed) 15 else 0,Modifier.size(68.dp))
-                                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(6.dp)) {
-                                    Text("TAPPA ${index+1} · ${if(unit.id in completed) "Completata" else if(available) "Disponibile" else "Bloccata"}",color=onMap,style=MaterialTheme.typography.labelLarge)
-                                    Text(unit.title,color=onMap,style=MaterialTheme.typography.titleLarge)
-                                }
-                                CinematicIcon(if(available) Icons.AutoMirrored.Filled.ArrowForward else Icons.Default.Lock,null,tint=onMap)
-                            }
-                        }
-                    }
+                    WorldMapNode(unit,index,available,unit.id in completed,chapter.setting,prefs) { vm.begin(version.id,unit.id) }
+                }
+                item(key="end-${version.id}-${chapter.id}") { Spacer(Modifier.height(24.dp)) }
+            }
+        }
+    }
+}
+@Composable fun WorldMapNode(unit:UnitContent,index:Int,available:Boolean,completed:Boolean,setting:String,prefs:Preferences,onOpen:()->Unit) {
+    val state=if(completed) "Completata" else if(available) "Disponibile" else "Bloccata"
+    if(prefs.focus || prefs.highContrast) {
+        FramedCard(onClick=onOpen,enabled=available,modifier=Modifier.fillMaxWidth().padding(bottom=12.dp)) {
+            Row(Modifier.padding(20.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(16.dp)) {
+                CinematicIcon(if(available) Icons.Default.Route else Icons.Default.Lock,null)
+                Column { Text("TAPPA ${index+1} · $state"); Text(unit.title,style=MaterialTheme.typography.titleLarge) }
+            }
+        }
+    } else BoxWithConstraints(Modifier.fillMaxWidth().heightIn(min=180.dp).background(Night)) {
+        val compact=maxWidth<520.dp
+        val left=index%2==0
+        val fraction=if(compact) .5f else if(left) .25f else .75f
+        Landscape(Modifier.matchParentSize(),setting)
+        Box(Modifier.matchParentSize().background(Night.copy(alpha=.45f)))
+        Canvas(Modifier.matchParentSize()) {
+            val nodeY=52.dp.toPx()
+            val path=Path().apply {
+                moveTo(size.width*.5f,0f)
+                cubicTo(size.width*.5f,nodeY*.4f,size.width*fraction,nodeY*.6f,size.width*fraction,nodeY)
+                cubicTo(size.width*fraction,size.height*.8f,size.width*.5f,size.height*.8f,size.width*.5f,size.height)
+            }
+            drawPath(path,Night.copy(alpha=.8f),style=Stroke(9.dp.toPx(),cap=StrokeCap.Round))
+            drawPath(path,if(completed) Color(0xFFA0D5B6) else Gold,style=Stroke(3.dp.toPx(),cap=StrokeCap.Round))
+        }
+        Column(Modifier.align(if(compact) Alignment.TopCenter else if(left) Alignment.TopStart else Alignment.TopEnd)
+            .fillMaxWidth(if(compact) 1f else .5f).padding(horizontal=14.dp,vertical=20.dp),
+            horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(8.dp)) {
+            FilledIconButton(onClick=onOpen,enabled=available,modifier=Modifier.size(64.dp).border(2.dp,if(completed) Color(0xFFA0D5B6) else Gold,CircleShape),
+                colors=IconButtonDefaults.filledIconButtonColors(containerColor=Night,contentColor=Parchment,disabledContainerColor=Night,disabledContentColor=Parchment)) {
+                Artifact(if(!available) 11 else if(completed) 15 else 0,Modifier.size(52.dp),"${unit.title}: ${if(available) "apri tappa" else "bloccata"}")
+            }
+            Surface(color=Night.copy(alpha=.95f),shape=MaterialTheme.shapes.small,border=BorderStroke(1.dp,Brass)) {
+                Column(Modifier.padding(12.dp),horizontalAlignment=Alignment.CenterHorizontally) {
+                    Text("TAPPA ${index+1} · $state",color=Gold,style=MaterialTheme.typography.labelLarge)
+                    Text(unit.title,color=Parchment,style=MaterialTheme.typography.titleLarge)
                 }
             }
         }

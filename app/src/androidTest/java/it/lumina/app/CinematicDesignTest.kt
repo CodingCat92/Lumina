@@ -45,7 +45,7 @@ class CinematicDesignTest {
                             Text(guardian.title,style=MaterialTheme.typography.titleLarge)
                         } }
                     }
-                } else {
+                } else if(mode==1) {
                     SceneHeader("La biblioteca delle scoperte","Un viaggio di lettura e conoscenza",ArtLibrary.setting("Biblioteca arcana"))
                     LuminaCard(Modifier.fillMaxWidth()) {
                         Text("Prima osserva, poi scegli",style=MaterialTheme.typography.titleLarge)
@@ -53,6 +53,9 @@ class CinematicDesignTest {
                         ActivityInput(Activity(type=ActivityType.SINGLE,options=listOf(Option(id="a",text="Collegare le idee"),Option(id="b",text="Ignorare le informazioni"))),listOf("a"),{},false)
                         PrimaryButton("Continua il viaggio",{})
                     }
+                } else {
+                    SectionTitle("Il sentiero delle scoperte")
+                    (0..2).forEach { index -> WorldMapNode(UnitContent(title="Scoperta ${index+1}"),index,index<2,index==0,"Foresta incantata",prefs,{}) }
                 }
             } }
         } }
@@ -76,5 +79,9 @@ class CinematicDesignTest {
         compose.runOnIdle { prefs=Preferences(highContrast=true,focus=true,readableFont=true,textScale=1.6f) }
         compose.onNodeWithText("Continua il viaggio").performScrollTo().assertIsDisplayed()
         compose.captureVisual("lettura-focus-testo160")
+        compose.runOnIdle { mode=2; prefs=Preferences(readableFont=false) }
+        compose.onNodeWithContentDescription("Scoperta 3: bloccata").performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithContentDescription("Scoperta 1: apri tappa").performScrollTo().assertIsEnabled()
+        compose.captureVisual("sentiero-collegato")
     }
 }

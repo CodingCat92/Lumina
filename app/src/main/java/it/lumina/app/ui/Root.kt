@@ -91,7 +91,7 @@ val destinations=listOf(
                     fun navigate(path:String) { if(route=="workshop" && path!=route) vm.gate.close(); nav.navigate(path) { launchSingleTop=true; popUpTo("adventure") { saveState=true }; restoreState=true } }
                     BackHandler(route!="adventure") { vm.gate.close(); navigate("adventure") }
                     BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
-                        val wide=maxWidth>=900.dp
+                        val wide=maxWidth>=900.dp && maxWidth>maxHeight
                         Row(Modifier.fillMaxSize()) {
                             if(wide) Surface(Modifier.width(232.dp).fillMaxHeight(),color=Night,contentColor=Parchment) {
                                 Column(Modifier.padding(18.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)) {

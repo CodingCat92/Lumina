@@ -86,8 +86,10 @@ internal object ArtBitmaps {
     BoxWithConstraints(modifier.background(Night).then(if(description==null) Modifier else Modifier.semantics { contentDescription=description })) {
         val density=LocalDensity.current
         val target=with(density) { maxOf(if(maxWidth.value.isFinite()) maxWidth else 512.dp,if(maxHeight.value.isFinite()) maxHeight else 512.dp).roundToPx() }
-        val bitmap by produceState<Bitmap?>(null,art,target) {
-            value=withContext(Dispatchers.IO) { ArtBitmaps.load(resources,art,target) }
+        val bitmap by key(art,target) {
+            produceState<Bitmap?>(null) {
+                value=withContext(Dispatchers.IO) { ArtBitmaps.load(resources,art,target) }
+            }
         }
         bitmap?.let { Image(it.asImageBitmap(),null,Modifier.fillMaxSize().testTag("art-${art.resource}-${art.index}"),contentScale=if(fit) ContentScale.Fit else ContentScale.Crop) }
     }
