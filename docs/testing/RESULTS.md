@@ -1,32 +1,36 @@
-# Verifica 0.5.0-alpha — 2026-12-14
+# Verifica 0.6.0-alpha — 20 dicembre 2026
 
-La [workflow Android 49232812776](https://github.com/CodingCat92/Lumina/actions/runs/49232812776), commit `8cb9ea26e39aff10442481832943d74f8e02ea89`, ha superato entrambi i job: `verify` e `device-test`. L'APK distribuito proviene direttamente da questa esecuzione; le successive modifiche sono esclusivamente documentali.
+[Build Android 50598401770](https://github.com/CodingCat92/Lumina/actions/runs/50598401770) sul [commit a7c6784](https://github.com/CodingCat92/Lumina/commit/a7c6784a2688a5a1edf579c5f6a398a9a0c8354a). L'APK di debug ha versione 0.6.0-alpha e codice 7.
 
-## Compilazione, logica e firma
+## Compilazione e firma
 
-- 57 test domain e 29 test repository: **86 test JVM/Room superati**, nessun fallimento nei report scaricati.
-- Compilazione APK debug e APK di test Android riuscita.
-- Android Lint: **0 errori, 19 avvisi**. Diciotto riguardano aggiornamenti di target/dipendenze; uno segnala l'accesso a Resources tramite LocalContext nel caricatore degli asset nodpi. Gli avvisi non sono presentati come risolti.
-- Certificato stabile SHA-256 confermato sull'APK: `674fb00c327c7e7c58d9aee9038cdf9f6cd105b9a0b8160cd8de3fbf67b13071`.
-- Versione `0.5.0-alpha`, versionCode 6; schema Room invariato alla versione 2.
+- Nei report di Gradle risultano superati 65 test del dominio e 34 dell'app, per un totale di **99 test JVM**, senza fallimenti o esclusioni. I cinque test del repository audio comprendono persistenza, autorizzazioni, esportazione e reimportazione, conflitti, percorsi non sicuri e assegnazioni non valide.
+- Compilati l'APK dell'app e quello dei test Android. Android Lint riporta **0 errori e 21 avvisi** relativi a versioni, target Android e uso delle estensioni Kotlin.
+- Verificato con `apksigner` il certificato stabile SHA-256 `674fb00c327c7e7c58d9aee9038cdf9f6cd105b9a0b8160cd8de3fbf67b13071`.
+- SHA-256 dell'APK scaricato dagli artefatti della build `8181f7d746ecfa7837612d30e796058214afc3b53f1fb6c9ff20ac43a84b3dab`.
 
-## Test Android eseguiti
+## Suono offline
 
-Emulatore tablet Pixel C, Android API 29, GitHub Actions con KVM. I due scenari Compose sono terminati senza fallimenti:
+FFmpeg ha decodificato i 79 Ogg con durate entro 0,1 secondi dal valore di catalogo. Nessun file silenzioso o con campioni saturi. Il picco assoluto massimo misurato nei singoli file è 0,84993. I 79 hash distinti nell'APK coincidono con le [misure per traccia](../audio/DECODE-CHECKS.json). Il catalogo nell'APK coincide con quello versionato. Il tema per l'ascolto separato è un MP3 con dissolvenza finale, mentre la traccia Ogg integrata è predisposta per la ripetizione.
 
-1. `OnboardingTest`: configurazione del PIN, rifiuto del PIN errato, profilo, editor e pubblicazione, importazione AI con errore visibile per JSON non valido e anteprima/salvataggio di letture lunghe; rotazione verticale/orizzontale e navigazione compatta/laterale.
-2. `CinematicDesignTest`: decodifica delle 45 regioni grafiche distribuite, visualizzazione dei cinque Custodi nei tre stadi, attesa del ritratto effettivamente aggiornato, letture chiare/scure, verifica del contrasto dei colori di testo selezionati (almeno 4,5:1), modalità Focus con font leggibile e testo al 160%, sentiero con nodo bloccato non attivabile.
+## Prove Android
 
-Tredici schermate PNG sono disponibili nell'artefatto dei test Android, cartella `device-screenshots`. Sono stati controllati visivamente i layout principali durante lo sviluppo; sulle catture finali sono stati ricontrollati la navigazione verticale, i cinque ritratti allo stadio 3 e il sentiero con stati distinti. Le gallerie dei Custodi e il sentiero di test sono fixture di verifica, non contenuti didattici aggiunti all'installazione.
+Sul tablet Pixel C emulato, Android 10 (API 29), sono passati tutti e tre gli scenari strumentali.
 
-## Aggiornamento e ripristino
+1. `OnboardingTest` verifica il PIN, la rotazione, la pubblicazione, l'apertura e la sospensione della tappa, la gestione del testo AI e l'accesso all'Officina. Nella sezione Suoni e musica cerca il tema, silenzia un evento e ripristina la selezione automatica.
+2. `CinematicDesignTest` controlla la grafica su Android.
+3. `SoundIntegrationTest` verifica gli asset con MediaExtractor, l'importazione locale, il trasferimento della libreria, il rifiuto di modifiche senza autorizzazione e la riproduzione con Media3. Controlla l'avanzamento delle due basi, Focus, anteprima, background, ripresa e silenzio.
 
-Installazione dell'APK pubblico 0.3, creazione di dati e PIN, sostituzione con l'APK versionCode 6 senza disinstallare: dati e PIN conservati. Le tre fasi `seedBeforeUpdate`, `verifyAfterUpdate` e `verifyFactoryReset` riportano ciascuna `OK (1 test)`. Il ripristino totale chiude intenzionalmente l'app; un processo distinto verifica l'azzeramento e la nuova configurazione.
+### Aggiornamento e ripristino
 
-## Limiti e cronologia
+L'emulatore ha installato l'APK pubblico 0.3.0-alpha, creato PIN e dati e installato l'aggiornamento con `adb install -r`. Sono rimasti disponibili PIN, Custode, sessione sospesa, risposta, aiuti, tempo, tentativi, progressi, premi e diario. L'audio del profilo aggiornato parte disattivato. La prova verifica anche il rifiuto del PIN errato.
 
-Nessun test su tablet fisico in questo incremento. Le verifiche di contrasto e Focus non costituiscono una certificazione completa di accessibilità. Le illustrazioni sono statiche: non sono modelli 3D o animazioni articolate. Questo restyling non completa tutte le funzionalità del master prompt.
+Le fasi `seedBeforeUpdate`, `verifyAfterUpdate` e `verifyFactoryReset` riportano ciascuna `OK (1 test)`. La cancellazione dei dati termina intenzionalmente il processo Android. Un processo successivo ha verificato l'assenza dei dati e del manifest audio, la riconfigurazione del PIN e il rifiuto del vecchio PIN.
 
-La prima pipeline del restyling (49170678616) aveva superato i test su dispositivo ma fallito Lint per l'uso intenzionale di risorse PNG drawable con openRawResource. È stata aggiunta una soppressione locale motivata, mantenendo l'annotazione DrawableRes e la prova di decodifica su Android. La pipeline intermedia 49232259259 è stata annullata da un aggiornamento successivo e non viene dichiarata interamente superata. La pipeline finale indicata sopra è completata con successo.
+### Limiti e cronologia
 
-Risultati precedenti: [0.4.1-alpha](RESULTS-0.4.1.md). Questa rimane una versione alpha.
+Due esecuzioni intermedie hanno fallito in punti diversi di OnboardingTest. Per la [prima](https://github.com/CodingCat92/Lumina/actions/runs/50597341691) è stata aggiunta l'attesa dell'apertura asincrona della tappa. Per la [seconda](https://github.com/CodingCat92/Lumina/actions/runs/50597844208) la prova ora scorre l'elenco dell'Officina fino ai comandi fuori schermo. Entrambi i passaggi sono riusciti nell'esecuzione finale.
+
+Le prove tecniche non comprendono l'ascolto su altoparlanti o cuffie reali, il collaudo di tutti i dispositivi e delle voci TTS, né una certificazione di accessibilità. L'aggiornamento è stato provato dalla versione indicata. Non sono state provate tutte le versioni intermedie.
+
+[Manuale audio](../audio/README.md) · [Risultati 0.5.0-alpha](RESULTS-0.5.md)
