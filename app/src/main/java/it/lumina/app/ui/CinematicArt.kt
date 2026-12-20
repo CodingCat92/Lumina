@@ -143,7 +143,14 @@ internal fun BoxScope.RealmBackdrop(scene: RealmScene) {
 }
 
 @Composable fun GuardianArt(guardian:Guardian,modifier:Modifier=Modifier,stage:Int=1) {
-    CinematicArt(ArtLibrary.guardian(guardian,stage),modifier.clip(RoundedCornerShape(14.dp)).border(1.dp,Brass.copy(alpha=.65f),RoundedCornerShape(14.dp)),"${guardian.title}, ${guardian.creature}, stadio $stage",fit=true)
+    val shape=RoundedCornerShape(14.dp)
+    BoxWithConstraints(modifier.clip(shape).border(1.dp,Brass.copy(alpha=.65f),shape)) {
+        // Small square portraits keep the face visible even when the young animal sits low.
+        val detail=maxHeight<=110.dp && maxWidth>=maxHeight*.92f
+        val face=if(stage==1) .38f else if(stage==2) -.55f else -.88f
+        CinematicArt(ArtLibrary.guardian(guardian,stage),Modifier.fillMaxSize(),
+            "${guardian.title}, ${guardian.creature}, stadio $stage",fit=!detail,alignment=BiasAlignment(0f,if(detail) face else 0f))
+    }
 }
 @Composable fun Landscape(modifier:Modifier=Modifier,setting:String?=null) {
     CinematicArt(setting?.let(ArtLibrary::setting) ?: ArtLibrary.world,modifier)

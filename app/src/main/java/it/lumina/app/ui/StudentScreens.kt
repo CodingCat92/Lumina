@@ -87,7 +87,7 @@ import kotlin.math.*
         Box(Modifier.fillMaxWidth().height(300.dp),contentAlignment=Alignment.Center) {
             CinematicArt(ArtLibrary.setting(SoundRouting.settings[listOf(0,6,8,9,5)[guardian.ordinal]]),Modifier.matchParentSize())
             Ambient(listOf(0,6,8,9,5)[guardian.ordinal],Modifier.matchParentSize())
-            GuardianArt(guardian,Modifier.width(192.dp).height(298.dp),stage)
+            GuardianArt(guardian,Modifier.width(149.dp).height(298.dp),stage)
             if(prefs.vault.worn.any { Treasury.items[it].slot==7 } || prefs.vault.worn.groupBy { Treasury.items[it].collection }.values.any { it.size>=4 })
                 Magic(Gold,stage,Modifier.matchParentSize())
         }
