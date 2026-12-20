@@ -1,4 +1,4 @@
-> Versione 0.7.0-alpha · [APK e release](https://github.com/CodingCat92/Lumina/releases/tag/v0.7.0-alpha) · [restyling cinematografico](docs/CINEMATIC-DESIGN.md) · [funzioni e modalità d’uso](docs/UPDATE-0.4.md) · [verifiche eseguite](docs/testing/RESULTS.md).
+> Versione 0.8.0-alpha · [APK e release](https://github.com/CodingCat92/Lumina/releases/tag/v0.8.0-alpha) · [restyling cinematografico](docs/CINEMATIC-DESIGN.md) · [funzioni e modalità d’uso](docs/UPDATE-0.4.md) · [verifiche eseguite](docs/testing/RESULTS.md).
 
 # Lumina
 
@@ -6,23 +6,29 @@
 
 Applicazione Android nativa, offline, per costruire ed esplorare percorsi didattici con un Custode fantasy. Progetto in italiano, pensato per tablet e per l’uso sullo stesso dispositivo da parte di docente e alunni.
 
-## Versione 0.7.0-alpha
+## Versione 0.8.0-alpha
 
 Questo repository contiene un incremento funzionante del progetto, **non la versione finale delle specifiche 1.0**. Il ciclo essenziale collega editor, pubblicazione, assegnazione, prove, progressi persistenti e ricompense. [ROADMAP.md](ROADMAP.md) e [matrice dei requisiti](docs/REQUIREMENTS.md) distinguono implementazione attuale, parti parziali e lavoro restante. Non usare l’alpha come unica copia di dati scolastici importanti.
 
 [Direzione grafica cinematografica](docs/CINEMATIC-DESIGN.md) · [Conservazione dei dati, PIN e firma degli aggiornamenti](docs/UPDATES.md)
 
+### I Regni viventi
+
+In **Custode → Apri il Santuario** osserva da vicino le forme sbloccate. Ogni creatura attraversa tre fasi di crescita, con corporatura, postura e magia differenti. I quindici ritratti condividono la stessa luce e lo stesso realismo cinematografico. In **Tesori** puoi provare sei forzieri, scegliere fra i premi disponibili e potenziare 120 oggetti alla Forgia. In **Officina → Economia e Custodi** il docente regola prezzi e soglie evolutive per profilo.
+
+[Guida a Tesori e Custodi](docs/TESORI.md) · [Le 15 forme nel Santuario](docs/screenshots/0.8.0/README.md) · [La Cripta](docs/screenshots/0.8.0/app-tesori.png)
+
 ### Lumina Script 2
 
 Da **Officina → Testo AI** puoi preparare un indice, sviluppare una tappa alla volta o importare un’avventura completa. Il prompt chiede testo strutturato. Il centro di validazione permette di correggere un singolo quiz prima di salvare la bozza.
 
-[Guida e formati](docs/SCRIPT.md) · [Scarica Manzoni.txt](https://github.com/CodingCat92/Lumina/releases/download/v0.7.0-alpha/Manzoni.txt) · [Leggi l’esempio](domain/src/test/resources/Manzoni.txt)
+[Guida e formati](docs/SCRIPT.md) · [Scarica Manzoni.txt](https://github.com/CodingCat92/Lumina/releases/download/v0.8.0-alpha/Manzoni.txt) · [Leggi l’esempio](domain/src/test/resources/Manzoni.txt)
 
 ### Musica e suoni
 
 [Ascolta il tema originale in MP3](docs/audio/Lumina-tema-originale.mp3) · [Guida alla libreria e al backup audio](docs/audio/README.md)
 
-L'audio parte spento per ogni profilo. Tocca l'altoparlante e scegli **Cinematico** o **Discreto**. In **Officina → Suoni e musica** il docente può ascoltare, cercare e assegnare 6 brani, 10 atmosfere e 63 effetti, importare file locali ed esportare la libreria `.luminasound`. I file personalizzati vanno salvati separatamente dal backup dei progressi.
+L'audio parte spento per ogni profilo. Tocca l'altoparlante e scegli **Cinematico** o **Discreto**. In **Officina → Suoni e musica** il docente può ascoltare, cercare e assegnare 6 brani, 10 atmosfere e 72 effetti, importare file locali ed esportare la libreria `.luminasound`. I file personalizzati vanno salvati separatamente dal backup dei progressi.
 
 ### Funzioni presenti
 
@@ -34,7 +40,7 @@ L'audio parte spento per ogni profilo. Tocca l'altoparlante e scegli **Cinematic
 - Multiplayer locale con ospite temporaneo e quiz distinti; reset di percorsi, profili e dati dell’app protetti dal docente.
 - Dieci ambientazioni cinematiche, navigazione con oggetti illustrati, temi chiaro/scuro, Focus e font ad alta leggibilità.
 - Progressione lineare, recupero mirato, sessioni riprendibili, timer facoltativi che non modificano la correttezza, transazioni atomiche e premi idempotenti.
-- XP, quattro caratteristiche, livelli, tre stadi estetici, cristalli, cinque traguardi, primi incantesimi simbolici, mappa navigabile.
+- XP, quattro caratteristiche, livelli, tre stadi estetici, cristalli, cinque traguardi, dieci incantesimi animati, mappa navigabile e albero della conoscenza esplorabile.
 - Stima di padronanza, ripasso deterministico con intervalli, allenamento su contenuti incontrati, missioni facoltative create dal docente (titolo, descrizione, obiettivo, quantità, cristalli, attivazione).
 - Grimorio ricavato dai concetti incontrati, diario individuale, report reali e esportazione CSV/PDF.
 - Pacchetti `.lumina` testuali con verifica e importazione come copie indipendenti; backup completo cifrato, senza PIN, ripristino senza sovrascrittura silenziosa.
@@ -77,7 +83,7 @@ Usare sempre lo stesso applicationId e la stessa chiave di firma per aggiornare 
 
 ## GitHub Actions e APK
 
-[Scarica la prerelease 0.7.0-alpha con firma stabile](https://github.com/CodingCat92/Lumina/releases/tag/v0.7.0-alpha).
+[Scarica la prerelease 0.8.0-alpha con firma stabile](https://github.com/CodingCat92/Lumina/releases/tag/v0.8.0-alpha).
 
 La workflow `Android` compila, esegue test JVM/Room, Android Lint, compila i test Compose e avvia un job emulator. Aprire **Actions → Android → esecuzione completata → Artifacts → Lumina-debug-…**. L’artefatto resta disponibile 14 giorni. Il report dei test effettivamente eseguiti in questo incremento è in [docs/testing/RESULTS.md](docs/testing/RESULTS.md); una workflow configurata non equivale a un’esecuzione riuscita.
 

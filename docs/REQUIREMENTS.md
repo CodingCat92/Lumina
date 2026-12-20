@@ -11,24 +11,24 @@ Stati: **presente** = comportamento implementato nell’incremento, con evidenze
 | 5 Grafica | Parziale | Palette, font, illustrazioni iniziali; scenari definitivi e grafica professionale da completare |
 | 6 Onboarding | Parziale | PIN confermato, avviso, profilo, Custode; wizard grafico e accessibilità prima del primo profilo da ampliare |
 | 7 Officina protetta | Presente | Gate interno, KDF, Keystore, cooldown, blocco; test lifecycle/Keystore reali da verificare nel report |
-| 8 Profili | Parziale | CRUD e dati separati; codice individuale, avatar e inventario avanzato mancanti |
+| 8 Profili | Parziale | Profili indipendenti con guardaroba, saldo e preferenze. Restano codici individuali e avatar dedicati. |
 | 9 Navigazione | Presente | Rail tablet, barra compatta e menu; tutte le sezioni attuali raggiungibili |
-| 10 Custodi | Parziale | Cinque creature originali e tre stadi estetici; dialoghi/espressioni/guardaroba finali mancanti |
-| 11 RPG | Parziale | Quattro caratteristiche, livello, radar e valori; storico grafico e rinomina mancanti |
-| 12 Ricompense | Parziale | Ledger idempotente e XP cumulativi; configurazione completa, negozio e alcuni eventi mancanti |
-| 13 Progressione | Parziale | Sequenza, soglia, recupero mirato, sblocco docente; criteri per profilo da completare |
-| 14 Mappa | Parziale | Sentiero illustrato navigabile e nodi reali; territori/scenari/trasformazioni complesse mancanti |
+| 10 Custodi | Parziale | Cinque creature, 15 forme illustrate con realismo cinematografico, interazioni e rituali. Restano dialoghi contestuali e animazioni specifiche per ogni evento. |
+| 11 RPG | Parziale | Caratteristiche base, bonus da equipaggiamento, potere, livello e radar. Restano storico grafico e rinomina. |
+| 12 Ricompense | Parziale | Registro dei premi e delle spese, XP cumulativi, sei forzieri, 120 oggetti, set e Forgia. Configurazione per profilo. Restano premi per rarità delle carte. |
+| 13 Progressione | Parziale | Completamento delle prove obbligatorie anche in caso di errori, revisione, sblocco docente e ripresa. |
+| 14 Mappa | Parziale | Sentiero con panorama continuo, dissolvenza, effetti atmosferici, medaglione in movimento. Restano trasformazioni permanenti del territorio. |
 | 15 Anatomia tappa | Parziale | Prove ordinabili e riflessione; editor di fasi e modelli 7 fasi mancanti |
-| 16 Microattività | Parziale | 10 famiglie eseguibili con editor; tipi multimediali, puzzle, hotspot, dialoghi e altri mancanti |
+| 16 Microattività | Parziale | L’editor propone letture, scelte singole e multiple, vero/falso e riflessione. I formati precedenti rimangono leggibili. |
 | 17 Aiuti | Presente | Quattro livelli, massimo persistito, soluzione esclusa dalla padronanza, nessuna perdita punti |
 | 18 Timer | Parziale | Quattro modalità, pausa, preferenza profilo, bonus corretto; durata individuale e chiusura fase opzionale mancanti |
 | 19 Memoria di Lumina | Parziale | Motore deterministico, evidenze, intervalli, materiali preparati; composizione adattiva e UI parametri incomplete |
 | 20 Specchio | Parziale | Tre scelte e testo riflessivo, premio indipendente dal contenuto; editor domande/Likert/materiali mancanti |
 | 21 Achievement | Parziale | Cinque regole e album persistente; carte definitive, rarità e editor visuale mancanti |
 | 22 Grimorio | Parziale | Concetti incontrati, definizioni, ricerca, stato; schede avanzate, filtri, preferiti, collegamenti mancanti |
-| 23 Incantesimi | Parziale | Tre sblocchi simbolici descrittivi; animazioni e editor requisiti mancanti |
-| 24 Albero | Parziale | Stato reale dei nuclei con simboli; grafo di prerequisiti e albero esplorabile mancanti |
-| 25 Grande Sfida | Parziale | Tappa demo finale su contenuti precedenti; builder narrativo dedicato e configurazioni avanzate mancanti |
+| 23 Incantesimi | Parziale | Dieci magie animate in base al potere. Manca la personalizzazione dei requisiti per incantesimo. |
+| 24 Albero | Parziale | Albero interattivo con foglie e frutti dai dati reali. Manca un grafo dei prerequisiti. |
+| 25 Grande Sfida | Parziale | Tre creature per la sfida narrativa nella tappa finale con quiz. Manca un editor dedicato della sfida. |
 | 26 Narrativa | Parziale | Introduzione capitolo; scene, transizioni e ramificazioni mancanti |
 | 27 Dialoghi | Pianificato | Editor a nodi, ritratti, ramificazioni, cicli e anteprima da sviluppare |
 | 28 Missioni | Parziale | Editor missioni per avventura, sei obiettivi, premi idempotenti, calendario locale e isolamento; suggerimenti automatici di missioni e regole avanzate da completare |
@@ -43,9 +43,9 @@ Stati: **presente** = comportamento implementato nell’incremento, con evidenze
 | 37 Offline | Presente | Nessun permesso INTERNET; font, contenuti e logica locali |
 | 38 Pacchetti/backup | Parziale | Pacchetto testuale validato, copia indipendente, backup cifrato senza PIN; media/conflitti avanzati mancanti |
 | 39 Tablet UX | Parziale | Pannelli e navigazione adattivi, touch e bottoni accessibili; collaudo tablet ampio necessario |
-| 40 Asset | Parziale | Arte originale iniziale; non dichiarata asset finale di release |
+| 40 Asset | Parziale | Ritratti, ambientazioni, forzieri e avversari illustrati. Le icone degli oggetti condividono elementi disegnati da codice. |
 | 41 Sicurezza/privacy | Parziale | Misure locali e documentazione; audit indipendente e collaudo release necessari |
-| 42 Esclusioni | Rispettate | Nessuna funzione esplicitamente esclusa introdotta |
+| 42 Esclusioni | Aggiornate | Le richieste successive ammettono il multiplayer locale con ospite, i bonus ludici degli oggetti e il trasferimento manuale di testi da un assistente esterno. Nessun acquisto in denaro o generazione AI interna. |
 | 43 Roadmap | Presente | Cinque fasi conservate, nessuna fase finale dichiarata completa |
 | 44 Demo | Parziale | Sette tappe, microtesti/quiz/TF/completamento/match/ordine/aiuti/riflessione; media, hotspot e puzzle avanzati mancanti |
 | 45 QA | In corso | Test domain, Room e sorgenti Compose; report separa eseguiti e non eseguiti |

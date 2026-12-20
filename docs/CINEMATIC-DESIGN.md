@@ -4,7 +4,7 @@ La direzione scelta dal proprietario è il realismo cinematografico su tutta l�
 
 ## Inventario e applicazione
 
-- Cinque Custodi, ciascuno con tre ritratti coerenti: Novizio, Esploratore, Custode. I ritratti sono immagini, non modelli 3D o animazioni articolate. Le evoluzioni cambiano abiti, ornamenti e luce senza cambiare specie.
+- Cinque Custodi, ciascuno con tre ritratti coerenti: Novizio, Esploratore, Custode. I ritratti sono immagini, non modelli 3D o animazioni articolate. In 0.8 ogni creatura cambia corporatura, silhouette, gesto e tratti magici con la crescita. Il [Santuario](TESORI.md) permette di confrontare le forme già ottenute. Le apparenze sono illustrate. Particelle, incantesimi ed effetti di trasformazione sono animati separatamente.
 - Dieci ambientazioni selezionabili dal docente, utilizzate nelle intestazioni dei capitoli e nella mappa. I nomi personalizzati non vengono riscritti: quando non corrispondono al catalogo, si utilizza il panorama generale di Lumina.
 - Panorama del mondo, biblioteca, giardino, osservatorio, studio del diario e banco dell’Officina.
 - Sedici oggetti illustrati per navigazione, cristalli, incantesimi, ricompense e stati delle tappe.

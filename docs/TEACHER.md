@@ -15,7 +15,7 @@ Per un corso lungo, prepara prima **Indice** e sviluppa i capitoli separatamente
 ## Costruire da zero
 
 1. In **Percorsi**, premere **Crea un’avventura da zero**.
-2. In **Struttura**, dare un nome al Regno (materia) e all’avventura. Scegliere avanzamento per completamento o padronanza e impostare la soglia.
+2. In **Struttura**, dare un nome al Regno (materia) e all’avventura. Verificare che sia selezionato **Attività obbligatorie completate**. Gli errori lasciano aperta la possibilità di avanzare e rivedere le soluzioni.
 3. Aggiungere un capitolo, il suo titolo, l’ambientazione nominale e il testo narrativo. La mappa usa l’ambientazione del capitolo per il panorama del sentiero.
 4. Aggiungere i nuclei concettuali con definizione. Queste definizioni formeranno le prime pagine del Grimorio dopo l’esposizione.
 5. Aggiungere una tappa e le prove. Nei tablet larghi i pannelli sono affiancati; negli altri layout usare Struttura, Prove e Proprietà.
@@ -25,7 +25,7 @@ Per un corso lungo, prepara prima **Indice** e sviluppa i capitoli separatamente
 9. Usare **Missioni** per aggiungere, rinominare, duplicare, disattivare o rimuovere le missioni dell’avventura. Definire obiettivo, quantità e cristalli.
 10. Premere **Pubblica**, correggere eventuali errori, scegliere i profili destinatari e confermare **Pubblica e aggiorna**. La nuova versione aggiorna i loro menu e le sezioni didattiche. I profili non selezionati mantengono le precedenti assegnazioni. Nessun destinatario significa pubblicazione senza assegnazione. Le sessioni già aperte continuano con i contenuti precedenti.
 
-Le modifiche alla bozza vengono salvate con ogni cambiamento. Rinominare o riordinare non cambia gli ID. Archiviare un percorso lo nasconde dalle nuove assegnazioni, ma non sottrae i percorsi già assegnati agli alunni. Le versioni storiche non vengono eliminate.
+Le modifiche alla bozza vengono salvate con ogni cambiamento. Rinominare o riordinare non cambia gli ID. Archiviare un percorso lo nasconde dalle nuove assegnazioni, ma non sottrae i percorsi già assegnati agli alunni. Le versioni storiche restano disponibili finché non si elimina l’intero percorso in **Azzeramenti**.
 
 ## Visibilità, aggiornamenti e missioni
 
@@ -37,23 +37,31 @@ Rinominare Regno, Avventura, capitoli o tappe e riordinare tappe con prove invar
 
 Le missioni sono specifiche dell’avventura e rinnovate dal calendario locale. Obiettivi disponibili: prove completate, prove valutabili, risposte corrette senza soluzione integrale, tappe, riflessioni e ripassi programmati. Il conteggio considera soltanto quel profilo e quell’avventura. Non generano nuovi materiali né sbloccano tappe bloccate. Duplicare crea una missione distinta; rinominare mantiene l’identità e non assegna nuovamente un premio già ottenuto nella giornata. Il credito già ricevuto non cambia se modifichi i cristalli. La rimozione non sottrae ricompense.
 
-## Dieci famiglie di prove attuali
+## Strutturare le prove
 
-Microtesto; scelta singola; scelta multipla con set esatto; vero/falso; completamento con risposte equivalenti; risposta breve; risposta aperta; associazioni; ordinamento; Specchio della conoscenza. Per gli ordinamenti le tessere nell’editor sono nell’ordine corretto e in esecuzione vengono mescolate. Per le associazioni definire entrambi i termini di ogni coppia.
+Inserire uno o più microtesti, poi un gruppo di quiz a scelta singola, a scelta multipla con insieme esatto delle soluzioni o vero/falso. Aggiungere lo Specchio della conoscenza dove serve una riflessione. Per i tipi di prova precedenti, usare **Converti in** e verificare opzioni e soluzioni prima di ripubblicare.
 
-Per risposte brevi e completamento, inserire una risposta equivalente per riga. Attivare l’ignoramento degli accenti solo se non sono un obiettivo didattico. Le risposte aperte sono conservate, non automaticamente corrette, e non bloccano la padronanza.
+Gli aiuti procedono da un indizio a un suggerimento, poi a un esempio e infine alla soluzione completa. Il livello 4 esclude l’evidenza di padronanza autonoma. Le informazioni e le riflessioni non entrano nella percentuale delle risposte corrette.
 
-L’aiuto 4 deve contenere la soluzione completa. Un tentativo che lo usa non è evidenza di padronanza autonoma. Aiuti precedenti: piccolo indizio, suggerimento, esempio. Le informazioni e le riflessioni non entrano nella percentuale delle risposte corrette.
+## Tesori e Custodi
+
+In **Economia e Custodi** scegliere il profilo, regolare premi, soglie di evoluzione, disponibilità degli oggetti, prezzi e incontri. Premere **Salva economia** prima di cambiare profilo. Le modifiche ai bonus valgono anche per gli oggetti già posseduti.
+
+In **Custode → Apri il Santuario** l’alunno può esplorare le forme sbloccate, ingrandire i ritratti e interagire con gli effetti atmosferici. Il Santuario è disponibile a tutti i livelli di qualità grafica. L’equipaggiamento e i relativi bonus si consultano separatamente. Gli accessori lasciano invariato il ritratto.
+
+Per donare una reliquia al primo completamento, attivare **Reliquia di fine avventura** in **Percorsi → Struttura**, completare i campi e pubblicare prima che l’alunno concluda l’avventura. La [guida ai Tesori](TESORI.md) descrive i sei forzieri, la Forgia e i potenziamenti. I bonus lasciano invariati i risultati didattici.
 
 ## Report e recupero
 
-Il Report mostra tentativi reali, risposte, aiuti e tempi, concetti con evidenze, riflessioni e diario. Le risposte aperte richiedono lettura del docente; il workflow di attribuzione di un voto manuale è ancora da costruire. Lo sblocco manuale segna una tappa completata senza attribuire premi fittizi.
+Il Report mostra tentativi reali, risposte, aiuti e tempi, concetti con evidenze, riflessioni e diario. Le eventuali risposte aperte delle versioni precedenti rimangono consultabili. Lo sblocco manuale segna una tappa completata senza attribuire premi fittizi.
 
 L’allenamento seleziona prove predisposte relative a concetti già incontrati e in scadenza. La presenza di poche alternative viene segnalata nei report. Il motore non inventa lezioni.
 
 ## Backup e trasferimenti
 
 In **Trasferimenti**, esportare il percorso o un backup completo. I pacchetti di percorso non contengono progressi. Il backup contiene anche il diario e richiede una passphrase di almeno 12 caratteri, separata dal PIN. Se la passphrase è dimenticata il backup non è decifrabile.
+
+Il backup completo include anche inventario, ricompense e impostazioni. Esportare separatamente i [suoni personalizzati](audio/README.md) in `.luminasound`. Prima del trasferimento aggiornare anche il dispositivo di destinazione. Le versioni precedenti alla 0.8 possono rifiutare i nuovi campi, incluso `relic` nei pacchetti di percorso.
 
 Dopo il selettore file Android, reinserire il PIN: è il blocco previsto per il background. Il trasferimento riprende dopo l’autenticazione. Su un nuovo dispositivo creare prima un nuovo PIN e un profilo locale, poi importare il backup; i profili importati mantengono gli ID e i progressi. I conflitti vengono rifiutati. Non usare un backup per sostituire il PIN.
 

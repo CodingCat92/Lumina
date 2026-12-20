@@ -8,17 +8,17 @@ Presente: build nativa, Room, PIN, profili, navigazione adattiva, editor manuale
 
 Restano: CRUD completo e riordino drag and drop a ogni livello, modelli di fasi configurabili, codici facoltativi dei profili, gestione completa dei parametri e soglie individuali, migrazioni future, maggiore copertura di interruzioni e rotazione. L’editor attuale usa pulsanti di spostamento e trascinamento delle prove e non impone un limite al numero di elementi.
 
-## Fase II — Adventure: basi presenti
+## Fase II — Adventure
 
-Presente: palette, font con licenza, cinque illustrazioni di Custodi, animazione delicata disattivabile, tre stadi estetici, XP/caratteristiche/cristalli, percorso geografico navigabile, cinque traguardi, primi incantesimi descrittivi.
+La [versione 0.8](docs/TESORI.md) include quindici ritratti evolutivi, Santuario interattivo, rituali, premi, inventario, Forgia, sei forzieri, dieci set, reliquie, dieci incantesimi, effetti sonori e atmosfera animata. Il docente configura economia ed evoluzioni per profilo. La mappa accompagna il passaggio fra le tappe.
 
-Restano: asset definitivi e tutte le espressioni, animazioni contestuali ed evolutive, personalità/dialoghi locali, guardaroba/inventario e acquisti estetici, tutte le ambientazioni illustrate, trasformazioni della mappa, carte collezionabili definitive, soglie ed economia completamente configurabili in UI.
+Restano da affinare la resa delle creature e degli accessori, le espressioni, i dialoghi contestuali, i filmati specifici di ciascuna specie, le trasformazioni permanenti della mappa e le carte collezionabili.
 
 ## Fase III — Mind: motori iniziali presenti
 
-Presente: nuclei, padronanza ponderata, evidenze autonome/assistite, memoria dei tentativi, intervalli 1/3/7/14/30, recupero mirato, ripassi autorizzati, missioni giornaliere configurabili per avventura con sei tipi di obiettivo, catalogo condiviso con filtri Regno/Avventura e pubblicazione verso profili scelti, statistiche e report CSV/PDF.
+È disponibile un albero esplorabile basato sulle conoscenze incontrate. Il motore comprende nuclei, padronanza ponderata, evidenze autonome/assistite, memoria dei tentativi, intervalli 1/3/7/14/30, recupero mirato, ripassi autorizzati, missioni giornaliere configurabili per avventura con sei tipi di obiettivo, catalogo condiviso con filtri Regno/Avventura e pubblicazione verso profili scelti, statistiche e report CSV/PDF.
 
-Restano: composizione adattiva delle tappe nelle proporzioni previste, scaffolding automatico/fading, generazione automatica di suggerimenti per missioni e regole avanzate, albero grafico con prerequisiti, report filtrabili completi e confronto autovalutazione/prestazione, configurazione completa degli algoritmi dal docente. Le formule sono già configurabili nel modello e testate; il relativo pannello amministrativo non è completo.
+Restano: composizione adattiva delle tappe nelle proporzioni previste, scaffolding automatico/fading, generazione automatica di suggerimenti per missioni e regole avanzate, collegamenti fra prerequisiti nell’albero, report filtrabili completi e confronto autovalutazione/prestazione, configurazione completa degli algoritmi dal docente. Le formule sono già configurabili nel modello e testate; il relativo pannello amministrativo non è completo.
 
 ## Fase IV — Worlds: prime funzioni presenti
 

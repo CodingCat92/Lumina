@@ -2,7 +2,7 @@
 
 ## Prova in pochi minuti
 
-1. Scarica [Manzoni.txt](https://github.com/CodingCat92/Lumina/releases/download/v0.7.0-alpha/Manzoni.txt) sul tablet. Puoi anche [leggere il testo completo](../domain/src/test/resources/Manzoni.txt).
+1. Scarica [Manzoni.txt](https://github.com/CodingCat92/Lumina/releases/download/v0.8.0-alpha/Manzoni.txt) sul tablet. Puoi anche [leggere il testo completo](../domain/src/test/resources/Manzoni.txt).
 2. Apri **Officina del docente → Testo AI** con il PIN e seleziona **Avventura**.
 3. In **Configura struttura e didattica** indica un capitolo, due tappe, una lettura e quattro quiz per tappa. Per due giocatori attiva **Multiplayer** e indica due quiz a testa. Lascia disattivato il conteggio per tipologia perché le due tappe hanno combinazioni diverse.
 4. Tocca **Apri file .txt o .json** e scegli il file. Se l’Officina si blocca dopo il passaggio al selettore Android, inserisci di nuovo il PIN. In alternativa incolla tutto il testo.
@@ -32,6 +32,16 @@ Tocca **Copia prompt** e incollalo nell’assistente scelto. Riporta in Lumina s
 Per progetti lunghi, comincia da **Indice**. Controlla l’elenco, scegli **Approva e salva indice** e modifica la struttura in **Percorsi**. Torna in **Testo AI** e usa **Sviluppa per capitoli** o **Sviluppa per tappe**. Puoi sempre selezionare la destinazione manualmente. Il prompt tiene conto dei titoli e dei nuclei già presenti. Se scegli di sviluppare un capitolo ancora vuoto dell’indice, il numero di tappe e i titoli vengono da quel capitolo.
 
 Controlla il percorso di destinazione nella conferma. **Sostituisci** rimpiazza l’intero elemento selezionato nella bozza. In modalità **Quiz** sostituisce tutti i quiz della tappa. Per correggere una sola domanda prima del salvataggio, usa il centro di validazione. Se la bozza è cambiata dopo l’anteprima, ripeti il controllo.
+
+### Reliquia di fine avventura
+
+Per **Regno**, **Avventura** o **Indice**, attiva **Proponi una reliquia per ogni avventura** prima di copiare il prompt. Subito dopo ciascuna riga `@AVVENTURA` e prima del primo capitolo puoi inserire una sola riga come questa.
+
+```text
+@RELIQUIA La piuma di Lucia | Ricorda il coraggio di chi difende la propria libertà. | Crescita
+```
+
+I tre campi obbligatori sono nome, breve storia e una caratteristica fra Intelligenza, Impegno, Concentrazione e Crescita. Escludi punteggi e prezzi. Controlla il risultato in **Percorsi → Struttura**, scegli rarità e illustrazione e pubblica il percorso. La [guida ai Tesori](TESORI.md) spiega quando si riceve la reliquia.
 
 ### Due giocatori
 

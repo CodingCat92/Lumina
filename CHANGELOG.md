@@ -1,3 +1,12 @@
+## 0.8.0-alpha — I Regni viventi
+
+- Sei forzieri con scelta visibile prima della spesa, 120 oggetti, dieci set, otto spazi, Forgia e reliquie per avventura.
+- Custodi con tre forme, rituali rivedibili, Santuario con confronto dei ritratti e zoom e dieci incantesimi.
+- Introduzione saltabile, effetti atmosferici, medaglione in viaggio sul sentiero, turni multiplayer animati e sfide narrative. Albero interattivo in Progressi.
+- Costi e regole per profilo nell’Officina. Lumina Script 2 riconosce il marcatore facoltativo `@RELIQUIA`.
+- Nove effetti sonori aggiunti. Il catalogo offline comprende ora 88 tracce.
+- [Guida a Tesori e Custodi](docs/TESORI.md).
+
 ## 0.7.0-alpha — Lumina Script 2
 
 - Il docente può chiedere un indice, un Regno, un’avventura, un capitolo, una tappa, letture o quiz con obiettivi, quantità, livelli e indicazioni per due giocatori.

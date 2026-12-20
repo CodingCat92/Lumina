@@ -1,6 +1,6 @@
 # Database locale
 
-Room, schema versione 1, file privato `lumina.db`. Lo schema SQL completo, indici e foreign key sono esportati in `app/schemas/it.lumina.app.data.LuminaDatabase/1.json`. Nessun fallback distruttivo.
+Room, schema versione 2, file privato `lumina.db`. Lo schema SQL completo, indici e foreign key sono esportati in `app/schemas/it.lumina.app.data.LuminaDatabase/2.json`. Nessun fallback distruttivo.
 
 | Tabella | Chiave | Relazioni e politica |
 |---|---|---|
@@ -9,7 +9,8 @@ Room, schema versione 1, file privato `lumina.db`. Lo schema SQL completo, indic
 | versions | id | adventureId → adventures RESTRICT; UNIQUE(adventureId,number); snapshot immutabile |
 | assignments | profileId,adventureId | profile CASCADE; version RESTRICT |
 | sessions | id | profile CASCADE; version RESTRICT; cursore, risposta, aiuto, tempo, feedback, reviewKey |
-| attempts | id | profile CASCADE; version RESTRICT; session CASCADE; UNIQUE(sessionId,cursor) |
+| games | id | profile CASCADE, UNIQUE(profileId), stato della partita locale |
+| attempts | id | profile CASCADE; version RESTRICT; session CASCADE; indice non univoco (sessionId,cursor) |
 | rewards | profileId,eventKey | profile CASCADE; contabilità append-only di XP e cristalli |
 | progress | profileId,versionId,unitId | profile CASCADE; version RESTRICT |
 | reviews | profileId,conceptId | profile CASCADE; intervallo e prossima scadenza |
@@ -18,11 +19,17 @@ Room, schema versione 1, file privato `lumina.db`. Lo schema SQL completo, indic
 
 Gli ID interni di capitoli/tappe/prove/nuclei vivono nei documenti versionati. Il validatore verifica unicità e riferimenti prima della pubblicazione e dell’importazione. Non ci sono ancora tabelle separate per tutte le entità del modello finale; vedere ARCHITECTURE.md e la roadmap.
 
-Eliminare un profilo elimina i suoi dati dipendenti, non quelli altrui né i contenuti. Le versioni pubblicate non sono eliminabili dall’interfaccia attuale. Archiviare la bozza non cancella versioni, assegnazioni o risultati. Una sessione iniziata conserva sempre la versione originale.
+Eliminare un profilo elimina i suoi dati dipendenti, non quelli altrui né i contenuti. L’eliminazione dell’intero percorso in **Azzeramenti** rimuove anche le relative versioni, assegnazioni, sessioni e progressi. Archiviare la bozza non cancella versioni, assegnazioni o risultati. Una sessione iniziata conserva sempre la versione originale.
+
+## Tesori 0.8
+
+Lo schema Room rimane alla versione 2. In `profiles.settings`, le preferenze serializzate includono `economy` per le regole del docente, `vault` per inventario, frammenti, aperture regalo, reliquie e selezioni, e `theatre` per gli effetti. I profili precedenti ricevono valori predefiniti alla lettura. Il documento dell’avventura può includere `relic`. La reliquia ottenuta viene copiata nel profilo e identificata dall’ID dell’avventura.
+
+La stessa transazione Room aggiorna l’inventario e inserisce in `rewards` il movimento in cristalli. Un acquisto ha importo negativo o zero. La chiave composta impedisce un secondo addebito. Il backup cifrato conserva profili e movimenti. Prima di importare, il ripristino verifica le soglie economiche, le forme, i livelli di Forgia, gli oggetti posseduti, l’unicità degli spazi e i riferimenti alle reliquie. Se un controllo fallisce, l’operazione si interrompe prima di scrivere dati. Il reset del percorso conserva i premi, quello del profilo ne svuota l’inventario e il registro. Vedi [punteggi e ricompense](REWARDS.md).
 
 ## Migrazioni future
 
-Aumentare `@Database(version=...)`, aggiungere una `Migration`, mantenere gli schemi esportati, registrare la migrazione nel builder Hilt. Testare con `MigrationTestHelper` e copie di database senza dati personali. Non usare reset o `fallbackToDestructiveMigration` per aggiornamenti reali. La versione 1 non ha una migrazione precedente da eseguire.
+Aumentare `@Database(version=...)`, aggiungere una `Migration`, mantenere gli schemi esportati, registrare la migrazione nel builder Hilt. Testare con `MigrationTestHelper` e copie di database senza dati personali. Non usare reset o `fallbackToDestructiveMigration` per aggiornamenti reali. La migrazione SQL `MIGRATION_1_2` aggiunge `games` e rende non univoco l’indice dei tentativi per conservare le ripetizioni.
 
 ## Aggiornamento 0.1 → 0.2
 

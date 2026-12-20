@@ -1,4 +1,4 @@
-# Il suono di Lumina — 0.6.0-alpha
+# Il suono di Lumina — 0.8.0-alpha
 
 [Ascolta il tema in MP3](Lumina-tema-originale.mp3)
 
@@ -8,9 +8,9 @@ Il tema **Lumina · Il sapere è un mondo da esplorare** è una composizione ori
 
 - 6 brani: tema di Lumina, Tra le pagine del cielo, L'officina delle costellazioni, Il respiro dei Custodi, Oltre il portale, La luce delle scoperte.
 - 10 atmosfere, una per ciascuna ambientazione grafica. Sono paesaggi sonori costruiti con rumore filtrato, risonanze e dettagli campionati; non registrazioni sul campo.
-- 63 effetti: tre varianti per 21 famiglie, comprese cinque firme dei Custodi, feedback, aiuti, pagine, portali, incantesimi e traguardi.
+- 72 effetti in 24 famiglie da tre varianti. Comprendono le cinque firme dei Custodi, feedback, aiuti, pagine, portali, incantesimi e traguardi. La versione 0.8 aggiunge nove suoni sintetizzati in stereo per i forzieri, la Forgia e gli incantesimi della Grande Sfida.
 
-Il catalogo completo è in `app/src/main/assets/audio/catalog.json`. Gli Ogg Vorbis stereo sono inclusi nell'APK, senza rete o servizi remoti. La libreria occupa circa 15 MiB. I contenuti musicali sono originali per il progetto; i singoli campioni strumentali sono di terzi e accreditati in [SAMPLES.json](SAMPLES.json) e nella [licenza CC0](../licenses/VSCO-2-CE-CC0.txt). Non si rivendica un'esecuzione dal vivo o una garanzia di esclusività su sequenze musicali elementari.
+Il catalogo completo è in `app/src/main/assets/audio/catalog.json`. Gli Ogg Vorbis stereo sono inclusi nell'APK, senza rete o servizi remoti. La libreria occupa circa 16 MiB. I contenuti musicali sono originali per il progetto; i singoli campioni strumentali sono di terzi e accreditati in [SAMPLES.json](SAMPLES.json) e nella [licenza CC0](../licenses/VSCO-2-CE-CC0.txt). Non si rivendica un'esecuzione dal vivo o una garanzia di esclusività su sequenze musicali elementari.
 
 ## Uso
 
@@ -54,8 +54,9 @@ Non sono introdotti servizi in background, accesso al microfono, download audio 
 1. Installare Python 3 con NumPy/SciPy e FFmpeg con encoder libvorbis.
 2. Eseguire `python3 scripts/audio/fetch_samples.py`: scarica solo i campioni indicati dalla revisione VSCO fissata nel manifest, con la licenza.
 3. Eseguire `python3 scripts/audio/render_library.py`: genera partiture eseguibili, effetti, atmosfere, catalogo e misure dei render.
-4. Eseguire `python3 scripts/audio/check_library.py` per ricontrollare gli Ogg con FFmpeg.
-5. Per creare la versione da ascolto con dissolvenza finale, eseguire `ffmpeg -i app/src/main/assets/audio/music_lumina.ogg -af 'afade=t=in:d=0.4,afade=t=out:st=72.7:d=3' -c:a libmp3lame -b:a 192k docs/audio/Lumina-tema-originale.mp3`.
-6. Eseguire i controlli documentati nel report dei test. I campioni sorgente e i WAV intermedi sono esclusi da Git; gli Ogg sono versionati per rendere la build Android indipendente dagli strumenti musicali.
+4. Eseguire `python3 scripts/audio/render_treasures.py` per generare i nove effetti dei Tesori e aggiungerli al catalogo.
+5. Eseguire `python3 scripts/audio/check_library.py` per ricontrollare gli Ogg con FFmpeg.
+6. Per creare la versione da ascolto con dissolvenza finale, eseguire `ffmpeg -i app/src/main/assets/audio/music_lumina.ogg -af 'afade=t=in:d=0.4,afade=t=out:st=72.7:d=3' -c:a libmp3lame -b:a 192k docs/audio/Lumina-tema-originale.mp3`.
+7. Eseguire i controlli documentati nel report dei test. I campioni sorgente e i WAV intermedi sono esclusi da Git; gli Ogg sono versionati per rendere la build Android indipendente dagli strumenti musicali.
 
 Gli aggiornamenti del motore non cambiano la composizione già distribuita. Le prove su un emulatore non sostituiscono l'ascolto su diversi tablet e cuffie.
