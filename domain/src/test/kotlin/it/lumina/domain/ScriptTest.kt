@@ -113,6 +113,13 @@ C) 1785
         }
         assertTrue(read(source.substringBeforeLast("@FINE_LUMINA")).notices.isNotEmpty())
     }
+    @Test fun courseRelicUsesLocalRules() {
+        val raw=source.replace("@CAPITOLO","@RELIQUIA Penna | Dal tavolo dello scrittore | Crescita\n@CAPITOLO")
+        val item=read(raw).adventures.single().relic!!
+        assertEquals(3,item.stat)
+        assertEquals("Penna",item.title)
+        assertThrows(IllegalArgumentException::class.java) { read(raw.replace("Crescita","9999")) }
+    }
     @Test fun previousFormatStillWorks() {
         val a=read().adventures.single()
         val doc=read(LuminaJson.encodeToString(AiDocument(adventures=listOf(a))))

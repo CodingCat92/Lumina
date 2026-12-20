@@ -13,6 +13,9 @@ import androidx.test.platform.app.InstrumentationRegistry
 fun ComposeTestRule.captureVisual(name:String) {
     waitForIdle()
     val bitmap=onRoot().captureToImage().asAndroidBitmap()
+    writeVisual(name,bitmap)
+}
+fun writeVisual(name:String,bitmap:Bitmap) {
     val resolver=InstrumentationRegistry.getInstrumentation().targetContext.contentResolver
     val values=ContentValues().apply {
         put(MediaStore.Images.Media.DISPLAY_NAME,"$name.png")

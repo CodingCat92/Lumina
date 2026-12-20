@@ -216,6 +216,14 @@ object LuminaScript {
                         "TAPPA" -> { finishUnit(); unit=UnitContent(title=b.text) }
                     }
                 }
+                tag=="RELIQUIA" -> {
+                    val a=requireNotNull(course) { "$where · manca @AVVENTURA." }
+                    require(!spec.partial && a.relic==null && chapter==null && chapters.isEmpty()) { "$where · inserisci una sola reliquia subito dopo @AVVENTURA." }
+                    val parts=b.text.split('|').map(String::trim)
+                    val stat=Treasury.stats.indexOfFirst { it.equals(parts.last(),true) }
+                    require(parts.size==3 && parts.all(String::isNotBlank) && stat>=0) { "$where · usa @RELIQUIA nome | storia | caratteristica." }
+                    course=a.copy(relic=Relic(parts[0],parts[1],stat=stat))
+                }
                 tag in types -> {
                     ensureParents(4,b.line)
                     if(current!=null) { finishActivity(); open.removeAt(open.lastIndex); inferred++ }

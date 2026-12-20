@@ -31,7 +31,7 @@ import kotlinx.coroutines.delay
     }
 }
 
-@Composable internal fun Treasures(data:AppData,profile:ProfileRow,vm:LuminaViewModel,start:Int=0) {
+@Composable internal fun Treasures(data:AppData,profile:ProfileRow,vm:LuminaViewModel,start:Int=0,embedded:Boolean=false) {
     val prefs=LocalLuminaPreferences.current
     val e=prefs.economy;val v=prefs.vault;val p=data.points(profile.id)
     var tab by rememberSaveable(profile.id) { mutableIntStateOf(start) }
@@ -53,7 +53,7 @@ import kotlinx.coroutines.delay
         }
     }
     Column(Modifier.fillMaxSize().padding(horizontal=16.dp)) {
-        Ribbon(listOf("Forzieri","Inventario","Equipaggiamento","Forgia","Collezione"),tab) { tab=it;rank=-1 }
+        if(!embedded) Ribbon(listOf("Forzieri","Inventario","Equipaggiamento","Forgia","Collezione"),tab) { tab=it;rank=-1 }
         Text("${p.crystals} cristalli  ·  ${v.ore} frammenti  ·  ${v.owned.size}/120 oggetti",style=MaterialTheme.typography.titleMedium)
         key(tab,rank) {
             LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(vertical=14.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
@@ -138,7 +138,7 @@ import kotlinx.coroutines.delay
                                     val cost=e.forge*n
                                     val label="Livello ${n+1} · +${item.bonus(e,n+1)} ${Treasury.stats[item.stat]} · $cost cristalli e $n frammenti"
                                     Text(label)
-                                    OutlinedButton({ confirm=VaultAction.Upgrade(id,n) to "${item.name}\n$label" },enabled=e.forging && !busy && v.ore>=n && p.crystals>=cost) { Text("Potenzia") }
+                                    OutlinedButton({ confirm=VaultAction.Upgrade(id,n,cost) to "${item.name}\n$label" },enabled=e.forging && !busy && v.ore>=n && p.crystals>=cost) { Text("Potenzia") }
                                 }
                             } else {
                                 val after=v.wear(id).stats(e);val before=v.stats(e)

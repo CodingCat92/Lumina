@@ -143,6 +143,7 @@ fun AiPanel(data:AppData,vm:LuminaViewModel,busy:Boolean) {
             if(state.checkedTarget!=row?.draft) Text("Destinazione modificata. Ripeti il controllo.")
             valid.forEach { a ->
                 Text("${a.subject} / ${a.title} · ${a.chapters.size} capitoli · ${a.units().size} tappe")
+                a.relic?.let { Text("Reliquia · ${it.title} · ${Treasury.stats[it.stat]}\n${it.story}") }
                 if(spec.index) a.chapters.forEach { c ->
                     Text("${c.title}\n"+c.units.joinToString("\n") { "• ${it.title}" })
                 }

@@ -96,7 +96,7 @@ object Treasury {
 
 sealed interface VaultAction {
     data class Pick(val id:Int,val quoted:Int):VaultAction
-    data class Upgrade(val id:Int,val level:Int):VaultAction
+    data class Upgrade(val id:Int,val level:Int,val quoted:Int):VaultAction
     data class Wear(val id:Int):VaultAction
     data class Link(val key:String?):VaultAction
     data class Auto(val focus:Int):VaultAction
@@ -123,6 +123,7 @@ fun Vault.applyAction(action:VaultAction,e:Economy,points:Points):VaultChange {
         is VaultAction.Upgrade -> {
             val n=action.level
             require(e.forging && owned[action.id]==n && n in 1..4 && ore>=n) { "Controlla il livello e i frammenti della Forgia." }
+            require(action.quoted==n*e.forge) { "Costo cambiato. Controlla di nuovo la Forgia." }
             pay(copy(owned=owned+(action.id to n+1),ore=ore-n),e.forge*n,"forge:${action.id}:$n")
         }
         is VaultAction.Wear -> VaultChange(wear(action.id))

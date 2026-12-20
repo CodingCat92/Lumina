@@ -140,7 +140,7 @@ import androidx.compose.ui.semantics.*
     val power=points.xp+v.stats(e).sum()
     Ribbon(listOf("Custode","Equipaggiamento","Inventario","Incantesimi","Collezione"),page) { page=it }
     if(page in listOf(1,2,4)) {
-        key(page) { Treasures(data,profile,vm,if(page==1) 2 else if(page==2) 1 else 4) }
+        key(page) { Treasures(data,profile,vm,if(page==1) 2 else if(page==2) 1 else 4,embedded=true) }
         return
     }
     if(page==3) {
@@ -159,7 +159,7 @@ import androidx.compose.ui.semantics.*
         }
         return
     }
-    GuardianOverview(data,profile,vm) {
+    GuardianOverview(data,profile) {
         Text("${names[visible-1]} · Potere $power",style=MaterialTheme.typography.titleLarge)
         if(p.theatre.quality>0 && !p.focus) MetalButton({ scene=true }) { Text("Esplora in 3D") }
         Text("Forme · livelli 1, ${e.evolution} e ${e.ancient}")

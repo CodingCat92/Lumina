@@ -16,7 +16,7 @@ data class ScriptSpec(
     val readings: Int = 2, val quizzes: Int = 5, val length: Int = 100,
     val lines: Boolean = false, val alternatives: Int = 4,
     val reviewEvery: Int = 0, val multiplayer: Boolean = false,
-    val mix: Boolean = false, val single: Int = 3, val multiple: Int = 1, val binary: Int = 1
+    val relic:Boolean=false, val mix: Boolean = false, val single: Int = 3, val multiple: Int = 1, val binary: Int = 1
 ) {
     val index get() = scope=="Indice"
     val partial get() = scope in listOf("Capitolo","Tappa","Letture","Quiz")
@@ -42,6 +42,7 @@ data class ScriptSpec(
         if(context.isNotBlank()) appendLine("Usa come riferimento didattico, senza ripeterne i contenitori:\n<context>\n$context\n</context>")
         appendLine("Solo testo Lumina Script 2. Inizia con @LUMINA 2 e termina con @FINE_LUMINA. Mai JSON, Markdown, commenti, ID o dati personali. Un marcatore per riga. Nessun segnaposto.")
         if(!partial) appendLine("Un @REGNO seguito dal nome, con esattamente $paths @AVVENTURA. Ogni avventura ha $chapters capitoli.")
+        if(!partial && relic) appendLine("Subito dopo ciascun titolo di avventura crea una sola riga @RELIQUIA nome | breve storia | caratteristica. Sostituisci i tre valori. Scegli la caratteristica fra Intelligenza, Impegno, Concentrazione e Crescita. Non scrivere punteggi o prezzi.")
         if(!partial || scope=="Capitolo") appendLine("${if(partial) "Un solo" else "Per ogni"} @CAPITOLO: titolo, @AMBIENTE con un nome, @NARRAZIONE con una breve scena, poi $units tappe. Ambienti: ${SoundRouting.settings.joinToString()}.")
         if(!fragment) {
             if(scope=="Tappa") appendLine("Una sola @TAPPA. Nessun regno, avventura o capitolo.")

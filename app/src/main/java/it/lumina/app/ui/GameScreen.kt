@@ -1,4 +1,5 @@
 package it.lumina.app.ui
+import androidx.compose.ui.Alignment
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*

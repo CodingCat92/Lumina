@@ -1,6 +1,9 @@
 package it.lumina.app.ui
 
 import androidx.compose.foundation.*
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -88,7 +91,10 @@ val Inscription=FontFamily(Font(R.font.cinzel))
     val sound=LocalLuminaAudio.current
     val base=MaterialTheme.colorScheme.primary
     val brush=Brush.verticalGradient(if(prefs.highContrast || prefs.focus) listOf(base,base) else listOf(lerp(base,Color.White,.12f),base,lerp(base,Color.Black,.14f)))
-    Button(onClick={ sound?.event(it.lumina.domain.SoundEvent.SELECT); onClick() },modifier=modifier.heightIn(min=48.dp).clip(MaterialTheme.shapes.small).then(if(enabled) Modifier.background(brush) else Modifier),enabled=enabled,shape=MaterialTheme.shapes.small,
+    val press=remember { MutableInteractionSource() }
+    val down by press.collectIsPressedAsState()
+    val scale by animateFloatAsState(if(down && prefs.animate) .968f else 1f,label="Pressione")
+    Button(interactionSource=press,onClick={ sound?.event(it.lumina.domain.SoundEvent.SELECT); onClick() },modifier=modifier.graphicsLayer { scaleX=scale;scaleY=scale }.heightIn(min=48.dp).clip(MaterialTheme.shapes.small).then(if(enabled) Modifier.background(brush) else Modifier),enabled=enabled,shape=MaterialTheme.shapes.small,
         border=BorderStroke(1.dp,if(enabled) Brass else MaterialTheme.colorScheme.outlineVariant),colors=ButtonDefaults.buttonColors(containerColor=Color.Transparent),contentPadding=PaddingValues(horizontal=18.dp,vertical=12.dp),content=content)
 }
 @Composable fun PrimaryButton(label:String,onClick:()->Unit,modifier:Modifier=Modifier,enabled:Boolean=true) {

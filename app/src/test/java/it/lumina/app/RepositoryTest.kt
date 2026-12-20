@@ -35,6 +35,39 @@ class RepositoryTest {
         db.dao().adventure(AdventureRow(demo.id,demo.title,json)); db.dao().version(VersionRow("demo-version",demo.id,1,json,1))
         listOf("a","b").forEach { id -> db.dao().profile(ProfileRow(id,id,"FENN","Fenn",LuminaJson.encodeToString(Preferences()))); db.dao().assignment(AssignmentRow(id,"demo-earth",db.dao().versions().first().id)) }
     }
+    @Test fun campaignGiftsOnceAndEncryptedBackup()=runBlocking {
+        auth.allowed=true
+        val a=course().copy(relic=Relic("La penna","Un ricordo di viaggio"))
+        val version=repo.publish(a,setOf("a"))
+        suspend fun finish() {
+            val session=repo.begin("a",version,a.units().single().id)
+            repo.submit(session,"a",emptyList(),0,1)
+            repo.advance(session,"a")
+        }
+        finish()
+        val before=snapshot().points("a")
+        repo.resetCourse("a",a.id)
+        finish()
+        assertEquals(before,snapshot().points("a"))
+        val settings=LuminaJson.decodeFromString<Preferences>(snapshot().profiles.first { it.id=="a" }.settings)
+        assertEquals(listOf(1,3),settings.vault.tickets)
+        assertEquals(2,settings.vault.ore)
+        assertEquals(a.relic,settings.vault.relics[a.id])
+        repo.treasure("a",VaultAction.Pick(20,0))
+        repo.treasure("a",VaultAction.Upgrade(20,1,10))
+        repo.treasure("a",VaultAction.Wear(20))
+        assertEquals(before.crystals-10,snapshot().points("a").crystals)
+        val password=newId()
+        val bytes=repo.backup(password.toCharArray())
+        db.clearAllTables()
+        repo.restore(bytes,password.toCharArray())
+        val restored=LuminaJson.decodeFromString<Preferences>(snapshot().profiles.first { it.id=="a" }.settings)
+        assertEquals(2,restored.vault.owned[20])
+        assertEquals(setOf(20),restored.vault.worn)
+        assertEquals(before.crystals-10,snapshot().points("a").crystals)
+        assertEquals(before.xp,snapshot().points("a").xp)
+    }
+
     @Test fun purchasesAreAtomicAndIsolated()=runBlocking {
         suspend fun prefs()=LuminaJson.decodeFromString<Preferences>(db.dao().profiles().first { it.id=="a" }.settings)
         val old=prefs()

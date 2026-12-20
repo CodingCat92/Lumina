@@ -75,7 +75,7 @@ import kotlin.math.*
         }
     }
 }
-@Composable fun GuardianOverview(data:AppData,profile:ProfileRow,vm:LuminaViewModel,controls:@Composable ()->Unit) {
+@Composable fun GuardianOverview(data:AppData,profile:ProfileRow,controls:@Composable ()->Unit) {
     val prefs=LocalLuminaPreferences.current
     val bonus=prefs.vault.stats(prefs.economy)
     val stage=guardianStage(data,profile)
@@ -86,7 +86,7 @@ import kotlin.math.*
         SectionTitle(profile.guardianName,"${guardian.creature} · Forma $stage · Livello ${level.number}")
         Box(Modifier.fillMaxWidth().height(300.dp),contentAlignment=Alignment.Center) {
             CinematicArt(ArtLibrary.setting(SoundRouting.settings[listOf(0,6,8,9,5)[guardian.ordinal]]),Modifier.matchParentSize())
-            Ambient(guardian.ordinal,Modifier.matchParentSize())
+            Ambient(listOf(0,6,8,9,5)[guardian.ordinal],Modifier.matchParentSize())
             GuardianArt(guardian,Modifier.width(192.dp).height(298.dp),stage)
             if(prefs.vault.worn.any { Treasury.items[it].slot==7 } || prefs.vault.worn.groupBy { Treasury.items[it].collection }.values.any { it.size>=4 })
                 Magic(Gold,stage,Modifier.matchParentSize())
@@ -106,12 +106,7 @@ import kotlin.math.*
                 val p=Path(); stats.forEachIndexed { index,(_,value) -> val r=radius*(value%100)/100; val angle=-PI/2+index*PI/2; val x=center.x+(cos(angle)*r).toFloat(); val y=center.y+(sin(angle)*r).toFloat(); if(index==0) p.moveTo(x,y) else p.lineTo(x,y) }; p.close(); drawPath(p,Arcane.copy(alpha=.35f)); drawPath(p,Arcane,style=Stroke(2.dp.toPx()))
             }
         }
-        LuminaCard(Modifier.fillMaxWidth()) { Text("Incantesimi simbolici",style=MaterialTheme.typography.titleLarge)
-            if(points.xp==0) Text("La Scintilla della curiosità si accenderà con i primi XP.")
-            else { CinematicIcon(Icons.Default.AutoAwesome,null,tint=MaterialTheme.colorScheme.primary); Text("Scintilla della curiosità · Hai mosso i primi passi nella conoscenza."); OutlinedButton(onClick={ vm.audio.event(SoundEvent.SPELL,2) }) { Text("Ascolta l’incantesimo") } }
-            if(points.growth>=50) Text("Radici della crescita · Hai nutrito l’energia del tuo Custode.")
-            if(points.intelligence>=100) Text("Luce dell’autonomia · Le tue scoperte illuminano il cammino.")
-        }
+
     }
 }
 @Composable fun ReviewScreen(data:AppData,profile:ProfileRow,vm:LuminaViewModel) {

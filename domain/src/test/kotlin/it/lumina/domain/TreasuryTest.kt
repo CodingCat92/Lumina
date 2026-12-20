@@ -22,10 +22,10 @@ class TreasuryTest {
         assertThrows(IllegalArgumentException::class.java) { v.applyAction(pick,e,p) }
         assertThrows(IllegalArgumentException::class.java) { Vault().applyAction(pick,e,Points()) }
         assertThrows(IllegalArgumentException::class.java) { Vault().applyAction(VaultAction.Pick(4,25),e,p) }
-        val forged=(1..4).fold(v.wear(0)) { acc,i -> acc.applyAction(VaultAction.Upgrade(0,i),e,p).next }
+        val forged=(1..4).fold(v.wear(0)) { acc,i -> acc.applyAction(VaultAction.Upgrade(0,i,i*10),e,p).next }
         assertEquals(0,forged.ore)
         assertEquals(7,forged.stats(e).sum())
-        assertThrows(IllegalArgumentException::class.java) { forged.applyAction(VaultAction.Upgrade(0,4),e,p) }
+        assertThrows(IllegalArgumentException::class.java) { forged.applyAction(VaultAction.Upgrade(0,4,40),e,p) }
         val free=Vault(tickets=listOf(1,1)).applyAction(VaultAction.Pick(20,0),e,Points())
         assertEquals(0,free.cost)
         assertEquals(listOf(1),free.next.tickets)

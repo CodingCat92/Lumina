@@ -85,6 +85,7 @@ internal fun ScriptSettings(s:ScriptSpec, update:(ScriptSpec)->Unit) {
         SettingToggle(label,label in s.skills) { update(s.copy(skills=if(it) s.skills+label else s.skills-label)) }
     }
     Text("Quantità",style=MaterialTheme.typography.titleMedium)
+    if(!s.partial) SettingToggle("Proponi una reliquia per ogni avventura",s.relic) { update(s.copy(relic=it)) }
     if(s.scope=="Regno" || s.index) ScriptNumber("Avventure nel Regno",s.adventures) { update(s.copy(adventures=it)) }
     if(!s.partial) ScriptNumber("Capitoli per avventura",s.chapters) { update(s.copy(chapters=it)) }
     if(!s.fragment && s.scope!="Tappa") {

@@ -138,6 +138,7 @@ internal fun BoxScope.RealmBackdrop(scene: RealmScene) {
         alignment = alignment,
         placeholder = if (scene == RealmScene.MENU) Night else MaterialTheme.colorScheme.background
     )
+    Ambient(when(scene) { RealmScene.MENU->8; RealmScene.WORKSHOP->1; else->9 },Modifier.matchParentSize())
     Spacer(Modifier.matchParentSize().background(veil))
 }
 
