@@ -31,7 +31,7 @@ data class ScriptSpec(
     fun prompt(context: String = ""): String = buildString {
         require(topic.isNotBlank() || context.isNotBlank()) { "Indica l’argomento o seleziona una destinazione." }
         require(paths>0 && chapterCount>0 && unitCount>0) { "Indica almeno un elemento per ogni livello richiesto." }
-        if(!index && scope!="Quiz") require(readings>0 && length>0) { "Indica numero e lunghezza delle letture." }
+        if(!index && scope!="Quiz") require(readings>0 && this@ScriptSpec.length>0) { "Indica numero e lunghezza delle letture." }
         if(!index && scope!="Letture") {
             require(each>0) { "Richiedi almeno un quiz." }
             require(alternatives>=2) { "Servono almeno due alternative." }
@@ -54,7 +54,7 @@ data class ScriptSpec(
             appendLine("SOLO INDICE. Ogni @TAPPA ha il titolo e poi @FINE_TAPPA. Niente letture, quiz o soluzioni.")
         } else {
             if(scope!="Quiz") {
-                appendLine("Prima di ogni gruppo di quiz scrivi $readings letture per tappa, circa $length ${if(lines) "righe esplicite" else "parole"} ciascuna. Esuberi ammessi. Formato di ogni lettura:")
+                appendLine("Prima di ogni gruppo di quiz scrivi $readings letture per tappa, circa ${this@ScriptSpec.length} ${if(lines) "righe esplicite" else "parole"} ciascuna. Esuberi ammessi. Formato di ogni lettura:")
                 appendLine("@LETTURA titolo\nTesto su una o più righe\n@CONCETTO nome | definizione\n@FINE_LETTURA")
             }
             if(scope=="Letture") appendLine("Solo letture, nessun quiz.")

@@ -101,6 +101,7 @@ C) 1785
     @Test fun promptAndMultiplayerChecks() {
         val s=spec.copy(mix=true,single=1,multiple=1,binary=1,multiplayer=true,topic="Letteratura")
         assertTrue(s.prompt().contains("6 quiz"))
+        assertTrue(s.prompt().contains("circa 3 parole"))
         assertFalse(s.prompt().contains("UUID"))
         assertTrue(ScriptReviewEngine.check(read(),s).issues.any { it.reason.contains("Due giocatori") })
         val d=read(source.replace("Sua madre era Giulia Beccaria.","Dove nacque?"))
@@ -117,5 +118,27 @@ C) 1785
         val doc=read(LuminaJson.encodeToString(AiDocument(adventures=listOf(a))))
         assertTrue(doc.legacy)
         assertNotEquals(a.id,doc.adventures.single().id)
+    }
+    @Test fun downloadableExampleIsPlayable() {
+        val s=ScriptSpec(units=2,readings=1,quizzes=2,multiplayer=true)
+        val d=LuminaScript.read(requireNotNull(javaClass.getResourceAsStream("/Manzoni.txt")).bufferedReader().use { it.readText() },s)
+        val report=ScriptReviewEngine.check(d,s)
+        val a=report.validDrafts().single()
+        assertTrue(report.invalidIds.isEmpty())
+        assertTrue(Validator.adventure(a).isEmpty())
+        assertEquals(2,a.units().size)
+        a.units().forEach { u ->
+            val (x,y)=Multiplayer.split(u,2)
+            assertEquals(4,(x+y).distinctBy { it.id }.size)
+            assertTrue((x+y).all { it.hints.size==4 && it.explanation.isNotBlank() })
+        }
+    }
+
+    @Test fun plainOutlineCanBeRecovered() {
+        val s=spec.copy(scope="Indice")
+        val d=LuminaScript.read("REGNO\nItaliano\nAVVENTURA\nManzoni\nCAPITOLO 1\nLe origini\nTAPPA 1\nLa vita",s)
+        assertEquals("La vita",d.adventures.single().units().single().title)
+        assertTrue(d.notices.isNotEmpty())
+        assertFalse(ScriptReviewEngine.check(d,s).structural)
     }
 }

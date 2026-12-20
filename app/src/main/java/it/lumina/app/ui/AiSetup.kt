@@ -20,6 +20,8 @@ internal class AuthoringState {
     var unit by mutableStateOf<String?>(null)
     var replace by mutableStateOf(false)
     var input by mutableStateOf("")
+    var corrected by mutableStateOf<ScriptDocument?>(null)
+    var excludedSource by mutableStateOf<String?>(null)
     var report by mutableStateOf<ScriptReview?>(null)
     var message by mutableStateOf("")
     var fileReady by mutableStateOf(false)
@@ -32,6 +34,7 @@ internal class AuthoringState {
     fun invalidate() { edit=null; report=null; message=""; revision++ }
     fun configure(next:ScriptSpec) {
         if(spec.scope!=next.scope) {
+            corrected=null
             replace=false
             chapter=null
             unit=null
@@ -42,7 +45,7 @@ internal class AuthoringState {
     fun select(path:String?,c:String?=null,u:String?=null) {
         target=path; chapter=c; unit=u; invalidate()
     }
-    fun update(value:String) { input=value; invalidate() }
+    fun update(value:String) { input=value; corrected=null; invalidate() }
     fun receive(value:String) {
         if(input.isNotBlank()) pendingFile=value else update(value)
         fileReady=true

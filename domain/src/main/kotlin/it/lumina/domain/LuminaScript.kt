@@ -22,6 +22,7 @@ data class ScriptDocument(
 
 object LuminaScript {
     const val LIMIT = 2_000_000
+    private val outlineHeader = Regex("""^(REGNO|AVVENTURA|CAPITOLO|TAPPA)(?:\s+\d+)?[:.]?$""",RegexOption.IGNORE_CASE)
     private val marker = Regex("""^@([A-Za-z_]+)(?:\s*[:：]\s*|\s+)?(.*)$""")
     private val option = Regex("""^(?:[-*]\s+)?([a-zA-Z]|\d+)\s*[).:\-–—]\s*(.+)$""")
     private val number = Regex("""^(\d+)(?:\s*[:.)\-–—]\s*|\s+|$)(.*)$""")
@@ -45,6 +46,7 @@ object LuminaScript {
         }
         val notes = mutableListOf<String>()
         val blocks = mutableListOf<Block>()
+        val plainOutline = spec.index && '@' !in text
         var normalized = 0
         text.lineSequence().forEachIndexed { index, original ->
             val raw = original.trim()
@@ -53,6 +55,7 @@ object LuminaScript {
             if (line.startsWith("#")) line = line.trimStart('#',' ')
             line = line.removeSurrounding("**").removeSurrounding("__").trim()
             if (line.startsWith("**@")) line = line.replaceFirst("**","").replaceFirst("**","")
+            if (plainOutline) outlineHeader.matchEntire(line)?.let { line = "@"+it.groupValues[1] }
             val match = marker.matchEntire(line)
             if (match != null) {
                 val tag = match.groupValues[1].uppercase(Locale.ROOT)
@@ -154,7 +157,7 @@ object LuminaScript {
                     answers=answers,concepts=tags,explanation=field("SPIEGAZIONE"),difficulty=difficulty,
                     positive=field("POSITIVO"),corrective=field("CORRETTIVO"),
                     hints=(1..(hints.keys.lastOrNull() ?: 0)).map { hints[it].orEmpty() }))
-                if (answers.isEmpty() && keys.isNotEmpty()) notes.add("Riga ${block.line} · soluzione “${field("SOLUZIONE")}” non riconosciuta. Selezionala manualmente.")
+                if (answers.isEmpty() && keys.isNotEmpty()) notes.add("Riga ${block.line} · nel testo originale la soluzione “${field("SOLUZIONE")}” non era riconosciuta.")
             }
             fields.clear()
             current=null

@@ -24,6 +24,9 @@ fun AiPanel(data:AppData,vm:LuminaViewModel,busy:Boolean) {
     val dest=remember(row) { row?.let { LuminaJson.decodeFromString<Adventure>(it.draft) } }
     val chapter=dest?.chapters?.find { it.id==state.chapter }
     val unit=chapter?.units?.find { it.id==state.unit }
+    val develop=spec.scope=="Capitolo" && state.replace && chapter!=null && chapter.units.isNotEmpty() &&
+        chapter.units.all { it.activities.isEmpty() }
+    val request=if(develop) spec.copy(units=requireNotNull(chapter).units.size) else spec
     val usable=!spec.partial || dest!=null && when(spec.scope) {
         "Capitolo" -> !state.replace || chapter!=null
         "Tappa" -> chapter!=null && (!state.replace || unit!=null)
@@ -57,9 +60,10 @@ fun AiPanel(data:AppData,vm:LuminaViewModel,busy:Boolean) {
         scope.launch {
             try {
                 val result=withContext(Dispatchers.Default) {
-                    ScriptReviewEngine.check(doc ?: LuminaScript.read(text,spec),spec)
+                    ScriptReviewEngine.check(doc ?: LuminaScript.read(text,request),request)
                 }
                 if(revision!=state.revision) return@launch
+                if(doc!=null) state.corrected=doc
                 state.report=result
                 state.checkedTarget=row?.draft
                 failed=false
@@ -95,12 +99,14 @@ fun AiPanel(data:AppData,vm:LuminaViewModel,busy:Boolean) {
         Text(buildString {
             append(spec.school)
             if(!spec.partial) append(" · ${spec.paths} avv. · ${spec.chapterCount} cap. per avventura")
-            if(!spec.fragment) append(" · ${spec.unitCount} tappe per capitolo")
+            if(!spec.fragment) append(" · ${request.unitCount} tappe per capitolo")
             if(!spec.index && spec.scope!="Quiz") append(" · ${spec.readings} letture")
             if(!spec.index && spec.scope!="Letture") append(" · ${spec.total} quiz per tappa")
         })
         MetalButton(onClick={
-            try { copy(spec.prompt(dest?.scriptContext(chapter,unit,spec.scope).orEmpty())) }
+            val outline=if(develop) "\nMantieni esattamente titoli e ordine di queste tappe: "+
+                requireNotNull(chapter).units.joinToString(" / ") { it.title } else ""
+            try { copy(request.prompt(dest?.scriptContext(chapter,unit,spec.scope).orEmpty()+outline)) }
             catch(e:Exception) { state.message=e.message ?: "Verifica le impostazioni." }
         },enabled=usable && !busy) { Text("Copia prompt") }
         if(!usable) Text("Seleziona la destinazione prima di generare o salvare.")
@@ -110,9 +116,17 @@ fun AiPanel(data:AppData,vm:LuminaViewModel,busy:Boolean) {
         OutlinedButton(onClick={ vm.gate.authorize(); vm.transfer.value=TransferPlan("script") },enabled=!busy && !checking) {
             Text("Apri file .txt o .json")
         }
+        state.excludedSource?.let { original ->
+            Text("Ultimo salvataggio parziale. Il testo originale è disponibile in memoria finché l’app resta aperta.")
+            OutlinedButton(onClick={ copy(original) }) { Text("Copia originale con attività escluse") }
+        }
+        if(state.corrected!=null) {
+            Text("Il controllo e il salvataggio includono le correzioni. Qui sotto vedi il testo originale. Cambiare ambito o tornare al testo elimina le correzioni.")
+            TextButton(onClick={ state.update(state.input) }) { Text("Scarta correzioni e torna al testo") }
+        }
         OutlinedTextField(state.input,{ state.update(it); failed=false },label={ Text("Incolla il risultato strutturato dell’AI") },
-            modifier=Modifier.fillMaxWidth().heightIn(max=260.dp),minLines=6,maxLines=8,enabled=!checking && !busy)
-        MetalButton(onClick={ inspect() },enabled=!busy && !checking) {
+            modifier=Modifier.fillMaxWidth().heightIn(max=260.dp),minLines=6,maxLines=8,readOnly=state.corrected!=null,enabled=!checking && !busy)
+        MetalButton(onClick={ inspect(state.corrected) },enabled=!busy && !checking) {
             Text(if(checking) "Controllo in corso…" else "Controlla e mostra anteprima")
         }
         if(checking) LinearProgressIndicator(Modifier.fillMaxWidth())
@@ -148,7 +162,10 @@ fun AiPanel(data:AppData,vm:LuminaViewModel,busy:Boolean) {
                 val savedPath=remember(saved) { LuminaJson.decodeFromString<Adventure>(saved.draft) }
                 listOf("Capitolo","Tappa").forEach { label ->
                     OutlinedButton(onClick={
-                        val next=savedPath.chapters.firstOrNull { c -> c.units.any { it.activities.isEmpty() } }
+                        val next=savedPath.chapters.firstOrNull { c ->
+                            if(label=="Capitolo") c.units.isNotEmpty() && c.units.all { it.activities.isEmpty() }
+                            else c.units.any { it.activities.isEmpty() }
+                        }
                         state.configure(spec.copy(scope=label,subject=savedPath.subject))
                         state.replace=next!=null
                         state.select(saved.id,next?.id,if(label=="Tappa") next?.units?.firstOrNull { it.activities.isEmpty() }?.id else null)
@@ -184,17 +201,19 @@ fun AiPanel(data:AppData,vm:LuminaViewModel,busy:Boolean) {
             dismissButton={ TextButton(onClick={ state.pendingFile=null }) { Text("Annulla") } })
     }
     if(confirming && canSave && report!=null) {
-        val operation=if(state.replace) "Sostituzione" else "Aggiunta"
+        val operation=if(state.replace) "Sostituzione integrale nella bozza" else "Aggiunta"
         AlertDialog(onDismissRequest={ confirming=false },title={ Text("Conferma inserimento") },
             text={ Text("$operation · ${spec.scope}\n"+listOfNotNull(dest?.title,chapter?.title,unit?.title).joinToString(" / ")+
                 "\n${report.invalidIds.size} attività escluse. Le versioni pubblicate e lo storico restano conservati. Solo il docente può pubblicare la bozza.") },
             confirmButton={ TextButton(onClick={
                 val replace=state.replace
+                val original=state.input
                 confirming=false
                 vm.action {
                     val drafts=if(spec.partial) listOf(mergeScript(requireNotNull(dest),valid.single(),spec.scope,chapter?.id,unit?.id,replace)) else valid
                     vm.repository.saveAuthoring(drafts,row)
                     state.savedIds=drafts.map { it.id }.toSet()
+                    if(report.invalidIds.isNotEmpty()) state.excludedSource=original
                     state.update("")
                     state.message="Bozza salvata. Aprila in Percorsi per modificarla e pubblicarla."
                 }

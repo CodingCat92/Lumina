@@ -4,6 +4,8 @@ Genera l'intera avventura o parti da un indice. Salvalo come bozza, modificalo e
 
 Il centro di validazione confronta le quantità, individua soluzioni mancanti e duplicati testuali e permette di correggere un singolo quiz. Verifica contenuti, risposte ed equivalenza didattica prima della pubblicazione.
 
-[Guida e esempio da provare](https://github.com/CodingCat92/Lumina/blob/main/docs/SCRIPT.md)
+[Guida ed esempio da provare](https://github.com/CodingCat92/Lumina/blob/main/docs/SCRIPT.md)
+
+Prova il file Manzoni.txt allegato selezionando Avventura. Comprende un capitolo con due tappe, una lettura e quattro quiz per tappa.
 
 Conserva una copia del backup didattico e della libreria audio personalizzata. Installa sopra la versione precedente senza disinstallarla.

@@ -1,0 +1,141 @@
+@LUMINA 2
+@REGNO Italiano
+@AVVENTURA Manzoni, quando la storia entra nel romanzo
+@CAPITOLO Le prove dello scrittore
+@AMBIENTE Biblioteca arcana
+@NARRAZIONE Tra le pagine di un libro trovi due carte. Una porta tre date, l’altra racconta un incontro. Quale legame c’è tra un fatto storico e una storia inventata?
+
+@TAPPA La carta delle tre date
+@LETTURA Da Fermo a Renzo
+Alessandro Manzoni nacque a Milano nel 1785. Nel 1821 iniziò il romanzo che oggi conosciamo come I promessi sposi. La prima stesura, chiamata Fermo e Lucia, aveva un protagonista di nome Fermo. Dopo molte revisioni il protagonista si chiamò Renzo. Nel 1827 finì di uscire l’edizione che chiamiamo Ventisettana.
+
+Manzoni voleva una lingua più vicina a quella parlata. Prese come riferimento il fiorentino colto del suo tempo. L’edizione definitiva, la Quarantana, uscì tra il 1840 e il 1842. I due soprannomi ricordano gli anni di pubblicazione.
+@CONCETTO Edizioni del romanzo | Le diverse versioni pubblicate dopo le revisioni di Manzoni.
+@FINE_LETTURA
+
+@QUIZ Quale data ha dato il nome alla Ventisettana?
+A) 1785
+B) 1821
+C) 1827
+D) 1842
+@SOLUZIONE C
+@SPIEGAZIONE Il nome ricorda il 1827, anno in cui si concluse la pubblicazione di questa edizione.
+@AIUTO 1 Osserva il soprannome.
+@AIUTO 2 Quali cifre suggerisce la parola ventisette?
+@AIUTO 3 Scarta l’anno della nascita e quello di inizio della scrittura.
+@AIUTO 4 Nel 1827 terminò la pubblicazione della Ventisettana.
+@CONCETTO Edizioni del romanzo
+@DIFFICOLTA 1
+@FINE_QUIZ
+
+@QUIZ Perché Manzoni studiò il fiorentino colto?
+A) Cercava una lingua vicina al parlato.
+B) Voleva ambientare la vicenda a Firenze.
+C) Voleva tradurre il romanzo in latino.
+D) Cercava il nome del protagonista.
+@SOLUZIONE A
+@SPIEGAZIONE La revisione riguardava il modo in cui i personaggi e il narratore si esprimevano.
+@AIUTO 1 Cerca lo scopo di una revisione.
+@AIUTO 2 Rileggi l’inizio del secondo paragrafo.
+@AIUTO 3 Distingui il luogo dell’azione dalla lingua usata per raccontarla.
+@AIUTO 4 Cercava una lingua più vicina a quella parlata.
+@CONCETTO Lingua del romanzo
+@DIFFICOLTA 1
+@FINE_QUIZ
+
+@QUIZ_MULTIPLO Quali informazioni appartengono alla storia della prima stesura?
+A) Il protagonista si chiamava Fermo.
+B) Il lavoro iniziò nel 1821.
+C) Era già chiamata Quarantana.
+D) Fu scritta prima della nascita dell’autore.
+@SOLUZIONE A,B
+@SPIEGAZIONE La prima stesura cominciò nel 1821 e il giovane protagonista portava il nome Fermo.
+@AIUTO 1 Cerca due indizi nel primo paragrafo.
+@AIUTO 2 Ti servono un nome e una data.
+@AIUTO 3 La Quarantana è l’edizione definitiva.
+@AIUTO 4 Seleziona Fermo e l’inizio dei lavori nel 1821.
+@CONCETTO Edizioni del romanzo
+@DIFFICOLTA 2
+@FINE_QUIZ
+
+@QUIZ_MULTIPLO Quali cambiamenti sono documentati tra la prima stesura e il testo definitivo?
+A) Il luogo di nascita di Manzoni.
+B) Il nome del protagonista.
+C) La lingua del romanzo.
+D) Il nome dell’autore.
+@SOLUZIONE B,C
+@SPIEGAZIONE Fermo diventò Renzo e Manzoni rivide le scelte linguistiche.
+@AIUTO 1 Considera il lavoro fatto sul testo.
+@AIUTO 2 Escludi i dati biografici dell’autore.
+@AIUTO 3 Cerca un cambiamento per ciascuno dei due paragrafi.
+@AIUTO 4 Cambiarono il nome del protagonista e la lingua.
+@CONCETTO Edizioni del romanzo
+@CONCETTO Lingua del romanzo
+@DIFFICOLTA 2
+@FINE_QUIZ
+@FINE_TAPPA
+
+@TAPPA La carta dell’incontro
+@LETTURA Una minaccia nella Lombardia del Seicento
+Il romanzo si apre nel novembre del 1628. Due uomini armati, detti bravi, intimano a don Abbondio di non celebrare le nozze di Renzo e Lucia. Il curato ha paura e cerca di rinviare la cerimonia. La minaccia nasce dalla prepotenza di don Rodrigo.
+
+Renzo e Lucia sono personaggi di invenzione. La carestia e la peste che colpì Milano nel 1630 sono invece fatti storici. Nel romanzo storico le vicende immaginarie, purché credibili nel loro tempo, aiutano a capire come gli eventi collettivi incidano sulla vita delle persone.
+@CONCETTO Romanzo storico | Narrazione che intreccia un contesto storico documentato e vicende verosimili.
+@FINE_LETTURA
+
+@VERO_FALSO Don Abbondio cerca di rinviare le nozze perché ha ricevuto una minaccia.
+@SOLUZIONE VERO
+@SPIEGAZIONE I bravi intimidiscono il curato, che cede alla paura.
+@AIUTO 1 Cerca il motivo del rinvio.
+@AIUTO 2 Torna all’incontro con i bravi.
+@AIUTO 3 Quale emozione prova don Abbondio?
+@AIUTO 4 Vero. La paura della minaccia lo spinge a rinviare le nozze.
+@CONCETTO La minaccia
+@DIFFICOLTA 1
+@FINE_QUIZ
+
+@VERO_FALSO La peste di Milano è un evento inventato dallo scrittore.
+@SOLUZIONE FALSO
+@SPIEGAZIONE La peste colpì davvero Milano nel 1630.
+@AIUTO 1 Distingui fatti e personaggi.
+@AIUTO 2 Cerca l’anno 1630.
+@AIUTO 3 Confronta la peste con la carestia.
+@AIUTO 4 Falso. La peste è uno degli eventi storici documentati.
+@CONCETTO Romanzo storico
+@DIFFICOLTA 1
+@FINE_QUIZ
+
+@QUIZ Ripensa alla prima carta. Quale coppia di date indica prima l’inizio della vicenda e poi la conclusione della Ventisettana?
+A) 1628 e 1827
+B) 1827 e 1628
+C) 1630 e 1785
+D) 1821 e 1842
+@SOLUZIONE A
+@SPIEGAZIONE Il racconto comincia nel 1628. La Ventisettana fu pubblicata integralmente nel 1827.
+@AIUTO 1 Una data riguarda i personaggi, l’altra lo scrittore.
+@AIUTO 2 La vicenda inizia prima della peste.
+@AIUTO 3 Ricorda il numero suggerito dal nome Ventisettana.
+@AIUTO 4 Prima il 1628, poi il 1827.
+@CONCETTO Edizioni del romanzo
+@DIFFICOLTA 2
+@FINE_QUIZ
+
+@QUIZ Quale scelta segue il metodo del romanzo storico?
+A) Far usare un telefono a Renzo nel 1628.
+B) Creare una famiglia immaginaria che affronta la carestia documentata.
+C) Presentare la peste del 1630 come un’invenzione di Manzoni.
+D) Spostare la nascita di Manzoni al Seicento.
+@SOLUZIONE B
+@SPIEGAZIONE Una famiglia inventata può vivere una crisi reale se la sua vicenda è compatibile con l’epoca.
+@AIUTO 1 Cerca una vicenda credibile.
+@AIUTO 2 Quale possibilità rispetta i dati storici?
+@AIUTO 3 Un autore può inventare persone senza cambiare le date degli eventi.
+@AIUTO 4 La famiglia inventata che affronta la carestia unisce storia e immaginazione.
+@CONCETTO Romanzo storico
+@DIFFICOLTA 2
+@FINE_QUIZ
+@FINE_TAPPA
+@FINE_CAPITOLO
+@FINE_AVVENTURA
+@FINE_REGNO
+@FINE_LUMINA
