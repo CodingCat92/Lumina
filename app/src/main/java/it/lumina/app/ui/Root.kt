@@ -67,6 +67,10 @@ val destinations=listOf(
             }
         }
         TransferHost(vm)
+        if(vm.showIntro && profile!=null && ready) {
+            if(prefs.animate && prefs.theatre.films && prefs.theatre.intro && !prefs.theatre.economyMode) Prologue { vm.showIntro=false }
+            else SideEffect { vm.showIntro=false }
+        }
         AppBackdrop {
             when {
                 !ready || configured==null -> Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center) { CircularProgressIndicator() }

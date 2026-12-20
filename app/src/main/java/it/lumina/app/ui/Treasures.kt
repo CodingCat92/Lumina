@@ -65,7 +65,7 @@ import kotlinx.coroutines.delay
                             val left=Treasury.items.count { it.rank==i && it.id !in v.owned && it.id !in e.hidden }
                             LuminaCard(Modifier.fillMaxWidth()) {
                                 Row(verticalAlignment=Alignment.CenterVertically) {
-                                    Coffer(i,false,Modifier.size(116.dp).background(Night,RoundedCornerShape(14.dp)))
+                                    CinematicArt(ArtLibrary.crypt(i),Modifier.size(132.dp).clip(RoundedCornerShape(12.dp)))
                                     Column(Modifier.weight(1f).padding(start=12.dp)) {
                                         Text("Forziere ${Treasury.chests[i]}",style=MaterialTheme.typography.titleLarge)
                                         Text("${Treasury.rarity[i]} · $left disponibili")
@@ -81,7 +81,7 @@ import kotlinx.coroutines.delay
                             TextButton(onClick={ rank=-1 }) { Text("Tutti i forzieri") }
                             Box(Modifier.fillMaxWidth().height(204.dp).background(Night,RoundedCornerShape(16.dp)),contentAlignment=Alignment.Center) {
                                 Magic(tones[rank],rank,Modifier.matchParentSize())
-                                Coffer(rank,prefs.animate,Modifier.size(198.dp))
+                                CinematicArt(ArtLibrary.crypt(rank),Modifier.size(184.dp).clip(RoundedCornerShape(18.dp)))
                             }
                             Text(if(price>p.crystals) "Ti mancano ${price-p.crystals} cristalli. Puoi tornare più avanti." else "Scegli un solo premio. Costo totale · $price cristalli")
                         }

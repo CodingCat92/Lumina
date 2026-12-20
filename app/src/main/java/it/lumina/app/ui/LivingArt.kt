@@ -101,7 +101,7 @@ internal val Preferences.effects get()=animate && theatre.particles && !theatre.
     }
 }
 
-private fun DrawScope.polygon(fill:Brush,vararg pts:Offset) {
+private fun DrawScope.polygon(fill:Brush,pts:List<Offset>) {
     val path=Path()
     pts.forEachIndexed { i,p -> if(i==0) path.moveTo(p.x,p.y) else path.lineTo(p.x,p.y) }
     path.close(); drawPath(path,fill)
@@ -109,8 +109,8 @@ private fun DrawScope.polygon(fill:Brush,vararg pts:Offset) {
 private fun DrawScope.jewel(c:Color,at:Offset,r:Float) {
     val u=at-Offset(0f,r);val d=at+Offset(0f,r)
     val l=at-Offset(.74f*r,0f);val v=at+Offset(.74f*r,0f)
-    polygon(Brush.linearGradient(listOf(Color.White,c,Night),u,d),u,v,d,l)
-    polygon(Brush.linearGradient(listOf(c,Color.Black),u,d),u,v,d,at)
+    polygon(Brush.linearGradient(listOf(Color.White,c,Night),u,d),listOf(u,v,d,l))
+    polygon(Brush.linearGradient(listOf(c,Color.Black),u,d),listOf(u,v,d,at))
     drawLine(Color.White.copy(alpha=.7f),u,l,1.6f)
 }
 
@@ -143,8 +143,8 @@ private fun DrawScope.jewel(c:Color,at:Offset,r:Float) {
             jewel(c,Offset(100f,112f),14f)
             if(p>0) {
                 val top=Offset(100f,99f-p*94)
-                polygon(Brush.linearGradient(listOf(Color.Transparent,c.copy(alpha=p*.84f)),top,Offset(100f,99f)),
-                    top-Offset(100f,0f),top+Offset(100f,0f),Offset(159f,99f),Offset(41f,99f))
+                polygon(Brush.linearGradient(listOf(Color.Transparent,c.copy(alpha=p*.84f)),top,Offset(100f,99f)),listOf(
+                    top-Offset(100f,0f),top+Offset(100f,0f),Offset(159f,99f),Offset(41f,99f)))
                 jewel(c,Offset(100f,89f-51*p),17f*p)
             }
         } }
@@ -161,10 +161,10 @@ private fun DrawScope.jewel(c:Color,at:Offset,r:Float) {
         repeat(5+item.collection) { i -> rotate(i*360f/(5+item.collection)) { drawCircle(c,r*.047f,center-Offset(0f,r*.88f)) } }
         fun point(x:Float,y:Float)=center+Offset(x*r,y*r)
         when(item.slot) {
-            0 -> polygon(metal,point(-.61f,-.41f),point(-.26f,-.1f),point(0f,-.6f),point(.26f,-.1f),point(.61f,-.41f),point(.43f,.36f),point(-.43f,.36f))
-            1,2 -> for(side in listOf(-1,1)) polygon(metal,center,point(0f,-.37f),point(side*.59f,-.56f),point(side*.43f,.27f),point(0f,.65f))
+            0 -> polygon(metal,listOf(point(-.61f,-.41f),point(-.26f,-.1f),point(0f,-.6f),point(.26f,-.1f),point(.61f,-.41f),point(.43f,.36f),point(-.43f,.36f)))
+            1,2 -> for(side in listOf(-1,1)) polygon(metal,listOf(center,point(0f,-.37f),point(side*.59f,-.56f),point(side*.43f,.27f),point(0f,.65f)))
             3,4,7 -> repeat(item.slot-1) { rotate(it*45f) { drawOval(metal,point(-.55f,-.32f),Size(1.1f*r,.64f*r),style=Stroke(r*.081f)) } }
-            5 -> for(side in listOf(-1,1)) polygon(metal,center,point(-.49f,side*.54f),point(.49f,side*.54f))
+            5 -> for(side in listOf(-1,1)) polygon(metal,listOf(center,point(-.49f,side*.54f),point(.49f,side*.54f)))
         }
         jewel(c,center,r*(if(item.slot==6) .66f else .3f))
     }

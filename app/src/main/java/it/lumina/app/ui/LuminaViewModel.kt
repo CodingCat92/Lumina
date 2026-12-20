@@ -1,5 +1,7 @@
 package it.lumina.app.ui
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -34,13 +36,14 @@ import javax.inject.Inject
     val realm=MutableStateFlow<String?>(null)
     val adventure=MutableStateFlow<String?>(null)
     val currentSession=MutableStateFlow<SessionRow?>(null)
+    var showIntro by androidx.compose.runtime.mutableStateOf(false)
     val ready=MutableStateFlow(false)
     internal val authoring=AuthoringState()
     val transfer=MutableStateFlow<TransferPlan?>(null)
     private val actionMutex=Mutex()
     private var pendingActions=0
     init {
-        action { repository.initialize(); ready.value=true }
+        action { repository.initialize(); showIntro=dao.profiles().isNotEmpty(); ready.value=true }
         action { sounds.load(); audio.refresh() }
         viewModelScope.launch { profiles.collect { if(it.none { p -> p.id==selected.value }) selected.value=it.firstOrNull()?.id } }
         viewModelScope.launch { while(isActive) { delay(1000); gate.expire() } }

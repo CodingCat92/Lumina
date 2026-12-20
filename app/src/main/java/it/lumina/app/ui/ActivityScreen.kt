@@ -74,7 +74,13 @@ import kotlin.random.Random
         LinearProgressIndicator(progress={ if(session.done) 1f else session.cursor.toFloat()/ids.size },modifier=Modifier.fillMaxWidth())
         if(session.done) {
             Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(20.dp)) {
-                GuardianArt(Guardian.valueOf(profile.guardian),Modifier.size(200.dp))
+                PageEntrance(session.id) {
+                    Box(Modifier.size(214.dp),contentAlignment=Alignment.Center) {
+                        GuardianArt(Guardian.valueOf(profile.guardian),Modifier.size(157.dp),guardianStage(data,profile))
+                        Magic(Gold,3,Modifier.matchParentSize())
+                    }
+                }
+                Encounter(data,profile,session,chapter,ids,prefs)
                 Text(session.feedback,style=MaterialTheme.typography.headlineMedium)
                 val own=data.attempts.filter { it.sessionId==session.id }; val graded=own.filter { it.correct!=null }
                 Text("${own.size} prove completate · ${graded.count { it.correct==true }}/${graded.size} risposte corrette valutabili")
@@ -108,11 +114,14 @@ import kotlin.random.Random
                     Text(if(activity.timer==TimerMode.STOPWATCH) "Tempo dedicato: ${elapsed/1000} s" else "Tempo della sfida: $remaining s")
                     if(remaining==0L && activity.timer!=TimerMode.STOPWATCH) Text("Il tempo della sfida è terminato. Puoi rispondere: la correttezza non dipende dalla velocità.")
                 }
+                Encounter(data,profile,session,chapter,ids,prefs)
+                PageEntrance(activity.id) {
                 LuminaCard(Modifier.fillMaxWidth()) {
                     Text(activity.prompt,style=MaterialTheme.typography.headlineMedium)
                     if(activity.body.isNotBlank()) Text(activity.body,style=MaterialTheme.typography.bodyLarge)
                     if(prefs.tts) SpeechButton(activity.prompt+". "+activity.body,prefs.speechRate)
                     ActivityInput(activity,response,{ if(!session.submitted) response=it },session.submitted)
+                }
                 }
                 if(help>0) LuminaCard(Modifier.fillMaxWidth()) { Text("Un aiuto dal tuo Custode · livello $help",style=MaterialTheme.typography.titleMedium); Text(activity.hints.getOrElse(help-1) { activity.explanation.ifBlank { activity.answers.joinToString() } }); if(help==4) Text("Hai esplorato la soluzione. Potrai provare in autonomia in un secondo momento.",style=MaterialTheme.typography.bodySmall) }
                 if(help==4 && activity.type.graded) LuminaCard(Modifier.fillMaxWidth()) {

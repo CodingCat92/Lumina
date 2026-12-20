@@ -170,7 +170,7 @@ fun evidenceFor(data:AppData,profile:ProfileRow,id:String)=data.attempts.filter 
         item { SceneHeader("Il Grimorio della conoscenza","Le pagine si aprono con le tue scoperte.",ArtLibrary.setting("Biblioteca arcana")) }
         item { OutlinedTextField(query,{ query=it },Modifier.fillMaxWidth(),label={ Text("Cerca una conoscenza") },leadingIcon={ CinematicIcon(Icons.Default.Search,null) }) }
         if(concepts.isEmpty()) item { Text("Non ci sono ancora pagine da mostrare. Esplora una tappa per scoprire nuovi concetti.") }
-        items(concepts,key={ it.id }) { c -> LuminaCard { CinematicIcon(Icons.Default.AutoStories,null,tint=MaterialTheme.colorScheme.primary); Text(c.title,style=MaterialTheme.typography.titleLarge); Text(c.definition,style=MaterialTheme.typography.bodyLarge); Text(MemoryEngine.estimate(evidenceFor(data,profile,c.id)).state,color=MaterialTheme.colorScheme.secondary) } }
+        items(concepts,key={ it.id }) { c -> PageEntrance(c.id) { LuminaCard { CinematicIcon(Icons.Default.AutoStories,null,tint=MaterialTheme.colorScheme.primary); Text(c.title,style=MaterialTheme.typography.titleLarge); Text(c.definition,style=MaterialTheme.typography.bodyLarge); Text(MemoryEngine.estimate(evidenceFor(data,profile,c.id)).state,color=MaterialTheme.colorScheme.secondary) } } }
     }
 }
 val achievementRules=linkedMapOf("La prima scintilla" to "Completa una tappa.","Apprendista arcano" to "Completa un capitolo.","Mente brillante" to "Raggiungi dieci risposte autonome corrette.","Il coraggio di riprovare" to "Supera una difficoltà incontrata in precedenza.","Custode della memoria" to "Completa cinque ripassi programmati.")
@@ -178,7 +178,7 @@ val achievementRules=linkedMapOf("La prima scintilla" to "Completa una tappa.","
     val unlocks=data.unlocks.filter { it.profileId==profile.id }
     LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(24.dp),verticalArrangement=Arrangement.spacedBy(18.dp)) {
         item { SceneHeader("L’album dei traguardi","${unlocks.size} carte ottenute · ogni scoperta ha il suo tempo",ArtLibrary.setting("Cittadella delle stelle")) }
-        achievementRules.forEach { (title,rule) -> item { val unlocked=unlocks.find { it.key==title }; LuminaCard { Artifact(if(unlocked==null) 11 else listOf(12,5,13,14,3)[achievementRules.keys.indexOf(title)],Modifier.size(100.dp)); Text(title,style=MaterialTheme.typography.titleLarge); Text(rule); Text(unlocked?.let { "Ottenuta il "+Instant.ofEpochMilli(it.at).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("dd/MM/yyyy")) } ?: "Un traguardo ancora da scoprire") } } }
+        achievementRules.forEach { (title,rule) -> item { val unlocked=unlocks.find { it.key==title }; PageEntrance(title) { LuminaCard { Artifact(if(unlocked==null) 11 else listOf(12,5,13,14,3)[achievementRules.keys.indexOf(title)],Modifier.size(100.dp)); Text(title,style=MaterialTheme.typography.titleLarge); Text(rule); Text(unlocked?.let { "Ottenuta il "+Instant.ofEpochMilli(it.at).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("dd/MM/yyyy")) } ?: "Un traguardo ancora da scoprire") } } } }
     }
 }
 @Composable fun ProgressScreen(data:AppData,profile:ProfileRow) {
@@ -186,6 +186,17 @@ val achievementRules=linkedMapOf("La prima scintilla" to "Completa una tappa.","
     LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(24.dp),verticalArrangement=Arrangement.spacedBy(18.dp)) {
         item { SceneHeader("Il tuo albero della conoscenza","Queste sono stime didattiche: servono a scegliere il prossimo passo.",ArtLibrary.setting("Giardini della conoscenza")) }
         item { LuminaCard { Text("${data.progress.filter { it.profileId==profile.id && it.completed }.distinctBy { it.unitId }.size} tappe completate",style=MaterialTheme.typography.titleLarge); Text("${graded.count { it.correct==true && it.help==0 }} risposte autonome corrette · ${graded.size} tentativi valutabili"); Text("${data.points(profile.id).xp} XP del Custode") } }
+        item {
+            val seen=remember(data.attempts,concepts,profile.id) {
+                val exposed=attempts.flatMap { LuminaJson.decodeFromString<List<String>>(it.concepts) }.toSet()
+                concepts.filter { it.id in exposed }
+            }
+            var selectedLeaf by remember(seen) { mutableStateOf<Concept?>(null) }
+            val ripe=remember(seen,data.attempts) { seen.filter { MemoryEngine.estimate(evidenceFor(data,profile,it.id)).state=="Consolidato" }.map { it.id }.toSet() }
+            KnowledgeTree(seen,ripe) { selectedLeaf=seen[it] }
+            if(seen.isNotEmpty()) Text("${seen.size} concetti scoperti · ${ripe.size} frutti dorati")
+            selectedLeaf?.let { c -> LuminaCard { Text(c.title,style=MaterialTheme.typography.titleLarge); Text(c.definition) } }
+        }
         items(concepts,key={ it.id }) { concept -> val mastery=MemoryEngine.estimate(evidenceFor(data,profile,concept.id)); LuminaCard { Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) { CinematicIcon(if(mastery.state=="Consolidato") Icons.Default.Park else Icons.Default.Eco,null,tint=Emerald); Text(concept.title,style=MaterialTheme.typography.titleLarge) }; Text(mastery.state); mastery.score?.let { score -> LinearProgressIndicator(progress={ score.toFloat() },Modifier.fillMaxWidth()); Text("${(score*100).roundToInt()}% · ${mastery.validEvidence} evidenze · ${mastery.independent} successi autonomi") }; if(mastery.score==null) Text("Nessuna evidenza valutabile: non significa mancata acquisizione.") } }
     }
 }
@@ -320,12 +331,20 @@ private fun MapHeading(title: String, subtitle: String, illustrated: Boolean) {
         val compact=maxWidth<520.dp
         val left=index%2==0
         val fraction=if(compact) .5f else if(left) .25f else .75f
+        val pulse=phase(4400,available && prefs.effects)
         Canvas(Modifier.matchParentSize()) {
             val nodeY=52.dp.toPx()
             val path=Path().apply {
                 moveTo(size.width*.5f,0f)
                 cubicTo(size.width*.5f,nodeY*.4f,size.width*fraction,nodeY*.6f,size.width*fraction,nodeY)
                 cubicTo(size.width*fraction,size.height*.8f,size.width*.5f,size.height*.8f,size.width*.5f,size.height)
+            }
+            if(available && prefs.effects) {
+                val m=androidx.compose.ui.graphics.PathMeasure()
+                m.setPath(path,false)
+                val point=m.getPosition(pulse.value*m.length)
+                drawCircle(Gold.copy(alpha=.25f),13.dp.toPx(),point)
+                drawCircle(Parchment,6.dp.toPx(),point)
             }
             drawPath(path,Night.copy(alpha=.8f),style=Stroke(9.dp.toPx(),cap=StrokeCap.Round))
             drawPath(path,if(completed) Color(0xFFA0D5B6) else Gold,style=Stroke(3.dp.toPx(),cap=StrokeCap.Round))

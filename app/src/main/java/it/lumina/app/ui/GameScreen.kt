@@ -57,6 +57,16 @@ import it.lumina.domain.*
     if(reread) AlertDialog(onDismissRequest={ reread=false },title={ Text("Letture condivise") },text={ Column(Modifier.verticalScroll(rememberScrollState())) { unit.activities.filter { it.type==ActivityType.TEXT }.forEach { Text(it.prompt); Text(it.body) } } },confirmButton={ TextButton(onClick={ reread=false }) { Text("Torna al turno") } })
     Column(Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(14.dp)) {
         SceneHeader("Multiplayer · ${unit.title}",art=ArtLibrary.setting(course.chapters.first { chapter -> chapter.units.any { it.id==unit.id } }.setting))
+        if(!prefs.focus) PageEntrance(draftKey) {
+            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceEvenly) {
+                listOf(Guardian.valueOf(profile.guardian),state.guardian).forEachIndexed { i,g ->
+                    Box(Modifier.size(100.dp),contentAlignment=Alignment.Center) {
+                        GuardianArt(g,Modifier.size(78.dp),if(i==0) guardianStage(data,profile) else 1)
+                        if(finished || guestTurn==(i==1)) Magic(if(i==0) Gold else Emerald,2,Modifier.matchParentSize())
+                    }
+                }
+            }
+        }
         AudioQuickControl(vm,profile.id,prefs)
         TextButton(onClick={ suspendGame() }) { Text("Salva e sospendi multiplayer") }
         TextButton(onClick={ abandoning=true }) { Text("Abbandona e cancella i dati dell’ospite") }

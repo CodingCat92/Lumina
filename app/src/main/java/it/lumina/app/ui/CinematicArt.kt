@@ -55,6 +55,7 @@ object ArtLibrary {
         Guardian.FENN->R.drawable.guardian_fenn; Guardian.DRAKO->R.drawable.guardian_drako
         Guardian.NYX->R.drawable.guardian_nyx; Guardian.MILO->R.drawable.guardian_milo; Guardian.NAMI->R.drawable.guardian_nami
     },3,1,stage.coerceIn(1,3)-1)
+    fun crypt(index:Int)=ArtRegion(R.drawable.crypt,3,3,index.coerceIn(0,8))
     fun artifact(index:Int)=ArtRegion(R.drawable.artifacts,4,4,index.coerceIn(0,15))
 }
 internal object ArtBitmaps {
@@ -73,7 +74,10 @@ internal object ArtBitmaps {
             val decoder=checkNotNull(BitmapRegionDecoder.newInstance(input,false))
             try {
                 val col=art.index%art.columns; val row=art.index/art.columns
-                val rect=Rect(col*decoder.width/art.columns,row*decoder.height/art.rows,(col+1)*decoder.width/art.columns,(row+1)*decoder.height/art.rows)
+                val rect=if(art.resource==R.drawable.crypt) {
+                    val y=intArrayOf(0,389,782,1254)
+                    Rect(col*418+3,y[row]+3,(col+1)*418-3,y[row+1]-3)
+                } else Rect(col*decoder.width/art.columns,row*decoder.height/art.rows,(col+1)*decoder.width/art.columns,(row+1)*decoder.height/art.rows)
                 var sample=1
                 while(maxOf(rect.width(),rect.height())/(sample*2)>=bucket) sample*=2
                 checkNotNull(decoder.decodeRegion(rect,BitmapFactory.Options().apply { inSampleSize=sample; inPreferredConfig=Bitmap.Config.ARGB_8888 }))
