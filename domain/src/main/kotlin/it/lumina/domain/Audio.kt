@@ -9,6 +9,7 @@ import kotlinx.serialization.Serializable
     CORRECT("Risposta corretta"), RETRY("Risposta da approfondire"), HINT("Aiuto"), SOLUTION("Soluzione"),
     UNIT("Tappa completata"), CHAPTER("Capitolo completato"), LEVEL("Nuovo livello"), EVOLUTION("Evoluzione"),
     ACHIEVEMENT("Traguardo"), CRYSTAL("Cristalli"), SPELL("Incantesimo"),
+    CHEST("Forziere"), FORGE("Forgia"), BATTLE("Grande Sfida"),
     FENN("Firma di Fenn"), DRAKO("Firma di Drako"), NYX("Firma di Nyx"), MILO("Firma di Milo"), NAMI("Firma di Nami")
 }
 @Serializable data class AudioPreferences(

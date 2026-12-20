@@ -630,5 +630,77 @@
     "peak": 0.7552,
     "rms": 0.09528,
     "loop_boundary_difference": 4e-05
+  },
+  {
+    "id": "chest_1",
+    "sha256": "3d3972f385d6a69fe51994ca598c31b2b128c16d9a42bd6a188e958b59053cf9",
+    "decoded_seconds": 4.0,
+    "peak": 0.53861,
+    "rms": 0.06719,
+    "loop_boundary_difference": 0.0
+  },
+  {
+    "id": "chest_2",
+    "sha256": "7fb2895ad11b9ca6cd531982b7a006601ddbaa4e945bc9128305612258e4de16",
+    "decoded_seconds": 4.0,
+    "peak": 0.53417,
+    "rms": 0.05332,
+    "loop_boundary_difference": 0.0
+  },
+  {
+    "id": "chest_3",
+    "sha256": "1f3d2414bb9c773fe54695348dc9f5249ddc1eaaca9f8137c5ae299955275a2a",
+    "decoded_seconds": 4.0,
+    "peak": 0.5358,
+    "rms": 0.05994,
+    "loop_boundary_difference": 0.0
+  },
+  {
+    "id": "forge_1",
+    "sha256": "11181495bfdffa42cd23da6d75990152f03cce023563ad40cec9fdf0312f8bdb",
+    "decoded_seconds": 4.0,
+    "peak": 0.54936,
+    "rms": 0.0454,
+    "loop_boundary_difference": 0.00656
+  },
+  {
+    "id": "forge_2",
+    "sha256": "14b5c6e265fa77e4f2e32251a8044b921b3c8c7646048745420355a1b754e5d7",
+    "decoded_seconds": 4.0,
+    "peak": 0.54606,
+    "rms": 0.04075,
+    "loop_boundary_difference": 0.02616
+  },
+  {
+    "id": "forge_3",
+    "sha256": "7ea8489e10302d5d7592a5d1d28193fb4d5d98912b8cd39818ae45bc1820eeec",
+    "decoded_seconds": 4.0,
+    "peak": 0.51828,
+    "rms": 0.03979,
+    "loop_boundary_difference": 0.00354
+  },
+  {
+    "id": "battle_1",
+    "sha256": "7e353198a7670b3dd8efea2aa02cd6e22fb21a0107907090a7a3d0cecee1567d",
+    "decoded_seconds": 4.0,
+    "peak": 0.53685,
+    "rms": 0.06174,
+    "loop_boundary_difference": 0.0
+  },
+  {
+    "id": "battle_2",
+    "sha256": "14df45e307ee2a03dfad555e8a8ab93f209eecf18880a40c26eae85e1b609cde",
+    "decoded_seconds": 4.0,
+    "peak": 0.52297,
+    "rms": 0.05092,
+    "loop_boundary_difference": 0.0
+  },
+  {
+    "id": "battle_3",
+    "sha256": "bc479ed952f2160df63fa347126c026299bd2ddcd3ef81d453539ecdfb333723",
+    "decoded_seconds": 4.0,
+    "peak": 0.54623,
+    "rms": 0.05518,
+    "loop_boundary_difference": 0.0
   }
 ]

@@ -36,6 +36,7 @@ import javax.inject.Inject
     val realm=MutableStateFlow<String?>(null)
     val adventure=MutableStateFlow<String?>(null)
     val currentSession=MutableStateFlow<SessionRow?>(null)
+    internal var journey by mutableStateOf<Journey?>(null)
     var showIntro by androidx.compose.runtime.mutableStateOf(false)
     val ready=MutableStateFlow(false)
     internal val authoring=AuthoringState()
@@ -64,7 +65,8 @@ import javax.inject.Inject
     private suspend fun totalXp(profile:String)=dao.rewards().filter { it.profileId==profile }.sumOf { it.intelligence+it.effort+it.concentration+it.growth }
     private suspend fun progressSound(profile:String,before:Int,fallback:SoundEvent,newAchievement:Boolean=false) {
         val old=Progression.level(before); val next=Progression.level(totalXp(profile))
-        val event=when { old.stage!=next.stage -> SoundEvent.EVOLUTION; old.number<next.number -> SoundEvent.LEVEL; newAchievement -> SoundEvent.ACHIEVEMENT; else -> fallback }
+        val prefs=LuminaJson.decodeFromString<Preferences>(dao.profiles().first { it.id==profile }.settings)
+        val event=when { prefs.vault.reached(prefs.economy,old.number)<prefs.vault.reached(prefs.economy,next.number) -> SoundEvent.EVOLUTION; old.number<next.number -> SoundEvent.LEVEL; newAchievement -> SoundEvent.ACHIEVEMENT; else -> fallback }
         audio.event(event,if(event in listOf(SoundEvent.UNIT,SoundEvent.CHAPTER,SoundEvent.LEVEL,SoundEvent.EVOLUTION,SoundEvent.ACHIEVEMENT)) 3 else 2)
     }
     fun submit(response:List<String>,help:Int,elapsed:Long) { val session=currentSession.value ?: return; action {

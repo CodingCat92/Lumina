@@ -788,5 +788,95 @@
     "description": "Variante originale. Feedback non punitivo e volume controllato.",
     "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
     "imported": false
+  },
+  {
+    "id": "chest_1",
+    "title": "Serratura incantata · 1",
+    "channel": "EFFECT",
+    "file": "chest_1.ogg",
+    "seconds": 4.0,
+    "description": "Percussioni metalliche e risonanze armoniche di Lumina.",
+    "license": "Sintesi sonora originale Lumina",
+    "imported": false
+  },
+  {
+    "id": "chest_2",
+    "title": "Serratura incantata · 2",
+    "channel": "EFFECT",
+    "file": "chest_2.ogg",
+    "seconds": 4.0,
+    "description": "Percussioni metalliche e risonanze armoniche di Lumina.",
+    "license": "Sintesi sonora originale Lumina",
+    "imported": false
+  },
+  {
+    "id": "chest_3",
+    "title": "Serratura incantata · 3",
+    "channel": "EFFECT",
+    "file": "chest_3.ogg",
+    "seconds": 4.0,
+    "description": "Percussioni metalliche e risonanze armoniche di Lumina.",
+    "license": "Sintesi sonora originale Lumina",
+    "imported": false
+  },
+  {
+    "id": "forge_1",
+    "title": "Incudine degli antichi · 1",
+    "channel": "EFFECT",
+    "file": "forge_1.ogg",
+    "seconds": 4.0,
+    "description": "Percussioni metalliche e risonanze armoniche di Lumina.",
+    "license": "Sintesi sonora originale Lumina",
+    "imported": false
+  },
+  {
+    "id": "forge_2",
+    "title": "Incudine degli antichi · 2",
+    "channel": "EFFECT",
+    "file": "forge_2.ogg",
+    "seconds": 4.0,
+    "description": "Percussioni metalliche e risonanze armoniche di Lumina.",
+    "license": "Sintesi sonora originale Lumina",
+    "imported": false
+  },
+  {
+    "id": "forge_3",
+    "title": "Incudine degli antichi · 3",
+    "channel": "EFFECT",
+    "file": "forge_3.ogg",
+    "seconds": 4.0,
+    "description": "Percussioni metalliche e risonanze armoniche di Lumina.",
+    "license": "Sintesi sonora originale Lumina",
+    "imported": false
+  },
+  {
+    "id": "battle_1",
+    "title": "Sigillo infranto · 1",
+    "channel": "EFFECT",
+    "file": "battle_1.ogg",
+    "seconds": 4.0,
+    "description": "Percussioni metalliche e risonanze armoniche di Lumina.",
+    "license": "Sintesi sonora originale Lumina",
+    "imported": false
+  },
+  {
+    "id": "battle_2",
+    "title": "Sigillo infranto · 2",
+    "channel": "EFFECT",
+    "file": "battle_2.ogg",
+    "seconds": 4.0,
+    "description": "Percussioni metalliche e risonanze armoniche di Lumina.",
+    "license": "Sintesi sonora originale Lumina",
+    "imported": false
+  },
+  {
+    "id": "battle_3",
+    "title": "Sigillo infranto · 3",
+    "channel": "EFFECT",
+    "file": "battle_3.ogg",
+    "seconds": 4.0,
+    "description": "Percussioni metalliche e risonanze armoniche di Lumina.",
+    "license": "Sintesi sonora originale Lumina",
+    "imported": false
   }
 ]

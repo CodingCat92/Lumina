@@ -81,7 +81,7 @@ import it.lumina.app.data.SessionRow
     val hit=s.submitted && s.correct==true && !s.done
     val t=remember(s.id,s.cursor,s.submitted) { Animatable(if(hit && prefs.animate) 0f else 1f) }
     val audio=LocalLuminaAudio.current
-    LaunchedEffect(hit,s.cursor) { if(hit && prefs.animate) { audio?.event(SoundEvent.SPELL,2); t.animateTo(1f,tween(1150)) } }
+    LaunchedEffect(hit,s.cursor) { if(hit && prefs.animate) { audio?.event(SoundEvent.BATTLE,2); t.animateTo(1f,tween(1150)) } }
     Row(Modifier.fillMaxWidth().background(Night,RoundedCornerShape(14.dp)).padding(8.dp),verticalAlignment=Alignment.CenterVertically) {
         GuardianArt(Guardian.valueOf(profile.guardian),Modifier.size(74.dp),guardianStage(data,profile))
         Column(Modifier.weight(1f).padding(horizontal=10.dp)) {
@@ -158,6 +158,68 @@ import it.lumina.app.data.SessionRow
                     } else rotate(i*127f+wave.value*14,p) { drawOval(Color(0xff6ed0aa),p-Offset(10.dp.toPx(),5.dp.toPx()),Size(20.dp.toPx(),10.dp.toPx())) }
                 }
             } }
+        }
+    }
+}
+
+internal data class Journey(val from:String,val to:String,val who:Guardian,val stage:Int)
+
+/** Map coordinates come from the laid-out rows, including variable-height headings. */
+@Composable internal fun Travel(state:LazyListState,catalog:List<CatalogEntry>,trip:Journey,prefs:Preferences) {
+    val keys=remember(catalog) {
+        buildList {
+            add("opening")
+            for(entry in catalog) {
+                val id=entry.version.id
+                add(id)
+                for(c in entry.content.chapters) {
+                    add("map-$id-${c.id}")
+                    c.units.forEach { add("node-$id-${it.id}") }
+                }
+            }
+        }
+    }
+    val start=keys.indexOf(trip.from);val end=keys.indexOf(trip.to)
+    if(start<0 || end<0) return
+    val t=remember(trip) { Animatable(0f) }
+    var running by remember(trip) { mutableStateOf(false) }
+    LaunchedEffect(trip) {
+        if(!prefs.animate || start==end) {
+            state.scrollToItem(end)
+            return@LaunchedEffect
+        }
+        try {
+            state.scrollToItem(start)
+            running=true
+            t.animateTo(1f,tween(2200,easing=FastOutSlowInEasing))
+            if(state.layoutInfo.visibleItemsInfo.none { it.index==end && it.offset+it.size<state.layoutInfo.viewportEndOffset })
+                state.animateScrollToItem(end)
+        } finally { running=false }
+    }
+    if(!running) return
+    val left=catalog.flatMap { it.content.units().mapIndexed { i,u -> "node-${it.version.id}-${u.id}" to (i%2==0) } }.toMap()
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val compact=maxWidth<520.dp
+        Box(Modifier.size(76.dp).graphicsLayer {
+            val rows=state.layoutInfo.visibleItemsInfo
+            val a=rows.find { it.index==start }
+            val b=rows.find { it.index==end }
+            val width=state.layoutInfo.viewportSize.width-48.dp.toPx()
+            val k=t.value
+            val x=if(compact) .5f else if(left[trip.from]==true) .25f+.5f*k else .75f-.5f*k
+            translationX=24.dp.toPx()+x*width-size.width/2
+            val y1=a?.offset?.toFloat() ?: -160.dp.toPx()
+            val y2=b?.offset?.toFloat() ?: state.layoutInfo.viewportEndOffset.toFloat()
+            val hop=when(trip.who) {
+                Guardian.DRAKO,Guardian.NYX -> 54*sin(k*PI.toFloat())
+                Guardian.NAMI -> 22*sin(k*PI.toFloat()*4)
+                else -> abs(18*sin(k*PI.toFloat()*5))
+            }
+            translationY=76.dp.toPx()+y1+(y2-y1)*k-size.height/2-hop.dp.toPx()
+            alpha=if(a==null && b==null) 0f else 1f
+        },contentAlignment=Alignment.Center) {
+            GuardianArt(trip.who,Modifier.size(56.dp),trip.stage)
+            Magic(Gold,2,Modifier.matchParentSize())
         }
     }
 }

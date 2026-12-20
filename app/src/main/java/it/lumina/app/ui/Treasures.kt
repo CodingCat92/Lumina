@@ -48,7 +48,7 @@ import kotlinx.coroutines.delay
             if(action is VaultAction.Pick || action is VaultAction.Upgrade) {
                 val id=if(action is VaultAction.Pick) action.id else (action as VaultAction.Upgrade).id
                 opened=Treasury.items[id]
-                vm.audio.event(SoundEvent.CRYSTAL,2)
+                vm.audio.event(if(action is VaultAction.Pick) SoundEvent.CHEST else SoundEvent.FORGE,3)
             } else vm.audio.event(SoundEvent.SELECT)
         }
     }
@@ -185,7 +185,7 @@ import kotlinx.coroutines.delay
             Box(Modifier.fillMaxWidth().height(254.dp),contentAlignment=Alignment.Center) {
                 Magic(tones[item.rank],item.rank,Modifier.matchParentSize())
                 if(!forged) Coffer(item.rank,true,Modifier.size(190.dp).offset(y=34.dp))
-                else Ambient(4,Modifier.matchParentSize())
+                else { Ambient(4,Modifier.matchParentSize()); ForgeStroke(Modifier.matchParentSize()) }
                 Box(Modifier.graphicsLayer { alpha=rise.value;translationY=-rise.value*96;rotationY=360*rise.value;scaleX=.3f+rise.value;scaleY=scaleX }) { RuneIcon(item) }
             }
             Text(item.name,color=Parchment,style=MaterialTheme.typography.titleMedium)

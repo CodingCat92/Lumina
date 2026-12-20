@@ -32,7 +32,7 @@ class SoundIntegrationTest {
         val context=object:ContextWrapper(base) { override fun getFilesDir()=root }
         val auth=object:TeacherAuthorization { var open=true; override fun authorize():Long { check(open); return 1 }; override fun check(capability:Long) { check(open && capability==1L) } }
         val repo=SoundRepository(context,auth); repo.load()
-        assertEquals(79,repo.catalog.value.size)
+        assertEquals(88,repo.catalog.value.size)
         // Every distributed file is parsed by Android's actual media stack, not a desktop-only decoder.
         repo.catalog.value.forEach { track ->
             val extractor=MediaExtractor()

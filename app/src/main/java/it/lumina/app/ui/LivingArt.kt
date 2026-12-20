@@ -48,11 +48,11 @@ internal val Preferences.effects get()=animate && theatre.particles && !theatre.
         val tone=when(moment) { 1->Color(0x33ffbe66); 3->Color(0x43f56821);4->Color(0x500c174b);else->Color.Transparent }
         drawRect(Brush.verticalGradient(listOf(tone,Color.Transparent)))
         val color=when(setting) { 4->Color(0xffff8942);3,5,6->Color(0xff9cdeff);8->Color(0xffccb9ff);9->Color(0xffffc4ab);else->Gold }
+        val rising=setting in listOf(1,4,5,8)
         for(i in 0 until n) {
             val a=i*13.47f+sec*6.283f
             val frac=(i*.618034f+sec*(1+i%3))%1f
             val x=size.width*((i*.38196f+.03f*sin(a)+1f)%1f)
-            val rising=setting in listOf(1,4,5,8)
             val y=(if(rising && weather==0) 1-frac else frac)*size.height
             val p=Offset(x,y)
             val c=color.copy(alpha=(.36f+sin(a)*.28f)*sin(frac*3.14159f))
@@ -94,7 +94,22 @@ internal val Preferences.effects get()=animate && theatre.particles && !theatre.
                 val x=center+unit*(r*(.78f+.45f*q))
                 val c=color.copy(alpha=sin(PI.toFloat()*q).coerceIn(0f,1f))
                 drawLine(c,center+unit*(r*.94f),center+unit*(r*1.05f),1.5.dp.toPx())
-                drawCircle(c,2.dp.toPx(),x)
+                when(style) {
+                    0 -> { drawCircle(c,4.dp.toPx(),x);drawCircle(c.copy(alpha=.22f),9.dp.toPx(),x) }
+                    1 -> rotate(a*57.3f,x) { drawOval(c,x,Size(16.dp.toPx(),4.dp.toPx())) }
+                    2 -> jewel(c,x,6.dp.toPx())
+                    3 -> drawLine(c,center+unit*r*.66f,x,2.dp.toPx())
+                    4 -> {
+                        val branch=center+unit*r*.73f
+                        drawLine(c,branch,x,2.dp.toPx())
+                        drawLine(c,branch,center+Offset(cos(a+.13f),sin(a+.13f))*r,1.4.dp.toPx())
+                    }
+                    5 -> drawCircle(c,3.dp.toPx(),center+unit*(r*q))
+                    6 -> drawArc(c,i*360f/count,7f,false,center-Offset(r,r)*q,Size(r*2*q,r*2*q),style=Stroke(2.dp.toPx()))
+                    7 -> drawLine(c,x,x-Offset(12.dp.toPx(),15.dp.toPx()),2.dp.toPx())
+                    8 -> rotate(i*360f/count,x) { drawRect(c,x,Size(5.dp.toPx(),5.dp.toPx()),style=Stroke(1.dp.toPx())) }
+                    else -> drawLine(tones[i%6].copy(alpha=c.alpha),center+unit*r*.42f,x,2.dp.toPx())
+                }
                 if(i%3==0) drawLine(c.copy(alpha=.27f),x,center+Offset(cos(a+2),sin(a+2))*r,1.8f)
             }
         }
@@ -167,5 +182,34 @@ private fun DrawScope.jewel(c:Color,at:Offset,r:Float) {
             5 -> for(side in listOf(-1,1)) polygon(metal,listOf(center,point(-.49f,side*.54f),point(.49f,side*.54f)))
         }
         jewel(c,center,r*(if(item.slot==6) .66f else .3f))
+    }
+}
+
+@Composable internal fun ForgeStroke(modifier:Modifier) {
+    val p=LocalLuminaPreferences.current
+    val swing=remember { Animatable(if(p.animate && p.theatre.films) 0f else 1f) }
+    LaunchedEffect(Unit) { if(swing.value==0f) swing.animateTo(1f,tween(1760,easing=LinearEasing)) }
+    Canvas(modifier.clipToBounds()) {
+        val scale=size.minDimension/220f
+        val step=swing.value
+        translate(center.x-110*scale,center.y-110*scale) { scale(scale,scale,Offset.Zero) {
+            val steel=Brush.linearGradient(listOf(Color(0xff9bafbf),Color(0xff415463),Gold,Night),Offset(68f,109f),Offset(100f,191f))
+            polygon(steel,listOf(Offset(20f,135f),Offset(183f,135f),Offset(158f,154f),Offset(124f,155f),
+                Offset(145f,189f),Offset(67f,189f),Offset(83f,155f),Offset(54f,151f)))
+            drawRoundRect(Brush.horizontalGradient(listOf(Brass,Color(0xffff9435),Parchment,Brass),69f,145f),
+                Offset(66f,126f),Size(84f,9f),CornerRadius(3f))
+            val time=step*1.76f
+            val h=if(time<.48f) time else time-.48f
+            rotate((if(h<.48f) abs(sin(h*6.545f)) else 1f)*75f,Offset(191f,97f)) {
+                drawRoundRect(Brass,Offset(98f,92f),Size(107f,13f),CornerRadius(6f))
+                drawRoundRect(steel,Offset(87f,69f),Size(42f,57f),CornerRadius(7f))
+                jewel(Gold,Offset(108f,92f),11f)
+            }
+            if(p.effects && h<.5f) repeat(34) { i ->
+                val t=h*2
+                val q=Offset(107f+cos(i*13.4f)*95*t,126f-(52+i%9*13)*t+t*t*74)
+                drawLine(Gold.copy(alpha=1-t),q,q+Offset(4f*cos(i*13.4f),-5f),2f)
+            }
+        } }
     }
 }

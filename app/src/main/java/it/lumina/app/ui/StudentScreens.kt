@@ -239,7 +239,9 @@ fun guardianStage(data:AppData,profile:ProfileRow):Int {
 }
 @Composable fun WorldMapScreen(data:AppData,profile:ProfileRow,prefs:Preferences,vm:LuminaViewModel) {
     val catalog = remember(data.assignments, data.versions, profile.id) { data.catalog(profile.id) }
-    MapTrail(catalog, prefs, completedFor = { versionId ->
+    val trip=remember(profile.id) { vm.journey }
+    LaunchedEffect(trip) { vm.journey=null }
+    MapTrail(catalog, prefs, journey=trip, completedFor = { versionId ->
         data.progress.filter { it.profileId == profile.id && it.versionId == versionId && it.completed }
             .map { it.unitId }.toSet()
     }) { versionId, unitId -> vm.begin(versionId, unitId) }
@@ -250,6 +252,7 @@ internal fun MapTrail(
     catalog: List<CatalogEntry>,
     prefs: Preferences,
     completedFor: (String) -> Set<String>,
+    journey:Journey?=null,
     onOpen: (String, String) -> Unit
 ) {
     val state = rememberLazyListState()
@@ -298,6 +301,7 @@ internal fun MapTrail(
                 }
             }
         }
+        if(journey!=null) Travel(state,catalog,journey,prefs)
     }
 }
 

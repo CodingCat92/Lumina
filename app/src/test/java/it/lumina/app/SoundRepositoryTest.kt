@@ -31,10 +31,10 @@ class SoundRepositoryTest {
     }
     @After fun cleanup() { context.filesDir.deleteRecursively() }
     @Test fun catalogueAndOverridesPersistWithoutChangingBundledAssets()=runBlocking {
-        val r=SoundRepository(context,auth); r.load(); assertEquals(79,r.catalog.value.size)
+        val r=SoundRepository(context,auth); r.load(); assertEquals(88,r.catalog.value.size)
         r.assign("global",SoundEvent.MUSIC,listOf("music_mystery")); r.assign("unit:test",SoundEvent.CORRECT,emptyList())
         val restored=SoundRepository(context,auth); restored.load(); assertEquals(r.library.value,restored.library.value)
-        assertEquals(79,restored.catalog.value.size)
+        assertEquals(88,restored.catalog.value.size)
     }
     @Test fun lockedWorkshopRejectsAllAdministrativeEntryPoints()=runBlocking {
         val r=SoundRepository(context,auth); r.load(); auth.open=false

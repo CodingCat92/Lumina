@@ -3,7 +3,7 @@ import json,pathlib,subprocess,hashlib
 import numpy as np
 ROOT=pathlib.Path(__file__).resolve().parents[2]; directory=ROOT/'app/src/main/assets/audio'
 tracks=json.loads((directory/'catalog.json').read_text()); rows=[]
-assert len(tracks)==len({t['id'] for t in tracks})==79
+assert len(tracks)==len({t['id'] for t in tracks})==88
 assert {p.name for p in directory.glob('*.ogg')}=={t['file'] for t in tracks}
 for t in tracks:
  path=directory/t['file']

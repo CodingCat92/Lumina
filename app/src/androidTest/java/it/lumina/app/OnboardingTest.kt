@@ -64,18 +64,15 @@ class OnboardingTest {
         waitForLandscape(RealmScene.WORKSHOP)
         waitForLandscape(RealmScene.MENU)
         compose.captureVisual("officina-pin")
-        compose.onNodeWithText("PIN docente").performTextInput(wrong)
-        compose.onNodeWithText("Apri l’Officina").performClick()
+        enterWorkshopPin(wrong)
         compose.waitUntil(60000) { compose.onAllNodesWithText("PIN non corretto. Riprova con calma.").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Ho capito").performClick()
-        compose.onNodeWithText("PIN docente").performTextInput(pin)
-        compose.onNodeWithText("Apri l’Officina").performClick()
+        enterWorkshopPin(pin)
         compose.waitUntil(60000) { compose.onAllNodesWithText("Crea un’avventura da zero").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("backdrop-WORKSHOP",useUnmergedTree=true).assertDoesNotExist()
         compose.onNodeWithText("Blocca").performClick()
         compose.onNodeWithText("Apri l’Officina").assertExists()
-        compose.onNodeWithText("PIN docente").performTextInput(pin)
-        compose.onNodeWithText("Apri l’Officina").performClick()
+        enterWorkshopPin(pin)
         compose.waitUntil(60000) { compose.onAllNodesWithText("Crea un’avventura da zero").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Crea un’avventura da zero").performScrollTo().performClick()
         compose.waitUntil(30000) { compose.onAllNodesWithTag("realm-name").fetchSemanticsNodes().isNotEmpty() }
@@ -123,8 +120,7 @@ class OnboardingTest {
         compose.onNodeWithText("Regno: Lingue").assertExists()
         navigate("Officina del docente")
         compose.onNodeWithText("Apri l’Officina").assertExists()
-        compose.onNodeWithText("PIN docente").performTextInput(pin)
-        compose.onNodeWithText("Apri l’Officina").performClick()
+        enterWorkshopPin(pin)
         compose.waitUntil(60000) { compose.onAllNodesWithText("Testo AI").fetchSemanticsNodes().isNotEmpty() }
         compose.captureVisual("app-officina")
         compose.onNodeWithText("Testo AI").performScrollTo().performClick()
@@ -205,7 +201,13 @@ B) Roma
         if(compose.onAllNodes(hasText(title) and hasClickAction()).fetchSemanticsNodes().isNotEmpty())
             compose.onNode(hasText(title) and hasClickAction()).performClick()
     }
+    private fun enterWorkshopPin(value:String) {
+        compose.onNodeWithText("PIN docente").performScrollTo().performTextReplacement(value)
+        // The soft keyboard can resize the card after focus moves to the PIN field.
+        compose.onNodeWithText("Apri l’Officina").performScrollTo().assertIsEnabled()
+            .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+    }
     private fun navigate(title:String) {
-        compose.onNode(hasText(title) and hasClickAction()).performClick()
+        compose.onNode(hasText(title) and hasClickAction()).performScrollTo().performClick()
     }
 }

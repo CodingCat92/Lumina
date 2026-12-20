@@ -110,6 +110,7 @@ val destinations=listOf(
                         if(route=="workshop" && path!=route) vm.gate.close()
                         nav.navigate(path) { launchSingleTop=true; popUpTo("adventure") { saveState=true }; restoreState=true }
                     }
+                    LaunchedEffect(nav) { if(vm.journey!=null) navigate("world",SoundEvent.OPEN) }
                     BackHandler(route!="adventure") { vm.gate.close(); navigate("adventure") }
                     if (route == "adventure") RealmBackdrop(RealmScene.ADVENTURE)
                     if (route == "workshop" && !unlocked) RealmBackdrop(RealmScene.WORKSHOP)
@@ -189,11 +190,12 @@ val destinations=listOf(
 @Composable fun PinField(label:String,value:String,onChange:(String)->Unit) { OutlinedTextField(value,{ onChange(it.filter(Char::isDigit).take(6)) },Modifier.fillMaxWidth(),label={ Text(label) },singleLine=true,visualTransformation=PasswordVisualTransformation(),keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.NumberPassword)) }
 @Composable fun PinScreen(vm:LuminaViewModel,busy:Boolean) {
     var pin by remember { mutableStateOf("") }
-    Box(Modifier.fillMaxSize().padding(24.dp),contentAlignment=Alignment.Center) { LuminaCard(Modifier.widthIn(max=520.dp).verticalScroll(rememberScrollState())) {
+    val focus=androidx.compose.ui.platform.LocalFocusManager.current
+    Box(Modifier.fillMaxSize().imePadding().padding(24.dp),contentAlignment=Alignment.Center) { LuminaCard(Modifier.widthIn(max=520.dp).verticalScroll(rememberScrollState())) {
         CinematicIcon(Icons.Default.Lock,null,Modifier.size(40.dp),tint=MaterialTheme.colorScheme.primary)
         SectionTitle("Officina del docente","Uno spazio protetto per costruire nuove avventure.")
         PinField("PIN docente",pin,{ pin=it })
-        PrimaryButton("Apri l’Officina",{ val entered=pin; pin=""; vm.action { require(vm.gate.unlock(entered)) { "PIN non corretto. Riprova con calma." } } },enabled=pin.length==6 && !busy)
+        PrimaryButton("Apri l’Officina",{ val entered=pin; pin=""; focus.clearFocus(); vm.action { require(vm.gate.unlock(entered)) { "PIN non corretto. Riprova con calma." } } },enabled=pin.length==6 && !busy)
         Text("L’accesso si blocca quando esci, dopo 5 minuti di inattività o quando l’app passa in background.",style=MaterialTheme.typography.bodySmall)
     } }
 }

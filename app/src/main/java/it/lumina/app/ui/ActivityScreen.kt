@@ -102,7 +102,14 @@ import kotlin.random.Random
                 val next=adventure.units().dropWhile { it.id!=session.unitId }.drop(1).firstOrNull()
                 if(next!=null && data.progress.any { it.profileId==profile.id && it.versionId==session.versionId && it.unitId==session.unitId && it.completed } && data.assignments.any { it.profileId==profile.id && it.versionId==session.versionId })
                     PrimaryButton("Vai alla tappa successiva",{ vm.begin(session.versionId,next.id) },enabled=!busy)
-                PrimaryButton("Torna al sentiero",{ vm.currentSession.value=null },Modifier.widthIn(max=450.dp))
+                PrimaryButton("Torna al sentiero",{
+                    if(session.reviewKey==null && data.assignments.any { it.profileId==profile.id && it.versionId==session.versionId }) {
+                        val target=if(data.progress.any { it.profileId==profile.id && it.versionId==session.versionId && it.unitId==session.unitId && it.completed }) next?.id else null
+                        vm.realm.value=adventure.subject; vm.adventure.value=adventure.id
+                        vm.journey=Journey("node-${session.versionId}-${session.unitId}","node-${session.versionId}-${target?:session.unitId}",Guardian.valueOf(profile.guardian),guardianStage(data,profile))
+                    }
+                    vm.currentSession.value=null
+                },Modifier.widthIn(max=450.dp))
             }
         } else if(paused) {
             Box(Modifier.weight(1f).fillMaxWidth(),contentAlignment=Alignment.Center) { LuminaCard { CinematicIcon(Icons.Default.Spa,null); Text("Una pausa per respirare",style=MaterialTheme.typography.headlineMedium); Text("Il tempo è fermo. Riprendi quando ti senti pronto."); PrimaryButton("Continua",{ paused=false }) } }

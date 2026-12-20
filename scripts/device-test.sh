@@ -1,9 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
+# Keep the visual checkpoints for diagnosis even if a later assertion fails.
+save_screens() {
+  mkdir -p app/build/device-screenshots
+  adb pull /sdcard/Pictures/LuminaTests/. app/build/device-screenshots/
+}
+trap 'save_screens || true' EXIT
 # UI scenario uses a fresh installation. UTP removes this installation when done.
 ./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=it.lumina.app.OnboardingTest,it.lumina.app.CinematicDesignTest,it.lumina.app.GuardianRenderTest,it.lumina.app.SoundIntegrationTest
-mkdir -p app/build/device-screenshots
-adb pull /sdcard/Pictures/LuminaTests/. app/build/device-screenshots/
+trap - EXIT
+save_screens
 # Exercise a real package replacement without uninstalling or clearing data.
 ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest
 mkdir -p app/build/upgrade-test
