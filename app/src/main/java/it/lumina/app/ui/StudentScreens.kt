@@ -30,7 +30,7 @@ import kotlin.math.*
 @Composable fun AdventureScreen(data:AppData,profile:ProfileRow,prefs:Preferences,vm:LuminaViewModel,world:Boolean) {
     val assigned=data.assigned(profile.id)
     LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(24.dp),verticalArrangement=Arrangement.spacedBy(20.dp)) {
-        item { SectionTitle(if(world) "Un mondo che cresce con te" else "Bentornato, ${profile.name}",if(world) "Ogni tappa completata accende una nuova scoperta." else "Non serve correre. La prossima scoperta ti aspetta.") }
+        item { SectionTitle(if(world) "Un mondo che cresce con te" else "Bentornato, ${profile.name}",if(world) "Ogni tappa completata accende una nuova scoperta." else "Non serve correre. La prossima scoperta ti aspetta.",subtitleColor=MaterialTheme.colorScheme.onBackground) }
         if(!prefs.focus && !prefs.highContrast) item {
             Box(Modifier.fillMaxWidth().heightIn(min=240.dp).clip(RoundedCornerShape(16.dp))) {
                 Landscape(Modifier.matchParentSize(),assigned.firstOrNull()?.let { LuminaJson.decodeFromString<Adventure>(it.content).chapters.firstOrNull()?.setting })
@@ -50,7 +50,7 @@ import kotlin.math.*
         if(assigned.isEmpty()) item { LuminaCard { Text("Il tuo mondo è pronto a nascere."); Text("Il docente può creare e assegnare un’avventura dall’Officina.") } }
         assigned.forEach { version ->
             val a=LuminaJson.decodeFromString<Adventure>(version.content)
-            item(key=version.id) { SectionTitle("${a.subject} · ${a.title}","Versione ${version.number} · ${a.units().size} tappe") }
+            item(key=version.id) { SectionTitle("${a.subject} · ${a.title}","Versione ${version.number} · ${a.units().size} tappe",subtitleColor=MaterialTheme.colorScheme.onBackground) }
             a.chapters.forEach { chapter ->
                 item(key="${version.id}-${chapter.id}") { Column(verticalArrangement=Arrangement.spacedBy(12.dp)) { SceneHeader(chapter.title,chapter.setting,ArtLibrary.setting(chapter.setting)); if(chapter.narrative.isNotBlank()) LuminaCard { Text(chapter.narrative) } } }
                 items(chapter.units,key={ "${version.id}-${it.id}" }) { unit ->

@@ -8,6 +8,7 @@ import android.graphics.Bitmap
 import java.io.File
 import java.io.FileOutputStream
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import it.lumina.app.ui.RealmScene
 import org.junit.Rule
 import org.junit.Test
 
@@ -28,12 +29,18 @@ class OnboardingTest {
         compose.onNodeWithText("Nome dell’esploratore").performScrollTo().performTextInput("Esploratore test")
         compose.onNodeWithText("Inizia l’avventura").performScrollTo().performClick()
         compose.waitUntil(30000) { compose.onAllNodesWithText("Bentornato, Esploratore test").fetchSemanticsNodes().isNotEmpty() }
+        waitForLandscape(RealmScene.ADVENTURE)
         compose.captureVisual("app-avventura")
         compose.activityRule.scenario.onActivity { it.requestedOrientation=ActivityInfo.SCREEN_ORIENTATION_PORTRAIT }
         compose.waitUntil(30000) { compose.activity.resources.configuration.orientation==Configuration.ORIENTATION_PORTRAIT && compose.onAllNodesWithText("Altro").fetchSemanticsNodes().isNotEmpty() }
+        waitForLandscape(RealmScene.ADVENTURE)
+        compose.onNodeWithTag("backdrop-MENU",useUnmergedTree=true).assertDoesNotExist()
         compose.captureVisual("app-avventura-verticale")
         compose.activityRule.scenario.onActivity { it.requestedOrientation=ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE }
         compose.waitUntil(30000) { compose.activity.resources.configuration.orientation==Configuration.ORIENTATION_LANDSCAPE && compose.onAllNodesWithText("Officina del docente").fetchSemanticsNodes().isNotEmpty() }
+        waitForLandscape(RealmScene.MENU)
+        waitForLandscape(RealmScene.ADVENTURE)
+        compose.captureVisual("avventura-orizzontale")
         val screenshot=compose.onRoot().captureToImage().asAndroidBitmap()
         FileOutputStream(File(compose.activity.getExternalFilesDir(null),"tablet-adventure.png")).use { screenshot.compress(Bitmap.CompressFormat.PNG,100,it) }
         compose.activityRule.scenario.recreate()
@@ -43,6 +50,9 @@ class OnboardingTest {
         compose.onNodeWithText("Cambia Custode").assertDoesNotExist()
         navigate("Avventura")
         compose.onAllNodesWithText("Officina del docente").onFirst().performClick()
+        waitForLandscape(RealmScene.WORKSHOP)
+        waitForLandscape(RealmScene.MENU)
+        compose.captureVisual("officina-pin")
         compose.onNodeWithText("PIN docente").performTextInput(wrong)
         compose.onNodeWithText("Apri l’Officina").performClick()
         compose.waitUntil(60000) { compose.onAllNodesWithText("PIN non corretto. Riprova con calma.").fetchSemanticsNodes().isNotEmpty() }
@@ -50,6 +60,7 @@ class OnboardingTest {
         compose.onNodeWithText("PIN docente").performTextInput(pin)
         compose.onNodeWithText("Apri l’Officina").performClick()
         compose.waitUntil(60000) { compose.onAllNodesWithText("Crea un’avventura da zero").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("backdrop-WORKSHOP",useUnmergedTree=true).assertDoesNotExist()
         compose.onNodeWithText("Blocca").performClick()
         compose.onNodeWithText("Apri l’Officina").assertExists()
         compose.onNodeWithText("PIN docente").performTextInput(pin)
@@ -138,6 +149,14 @@ class OnboardingTest {
         compose.waitUntil(10000) { compose.onAllNodesWithText("Selezione automatica").fetchSemanticsNodes().isNotEmpty() }
 
 
+    }
+    private fun waitForLandscape(scene: RealmScene) {
+        val image = hasTestTag("art-${scene.art.resource}-${scene.art.index}") and
+            hasAnyAncestor(hasTestTag("backdrop-${scene.name}"))
+        compose.waitUntil(15000) {
+            compose.onAllNodes(image, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNode(image, useUnmergedTree = true).assertIsDisplayed()
     }
     private fun selectPaneIfPresent(title:String) {
         if(compose.onAllNodes(hasText(title) and hasClickAction()).fetchSemanticsNodes().isNotEmpty())

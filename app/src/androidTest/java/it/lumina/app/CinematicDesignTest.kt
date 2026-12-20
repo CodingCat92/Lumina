@@ -20,6 +20,23 @@ import org.junit.Test
 
 class CinematicDesignTest {
     @get:Rule val compose=createComposeRule()
+    @Test fun backgroundsRespectReadingPreferences() {
+        var prefs by mutableStateOf(Preferences(dark = true))
+        compose.setContent {
+            LuminaTheme(prefs) {
+                AppBackdrop { RealmBackdrop(RealmScene.ADVENTURE) }
+            }
+        }
+        val background = compose.onNodeWithTag("backdrop-ADVENTURE", useUnmergedTree = true)
+        background.assertExists()
+        compose.runOnIdle { prefs = Preferences(focus = true) }
+        background.assertDoesNotExist()
+        compose.runOnIdle { prefs = Preferences(highContrast = true) }
+        background.assertDoesNotExist()
+        compose.runOnIdle { prefs = Preferences() }
+        background.assertExists()
+    }
+
     @Test fun portraitsEnvironmentsAndAccessibleReading() {
         val resources=InstrumentationRegistry.getInstrumentation().targetContext.resources
         // Decode the actual shipped regions: every stage, environment and inventory icon.

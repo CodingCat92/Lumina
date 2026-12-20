@@ -94,11 +94,11 @@ val Inscription=FontFamily(Font(R.font.cinzel))
 @Composable fun PrimaryButton(label:String,onClick:()->Unit,modifier:Modifier=Modifier,enabled:Boolean=true) {
     MetalButton(onClick,modifier.fillMaxWidth().heightIn(min=54.dp),enabled) { Text(label) }
 }
-@Composable fun SectionTitle(title:String,subtitle:String?=null) {
+@Composable fun SectionTitle(title:String,subtitle:String?=null,subtitleColor:Color=MaterialTheme.colorScheme.onSurfaceVariant) {
     Column(verticalArrangement=Arrangement.spacedBy(7.dp)) {
         if(!LocalLuminaPreferences.current.focus) HorizontalDivider(Modifier.width(42.dp),2.dp,Brass)
         Text(title,style=MaterialTheme.typography.headlineMedium)
-        subtitle?.let { Text(it,style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant) }
+        subtitle?.let { Text(it,style=MaterialTheme.typography.bodyMedium,color=subtitleColor) }
     }
 }
 @Composable fun CinematicIcon(imageVector:ImageVector,contentDescription:String?,modifier:Modifier=Modifier,tint:Color=LocalContentColor.current) {

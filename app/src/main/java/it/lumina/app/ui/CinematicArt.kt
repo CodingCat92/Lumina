@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.*
@@ -81,9 +82,10 @@ internal object ArtBitmaps {
         return bitmap
     }
 }
-@Composable fun CinematicArt(art:ArtRegion,modifier:Modifier=Modifier,description:String?=null,fit:Boolean=false) {
+@Composable fun CinematicArt(art:ArtRegion,modifier:Modifier=Modifier,description:String?=null,fit:Boolean=false,
+    alignment:Alignment=Alignment.Center,placeholder:Color=Night) {
     val resources=LocalContext.current.resources
-    BoxWithConstraints(modifier.background(Night).then(if(description==null) Modifier else Modifier.semantics { contentDescription=description })) {
+    BoxWithConstraints(modifier.background(placeholder).then(if(description==null) Modifier else Modifier.semantics { contentDescription=description })) {
         val density=LocalDensity.current
         val target=with(density) { maxOf(if(maxWidth.value.isFinite()) maxWidth else 512.dp,if(maxHeight.value.isFinite()) maxHeight else 512.dp).roundToPx() }
         val bitmap by key(art,target) {
@@ -91,9 +93,49 @@ internal object ArtBitmaps {
                 value=withContext(Dispatchers.IO) { ArtBitmaps.load(resources,art,target) }
             }
         }
-        bitmap?.let { Image(it.asImageBitmap(),null,Modifier.fillMaxSize().testTag("art-${art.resource}-${art.index}"),contentScale=if(fit) ContentScale.Fit else ContentScale.Crop) }
+        bitmap?.let { Image(it.asImageBitmap(),null,Modifier.fillMaxSize().testTag("art-${art.resource}-${art.index}"),alignment=alignment,contentScale=if(fit) ContentScale.Fit else ContentScale.Crop) }
     }
 }
+/** Fixed decorative layer. Only the landscape is tinted, never the controls over it. */
+internal enum class RealmScene(val art: ArtRegion) {
+    ADVENTURE(ArtLibrary.setting("Giardini della conoscenza")),
+    WORKSHOP(ArtLibrary.setting("Biblioteca arcana")),
+    MENU(ArtLibrary.setting("Cittadella delle stelle"));
+
+    fun veil(dark: Boolean): Brush {
+        val tone = if (dark || this == MENU) Night else Parchment
+        fun tint(alpha: Float) = tone.copy(alpha = alpha)
+        return when (this) {
+            // Keep the filters and account controls on a quieter part of the image.
+            ADVENTURE -> Brush.verticalGradient(
+                0f to tint(.91f), .18f to tint(.86f), .42f to tint(.73f), 1f to tint(.69f)
+            )
+            // The opaque PIN card allows more of the architecture to show around it.
+            WORKSHOP -> Brush.verticalGradient(
+                0f to tint(.91f), .12f to tint(.86f), .37f to tint(.48f), 1f to tint(.42f)
+            )
+            MENU -> Brush.verticalGradient(
+                0f to tint(.83f), .2f to tint(.78f), .5f to tint(.69f), 1f to tint(.79f)
+            )
+        }
+    }
+}
+
+@Composable
+internal fun BoxScope.RealmBackdrop(scene: RealmScene) {
+    val prefs = LocalLuminaPreferences.current
+    if (prefs.highContrast || prefs.focus) return
+    val veil = remember(scene, prefs.dark) { scene.veil(prefs.dark) }
+    // Frame the observatory in the narrow rail instead of cropping it off the left edge.
+    val alignment = if (scene == RealmScene.MENU) BiasAlignment(-.53f, 0f) else Alignment.Center
+    CinematicArt(
+        scene.art, Modifier.matchParentSize().testTag("backdrop-${scene.name}"),
+        alignment = alignment,
+        placeholder = if (scene == RealmScene.MENU) Night else MaterialTheme.colorScheme.background
+    )
+    Spacer(Modifier.matchParentSize().background(veil))
+}
+
 @Composable fun GuardianArt(guardian:Guardian,modifier:Modifier=Modifier,stage:Int=1) {
     CinematicArt(ArtLibrary.guardian(guardian,stage),modifier.clip(RoundedCornerShape(14.dp)).border(1.dp,Brass.copy(alpha=.65f),RoundedCornerShape(14.dp)),"${guardian.title}, ${guardian.creature}, stadio $stage",fit=true)
 }

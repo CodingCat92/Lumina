@@ -71,9 +71,15 @@ val destinations=listOf(
             when {
                 !ready || configured==null -> Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center) { CircularProgressIndicator() }
                 configured==false -> SetupScreen(vm,busy)
-                data.profiles.isEmpty() -> if(!unlocked) PinScreen(vm,busy) else ProfileForm("Il tuo primo esploratore",busy) { name,g,gn -> vm.action { val id=vm.repository.createProfile(name,g,gn); vm.selected.value=id; vm.gate.close() } }
+                data.profiles.isEmpty() -> if(!unlocked) {
+                    RealmBackdrop(RealmScene.WORKSHOP)
+                    PinScreen(vm,busy)
+                } else ProfileForm("Il tuo primo esploratore",busy) { name,g,gn -> vm.action { val id=vm.repository.createProfile(name,g,gn); vm.selected.value=id; vm.gate.close() } }
                 profile==null -> Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center) { CircularProgressIndicator() }
-                prefs.guardianSelectionRequired && !unlocked -> PinScreen(vm,busy)
+                prefs.guardianSelectionRequired && !unlocked -> {
+                    RealmBackdrop(RealmScene.WORKSHOP)
+                    PinScreen(vm,busy)
+                }
                 prefs.guardianSelectionRequired -> Column(Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(16.dp)) {
                     SectionTitle("Una nuova avventura, ${profile.name}","Scegli nuovamente il tuo Custode. I percorsi assegnati sono pronti dall’inizio.")
                     Guardian.entries.forEach { g -> OutlinedButton(onClick={ vm.action { vm.repository.chooseInitialGuardian(profile.id,g); vm.gate.close() } },enabled=!busy,modifier=Modifier.fillMaxWidth()) {
@@ -101,16 +107,21 @@ val destinations=listOf(
                         nav.navigate(path) { launchSingleTop=true; popUpTo("adventure") { saveState=true }; restoreState=true }
                     }
                     BackHandler(route!="adventure") { vm.gate.close(); navigate("adventure") }
+                    if (route == "adventure") RealmBackdrop(RealmScene.ADVENTURE)
+                    if (route == "workshop" && !unlocked) RealmBackdrop(RealmScene.WORKSHOP)
                     BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
                         val wide=maxWidth>=900.dp && maxWidth>maxHeight
                         Row(Modifier.fillMaxSize()) {
                             if(wide) Surface(Modifier.width(232.dp).fillMaxHeight(),color=Night,contentColor=Parchment) {
-                                Column(Modifier.padding(18.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)) {
-                                    CinematicArt(ArtLibrary.emblem,Modifier.size(64.dp))
-                                    Text("LUMINA",style=MaterialTheme.typography.headlineMedium,color=Gold,modifier=Modifier.padding(vertical=10.dp))
-                                    Text("IL TUO MONDO DI SCOPERTE",style=MaterialTheme.typography.labelSmall,modifier=Modifier.padding(bottom=18.dp))
-                                    destinations.forEach { d -> NavigationDrawerItem(label={ Text(d.title) },selected=route==d.route,onClick={ navigate(d.route) },icon={ CinematicIcon(d.icon,null) },modifier=Modifier.heightIn(min=54.dp),colors=NavigationDrawerItemDefaults.colors(selectedContainerColor=androidx.compose.ui.graphics.Color(0xFF3B4146),unselectedContainerColor=androidx.compose.ui.graphics.Color.Transparent,selectedTextColor=Gold,unselectedTextColor=Parchment,selectedIconColor=Gold,unselectedIconColor=Parchment)) }
-                                    Spacer(Modifier.weight(1f)); Text("Il sapere è un mondo\nda esplorare.",style=MaterialTheme.typography.bodyMedium,modifier=Modifier.padding(12.dp))
+                                Box(Modifier.fillMaxSize()) {
+                                    RealmBackdrop(RealmScene.MENU)
+                                    Column(Modifier.padding(18.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+                                        CinematicArt(ArtLibrary.emblem,Modifier.size(64.dp))
+                                        Text("LUMINA",style=MaterialTheme.typography.headlineMedium,color=Gold,modifier=Modifier.padding(vertical=10.dp))
+                                        Text("IL TUO MONDO DI SCOPERTE",style=MaterialTheme.typography.labelSmall,modifier=Modifier.padding(bottom=18.dp))
+                                        destinations.forEach { d -> NavigationDrawerItem(label={ Text(d.title) },selected=route==d.route,onClick={ navigate(d.route) },icon={ CinematicIcon(d.icon,null) },modifier=Modifier.heightIn(min=54.dp),colors=NavigationDrawerItemDefaults.colors(selectedContainerColor=androidx.compose.ui.graphics.Color(0xFF3B4146),unselectedContainerColor=androidx.compose.ui.graphics.Color.Transparent,selectedTextColor=Gold,unselectedTextColor=Parchment,selectedIconColor=Gold,unselectedIconColor=Parchment)) }
+                                        Spacer(Modifier.weight(1f)); Text("Il sapere è un mondo\nda esplorare.",style=MaterialTheme.typography.bodyMedium,modifier=Modifier.padding(12.dp))
+                                    }
                                 }
                             }
                             Column(Modifier.weight(1f)) {
