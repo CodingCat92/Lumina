@@ -84,8 +84,12 @@ class OnboardingTest {
         compose.onNodeWithText("Regno: Lingue").assertExists()
         compose.onNodeWithText("Avventura: Parole in viaggio").assertExists()
         compose.onNode(hasText("Saluti") and hasClickAction()).performScrollTo().performClick()
+        // Opening a unit waits for a Room transaction outside the Compose test clock.
+        compose.waitUntil(30000) {
+            compose.onAllNodesWithContentDescription("Salva ed esci").fetchSemanticsNodes().isNotEmpty()
+        }
         compose.onNodeWithText("Cambia Custode").assertDoesNotExist()
-        compose.onNodeWithContentDescription("Salva ed esci").performClick()
+        compose.onNodeWithContentDescription("Salva ed esci").assertIsDisplayed().performClick()
         compose.waitUntil(30000) { compose.onAllNodesWithText("Un viaggio da riprendere").fetchSemanticsNodes().isNotEmpty() }
         navigate("Mappa del mondo")
         compose.onNodeWithText("Avventura: Parole in viaggio").assertExists()
