@@ -6,11 +6,17 @@ Creare un PIN numerico di sei cifre e confermarlo. Non è recuperabile dall’ap
 
 La barra laterale compare nei layout ampi. In verticale le sezioni secondarie sono nel pulsante **Altro**. Aprire **Officina del docente** e inserire il PIN. Uscire dalla sezione, portare l’app in background o restare inattivi per cinque minuti blocca nuovamente l’accesso. Il PIN si cambia soltanto conoscendo quello precedente.
 
+## Usare un testo preparato con un assistente esterno
+
+Scegli **Testo AI**, imposta l’ambito e gli obiettivi e premi **Copia prompt**. Incolla la risposta oppure apri il file di testo. Premi **Controlla e mostra anteprima** e verifica i contenuti. Il centro di validazione consente di correggere le singole attività. Salva la bozza e completa la pubblicazione in **Percorsi**.
+
+Per un corso lungo, prepara prima **Indice** e sviluppa i capitoli separatamente. La [guida a Lumina Script 2](SCRIPT.md) spiega come farlo e include un esempio pronto per il tablet.
+
 ## Costruire da zero
 
 1. In **Percorsi**, premere **Crea un’avventura da zero**.
 2. In **Struttura**, dare un nome al Regno (materia) e all’avventura. Scegliere avanzamento per completamento o padronanza e impostare la soglia.
-3. Aggiungere un capitolo, il suo titolo, l’ambientazione nominale e il testo narrativo. In questa alpha le dieci ambientazioni sono metadati: le illustrazioni dedicate non sono ancora complete.
+3. Aggiungere un capitolo, il suo titolo, l’ambientazione nominale e il testo narrativo. La mappa usa l’ambientazione del capitolo per il panorama del sentiero.
 4. Aggiungere i nuclei concettuali con definizione. Queste definizioni formeranno le prime pagine del Grimorio dopo l’esposizione.
 5. Aggiungere una tappa e le prove. Nei tablet larghi i pannelli sono affiancati; negli altri layout usare Struttura, Prove e Proprietà.
 6. In Proprietà compilare consegna, contenuti, opzioni, soluzioni, feedback, aiuti, nuclei, obbligatorietà, disponibilità nel ripasso e timer.

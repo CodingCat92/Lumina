@@ -1,4 +1,4 @@
-> Versione 0.6.1-alpha: [APK e release](https://github.com/CodingCat92/Lumina/releases/tag/v0.6.1-alpha) · [restyling cinematografico](docs/CINEMATIC-DESIGN.md) · [funzioni e modalità d’uso](docs/UPDATE-0.4.md) · [verifiche eseguite](docs/testing/RESULTS.md).
+> Versione 0.7.0-alpha · [APK e release](https://github.com/CodingCat92/Lumina/releases/tag/v0.7.0-alpha) · [restyling cinematografico](docs/CINEMATIC-DESIGN.md) · [funzioni e modalità d’uso](docs/UPDATE-0.4.md) · [verifiche eseguite](docs/testing/RESULTS.md).
 
 # Lumina
 
@@ -6,11 +6,17 @@
 
 Applicazione Android nativa, offline, per costruire ed esplorare percorsi didattici con un Custode fantasy. Progetto in italiano, pensato per tablet e per l’uso sullo stesso dispositivo da parte di docente e alunni.
 
-## Stato: 0.6.1-alpha
+## Versione 0.7.0-alpha
 
 Questo repository contiene un incremento funzionante del progetto, **non la versione finale delle specifiche 1.0**. Il ciclo essenziale collega editor, pubblicazione, assegnazione, prove, progressi persistenti e ricompense. [ROADMAP.md](ROADMAP.md) e [matrice dei requisiti](docs/REQUIREMENTS.md) distinguono implementazione attuale, parti parziali e lavoro restante. Non usare l’alpha come unica copia di dati scolastici importanti.
 
 [Direzione grafica cinematografica](docs/CINEMATIC-DESIGN.md) · [Conservazione dei dati, PIN e firma degli aggiornamenti](docs/UPDATES.md)
+
+### Lumina Script 2
+
+Da **Officina → Testo AI** puoi preparare un indice, sviluppare una tappa alla volta o importare un’avventura completa. Il prompt chiede testo strutturato. Il centro di validazione permette di correggere un singolo quiz prima di salvare la bozza.
+
+[Guida e formati](docs/SCRIPT.md) · [Scarica Manzoni.txt](https://github.com/CodingCat92/Lumina/releases/download/v0.7.0-alpha/Manzoni.txt) · [Leggi l’esempio](domain/src/test/resources/Manzoni.txt)
 
 ### Musica e suoni
 
@@ -24,7 +30,7 @@ L'audio parte spento per ogni profilo. Tocca l'altoparlante e scegli **Cinematic
 - Profili locali indipendenti, cinque Custodi con quindici ritratti cinematici, impostazioni individuali e cambio del Custode protetto nell’Officina senza perdita di progressi.
 - Officina visuale per regno, avventura, capitoli, tappe, concetti, letture e quiz; bozze, duplicazione, riordinamento con pulsanti e trascinamento delle prove, annulla/ripristina, anteprima senza progressi, validazione e versioni pubblicate immutabili.
 - Nuove attività: microtesti, scelta singola e multipla, vero/falso e riflessione. Le tipologie precedenti restano leggibili per compatibilità con i dati già salvati. Feedback esplicativi, aiuti, soluzioni consultabili e revisione delle risposte.
-- Importazione di testo AI strutturato, prompt con schema rigoroso, anteprima e salvataggio come bozza: nessuna API o generazione remota nell’app.
+- Importazione offline da appunti o file UTF-8, con anteprima e compatibilità con il JSON precedente.
 - Multiplayer locale con ospite temporaneo e quiz distinti; reset di percorsi, profili e dati dell’app protetti dal docente.
 - Dieci ambientazioni cinematiche, navigazione con oggetti illustrati, temi chiaro/scuro, Focus e font ad alta leggibilità.
 - Progressione lineare, recupero mirato, sessioni riprendibili, timer facoltativi che non modificano la correttezza, transazioni atomiche e premi idempotenti.
@@ -71,7 +77,7 @@ Usare sempre lo stesso applicationId e la stessa chiave di firma per aggiornare 
 
 ## GitHub Actions e APK
 
-[Scarica la prerelease 0.6.1-alpha con firma stabile](https://github.com/CodingCat92/Lumina/releases/tag/v0.6.1-alpha).
+[Scarica la prerelease 0.7.0-alpha con firma stabile](https://github.com/CodingCat92/Lumina/releases/tag/v0.7.0-alpha).
 
 La workflow `Android` compila, esegue test JVM/Room, Android Lint, compila i test Compose e avvia un job emulator. Aprire **Actions → Android → esecuzione completata → Artifacts → Lumina-debug-…**. L’artefatto resta disponibile 14 giorni. Il report dei test effettivamente eseguiti in questo incremento è in [docs/testing/RESULTS.md](docs/testing/RESULTS.md); una workflow configurata non equivale a un’esecuzione riuscita.
 

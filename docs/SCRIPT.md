@@ -1,0 +1,76 @@
+# Lumina Script 2 · Preparare lezioni con un assistente esterno
+
+## Prova in pochi minuti
+
+1. Scarica [Manzoni.txt](https://github.com/CodingCat92/Lumina/releases/download/v0.7.0-alpha/Manzoni.txt) sul tablet. Puoi anche [leggere il testo completo](../domain/src/test/resources/Manzoni.txt).
+2. Apri **Officina del docente → Testo AI** con il PIN e seleziona **Avventura**.
+3. In **Configura struttura e didattica** indica un capitolo, due tappe, una lettura e quattro quiz per tappa. Per due giocatori attiva **Multiplayer** e indica due quiz a testa. Lascia disattivato il conteggio per tipologia perché le due tappe hanno combinazioni diverse.
+4. Tocca **Apri file .txt o .json** e scegli il file. Se l’Officina si blocca dopo il passaggio al selettore Android, inserisci di nuovo il PIN. In alternativa incolla tutto il testo.
+5. Premi **Controlla e mostra anteprima**. Sono attesi un’avventura, un capitolo, due tappe, due letture, otto quiz, otto soluzioni e 32 aiuti. Eventuali avvisi sulla lunghezza delle letture lasciano il testo intatto.
+6. Apri l’anteprima, prova le domande ed esci. Tocca **Salva come bozza** e **Conferma**. In **Percorsi** puoi modificare la bozza, pubblicarla e assegnarla ai profili. Fino alla pubblicazione gli alunni continuano a vedere i contenuti assegnati in precedenza.
+
+Il file è un breve esempio sul romanzo storico e le edizioni dei *Promessi sposi*. Puoi eliminarlo come qualunque altra bozza. Il catalogo iniziale rimane vuoto.
+
+## Progettare un percorso
+
+| Selezione | Cosa chiedi all’assistente | Dove finisce il lavoro |
+| --- | --- | --- |
+| Regno | Più avventure di una materia | Nuove bozze con la stessa materia |
+| Avventura | Un percorso completo | Una nuova bozza |
+| Indice | Soltanto struttura e titoli | Una o più bozze da completare |
+| Capitolo | Un capitolo con le sue tappe | Avventura selezionata |
+| Tappa | Un blocco di letture e quiz | Capitolo selezionato |
+| Letture | Una o più schermate informative | Prima dei quiz della tappa selezionata |
+| Quiz | Una o più domande chiuse | Nella tappa selezionata |
+
+Indica l’argomento e apri le impostazioni. Puoi specificare classe, obiettivi, prerequisiti, difficoltà, linguaggio, operazioni cognitive, contenuti da includere o escludere, frequenza del ripasso e quantità. Ogni tappa ha un gruppo di letture seguito dal gruppo di domande. Le righe sono interruzioni esplicite nel testo. L’andata a capo automatica del tablet dipende dalla dimensione dei caratteri.
+
+Tocca **Copia prompt** e incollalo nell’assistente scelto. Riporta in Lumina soltanto la risposta. Il controllo funziona offline. L’app non invia dati all’assistente e non chiede chiavi API. Prima di incollare il prompt all’esterno, controlla il contesto didattico incluso, soprattutto le letture e le domande già presenti. Evita dati identificativi degli alunni.
+
+### Un capitolo alla volta
+
+Per progetti lunghi, comincia da **Indice**. Controlla l’elenco, scegli **Approva e salva indice** e modifica la struttura in **Percorsi**. Torna in **Testo AI** e usa **Sviluppa per capitoli** o **Sviluppa per tappe**. Puoi sempre selezionare la destinazione manualmente. Il prompt tiene conto dei titoli e dei nuclei già presenti. Se scegli di sviluppare un capitolo ancora vuoto dell’indice, il numero di tappe e i titoli vengono da quel capitolo.
+
+Controlla il percorso di destinazione nella conferma. **Sostituisci** rimpiazza l’intero elemento selezionato nella bozza. In modalità **Quiz** sostituisce tutti i quiz della tappa. Per correggere una sola domanda prima del salvataggio, usa il centro di validazione. Se la bozza è cambiata dopo l’anteprima, ripeti il controllo.
+
+### Due giocatori
+
+Il numero di quiz è per persona. Con tre quiz a testa, il prompt richiede sei domande diverse per tappa. Nel menu **Officina → Multiplayer** seleziona il percorso pubblicato e assegnato, le tappe, il numero per giocatore e il Custode dell’ospite. L’app ordina i quiz per difficoltà e tipo e li distribuisce alternativamente. Esclude i duplicati testuali normalizzati. Controlla che i quesiti siano comparabili e che uno non suggerisca la risposta all’altro.
+
+## Se la risposta contiene errori
+
+- **Testo non leggibile**. Leggi il messaggio, correggi la riga indicata quando disponibile oppure usa **Copia richiesta di correzione** nella stessa conversazione con l’assistente. Se la risposta è troncata, verifica anche l’ultima tappa.
+- **Quantità diversa o aiuti incompleti**. Il riepilogo confronta richiesti e rilevati. Il centro mostra gli avvisi. Correggi o accetta lo scostamento prima della pubblicazione.
+- **Soluzione assente, scelta inesistente o domanda duplicata**. Apri **Centro di validazione → Modifica o ripara quiz**. Correggi nell’editor oppure scegli **Ripara con AI → Copia prompt di riparazione**. Al ritorno, incolla soltanto il quiz dello stesso tipo, premi **Verifica la correzione**, controlla le risposte e scegli **Applica correzione**. L’app conserva gli altri elementi. Ripetere il controllo mantiene le correzioni applicate.
+- **Salvataggio parziale**. Puoi salvare le attività valide quando la struttura è leggibile e non stai sostituendo contenuti. Le attività errate restano fuori dalla bozza. **Copia originale con attività escluse** recupera il testo originale dell’ultimo salvataggio parziale finché rimane in memoria. Se mancano intere tappe, completale prima di pubblicare.
+
+Conserva una copia del file originale. Testo in lavorazione e correzioni in memoria possono andare persi se Android termina il processo. Cambiare ambito o tornare al testo originale annulla le correzioni locali. Solo il salvataggio della bozza rende il lavoro persistente.
+
+## Formato di scambio
+
+Il prompt chiede un marcatore per riga. Per un quiz singolo, seleziona **Quiz** e una tappa contenente la lettura di riferimento. Una risposta completa può essere
+
+```text
+@LUMINA 2
+@QUIZ In quale città nacque Alessandro Manzoni?
+A) Roma
+B) Milano
+C) Firenze
+D) Napoli
+@SOLUZIONE B
+@SPIEGAZIONE Alessandro Manzoni nacque a Milano nel 1785.
+@AIUTO 1 Cerca la frase sulla nascita.
+@AIUTO 2 La città si trova in Lombardia.
+@AIUTO 3 Individua il nome della città vicino alla data 1785.
+@AIUTO 4 La biografia indica Milano come città natale.
+@CONCETTO Biografia
+@DIFFICOLTA 1
+@FINE_QUIZ
+@FINE_LUMINA
+```
+
+Per una scelta multipla usa `@QUIZ_MULTIPLO` e almeno due risposte, come `@SOLUZIONE A,C`. Per `@VERO_FALSO` ometti le opzioni e usa `@SOLUZIONE VERO` oppure `@SOLUZIONE FALSO`. Difficoltà da 1 a 3. Una lettura comincia con `@LETTURA titolo`, prosegue con il corpo dalla riga successiva e termina con `@FINE_LETTURA`. Un concetto può avere la forma `@CONCETTO nome | definizione`. Per la gerarchia completa consulta il [file di esempio](../domain/src/test/resources/Manzoni.txt).
+
+Lumina riconosce anche il JSON precedente `lumina-authoring-1`. I pacchetti di trasferimento e i backup si aprono con gli [strumenti dedicati](PACKAGES.md). Per i file di testo usa UTF-8 e al massimo due milioni di caratteri. Per testi lunghi, preferisci il file agli appunti.
+
+Il controllo recupera alcune differenze di formattazione e chiusure mancanti. Una soluzione parziale non viene completata per ipotesi. La validazione verifica i riferimenti e la struttura. Il docente verifica i fatti, il significato delle soluzioni e la coerenza con le letture.

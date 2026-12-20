@@ -12,6 +12,8 @@ Eliminare un percorso cancella versioni, assegnazioni, sessioni, risposte e prog
 
 ## Testo AI
 
+> Questa pagina descrive la versione 0.4. Dalla 0.7 usa la [guida aggiornata a Lumina Script 2](SCRIPT.md). Il formato JSON precedente rimane leggibile.
+
 Selezionare ambito e destinazione, compilare argomenti e quantità, copiare il prompt. Incollare la risposta dell’assistente esterno e controllare l’anteprima. Il documento strutturato è JSON generato dall’assistente: il docente usa i moduli dell’app e non deve scrivere codice. Formato `lumina-authoring-1`, con elenco `adventures` conforme ai modelli. Capitoli e tappe parziali sono restituiti in un contenitore ed estratti dall’app. ID rimappati all’importazione. Salvataggio in bozza, mai pubblicazione automatica. Per una sostituzione selezionare esplicitamente l’elemento e confermare.
 
 Le quantità sono obiettivi riportati nel prompt e confrontabili nell’anteprima; gli esuberi di parole non bloccano. Il docente controlla accuratezza, pertinenza, quantità e soluzioni. Non vengono inviati dati dall’app e non occorrono API. Non si può garantire una precisa lunghezza del testo prodotto da un’AI esterna. Il conteggio parole separa elementi tramite spazi; righe significa interruzioni nel testo, non righe visive sul dispositivo.

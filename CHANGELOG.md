@@ -1,3 +1,11 @@
+## 0.7.0-alpha — Lumina Script 2
+
+- Il docente può chiedere un indice, un Regno, un’avventura, un capitolo, una tappa, letture o quiz con obiettivi, quantità, livelli e indicazioni per due giocatori.
+- Importazione di testo UTF-8 da file o appunti. Il formato di scambio usa marcatori leggibili e mantiene la compatibilità con il JSON precedente.
+- Anteprima, confronto tra quantità richieste e rilevate, correzione di singole attività, richiesta di riparazione per un quiz e salvataggio parziale con conferma.
+- Salvataggio delle bozze con controllo del PIN e dei conflitti. Restano separate dalle versioni pubblicate.
+- [Guida e percorso di prova su Manzoni](docs/SCRIPT.md).
+
 ## 0.6.1-alpha — Paesaggi di Lumina
 
 - I Giardini della conoscenza fanno da sfondo ad Avventura. La Biblioteca arcana accompagna l'inserimento del PIN docente.
