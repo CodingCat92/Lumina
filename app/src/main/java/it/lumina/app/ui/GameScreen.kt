@@ -73,6 +73,8 @@ import it.lumina.domain.*
         TextButton(onClick={ abandoning=true }) { Text("Abbandona e cancella i dati dell’ospite") }
         if(finished) {
             Text("Tappa completata da entrambi")
+            val gifts=s.feedback.substringAfter('\n',"")
+            if(gifts.isNotBlank()) Text("Tesori di ${profile.name}\n$gifts")
             Text("${profile.name}: ${own.count { it.correct==true }}/${own.size} risposte corrette. Progressi e ricompense salvati.")
             Text("Ospite (${state.guardian.title}): ${state.answers.count { it.correct }*10} punti temporanei nella sessione.")
             Text("Rivedi le risposte",style=MaterialTheme.typography.titleLarge)

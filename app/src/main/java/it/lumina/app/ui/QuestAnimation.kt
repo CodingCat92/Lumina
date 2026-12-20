@@ -199,23 +199,36 @@ internal data class Journey(val from:String,val to:String,val who:Guardian,val s
     if(!running) return
     val left=catalog.flatMap { it.content.units().mapIndexed { i,u -> "node-${it.version.id}-${u.id}" to (i%2==0) } }.toMap()
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val compact=maxWidth<520.dp
+        val compact=maxWidth-48.dp<520.dp
+        val path=remember { Path() }
+        val meter=remember { PathMeasure() }
         Box(Modifier.size(76.dp).graphicsLayer {
             val rows=state.layoutInfo.visibleItemsInfo
             val a=rows.find { it.index==start }
             val b=rows.find { it.index==end }
             val width=state.layoutInfo.viewportSize.width-48.dp.toPx()
             val k=t.value
-            val x=if(compact) .5f else if(left[trip.from]==true) .25f+.5f*k else .75f-.5f*k
-            translationX=24.dp.toPx()+x*width-size.width/2
+            val mid=width*.5f
+            val x=if(compact) mid else if(left[trip.from]==true) width*.25f else width*.75f
             val y1=a?.offset?.toFloat() ?: -160.dp.toPx()
-            val y2=b?.offset?.toFloat() ?: state.layoutInfo.viewportEndOffset.toFloat()
+            val h=a?.size?.toFloat() ?: 180.dp.toPx()
+            val y2=b?.offset?.toFloat() ?: maxOf(y1+h,state.layoutInfo.viewportEndOffset.toFloat())
+            val node=52.dp.toPx()
+            // Mirror the two cubic segments drawn by WorldMapNode. Cross chapter headings at centre.
+            path.reset()
+            path.moveTo(x,y1+node)
+            path.cubicTo(x,y1+h*.8f,mid,y1+h*.8f,mid,y1+h)
+            path.lineTo(mid,y2)
+            path.cubicTo(mid,y2+node*.4f,width-x,y2+node*.6f,width-x,y2+node)
+            meter.setPath(path,false)
+            val point=meter.getPosition(k*meter.length)
+            translationX=24.dp.toPx()+point.x-size.width/2
             val hop=when(trip.who) {
                 Guardian.DRAKO,Guardian.NYX -> 54*sin(k*PI.toFloat())
                 Guardian.NAMI -> 22*sin(k*PI.toFloat()*4)
                 else -> abs(18*sin(k*PI.toFloat()*5))
             }
-            translationY=76.dp.toPx()+y1+(y2-y1)*k-size.height/2-hop.dp.toPx()
+            translationY=24.dp.toPx()+point.y-size.height/2-hop.dp.toPx()
             alpha=if(a==null && b==null) 0f else 1f
         },contentAlignment=Alignment.Center) {
             GuardianArt(trip.who,Modifier.size(56.dp),trip.stage)

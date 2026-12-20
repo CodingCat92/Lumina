@@ -81,7 +81,13 @@ import kotlin.random.Random
                     }
                 }
                 Encounter(data,profile,session,chapter,ids,prefs)
-                Text(session.feedback,style=MaterialTheme.typography.headlineMedium)
+                Text(session.feedback.substringBefore('\n'),style=MaterialTheme.typography.headlineMedium)
+                val gifts=session.feedback.substringAfter('\n',"")
+                if(gifts.isNotBlank()) LuminaCard(Modifier.fillMaxWidth()) {
+                    Text("I tuoi tesori",style=MaterialTheme.typography.titleMedium)
+                    Text(gifts)
+                    Text("Li ritrovi nel menu Tesori.",style=MaterialTheme.typography.bodySmall)
+                }
                 val own=data.attempts.filter { it.sessionId==session.id }; val graded=own.filter { it.correct!=null }
                 Text("${own.size} prove completate · ${graded.count { it.correct==true }}/${graded.size} risposte corrette valutabili")
                 Text("Gli aiuti fanno parte dell’apprendimento. I tuoi progressi sono stati salvati.")

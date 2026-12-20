@@ -24,11 +24,20 @@ class TreasuryTest {
         assertThrows(IllegalArgumentException::class.java) { Vault().applyAction(VaultAction.Pick(4,25),e,p) }
         val forged=(1..4).fold(v.wear(0)) { acc,i -> acc.applyAction(VaultAction.Upgrade(0,i,i*10),e,p).next }
         assertEquals(0,forged.ore)
-        assertEquals(7,forged.stats(e).sum())
+        assertEquals(9,forged.stats(e).sum())
         assertThrows(IllegalArgumentException::class.java) { forged.applyAction(VaultAction.Upgrade(0,4,40),e,p) }
         val free=Vault(tickets=listOf(1,1)).applyAction(VaultAction.Pick(20,0),e,Points())
         assertEquals(0,free.cost)
         assertEquals(listOf(1),free.next.tickets)
+    }
+    @Test fun everyPaidForgeStepIncreasesPower() {
+        val item=Treasury.items.first()
+        for(base in 1..1000) {
+            val settings=e.copy(power=List(6) { base })
+            val values=(1..5).map { item.bonus(settings,it) }
+            assertEquals(base,values.first())
+            assertTrue(values.zipWithNext().all { (a,b) -> a<b })
+        }
     }
     @Test fun gearAndEvolution() {
         val v=Vault(owned=mapOf(0 to 1,80 to 1,50 to 1),relics=mapOf("a" to Relic("Anello")))

@@ -39,15 +39,18 @@ class RepositoryTest {
         auth.allowed=true
         val a=course().copy(relic=Relic("La penna","Un ricordo di viaggio"))
         val version=repo.publish(a,setOf("a"))
-        suspend fun finish() {
+        suspend fun finish():String {
             val session=repo.begin("a",version,a.units().single().id)
             repo.submit(session,"a",emptyList(),0,1)
-            repo.advance(session,"a")
+            return repo.advance(session,"a").feedback
         }
-        finish()
+        val summary=finish()
+        assertTrue(summary.contains("Forziere Runico"))
+        assertTrue(summary.contains("Forziere Celestiale"))
+        assertTrue(summary.contains("La penna"))
         val before=snapshot().points("a")
         repo.resetCourse("a",a.id)
-        finish()
+        assertFalse(finish().contains("Forziere"))
         assertEquals(before,snapshot().points("a"))
         val settings=LuminaJson.decodeFromString<Preferences>(snapshot().profiles.first { it.id=="a" }.settings)
         assertEquals(listOf(1,3),settings.vault.tickets)

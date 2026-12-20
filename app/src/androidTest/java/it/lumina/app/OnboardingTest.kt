@@ -118,6 +118,7 @@ class OnboardingTest {
         compose.onNodeWithText("Il saluto del giorno").performScrollTo().assertIsDisplayed()
         compose.captureVisual("app-missioni")
         compose.onNodeWithText("Regno: Lingue").assertExists()
+        collectAndEquipTreasure()
         navigate("Officina del docente")
         compose.onNodeWithText("Apri l’Officina").assertExists()
         enterWorkshopPin(pin)
@@ -188,6 +189,35 @@ B) Roma
         compose.waitUntil(10000) { compose.onAllNodesWithText("Selezione automatica").fetchSemanticsNodes().isNotEmpty() }
 
 
+    }
+    private fun collectAndEquipTreasure() {
+        fun ready(label:String):SemanticsNodeInteraction {
+            val node=hasText(label) and hasClickAction() and isEnabled()
+            compose.waitUntil(20000) { compose.onAllNodes(node).fetchSemanticsNodes().isNotEmpty() }
+            return compose.onAllNodes(node).onFirst()
+        }
+        navigate("Avventura")
+        ready("Riprendi").performScrollTo().performClick()
+        ready("Ho esplorato questa scoperta").performClick()
+        ready("Continua").performClick()
+        val back=ready("Torna al sentiero")
+        compose.onNodeWithText("Apertura in regalo · Forziere Runico",substring=true).performScrollTo().assertIsDisplayed()
+        compose.captureVisual("app-premi")
+        back.performScrollTo().performClick()
+        compose.waitUntil(20000) { compose.onAllNodesWithText("Saluti").fetchSemanticsNodes().isNotEmpty() }
+        navigate("Tesori")
+        ready("Mostra premi").performScrollTo().performClick()
+        ready("Scegli · 25 cristalli").performScrollTo().performClick()
+        ready("Conferma").performClick()
+        ready("Vai all’inventario").performScrollTo().performClick()
+        ready("Indossa").performScrollTo().performClick()
+        ready("Rimuovi").assertExists()
+        compose.captureVisual("app-inventario")
+        ready("Forgia").performScrollTo().performClick()
+        ready("Potenzia").performScrollTo().performClick()
+        ready("Conferma").performClick()
+        ready("Vai all’inventario").performScrollTo().performClick()
+        compose.onNodeWithText("Comune · Testa · Livello 2").assertExists()
     }
     private fun waitForLandscape(scene: RealmScene) {
         val image = hasTestTag("art-${scene.art.resource}-${scene.art.index}") and

@@ -74,7 +74,12 @@ import kotlinx.serialization.Serializable
     }
 }
 data class Treasure(val id:Int,val name:String,val rank:Int,val slot:Int,val collection:Int,val stat:Int) {
-    fun bonus(e:Economy,level:Int)=e.power[rank]*(100+listOf(0,10,20,35,50)[level-1])/100
+    /** Even a low teacher-set power must yield a tangible benefit for each paid step. */
+    fun bonus(e:Economy,level:Int):Int {
+        val base=e.power[rank]
+        return base+maxOf(level-1,base*percent[level-1]/100)
+    }
+    private companion object { val percent=intArrayOf(0,10,20,35,50) }
 }
 object Treasury {
     val slots=listOf("Testa","Corpo","Dorso","Collo","Zampe","Reliquia","Cristallo","Aura")

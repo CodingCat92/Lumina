@@ -322,7 +322,22 @@ import javax.inject.Singleton
             val current=dao.assignments().firstOrNull { it.profileId==profileId && it.adventureId==a.id }
             if(current!=null && current.versionId!=s.versionId) carryProgress(profileId,requireNotNull(dao.version(s.versionId)),requireNotNull(dao.version(current.versionId)))
             updateMissions(profileId,a.id,now)
-            s.copy(done=true,feedback=if(s.reviewKey!=null) "Ripasso completato. La memoria cresce con te." else if(canAdvance) "Tappa completata! La prossima scoperta ti aspetta." else "Hai fatto progressi. Riprendendo la tappa troverai soltanto le prove da consolidare.").also { dao.session(it) }
+            val summary=buildList {
+                add(when {
+                    s.reviewKey!=null && !s.reviewKey.startsWith("game:") -> "Ripasso completato. La memoria cresce con te."
+                    canAdvance -> "Tappa completata! La prossima scoperta ti aspetta."
+                    else -> "Hai fatto progressi. Riprendendo la tappa troverai soltanto le prove da consolidare."
+                })
+                // Report only grants made in this transaction, even if an old unit is replayed.
+                when(vault.ore-prefs.vault.ore) {
+                    1 -> add("Hai ottenuto un frammento per la Forgia.")
+                    2 -> add("Hai ottenuto due frammenti per la Forgia.")
+                }
+                for(rank in vault.tickets.drop(prefs.vault.tickets.size))
+                    add("Apertura in regalo · Forziere "+Treasury.chests[rank])
+                if(a.id !in prefs.vault.relics) vault.relics[a.id]?.let { add("Nuova reliquia · "+it.title) }
+            }
+            s.copy(done=true,feedback=summary.joinToString("\n")).also { dao.session(it) }
         }
     }
     suspend fun skipOptional(id:String,profileId:String):SessionRow=sessionMutex.withLock {
