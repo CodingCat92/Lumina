@@ -27,6 +27,12 @@ import kotlinx.serialization.encodeToString
 
 @Composable fun WorkshopScreen(data:AppData,vm:LuminaViewModel,busy:Boolean) {
     var tab by rememberSaveable { mutableStateOf("Percorsi") }; var editing by rememberSaveable { mutableStateOf<String?>(null) }; var addingProfile by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(vm.authoring.fileReady) {
+        if(vm.authoring.fileReady) {
+            tab="Testo AI"
+            vm.authoring.fileReady=false
+        }
+    }
     val row=data.adventures.find { it.id==editing }
     if(row!=null) { AdventureEditor(row,data,vm,busy) { editing=null }; return }
     if(addingProfile) { Column { TextButton(onClick={ addingProfile=false }) { Text("Torna ai profili") }; ProfileForm("Un nuovo esploratore",busy) { name,g,gn -> vm.action { vm.repository.createProfile(name,g,gn); addingProfile=false } } }; return }
@@ -228,7 +234,7 @@ fun newActivity(type:ActivityType):Activity {
             SettingToggle("Obiettivo in righe di testo",a.readingTargetLines) { onChange(a.copy(readingTargetLines=it)) }
             Text("${AiAuthoring.words(a.body)} parole · ${a.body.lines().size} righe di testo. L’obiettivo non limita il contenuto o la leggibilità.")
         }
-        if(a.options.isNotEmpty()) {
+        if(a.options.isNotEmpty() || a.type in AiAuthoring.quizTypes) {
             Text(if(a.type==ActivityType.ORDER) "Tessere nell’ordine corretto" else "Opzioni e soluzioni",style=MaterialTheme.typography.titleMedium)
             a.options.forEachIndexed { index,o ->
                 OutlinedTextField(o.text,{ value -> onChange(a.copy(options=a.options.map { if(it.id==o.id) it.copy(text=value) else it })) },Modifier.fillMaxWidth(),label={ Text("Opzione ${index+1}") })

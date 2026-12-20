@@ -109,6 +109,21 @@ import javax.inject.Singleton
     suspend fun removeProfile(id:String) { val cap=gate.authorize(); db.withTransaction { gate.check(cap); require(dao.profiles().size>1) { "Conserva almeno un profilo." }; dao.deleteProfile(id) } }
     suspend fun preferences(id:String,settings:Preferences) { db.withTransaction { val p=dao.profiles().first { it.id==id }; dao.profile(p.copy(settings=LuminaJson.encodeToString(settings))) } }
     suspend fun saveDraft(a:Adventure) { val cap=gate.authorize(); db.withTransaction { gate.check(cap); dao.adventure(AdventureRow(a.id,a.title,LuminaJson.encodeToString(a),dao.adventure(a.id)?.archived ?: false)) } }
+    /** One PIN-protected transaction for the whole import. Never overwrite a changed target. */
+    suspend fun saveAuthoring(drafts:List<Adventure>, expected:AdventureRow?=null) {
+        val cap=gate.authorize()
+        require(drafts.isNotEmpty() && drafts.distinctBy { it.id }.size==drafts.size)
+        if(expected!=null) require(drafts.single().id==expected.id)
+        db.withTransaction {
+            drafts.forEach { a ->
+                gate.check(cap)
+                require(dao.adventure(a.id)==expected) { "La bozza è cambiata. Controlla la destinazione e ripeti l’anteprima." }
+                val row=AdventureRow(a.id,a.title,LuminaJson.encodeToString(a),expected?.archived ?: false)
+                dao.adventure(row)
+            }
+            gate.check(cap)
+        }
+    }
     suspend fun archive(id:String) { val cap=gate.authorize(); db.withTransaction { gate.check(cap); val row=requireNotNull(dao.adventure(id)); dao.adventure(row.copy(archived=!row.archived)) } }
     /** Publication and distribution are a single transaction; drafts never leak to students. */
     suspend fun publish(a:Adventure,profileIds:Set<String>?=null):String {

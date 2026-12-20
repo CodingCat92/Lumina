@@ -35,6 +35,7 @@ import javax.inject.Inject
     val adventure=MutableStateFlow<String?>(null)
     val currentSession=MutableStateFlow<SessionRow?>(null)
     val ready=MutableStateFlow(false)
+    internal val authoring=AuthoringState()
     val transfer=MutableStateFlow<TransferPlan?>(null)
     private val actionMutex=Mutex()
     private var pendingActions=0

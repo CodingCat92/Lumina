@@ -1,0 +1,257 @@
+package it.lumina.domain
+
+import java.util.Locale
+
+/** Content exchange only. The external assistant cannot set IDs, rules or rewards. */
+data class ScriptDocument(
+    val adventures: List<Adventure>,
+    val notices: List<String> = emptyList(),
+    val legacy: Boolean = false
+) {
+    fun edit(id: String, replacement: Activity): ScriptDocument {
+        require(replacement.id == id)
+        return copy(adventures = adventures.map { a ->
+            a.copy(chapters = a.chapters.map { c ->
+                c.copy(units = c.units.map { u ->
+                    u.copy(activities = u.activities.map { if (it.id == id) replacement else it })
+                })
+            })
+        })
+    }
+}
+
+object LuminaScript {
+    const val LIMIT = 2_000_000
+    private val marker = Regex("""^@([A-Za-z_]+)(?:\s*[:：]\s*|\s+)?(.*)$""")
+    private val option = Regex("""^(?:[-*]\s+)?([a-zA-Z]|\d+)\s*[).:\-–—]\s*(.+)$""")
+    private val number = Regex("""^(\d+)(?:\s*[:.)\-–—]\s*|\s+|$)(.*)$""")
+    private val fence = Regex("^```(?:text|txt|lumina|luminascript)?$",RegexOption.IGNORE_CASE)
+    private val types = mapOf("QUIZ" to ActivityType.SINGLE, "QUIZ_MULTIPLO" to ActivityType.MULTIPLE,
+        "VERO_FALSO" to ActivityType.TRUE_FALSE, "LETTURA" to ActivityType.TEXT)
+    private val levels = listOf("REGNO","AVVENTURA","CAPITOLO","TAPPA")
+    private val options = setOf("SOLUZIONE","SPIEGAZIONE","CONCETTO","AIUTO","DIFFICOLTA","POSITIVO","CORRETTIVO")
+    private data class Block(val tag:String, val line:Int, val body:MutableList<String> = mutableListOf()) {
+        val text get() = body.joinToString("\n").trim()
+    }
+
+    fun read(source: String, spec: ScriptSpec = ScriptSpec()): ScriptDocument {
+        require(source.length <= LIMIT) { "Testo troppo lungo. Importa un capitolo alla volta." }
+        val text = source.trim().removePrefix("\uFEFF").trim()
+        require(text.isNotBlank()) { "Incolla prima il testo o scegli un file." }
+        if (text.startsWith("{") || text.startsWith("```json",true) ||
+            text.removePrefix("```").trimStart().startsWith("{")) {
+            val result = AiAuthoring.inspect(text)
+            return ScriptDocument(result.adventures,result.warnings,true)
+        }
+        val notes = mutableListOf<String>()
+        val blocks = mutableListOf<Block>()
+        var normalized = 0
+        text.lineSequence().forEachIndexed { index, original ->
+            val raw = original.trim()
+            if (fence.matches(raw)) { normalized++; return@forEachIndexed }
+            var line = raw.removePrefix("> ").trim()
+            if (line.startsWith("#")) line = line.trimStart('#',' ')
+            line = line.removeSurrounding("**").removeSurrounding("__").trim()
+            if (line.startsWith("**@")) line = line.replaceFirst("**","").replaceFirst("**","")
+            val match = marker.matchEntire(line)
+            if (match != null) {
+                val tag = match.groupValues[1].uppercase(Locale.ROOT)
+                val value = match.groupValues[2].trim()
+                if (line != raw || tag != match.groupValues[1]) normalized++
+                val block = Block(tag,index+1)
+                if (value.isNotEmpty()) block.body.add(value)
+                blocks.add(block)
+            } else {
+                require(!line.startsWith("@")) { "Riga ${index+1} · marcatore non riconosciuto." }
+                if (blocks.isEmpty()) require(line.isBlank()) { "Riga ${index+1} · inizia con @LUMINA 2 o con l’elemento richiesto." }
+                else blocks.last().body.add(line)
+            }
+        }
+        require(blocks.isNotEmpty()) { "Nessun marcatore Lumina Script." }
+        var inferred = 0
+        val open = mutableListOf<String>()
+        val results = mutableListOf<Adventure>()
+        var realm = spec.subject.trim()
+        var course: Adventure? = null
+        var chapter: Chapter? = null
+        var unit: UnitContent? = null
+        val chapters = mutableListOf<Chapter>()
+        val units = mutableListOf<UnitContent>()
+        val activities = mutableListOf<Activity>()
+        val concepts = linkedMapOf<String,Concept>()
+        var current: Block? = null
+        val fields = mutableListOf<Block>()
+        var closed = false
+        fun finishActivity() {
+            val block = current ?: return
+            val type = types.getValue(block.tag)
+            fun field(key:String):String {
+                val matches = fields.filter { it.tag == key }
+                require(matches.size <= 1) { "Riga ${block.line} · @$key ripetuto. Conserva un solo valore." }
+                return matches.singleOrNull()?.text.orEmpty()
+            }
+            val tags = fields.filter { it.tag=="CONCETTO" }.map { f ->
+                val name = f.text.substringBefore('|').trim()
+                val definition = f.text.substringAfter('|',"").trim()
+                require(name.isNotEmpty()) { "Riga ${f.line} · manca il nome del concetto." }
+                val key = name.lowercase(Locale.ROOT)
+                val c = concepts.getOrPut(key) { Concept(title=name, definition=definition) }
+                require(definition.isBlank() || c.definition.isBlank() || definition == c.definition) {
+                    "Riga ${f.line} · due definizioni diverse per $name."
+                }
+                if (definition.isNotBlank()) concepts[key] = c.copy(definition=definition)
+                c.id
+            }.distinct()
+            val lines = block.text.lines()
+            if (type == ActivityType.TEXT) {
+                require(fields.all { it.tag == "CONCETTO" }) { "Riga ${block.line} · dopo la lettura usa @QUIZ prima delle soluzioni." }
+                val title = lines.first().trim()
+                activities.add(Activity(type=type,title=title,prompt=title,body=lines.drop(1).joinToString("\n").trim(),
+                    concepts=tags,reviewable=false,readingTarget=spec.length,readingTargetLines=spec.lines))
+            } else {
+                val choices = linkedMapOf<String,Option>()
+                val question = mutableListOf<String>()
+                lines.filter(String::isNotBlank).forEach { line ->
+                    val m = option.matchEntire(line)
+                    if (m == null || question.isEmpty()) {
+                        require(choices.isEmpty()) { "Riga ${block.line} · opzione senza lettera. Usa A) testo." }
+                        question.add(line)
+                    } else {
+                        val key=m.groupValues[1].uppercase(Locale.ROOT)
+                        require(key !in choices) { "Riga ${block.line} · opzione $key duplicata." }
+                        if (!line.startsWith("$key)")) normalized++
+                        choices[key]=Option(text=m.groupValues[2].trim())
+                    }
+                }
+                if (type==ActivityType.TRUE_FALSE) {
+                    if (choices.isEmpty()) {
+                        choices["A"]=Option(text="Vero")
+                        choices["B"]=Option(text="Falso")
+                    }
+                    require(choices.size==2 && choices.values.map { it.text.lowercase() }.toSet()==setOf("vero","falso")) {
+                        "Riga ${block.line} · @VERO_FALSO richiede Vero e Falso."
+                    }
+                }
+                val hints = sortedMapOf<Int,String>()
+                fields.filter { it.tag=="AIUTO" }.forEach { h ->
+                    val n = number.matchEntire(h.text)
+                    val level = n?.groupValues?.get(1)?.toIntOrNull() ?: (hints.size+1)
+                    require(level in 1..4 && level !in hints) { "Riga ${h.line} · numera gli aiuti da 1 a 4 senza ripetizioni." }
+                    hints[level]=n?.groupValues?.get(2) ?: h.text
+                }
+                val keys=field("SOLUZIONE").uppercase(Locale.ROOT).split(Regex("""[,;/\s]+""")).filter(String::isNotBlank)
+                val answerIds=keys.mapNotNull { key ->
+                    if(type==ActivityType.TRUE_FALSE && key in listOf("VERO","FALSO"))
+                        choices.values.singleOrNull { it.text.equals(key,true) }?.id
+                    else choices[key]?.id
+                }
+                // A partially resolved multiple choice must never become a valid, shorter answer.
+                val answers=if (answerIds.distinct().size==keys.size) answerIds else emptyList()
+                val prompt=question.joinToString("\n")
+                val difficulty=field("DIFFICOLTA").ifBlank { "1" }.toIntOrNull()
+                require(difficulty!=null && difficulty in 1..3) { "Riga ${block.line} · difficoltà da 1 a 3." }
+                activities.add(Activity(type=type,title=prompt.take(90),prompt=prompt,options=choices.values.toList(),
+                    answers=answers,concepts=tags,explanation=field("SPIEGAZIONE"),difficulty=difficulty,
+                    positive=field("POSITIVO"),corrective=field("CORRETTIVO"),
+                    hints=(1..(hints.keys.lastOrNull() ?: 0)).map { hints[it].orEmpty() }))
+                if (answers.isEmpty() && keys.isNotEmpty()) notes.add("Riga ${block.line} · soluzione “${field("SOLUZIONE")}” non riconosciuta. Selezionala manualmente.")
+            }
+            fields.clear()
+            current=null
+        }
+        fun finishUnit() {
+            finishActivity()
+            unit?.let { units.add(it.copy(activities=activities.toList())) }
+            activities.clear()
+            unit=null
+        }
+        fun finishChapter() {
+            finishUnit()
+            chapter?.let { chapters.add(it.copy(units=units.toList(),concepts=concepts.values.toList())) }
+            units.clear()
+            concepts.clear()
+            chapter=null
+        }
+        fun finishCourse() {
+            finishChapter()
+            course?.let { results.add(it.copy(chapters=chapters.toList())) }
+            chapters.clear()
+            course=null
+        }
+        fun ensureParents(level:Int, line:Int) {
+            if(level>1 && course==null) {
+                require(spec.scope in listOf("Capitolo","Tappa","Letture","Quiz")) { "Riga $line · manca @AVVENTURA." }
+                course=Adventure(title="Inserimento",subject=realm)
+            }
+            if(level>2 && chapter==null) {
+                require(spec.scope in listOf("Tappa","Letture","Quiz")) { "Riga $line · manca @CAPITOLO." }
+                chapter=Chapter()
+            }
+            if(level>3 && unit==null) {
+                require(spec.scope in listOf("Letture","Quiz")) { "Riga $line · manca @TAPPA." }
+                unit=UnitContent()
+            }
+        }
+        blocks.forEachIndexed { i,b ->
+            val tag=b.tag
+            val where="Riga ${b.line}"
+            require(!closed) { "$where · testo dopo @FINE_LUMINA." }
+            when {
+                tag=="LUMINA" -> require(i==0 && b.text=="2") { "$where · intestazione prevista @LUMINA 2." }
+                tag in levels -> {
+                    val depth=levels.indexOf(tag)
+                    while(open.isNotEmpty() && levels.indexOf(open.last()).let { it<0 || it>=depth }) {
+                        open.removeAt(open.lastIndex); inferred++
+                    }
+                    require(b.text.isNotBlank()) { "$where · manca il titolo di @$tag." }
+                    ensureParents(depth,b.line)
+                    open.add(tag)
+                    when(tag) {
+                        "REGNO" -> { finishCourse(); realm=b.text }
+                        "AVVENTURA" -> { finishCourse(); course=Adventure(title=b.text,subject=realm) }
+                        "CAPITOLO" -> { finishChapter(); chapter=Chapter(title=b.text) }
+                        "TAPPA" -> { finishUnit(); unit=UnitContent(title=b.text) }
+                    }
+                }
+                tag in types -> {
+                    ensureParents(4,b.line)
+                    if(current!=null) { finishActivity(); open.removeAt(open.lastIndex); inferred++ }
+                    open.add(if(tag=="LETTURA") "LETTURA" else "QUIZ")
+                    current=b
+                }
+                tag in options -> {
+                    require(current!=null) { "$where · @$tag fuori da un’attività." }
+                    fields.add(b)
+                }
+                tag=="AMBIENTE" || tag=="NARRAZIONE" -> {
+                    val c=requireNotNull(chapter) { "$where · manca @CAPITOLO." }
+                    require(unit==null && b.text.isNotBlank()) { "$where · inserisci @$tag con un valore prima delle tappe." }
+                    chapter=if(tag=="AMBIENTE") c.copy(setting=b.text) else c.copy(narrative=b.text)
+                }
+                tag.startsWith("FINE_") -> {
+                    require(b.text.isBlank()) { "$where · testo inatteso dopo @$tag." }
+                    val end=tag.removePrefix("FINE_")
+                    if(end=="LUMINA") { closed=true; return@forEachIndexed }
+                    val at=open.lastIndexOf(end)
+                    require(at>=0) { "$where · chiusura @$tag senza apertura corrispondente." }
+                    inferred+=open.size-at-1
+                    open.subList(at,open.size).clear()
+                    when(end) {
+                        "REGNO" -> { finishCourse(); realm=spec.subject }
+                        "AVVENTURA" -> finishCourse()
+                        "CAPITOLO" -> finishChapter()
+                        "TAPPA" -> finishUnit()
+                        else -> finishActivity()
+                    }
+                }
+                else -> error("$where · marcatore @$tag sconosciuto. Controlla l’ortografia.")
+            }
+        }
+        finishCourse()
+        require(results.isNotEmpty()) { "Non ho trovato contenuti da importare." }
+        if(!closed) notes.add("Manca @FINE_LUMINA. Verifica che la risposta non sia troncata.")
+        if(normalized>0) notes.add("$normalized correzioni di formattazione.")
+        if(inferred+open.size>0) notes.add("${inferred+open.size} chiusure ricostruite dai marcatori.")
+        return ScriptDocument(results,notes)
+    }
+}

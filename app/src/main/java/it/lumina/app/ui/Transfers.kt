@@ -37,6 +37,7 @@ fun InputStream.boundedBytes(max:Int):ByteArray { val out=ByteArrayOutputStream(
         if(launched==p.requestId) return@LaunchedEffect
         vm.gate.authorize(); launched=p.requestId; vm.gate.close()
         when(p.kind) {
+            "script" -> open.launch(arrayOf("text/plain","application/json","text/*"))
             "audio" -> open.launch(arrayOf("audio/*"))
             "sound-import" -> open.launch(arrayOf("*/*"))
             "sound-export" -> create.launch("lumina-suoni.luminasound")
@@ -54,6 +55,20 @@ fun InputStream.boundedBytes(max:Int):ByteArray { val out=ByteArrayOutputStream(
         vm.action {
             try {
                 val cap=vm.gate.authorize()
+                if(p.kind=="script") {
+                    val text=withContext(Dispatchers.IO) {
+                        val bytes=requireNotNull(context.contentResolver.openInputStream(target)).use {
+                            it.boundedBytes(LuminaScript.LIMIT*4)
+                        }
+                        val value=try { bytes.decodeToString(throwOnInvalidSequence=true) }
+                        catch (_:java.nio.charset.CharacterCodingException) { error("Salva il file di testo in UTF-8.") }
+                        require(value.length<=LuminaScript.LIMIT && value.isNotBlank() && '\u0000' !in value) { "Seleziona un testo UTF-8 non vuoto di massimo due milioni di caratteri." }
+                        value
+                    }
+                    vm.gate.check(cap)
+                    vm.authoring.receive(text)
+                    return@action
+                }
                 if(p.kind=="audio") { vm.sounds.importAudio(target,p.audioTitle,p.audioLicense,p.audioChannel) }
                 else if(p.kind=="sound-import") vm.sounds.importPack(target)
                 else if(p.kind=="sound-export") vm.sounds.exportPack(target)

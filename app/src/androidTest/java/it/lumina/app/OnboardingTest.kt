@@ -130,6 +130,38 @@ class OnboardingTest {
         compose.onNodeWithText("Salva come bozza").performScrollTo().performClick()
         compose.onNodeWithText("Conferma").performClick()
         compose.waitUntil(30000) { compose.onAllNodesWithText("Bozza salvata.",substring=true).fetchSemanticsNodes().isNotEmpty() }
+        val script="""@LUMINA 2
+@REGNO Italiano
+@AVVENTURA Biografie
+@CAPITOLO Gli autori
+@TAPPA Le origini
+@LETTURA Milano
+Alessandro Manzoni nacque a Milano.
+@FINE_LETTURA
+@QUIZ Dove nacque Manzoni?
+A) Milano
+B) Roma
+@SOLUZIONE E
+@FINE_QUIZ
+@FINE_TAPPA
+@FINE_CAPITOLO
+@FINE_AVVENTURA
+@FINE_REGNO
+@FINE_LUMINA"""
+        compose.onNodeWithText("Incolla il risultato strutturato dell’AI").performScrollTo().performTextReplacement(script)
+        compose.onNodeWithText("Controlla e mostra anteprima").performScrollTo().performClick()
+        compose.waitUntil(30000) { compose.onAllNodesWithText("Apri controlli").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Apri controlli").performClick()
+        compose.onNodeWithText("Centro di validazione").assertIsDisplayed()
+        compose.onNodeWithText("Torna all’importazione").performClick()
+        compose.onNodeWithText("Incolla il risultato strutturato dell’AI").performScrollTo().performTextReplacement(script.replace("@SOLUZIONE E","@SOLUZIONE A"))
+        compose.onNodeWithText("Controlla e mostra anteprima").performScrollTo().performClick()
+        compose.waitUntil(30000) { compose.onAllNodesWithText("Documento pronto per l’anteprima").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Apri anteprima").performClick()
+        compose.onNodeWithText("Esci").performClick()
+        compose.onNodeWithText("Salva come bozza").performScrollTo().performClick()
+        compose.onNodeWithText("Conferma").performClick()
+        compose.waitUntil(30000) { compose.onAllNodesWithText("Bozza salvata.",substring=true).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Suoni e musica").performScrollTo().performClick()
         compose.onNodeWithText("Cerca titolo, atmosfera o evento").performScrollTo().performTextInput("Lumina ·")
         val panel=compose.onNodeWithTag("sound-panel")

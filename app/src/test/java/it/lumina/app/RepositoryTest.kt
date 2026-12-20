@@ -36,6 +36,19 @@ class RepositoryTest {
         listOf("a","b").forEach { id -> db.dao().profile(ProfileRow(id,id,"FENN","Fenn",LuminaJson.encodeToString(Preferences()))); db.dao().assignment(AssignmentRow(id,"demo-earth",db.dao().versions().first().id)) }
     }
     @After fun close() { db.close() }
+    @Test fun scriptImportChecksAuthorizationAndRollsBackConflicts()=runBlocking {
+        val existing=db.dao().adventures().single()
+        val path=LuminaJson.decodeFromString<Adventure>(existing.draft)
+        val fresh=path.independentCopy()
+        try { repo.saveAuthoring(listOf(fresh)); fail("Locked") } catch(_:IllegalStateException) {}
+        auth.allowed=true
+        try { repo.saveAuthoring(listOf(fresh,path)); fail("Collision") } catch(_:IllegalArgumentException) {}
+        assertNull(db.dao().adventure(fresh.id))
+        repo.saveAuthoring(listOf(path.copy(title="Modifica")),existing)
+        try { repo.saveAuthoring(listOf(path),existing); fail("Stale draft") } catch(_:IllegalArgumentException) {}
+        assertEquals("Modifica",db.dao().adventure(existing.id)?.title)
+        assertEquals(existing.draft,db.dao().versions().single().content)
+    }
     @Test fun `fresh initialization never installs a default discipline`()=runBlocking {
         val context=ApplicationProvider.getApplicationContext<android.content.Context>()
         val empty=Room.inMemoryDatabaseBuilder(context,LuminaDatabase::class.java).build()
