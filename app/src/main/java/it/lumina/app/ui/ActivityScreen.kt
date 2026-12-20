@@ -89,7 +89,10 @@ import kotlin.random.Random
                     Text("Li ritrovi nel menu Tesori.",style=MaterialTheme.typography.bodySmall)
                 }
                 val own=data.attempts.filter { it.sessionId==session.id }; val graded=own.filter { it.correct!=null }
-                Text("${own.size} prove completate · ${graded.count { it.correct==true }}/${graded.size} risposte corrette valutabili")
+                val finishedCount=own.distinctBy { it.activityId }.size
+                val countLabel=if(finishedCount==1) "1 prova completata" else "$finishedCount prove completate"
+                if(graded.isEmpty()) Text(countLabel)
+                else Text("$countLabel · Risposte corrette su tutti i tentativi · ${graded.count { it.correct==true }}/${graded.size}")
                 Text("Gli aiuti fanno parte dell’apprendimento. I tuoi progressi sono stati salvati.")
                 Text("Custode: ${data.points(profile.id).xp} XP complessivi · ${data.points(profile.id).crystals} cristalli")
                 OutlinedButton(onClick={ reviewing=!reviewing }) { Text(if(reviewing) "Chiudi revisione" else "Rivedi le risposte") }
