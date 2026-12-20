@@ -1,3 +1,10 @@
+## 0.6.1-alpha — Paesaggi di Lumina
+
+- I Giardini della conoscenza fanno da sfondo ad Avventura. La Biblioteca arcana accompagna l'inserimento del PIN docente.
+- Sul tablet in orizzontale, la Cittadella delle stelle rimane ferma dietro le voci del menu laterale.
+- La mappa ha un panorama continuo dietro il sentiero, con movimento lento e dissolvenza reversibile tra ambientazioni.
+- La velatura si adatta al tema. Focus e contrasto elevato mantengono lo sfondo uniforme.
+
 ## 0.6.0-alpha — Libreria sonora
 
 - Il tema di Lumina riprende il motivo Re–La–Sol–Fa–Mi–Re con archi, flauto, arpa, corni, timpani e coro sintetico senza parole.

@@ -4,6 +4,8 @@ import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -217,28 +219,82 @@ val achievementRules=linkedMapOf("La prima scintilla" to "Completa una tappa.","
 
 fun guardianStage(data:AppData,profile:ProfileRow):Int = Progression.level(data.points(profile.id).xp).number.let { if(it>=25) 3 else if(it>=10) 2 else 1 }
 @Composable fun WorldMapScreen(data:AppData,profile:ProfileRow,prefs:Preferences,vm:LuminaViewModel) {
-    LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(24.dp)) {
-        item { SceneHeader("L’atlante di Lumina","Segui il sentiero: le conoscenze acquisite illuminano il mondo."); Spacer(Modifier.height(24.dp)) }
-        if(data.assigned(profile.id).isEmpty()) item { LuminaCard { Text("La mappa prenderà forma con i Regni e le Avventure creati nell’Officina."); Text("Non ci sono percorsi pubblicati per questo profilo.") } }
-        data.assigned(profile.id).forEach { version ->
-            val a=LuminaJson.decodeFromString<Adventure>(version.content)
-            val allUnits=a.units()
-            val completed=data.progress.filter { it.profileId==profile.id && it.versionId==version.id && it.completed }.map { it.unitId }.toSet()
-            item(key=version.id) { SectionTitle(a.subject,a.title); Spacer(Modifier.height(24.dp)) }
-            a.chapters.forEach { chapter ->
-                item(key="map-${version.id}-${chapter.id}") { SectionTitle(chapter.title,chapter.setting); Spacer(Modifier.height(16.dp)) }
-                // Adjacent lazy segments preserve the winding map without an unbounded Canvas.
-                items(chapter.units,key={ "node-${version.id}-${it.id}" }) { unit ->
-                    val index=allUnits.indexOf(unit)
-                    val available=index==0 || unit.id in completed || allUnits[index-1].id in completed
-                    WorldMapNode(unit,index,available,unit.id in completed,chapter.setting,prefs) { vm.begin(version.id,unit.id) }
+    val catalog = remember(data.assignments, data.versions, profile.id) { data.catalog(profile.id) }
+    MapTrail(catalog, prefs, completedFor = { versionId ->
+        data.progress.filter { it.profileId == profile.id && it.versionId == versionId && it.completed }
+            .map { it.unitId }.toSet()
+    }) { versionId, unitId -> vm.begin(versionId, unitId) }
+}
+
+@Composable
+internal fun MapTrail(
+    catalog: List<CatalogEntry>,
+    prefs: Preferences,
+    completedFor: (String) -> Set<String>,
+    onOpen: (String, String) -> Unit
+) {
+    val state = rememberLazyListState()
+    val illustrated = catalog.isNotEmpty() && !prefs.focus && !prefs.highContrast
+    Box(Modifier.fillMaxSize()) {
+        if (illustrated) MapPanorama(state, prefs.reducedMotion)
+        LazyColumn(Modifier.fillMaxSize(), state = state, contentPadding = PaddingValues(24.dp)) {
+            val opening = catalog.firstOrNull()?.let { entry ->
+                entry.content.chapters.firstOrNull()?.let { MapScene("${entry.version.id}-${it.id}", ArtLibrary.setting(it.setting)) }
+            }
+            item(contentType = opening) {
+                MapHeading("L’atlante di Lumina", "Segui il sentiero: le conoscenze acquisite illuminano il mondo.", illustrated)
+            }
+            if (catalog.isEmpty()) item {
+                LuminaCard {
+                    Text("La mappa prenderà forma con i Regni e le Avventure creati nell’Officina.")
+                    Text("Non ci sono percorsi pubblicati per questo profilo.")
                 }
-                item(key="end-${version.id}-${chapter.id}") { Spacer(Modifier.height(24.dp)) }
+            }
+            var previousScene = opening
+            catalog.forEach { (version, adventure) ->
+                val allUnits = adventure.units()
+                val completed = completedFor(version.id)
+                var unitOffset = 0
+                adventure.chapters.forEachIndexed { chapterIndex, chapter ->
+                    val chapterKey = "${version.id}-${chapter.id}"
+                    val art = ArtLibrary.setting(chapter.setting)
+                    val scene = previousScene?.takeIf { it.art == art } ?: MapScene(chapterKey, art)
+                    previousScene = scene
+                    if (chapterIndex == 0) item(key = version.id, contentType = scene) {
+                        MapHeading(adventure.subject, adventure.title, illustrated)
+                    }
+                    item(key = "map-$chapterKey", contentType = scene) {
+                        MapHeading(chapter.title, chapter.setting, illustrated)
+                    }
+                    val startIndex = unitOffset
+                    itemsIndexed(chapter.units, key = { _, unit -> "node-${version.id}-${unit.id}" },
+                        contentType = { _, _ -> scene }) { i, unit ->
+                        val index = startIndex + i
+                        val available = index == 0 || unit.id in completed || allUnits[index - 1].id in completed
+                        WorldMapNode(unit, index, available, unit.id in completed, prefs) {
+                            onOpen(version.id, unit.id)
+                        }
+                    }
+                    unitOffset += chapter.units.size
+                }
             }
         }
     }
 }
-@Composable fun WorldMapNode(unit:UnitContent,index:Int,available:Boolean,completed:Boolean,setting:String,prefs:Preferences,onOpen:()->Unit) {
+
+@Composable
+private fun MapHeading(title: String, subtitle: String, illustrated: Boolean) {
+    if (illustrated) {
+        Surface(Modifier.fillMaxWidth().padding(vertical = 8.dp), color = Night.copy(alpha = .82f),
+            contentColor = Parchment, shape = MaterialTheme.shapes.medium) {
+            Column(Modifier.padding(16.dp)) { SectionTitle(title, subtitle, subtitleColor = Gold) }
+        }
+    } else {
+        SectionTitle(title, subtitle)
+        Spacer(Modifier.height(16.dp))
+    }
+}
+@Composable fun WorldMapNode(unit:UnitContent,index:Int,available:Boolean,completed:Boolean,prefs:Preferences,onOpen:()->Unit) {
     val state=if(completed) "Completata" else if(available) "Disponibile" else "Bloccata"
     if(prefs.focus || prefs.highContrast) {
         FramedCard(onClick=onOpen,enabled=available,modifier=Modifier.fillMaxWidth().padding(bottom=12.dp)) {
@@ -247,12 +303,10 @@ fun guardianStage(data:AppData,profile:ProfileRow):Int = Progression.level(data.
                 Column { Text("TAPPA ${index+1} · $state"); Text(unit.title,style=MaterialTheme.typography.titleLarge) }
             }
         }
-    } else BoxWithConstraints(Modifier.fillMaxWidth().heightIn(min=180.dp).background(Night)) {
+    } else BoxWithConstraints(Modifier.fillMaxWidth().heightIn(min=180.dp)) {
         val compact=maxWidth<520.dp
         val left=index%2==0
         val fraction=if(compact) .5f else if(left) .25f else .75f
-        Landscape(Modifier.matchParentSize(),setting)
-        Box(Modifier.matchParentSize().background(Night.copy(alpha=.45f)))
         Canvas(Modifier.matchParentSize()) {
             val nodeY=52.dp.toPx()
             val path=Path().apply {

@@ -13,6 +13,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.core.graphics.ColorUtils
 import androidx.test.platform.app.InstrumentationRegistry
 import it.lumina.app.ui.*
+import it.lumina.app.data.VersionRow
 import it.lumina.domain.*
 import org.junit.Assert.*
 import org.junit.Rule
@@ -53,7 +54,20 @@ class CinematicDesignTest {
         var colors:ColorScheme?=null
         compose.setContent { LuminaTheme(prefs) {
             colors=MaterialTheme.colorScheme
-            AppBackdrop { Column(Modifier.fillMaxSize().padding(24.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(14.dp)) {
+            AppBackdrop {
+                if (mode == 2) {
+                    val course = remember {
+                        Adventure(title = "Il sentiero delle scoperte", subject = "Geografia",
+                            chapters = listOf("Foresta incantata", "Isole celesti").mapIndexed { i, setting ->
+                                Chapter(title = "Capitolo ${i+1}", setting = setting, units = List(10) { j ->
+                                    UnitContent(title = "Scoperta ${i*10+j+1}")
+                                })
+                            })
+                    }
+                    val version = VersionRow("test",course.id,1,"",0L)
+                    MapTrail(listOf(CatalogEntry(version,course)), prefs,
+                        completedFor = { setOf(course.units().first().id) }) { _, _ -> }
+                } else Column(Modifier.fillMaxSize().padding(24.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(14.dp)) {
                 if(mode==0) {
                     SceneHeader("I Custodi di Lumina","Stadio $stage · Il sapere è un mondo da esplorare")
                     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(12.dp)) {
@@ -70,9 +84,6 @@ class CinematicDesignTest {
                         ActivityInput(Activity(type=ActivityType.SINGLE,options=listOf(Option(id="a",text="Collegare le idee"),Option(id="b",text="Ignorare le informazioni"))),listOf("a"),{},false)
                         PrimaryButton("Continua il viaggio",{})
                     }
-                } else {
-                    SectionTitle("Il sentiero delle scoperte")
-                    (0..2).forEach { index -> WorldMapNode(UnitContent(title="Scoperta ${index+1}"),index,index<2,index==0,"Foresta incantata",prefs,{}) }
                 }
             } }
         } }
@@ -97,8 +108,26 @@ class CinematicDesignTest {
         compose.onNodeWithText("Continua il viaggio").performScrollTo().assertIsDisplayed()
         compose.captureVisual("lettura-focus-testo160")
         compose.runOnIdle { mode=2; prefs=Preferences(readableFont=false) }
-        compose.onNodeWithContentDescription("Scoperta 3: bloccata").performScrollTo().assertIsNotEnabled()
+        val list = compose.onNode(hasScrollToIndexAction())
+        list.performScrollToIndex(3)
+        fun waitForScene(setting: String) {
+            val art = ArtLibrary.setting(setting)
+            val image = hasTestTag("art-${art.resource}-${art.index}") and hasAnyAncestor(hasTestTag("map-panorama"))
+            compose.waitUntil(15000) { compose.onAllNodes(image, useUnmergedTree = true).fetchSemanticsNodes().size == 1 }
+        }
+        waitForScene("Foresta incantata")
+        list.performScrollToNode(hasContentDescription("Scoperta 3: bloccata"))
+        compose.onNodeWithContentDescription("Scoperta 3: bloccata").assertIsNotEnabled()
+        list.performScrollToIndex(3)
         compose.onNodeWithContentDescription("Scoperta 1: apri tappa").performScrollTo().assertIsEnabled()
         compose.captureVisual("sentiero-collegato")
+        list.performScrollToIndex(14)
+        waitForScene("Isole celesti")
+        compose.onNodeWithContentDescription("Scoperta 11: bloccata").assertIsNotEnabled()
+        compose.captureVisual("sentiero-secondo-capitolo")
+        list.performScrollToIndex(3)
+        waitForScene("Foresta incantata")
+        compose.runOnIdle { prefs = Preferences(focus = true) }
+        compose.onNodeWithTag("map-panorama", useUnmergedTree = true).assertDoesNotExist()
     }
 }

@@ -1,4 +1,4 @@
-> Versione 0.6.0-alpha: [APK e release](https://github.com/CodingCat92/Lumina/releases/tag/v0.6.0-alpha) · [restyling cinematografico](docs/CINEMATIC-DESIGN.md) · [funzioni e modalità d’uso](docs/UPDATE-0.4.md) · [verifiche eseguite](docs/testing/RESULTS.md).
+> Versione 0.6.1-alpha: [APK e release](https://github.com/CodingCat92/Lumina/releases/tag/v0.6.1-alpha) · [restyling cinematografico](docs/CINEMATIC-DESIGN.md) · [funzioni e modalità d’uso](docs/UPDATE-0.4.md) · [verifiche eseguite](docs/testing/RESULTS.md).
 
 # Lumina
 
@@ -6,7 +6,7 @@
 
 Applicazione Android nativa, offline, per costruire ed esplorare percorsi didattici con un Custode fantasy. Progetto in italiano, pensato per tablet e per l’uso sullo stesso dispositivo da parte di docente e alunni.
 
-## Stato: 0.6.0-alpha
+## Stato: 0.6.1-alpha
 
 Questo repository contiene un incremento funzionante del progetto, **non la versione finale delle specifiche 1.0**. Il ciclo essenziale collega editor, pubblicazione, assegnazione, prove, progressi persistenti e ricompense. [ROADMAP.md](ROADMAP.md) e [matrice dei requisiti](docs/REQUIREMENTS.md) distinguono implementazione attuale, parti parziali e lavoro restante. Non usare l’alpha come unica copia di dati scolastici importanti.
 
@@ -71,7 +71,7 @@ Usare sempre lo stesso applicationId e la stessa chiave di firma per aggiornare 
 
 ## GitHub Actions e APK
 
-[Scarica la prerelease 0.3.0-alpha con firma stabile](https://github.com/CodingCat92/Lumina/releases/tag/v0.3.0-alpha).
+[Scarica la prerelease 0.6.1-alpha con firma stabile](https://github.com/CodingCat92/Lumina/releases/tag/v0.6.1-alpha).
 
 La workflow `Android` compila, esegue test JVM/Room, Android Lint, compila i test Compose e avvia un job emulator. Aprire **Actions → Android → esecuzione completata → Artifacts → Lumina-debug-…**. L’artefatto resta disponibile 14 giorni. Il report dei test effettivamente eseguiti in questo incremento è in [docs/testing/RESULTS.md](docs/testing/RESULTS.md); una workflow configurata non equivale a un’esecuzione riuscita.
 
