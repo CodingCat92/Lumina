@@ -71,6 +71,24 @@ class RepositoryTest {
         assertEquals(before.xp,snapshot().points("a").xp)
     }
 
+    @Test fun invalidInventoryCannotEnterThroughRestore()=runBlocking {
+        auth.allowed=true
+        val profile=db.dao().profiles().first()
+        val invalid=Preferences(vault=Vault(worn=setOf(0)))
+        db.dao().profile(profile.copy(settings=LuminaJson.encodeToString(invalid)))
+        val password=newId()
+        val bytes=repo.backup(password.toCharArray())
+        db.clearAllTables()
+        try {
+            repo.restore(bytes,password.toCharArray())
+            fail("Missing item should invalidate the inventory")
+        } catch(e:IllegalArgumentException) {
+            assertTrue(e.message.orEmpty().contains("inventario"))
+        }
+        assertTrue(db.dao().profiles().isEmpty())
+        assertTrue(db.dao().adventures().isEmpty())
+    }
+
     @Test fun purchasesAreAtomicAndIsolated()=runBlocking {
         suspend fun prefs()=LuminaJson.decodeFromString<Preferences>(db.dao().profiles().first { it.id=="a" }.settings)
         val old=prefs()

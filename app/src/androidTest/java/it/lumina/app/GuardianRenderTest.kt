@@ -25,8 +25,8 @@ class GuardianRenderTest {
         try {
             val atlas=Bitmap.createBitmap(n*3,n*5,Bitmap.Config.ARGB_8888)
             val bytes=ByteBuffer.allocateDirect(n*n*4)
-            fun frame(r:GuardianRenderer):IntArray {
-                r.onDrawFrame(null)
+            fun frame(r:GuardianRenderer,time:Long=0L):IntArray {
+                r.drawAt(time)
                 bytes.position(0)
                 glReadPixels(0,0,n,n,GL_RGBA,GL_UNSIGNED_BYTE,bytes)
                 assertEquals(GL_NO_ERROR,glGetError())
@@ -47,6 +47,23 @@ class GuardianRenderTest {
                 assertFalse(frame(r).contentEquals(picture))
             }
             writeVisual("custodi-3d",atlas)
+            // Sample a live reaction with a fixed camera, then rotate around the character.
+            val fox=GuardianRenderer(Guardian.FENN,3,Vault(),true,3) { fail("Shader Fenn") }
+            fox.onSurfaceCreated(null,null);fox.onSurfaceChanged(null,n,n)
+            val still=frame(fox,850L)
+            fox.reaction=2
+            fox.started=0L
+            assertFalse(still.contentEquals(frame(fox,850L)))
+            val sheet=Bitmap.createBitmap(n*6,n*4,Bitmap.Config.ARGB_8888)
+            repeat(3) { part ->
+                repeat(24) { i ->
+                    val k=part*24+i
+                    val turn=((k-23)/48f).coerceIn(0f,1f)
+                    fox.yaw=32f+360f*turn*turn*(3f-2f*turn)
+                    sheet.setPixels(frame(fox,k*1000L/16),0,n,(i%6)*n,(i/6)*n,n,n)
+                }
+                writeVisual("fenn-$part",sheet)
+            }
         } finally {
             eglMakeCurrent(d,EGL_NO_SURFACE,EGL_NO_SURFACE,EGL_NO_CONTEXT)
             eglDestroySurface(d,s);eglDestroyContext(d,ctx);eglTerminate(d)

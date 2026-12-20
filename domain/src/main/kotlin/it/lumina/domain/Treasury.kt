@@ -29,6 +29,22 @@ import kotlinx.serialization.Serializable
     val tickets:List<Int> = emptyList(), val ore:Int=0,
     val stage:Int=0, val skin:Int=0, val spell:Int=0
 ) {
+    /** Validate references before a restored profile can be selected or rendered. */
+    fun valid():Boolean {
+        if(owned.any { (id,n) -> id !in Treasury.items.indices || n !in 1..5 }) return false
+        if(!owned.keys.containsAll(worn)) return false
+        val slots=worn.map { Treasury.items[it].slot }
+        return slots.distinct().size==slots.size && ore>=0 && tickets.all { it in Treasury.chests.indices } &&
+            stage in 0..3 && skin in 0..stage && spell in Treasury.spells.indices &&
+            relics.values.all { it.valid() } && (relicKey==null || (relicKey in relics && 5 !in slots))
+    }
+    /** Never promise more openings than the number of unclaimed, enabled rewards. */
+    fun gift(e:Economy,rank:Int):Vault {
+        if(!e.gifts || !e.treasures) return this
+        val available=Treasury.items.count { it.rank==rank && it.id !in owned && it.id !in e.hidden }
+        return if(tickets.count { it==rank }<available) copy(tickets=tickets+rank)
+            else copy(ore=ore+1)
+    }
     fun reached(e:Economy,level:Int)=maxOf(stage,e.stage(level))
     fun visible(e:Economy,level:Int)=if(skin==0) reached(e,level) else skin.coerceIn(1,reached(e,level))
     fun options(e:Economy,rank:Int)=Treasury.items.filter { it.rank==rank && it.id !in owned && it.id !in e.hidden }.take(3)

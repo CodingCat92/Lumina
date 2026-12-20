@@ -128,26 +128,28 @@ internal class GuardianRenderer(
     private val coal=0x171526
     private val fur=when(species) {
         Guardian.FENN->if(stage==3) 0xf0cd91 else 0xc85923
-        Guardian.DRAKO->if(stage==1) 0x459fa7 else 0x235578
-        Guardian.NYX->if(stage==1) 0x795044 else 0x343875
-        Guardian.MILO->if(stage==1) 0x878a38 else 0x69462b
-        Guardian.NAMI->if(stage==1) 0x49bdbc else 0x19578e
+        Guardian.DRAKO->when(stage) { 1->0x459fa7;2->0x235578;else->0x472773 }
+        Guardian.NYX->when(stage) { 1->0x795044;2->0x343875;else->0x261951 }
+        Guardian.MILO->when(stage) { 1->0x878a38;2->0x69462b;else->0x11634c }
+        Guardian.NAMI->when(stage) { 1->0x49bdbc;2->0x19578e;else->0x32bca7 }
     }
     private val gem=intArrayOf(0xff9a32,0x52daff,0xad83ff,0x67f389,0x5fffe2)[species.ordinal]
     private val gear=vault.worn.map { Treasury.items[it] }.associate { it.slot to
         intArrayOf(0xb7bdcc,0x39c788,0x359fff,0x9453fa,0xffb523,0xf5413b)[it.rank] }
     private val sides=floatArrayOf(-1f,1f)
-    override fun onDrawFrame(gl:GL10?) {
+    override fun onDrawFrame(gl:GL10?) = drawAt(SystemClock.uptimeMillis())
+
+    /** The emulator can reproduce gestures at fixed timestamps using the same renderer. */
+    internal fun drawAt(now:Long) {
         if(program==0) return
         glClearColor(.035f,.066f,.105f,1f)
         glClear(GL_COLOR_BUFFER_BIT or GL_DEPTH_BUFFER_BIT)
-        val now=SystemClock.uptimeMillis()
         val t=if(motion) (now%600000L)*.001f else 0f
         val pulse=if(motion) sin(((now-started)/1700f).coerceIn(0f,1f)*PI.toFloat()) else 0f
         val jump=if(reaction==2) pulse else 0f
         val calm=if(reaction==1) pulse else 0f
         val s=stage.toFloat()
-        val half=(if(stage==3) 2.48f else 2.06f)/zoom*max(1f,1.12f/aspect)
+        val half=(if(stage==3) 2.26f else 2.06f)/zoom*max(1f,1.12f/aspect)
         Matrix.frustumM(projection,0,-half*aspect/9,half*aspect/9,-half/9,half/9,1f,24f)
         Matrix.translateM(projection,0,0f,0f,-9f)
         glUniformMatrix4fv(camera,1,false,projection,0)
@@ -159,25 +161,57 @@ internal class GuardianRenderer(
         part(0f,-1.25f,0f,1.57f,.06f,1.57f,0x233349)
         val breath=sin(t*2.15f)
         val lift=jump*.46f+if(water) .17f*sin(t*1.6f) else 0f
-        joint(0f,lift-.24f,0f) {
+        joint(0f,lift-(if(stage==1 && !water) .29f else .14f),0f) {
             val upright=owl || water
             val size=if(stage==1) .85f else 1f
             Matrix.scaleM(bone,0,size,size,size)
             part(0f,.02f,0f,.49f,.5f+breath*.017f,if(upright) .52f else .94f,fur)
             part(0f,.26f,.49f,.43f,.68f+.018f*breath,.42f,if(owl) fur else ivory,rx=16f)
             if(!owl) tails(t,jump)
+            if(owl && stage==3) {
+                // A moving constellation traces a halo behind Astralis.
+                for(i in 0..31) {
+                    val a=i*(PI.toFloat()/16f)+t*.29f
+                    val radius=if(i%4==0) .069f else .027f
+                    part(.95f*cos(a),.94f+.95f*sin(a),.03f,radius,radius,.034f,if(i%4==0) gold else gem,light=.8f)
+                }
+            }
             for(b in sides) {
                 if(!water) legs(b,upright,jump)
+                else gear[4]?.let { part(b*.39f,.21f,.07f,.145f,.12f,.25f,it) }
+                if(stage==3) {
+                    if(dragon) for(i in 0..4) {
+                        part(b*.34f,.46f-i*.11f,.41f-.22f*i,.14f,.38f-i*.042f,.16f,gold,-b*41f,-36f,.81f)
+                    }
+                    if(deer) for(i in 0..5) {
+                        val angle=i*.51f
+                        part(b*.42f*cos(angle),.47f+.06f*sin(angle),.43f+.41f*sin(angle),
+                            .18f,.31f,.12f,if(i%2==0) 0x7db344 else 0x29855a,-b*53f,28f,.73f)
+                    }
+                    if(water) {
+                        // Two wake ribbons follow the body independently of the tail.
+                        for(i in 0..13) {
+                            val a=i*.34f+t*1.8f
+                            val r=.096f-.004f*i
+                            part(b*(.31f+.076f*i),-.04f-.048f*i+sin(a)*.17f,.26f-.094f*i,
+                                r*1.52f,r,r*1.75f,if(i%4==3) ivory else gem,light=.6f)
+                        }
+                    }
+                }
                 if(owl || dragon || water || 2 in gear) {
                     wings(b,t,jump,0f)
-                    if(owl && stage==3) wings(b,t,jump,-.42f)
+                    if((owl || dragon) && stage==3) wings(b,t,jump,-.42f)
                 }
                 if(stage>=2) for(i in 0..3) part(.32f*b,.53f-.11f*i,.38f-.25f*i,.105f,.28f,.13f,
                     if(deer) 0x468341 else gem,-23*b,-45f,.73f,.23f)
                 gear[1]?.let { part(.36f*b,.08f,.13f,.23f,.51f,.72f,it,-9*b) }
             }
             if(gear.containsKey(2)) part(0f,.22f,-.57f,.59f,.14f,.95f,gear.getValue(2),rx=-26f+5*breath)
-            val headScale=if(stage==1) 1.16f else if(stage==3) .88f else 1f
+            val headScale=if(stage==1) 1.16f else 1f
+            if(stage==3 && 3 !in gear) {
+                part(0f,.52f,.58f,.5f,.088f,.44f,gold,rx=-13f)
+                part(0f,.43f,1f,.112f,.146f,.074f,gem,tip=-.52f,light=.58f)
+            }
             joint(0f,.86f+breath*.021f,.72f,4f*sin(.85f*t)+calm*12f,calm*14f-jump*14f,13f*sin(t*.73f)+pulse*14f) {
                 Matrix.scaleM(bone,0,headScale,headScale,headScale)
                 head(t,calm,s)
@@ -212,9 +246,22 @@ internal class GuardianRenderer(
                 part(0f,.24f,0f,.164f,if(owl) .25f else .37f,.13f,if(dragon) gem else fur,tip=.78f)
                 part(0f,.22f,.093f,.099f,.24f,.05f,if(fox) 0x963c37 else gold,tip=.74f)
             }
+            if(stage==3 && water) {
+                // Fan of translucent-looking fins sweeping back above the ears.
+                for(i in 0..4) {
+                    val fin=.48f-i*.052f
+                    joint(b*.29f,.19f,-.08f,-b*(28f+i*20f+6f*sin(t*2f)),-32f) {
+                        part(0f,fin,0f,.113f,fin*1.18f,.075f,if(i%2==0) gem else ivory,tip=.79f,light=.32f)
+                    }
+                }
+            }
             if(deer || dragon && stage>1 || fox && stage==3) {
                 joint(b*.22f,.33f,-.15f,-b*23,-28f) {
                     part(0f,s*.17f,0f,.085f,s*.24f,.08f,if(deer) gold else gem,tip=.72f)
+                    if(dragon && stage==3) {
+                        part(b*.22f,.39f,.02f,.14f,.58f,.12f,gold,-b*36f,tip=.86f)
+                        part(b*.45f,.73f,.02f,.07f,.16f,.09f,gem,-b*36f,tip=.89f,light=.66f)
+                    }
                     if(deer) for(i in 1..stage) {
                         part(b*.09f,i*.24f,0f,.055f,.24f,.057f,gold,-b*47,tip=.5f)
                         part(b*.26f,i*.24f+.16f,0f,.098f,.14f,.06f,gem,-b*50,tip=.57f)
@@ -248,14 +295,16 @@ internal class GuardianRenderer(
     private fun wings(b:Float,t:Float,jump:Float,y:Float) {
         val beat=sin(t*2.3f+y*2)*7+jump*44
         val span=(if(stage==1) .55f else if(stage==2) .88f else 1.11f)*(if(y==0f) 1f else .78f)
-        joint(b*.38f,.37f+y,.07f,b*(20f+beat+y*74f),-15f) {
+        val angle=when { water -> -15f; stage==3 -> 34f; else -> 20f }
+        joint(b*.38f,.37f+y,.07f,b*(angle+beat+y*108f),-15f) {
             Matrix.scaleM(bone,0,span,span,span)
             part(b*.36f,0f,0f,.56f,.19f,.17f,gear[2]?:fur)
             for(i in 0..8) {
-                joint(b*(.21f+i*.077f),0f,-.06f,-b*(28f+i*7f),-18f) {
+                joint(b*(.21f+i*.077f),0f,-.06f,b*(24f+i*7f),-18f) {
                     val len=.54f+.03f*i
                     part(0f,-len*.44f,0f,.118f,len*.7f,.076f,if(i%3==0) gem else gear[2]?:fur,tip=-.66f)
-                    if(dragon) part(.08f*b,-len*.44f,.04f,.033f,len*.72f,.04f,ivory,tip=-.82f)
+                    if(dragon) part(.08f*b,-len*.44f,.04f,.033f,len*.72f,.04f,if(stage==3) gold else ivory,tip=-.82f)
+                    if(stage==3) part(0f,-len*.97f,.046f,.06f,len*.23f,.037f,if(owl) gold else gem,tip=-.76f,light=.43f)
                 }
             }
         }

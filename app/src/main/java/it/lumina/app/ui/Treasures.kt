@@ -177,16 +177,26 @@ import kotlinx.coroutines.delay
 @Composable private fun RewardFilm(item:Treasure,forged:Boolean,done:()->Unit) {
     val p=LocalLuminaPreferences.current
     val film=p.animate && p.theatre.films
-    val rise=remember { Animatable(if(film) 0f else 1f) }
-    LaunchedEffect(Unit) { if(film) rise.animateTo(1f,tween(2100)) }
+    // A single timeline starts closed. The lock releases before the first notes of the motif.
+    val timeline=remember(item.id,film) { Animatable(if(film) 0f else 2100f) }
+    LaunchedEffect(timeline) { if(film) timeline.animateTo(2100f,tween(2100,easing=LinearEasing)) }
     Dialog(onDismissRequest=done) {
         Column(Modifier.background(Night,RoundedCornerShape(20.dp)).padding(18.dp).verticalScroll(rememberScrollState()),horizontalAlignment=Alignment.CenterHorizontally) {
             Text(if(forged) "Artefatto potenziato" else "Tesoro ottenuto",color=Gold,style=MaterialTheme.typography.titleLarge)
             Box(Modifier.fillMaxWidth().height(254.dp),contentAlignment=Alignment.Center) {
                 Magic(tones[item.rank],item.rank,Modifier.matchParentSize())
-                if(!forged) Coffer(item.rank,true,Modifier.size(190.dp).offset(y=34.dp))
+                if(!forged) Coffer(item.rank,Modifier.size(190.dp).offset(y=34.dp)) {
+                    FastOutSlowInEasing.transform(((timeline.value-240f)/690f).coerceIn(0f,1f))
+                }
                 else { Ambient(4,Modifier.matchParentSize()); ForgeStroke(Modifier.matchParentSize()) }
-                Box(Modifier.graphicsLayer { alpha=rise.value;translationY=-rise.value*96;rotationY=360*rise.value;scaleX=.3f+rise.value;scaleY=scaleX }) { RuneIcon(item) }
+                Box(Modifier.graphicsLayer {
+                    val rise=FastOutSlowInEasing.transform(((timeline.value-570f)/1530f).coerceIn(0f,1f))
+                    alpha=rise
+                    translationY=-rise*64.dp.toPx()
+                    rotationY=360*rise
+                    scaleX=.3f+rise
+                    scaleY=scaleX
+                }) { RuneIcon(item) }
             }
             Text(item.name,color=Parchment,style=MaterialTheme.typography.titleMedium)
             OutlinedButton(done) { Text("Vai all’inventario",color=Gold) }

@@ -130,10 +130,10 @@ private fun DrawScope.jewel(c:Color,at:Offset,r:Float) {
 }
 
 /** A hinged coffer illustrated in local design coordinates. */
-@Composable internal fun Coffer(rank:Int,opening:Boolean,modifier:Modifier) {
+@Composable internal fun Coffer(rank:Int,modifier:Modifier,opening:()->Float) {
     val c=tones[rank]
-    val p by animateFloatAsState(if(opening) 1f else 0f,if(LocalLuminaPreferences.current.animate) tween(1350) else snap(),label="Apertura")
     Canvas(modifier) {
+        val p=opening().coerceIn(0f,1f)
         val s=size.minDimension/200
         translate(center.x-100*s,center.y-100*s) { scale(s,s,Offset.Zero) {
             val metal=Brush.horizontalGradient(listOf(Brass,Gold,Color(0xff714523),Gold,Brass),25f,175f)
@@ -143,6 +143,10 @@ private fun DrawScope.jewel(c:Color,at:Offset,r:Float) {
             drawRoundRect(metal,Offset(25f,98f),Size(150f,66f),CornerRadius(7f))
             drawRect(wood,Offset(30f,102f),Size(140f,55f))
             repeat(3) { drawLine(Night,Offset(30f,114f+16*it),Offset(170f,114f+16*it),2f) }
+            if(p>0f) {
+                val inside=Brush.verticalGradient(listOf(Night,c,Gold),53f,99f)
+                polygon(inside,listOf(Offset(26f,99f),Offset(32f,99f-47*p),Offset(168f,99f-47*p),Offset(174f,99f)))
+            }
             translate(0f,-48f*p) {
                 drawRoundRect(metal,Offset(23f,55f),Size(154f,57f),CornerRadius(22f))
                 drawRoundRect(wood,Offset(28f,60f),Size(144f,47f),CornerRadius(18f))

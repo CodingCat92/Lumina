@@ -39,6 +39,15 @@ class TreasuryTest {
             assertTrue(values.zipWithNext().all { (a,b) -> a<b })
         }
     }
+    @Test fun openingsAreBoundedByAvailableChoices() {
+        val remaining=Vault(owned=(20..37).associateWith { 1 },tickets=listOf(1))
+        assertEquals(remaining,remaining.gift(e.copy(treasures=false),1))
+        val last=remaining.gift(e,1)
+        assertEquals(listOf(1,1),last.tickets)
+        assertEquals(last.copy(ore=1),last.gift(e,1))
+        assertEquals(remaining.copy(ore=1),remaining.gift(e.copy(hidden=setOf(39)),1))
+    }
+
     @Test fun gearAndEvolution() {
         val v=Vault(owned=mapOf(0 to 1,80 to 1,50 to 1),relics=mapOf("a" to Relic("Anello")))
         assertEquals(setOf(80),v.wear(0).wear(80).worn)

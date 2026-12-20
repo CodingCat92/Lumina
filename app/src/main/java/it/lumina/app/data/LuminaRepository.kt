@@ -309,10 +309,10 @@ import javax.inject.Singleton
                 val chapter=a.chapters.first { c -> c.units.any { it.id==unit.id } }
                 val completed=dao.progress().filter { it.profileId==profileId && it.versionId==s.versionId && it.completed }.map { it.unitId }.toSet()
                 if(chapter.units.all { it.id in completed }) {
-                    if(reward(profileId,"chapter:${chapter.id}",Points(effort=a.rules.chapterEffort,growth=a.rules.chapterGrowth,crystals=e.chapter),now) && e.gifts)
-                        vault=vault.copy(tickets=vault.tickets+1)
+                    if(reward(profileId,"chapter:${chapter.id}",Points(effort=a.rules.chapterEffort,growth=a.rules.chapterGrowth,crystals=e.chapter),now))
+                        vault=vault.gift(e,1)
                     if(a.units().all { it.id in completed } && reward(profileId,"adventure:${a.id}",Points(crystals=e.adventure),now)) {
-                        if(e.gifts) vault=vault.copy(tickets=vault.tickets+3)
+                        vault=vault.gift(e,3)
                         a.relic?.takeIf { it.valid() }?.let { vault=vault.copy(relics=vault.relics+(a.id to it)) }
                     }
                     badge(profileId,"Apprendista arcano",now)
@@ -329,10 +329,9 @@ import javax.inject.Singleton
                     else -> "Hai fatto progressi. Riprendendo la tappa troverai soltanto le prove da consolidare."
                 })
                 // Report only grants made in this transaction, even if an old unit is replayed.
-                when(vault.ore-prefs.vault.ore) {
-                    1 -> add("Hai ottenuto un frammento per la Forgia.")
-                    2 -> add("Hai ottenuto due frammenti per la Forgia.")
-                }
+                val fragments=vault.ore-prefs.vault.ore
+                if(fragments>0) add(if(fragments==1) "Hai ottenuto un frammento per la Forgia."
+                    else "Hai ottenuto $fragments frammenti per la Forgia.")
                 for(rank in vault.tickets.drop(prefs.vault.tickets.size))
                     add("Apertura in regalo · Forziere "+Treasury.chests[rank])
                 if(a.id !in prefs.vault.relics) vault.relics[a.id]?.let { add("Nuova reliquia · "+it.title) }
@@ -437,6 +436,13 @@ import javax.inject.Singleton
         val cap=gate.authorize()
         val data=withContext(Dispatchers.Default) { LuminaJson.decodeFromString<BackupData>(EncryptedBackup.decrypt(bytes,password).toString(Charsets.UTF_8)) }
         require(data.schema==1) { "Versione del backup non supportata." }
+        data.profiles.forEach { row ->
+            val p=LuminaJson.decodeFromString<Preferences>(row.settings)
+            require(Guardian.entries.any { it.name==row.guardian } && p.vault.valid() && p.economy.valid() &&
+                p.theatre.quality in 0..3 && p.theatre.sky in 0..4 && p.theatre.weather in 0..5) {
+                "Il backup contiene impostazioni o un inventario del Custode non validi. Nessun dato importato."
+            }
+        }
         data.versions.forEach { require(Validator.adventure(LuminaJson.decodeFromString<Adventure>(it.content)).isEmpty()) }
         db.withTransaction {
             gate.check(cap)
