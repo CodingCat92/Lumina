@@ -121,11 +121,19 @@ class OnboardingTest {
         compose.waitUntil(30000) { compose.onAllNodesWithText("Bozza salvata.",substring=true).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Suoni e musica").performScrollTo().performClick()
         compose.onNodeWithText("Cerca titolo, atmosfera o evento").performScrollTo().performTextInput("Lumina ·")
-        compose.onNodeWithText("Lumina · Il sapere è un mondo da esplorare").assertExists()
+        val panel=compose.onNodeWithTag("sound-panel")
+        val theme="Lumina · Il sapere è un mondo da esplorare"
+        // LazyColumn only composes visible rows, especially with the keyboard open.
+        panel.performScrollToNode(hasText(theme))
+        compose.onNodeWithText(theme).assertIsDisplayed()
         compose.captureVisual("app-suoni")
-        compose.onNodeWithText("Associazioni").performScrollTo().performClick()
+        panel.performScrollToNode(hasText("Associazioni"))
+        compose.onNodeWithText("Associazioni").performScrollTo().assertIsDisplayed().performClick()
+        compose.onNodeWithText("Associazioni").assertIsSelected()
+        panel.performScrollToNode(hasText("Silenzia questo evento"))
         compose.onNodeWithText("Silenzia questo evento").performScrollTo().performClick()
         compose.waitUntil(10000) { compose.onAllNodesWithText("Silenzio").fetchSemanticsNodes().isNotEmpty() }
+        panel.performScrollToNode(hasText("Ripristina selezione automatica") and isEnabled())
         compose.onNodeWithText("Ripristina selezione automatica").performScrollTo().performClick()
         compose.waitUntil(10000) { compose.onAllNodesWithText("Selezione automatica").fetchSemanticsNodes().isNotEmpty() }
 

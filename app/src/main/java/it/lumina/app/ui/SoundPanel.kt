@@ -12,6 +12,7 @@ import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -73,7 +74,7 @@ val LocalLuminaAudio=staticCompositionLocalOf<LuminaAudio?> { null }
     val courses=remember(data.adventures) { data.adventures.map { LuminaJson.decodeFromString<Adventure>(it.draft) } }
     val scopes=listOf("global" to "Tutta Lumina")+SoundRouting.settings.map { "environment:$it" to "Ambiente · $it" }+Guardian.entries.map { "guardian:${it.name}" to "Custode · ${it.title}" }+courses.flatMap { a -> a.chapters.flatMap { c -> listOf("chapter:${c.id}" to "${a.title} / ${c.title}")+c.units.map { "unit:${it.id}" to "${a.title} / ${c.title} / ${it.title}" } } }
     DisposableEffect(Unit) { onDispose { vm.audio.stopPreview() } }
-    LazyColumn(verticalArrangement=Arrangement.spacedBy(14.dp)) {
+    LazyColumn(Modifier.testTag("sound-panel"),verticalArrangement=Arrangement.spacedBy(14.dp)) {
         item { SectionTitle("Suoni e musica","Orchestra, mistero e meraviglia. ${catalog.size} suoni inclusi, ${library.custom.size} importati. Tutto disponibile offline.") }
         item { Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) { listOf("Libreria","Associazioni","Importa e conserva","Volumi").forEach { label -> FilterChip(tab==label,{ tab=label },label={ Text(label) }) } } }
         if(message!=null) item { Text(message!!); TextButton(onClick={ vm.audio.clearMessage() }) { Text("Chiudi messaggio") } }
