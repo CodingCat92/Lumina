@@ -5,3 +5,5 @@ Avventura ora mostra i Giardini della conoscenza. La Biblioteca arcana accompagn
 La velatura sfuma dietro i comandi e lascia nitidi testi, schede e icone. In modalità Focus o ad alto contrasto i tre sfondi illustrati si disattivano automaticamente.
 
 Per aggiornare, installa l’APK sopra la versione precedente senza disinstallarla. La firma rimane la stessa. Come sempre, conserva un backup dei progressi e una copia della libreria audio personalizzata prima di aggiornare.
+
+[Guarda le schermate dal tablet emulato](https://github.com/CodingCat92/Lumina/tree/main/docs/screenshots/0.6.1)
