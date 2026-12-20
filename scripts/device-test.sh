@@ -8,7 +8,7 @@ adb pull /sdcard/Pictures/LuminaTests/. app/build/device-screenshots/
 ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest
 mkdir -p app/build/upgrade-test
 trap 'rm -f app/build/upgrade-test/*.apk' EXIT
-curl -fLsS https://github.com/CodingCat92/Lumina/releases/download/v0.6.1-alpha/Lumina-0.6.1-alpha-debug.apk -o app/build/upgrade-test/before.apk
+curl -fLsS https://github.com/CodingCat92/Lumina/releases/download/v0.7.0-alpha/Lumina-0.7.0-alpha-debug.apk -o app/build/upgrade-test/before.apk
 cp app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk app/build/upgrade-test/tests.apk
 adb install -r app/build/upgrade-test/before.apk
 adb install -r app/build/upgrade-test/tests.apk

@@ -53,7 +53,7 @@ import javax.inject.Singleton
             val prefs=LuminaJson.decodeFromString<Preferences>(p.settings)
             dao.deleteProfile(profileId)
             dao.profile(p.copy(guardian=Guardian.FENN.name,guardianName=Guardian.FENN.title,
-                settings=LuminaJson.encodeToString(prefs.copy(guardianSelectionRequired=true))))
+                settings=LuminaJson.encodeToString(prefs.copy(guardianSelectionRequired=true,vault=Vault()))))
             assigned.forEach { dao.assignment(it) }
         }
     }
@@ -105,9 +105,43 @@ import javax.inject.Singleton
 
         }; return id
     }
-    suspend fun editProfile(profile:ProfileRow) { val cap=gate.authorize(); db.withTransaction { gate.check(cap); require(profile.name.isNotBlank()); dao.profile(profile) } }
+    suspend fun editProfile(profile:ProfileRow) { val cap=gate.authorize(); db.withTransaction { gate.check(cap); require(profile.name.isNotBlank()); dao.profile(profile.copy(settings=dao.profiles().first { it.id==profile.id }.settings)) } }
     suspend fun removeProfile(id:String) { val cap=gate.authorize(); db.withTransaction { gate.check(cap); require(dao.profiles().size>1) { "Conserva almeno un profilo." }; dao.deleteProfile(id) } }
-    suspend fun preferences(id:String,settings:Preferences) { db.withTransaction { val p=dao.profiles().first { it.id==id }; dao.profile(p.copy(settings=LuminaJson.encodeToString(settings))) } }
+    suspend fun preferences(id:String,settings:Preferences) { db.withTransaction { val p=dao.profiles().first { it.id==id }; val current=LuminaJson.decodeFromString<Preferences>(p.settings)
+        writeSettings(p,settings.copy(economy=current.economy,vault=current.vault,guardianSelectionRequired=current.guardianSelectionRequired)) } }
+    private suspend fun writeSettings(p:ProfileRow,prefs:Preferences) {
+        dao.profile(p.copy(settings=LuminaJson.encodeToString(prefs)))
+    }
+    private suspend fun total(id:String)=dao.rewards().filter { it.profileId==id }.fold(Points()) { sum,r ->
+        sum+Points(r.intelligence,r.effort,r.concentration,r.growth,r.crystals)
+    }
+    suspend fun economy(id:String,e:Economy) {
+        val cap=gate.authorize()
+        require(e.valid()) { "Controlla i valori e l’ordine dei livelli evolutivi." }
+        db.withTransaction {
+            val p=dao.profiles().first { it.id==id }
+            val prefs=LuminaJson.decodeFromString<Preferences>(p.settings)
+            val earned=prefs.vault.reached(prefs.economy,Progression.level(total(id).xp).number)
+            gate.check(cap)
+            writeSettings(p,prefs.copy(economy=e,vault=prefs.vault.copy(stage=earned)))
+        }
+    }
+    suspend fun treasure(id:String,action:VaultAction) {
+        db.withTransaction {
+            val p=dao.profiles().first { it.id==id }
+            val prefs=LuminaJson.decodeFromString<Preferences>(p.settings)
+            require(!prefs.guardianSelectionRequired)
+            val change=prefs.vault.applyAction(action,prefs.economy,total(id))
+            if(change.key.isNotEmpty()) check(dao.reward(RewardRow(id,change.key,crystals=-change.cost,at=System.currentTimeMillis()))!=-1L)
+            writeSettings(p,prefs.copy(vault=change.next))
+        }
+    }
+    private suspend fun badge(profile:String,title:String,now:Long) {
+        if(dao.unlock(UnlockRow(profile,title,now))!=-1L) {
+            val settings=LuminaJson.decodeFromString<Preferences>(dao.profiles().first { it.id==profile }.settings)
+            reward(profile,"badge:"+title,Points(crystals=settings.economy.award),now)
+        }
+    }
     suspend fun saveDraft(a:Adventure) { val cap=gate.authorize(); db.withTransaction { gate.check(cap); dao.adventure(AdventureRow(a.id,a.title,LuminaJson.encodeToString(a),dao.adventure(a.id)?.archived ?: false)) } }
     /** One PIN-protected transaction for the whole import. Never overwrite a changed target. */
     suspend fun saveAuthoring(drafts:List<Adventure>, expected:AdventureRow?=null) {
@@ -208,7 +242,7 @@ import javax.inject.Singleton
                     val settings=LuminaJson.decodeFromString<Preferences>(dao.profiles().first { it.id==profileId }.settings)
                     if(settings.timerDisabled || activity.timer==TimerMode.CHALLENGE && duration<=activity.seconds*1000L) reward(profileId,"focus:${activity.id}",Points(concentration=r.timedPoints),now)
                     val recovered=dao.attempts().any { it.profileId==profileId && it.activityId==activity.id && it.correct==false }
-                    if(recovered) { reward(profileId,"recovered:${activity.id}",Points(growth=15),now); dao.unlock(UnlockRow(profileId,"Il coraggio di riprovare",now)) }
+                    if(recovered) { reward(profileId,"recovered:${activity.id}",Points(growth=15,crystals=settings.economy.recovery),now); badge(profileId,"Il coraggio di riprovare",now) }
                 }
                 if(activity.type==ActivityType.REFLECTION) reward(profileId,"reflection:${activity.id}",Points(growth=r.reflectionPoints),now)
                 activity.concepts.forEach { concept ->
@@ -222,7 +256,7 @@ import javax.inject.Singleton
                     }
                 }
                 val autonomous=dao.attempts().count { it.profileId==profileId && it.correct==true && it.help==0 }
-                if(autonomous>=10) dao.unlock(UnlockRow(profileId,"Mente brillante",now))
+                if(autonomous>=10) badge(profileId,"Mente brillante",now)
             }
             updateMissions(profileId,a.id,now)
             val updated=s.copy(response=LuminaJson.encodeToString(response),help=usedHelp,elapsedMs=duration,submitted=true,feedback=result.feedback,correct=result.correct)
@@ -259,20 +293,32 @@ import javax.inject.Singleton
             val attempts=dao.attempts().filter { it.profileId==profileId && it.versionId==s.versionId && it.unitId==s.unitId }
             val latest=attempts.associateBy { it.activityId }
             val canAdvance=Progression.canAdvance(if(s.reviewKey?.startsWith("game:")==true) unit.copy(activities=unit.activities.filter { it.id in ids }) else unit,latest.keys,latest.filterValues { it.correct!=null }.mapValues { (_,e) -> Evidence(e.activityId,e.correct==true,e.help,e.at) },a.rules.copy(unlock=UnlockMode.COMPLETION))
+            val player=dao.profiles().first { it.id==profileId }
+            val prefs=LuminaJson.decodeFromString<Preferences>(player.settings)
+            val e=prefs.economy
+            var vault=prefs.vault
             if(s.reviewKey!=null && !s.reviewKey.startsWith("game:")) {
-                reward(profileId,s.reviewKey,Points(effort=15,concentration=15),now)
-                if(dao.rewards().count { it.profileId==profileId && it.eventKey.startsWith("review:") }>=5) dao.unlock(UnlockRow(profileId,"Custode della memoria",now))
+                if(reward(profileId,s.reviewKey,Points(effort=15,concentration=15,crystals=e.review),now))
+                    vault=vault.copy(ore=vault.ore+1)
+                if(dao.rewards().count { it.profileId==profileId && it.eventKey.startsWith("review:") }>=5) badge(profileId,"Custode della memoria",now)
             } else if(canAdvance) {
                 dao.progress(ProgressRow(profileId,s.versionId,s.unitId,true,now))
-                reward(profileId,"unit:${unit.id}",Points(effort=a.rules.unitPoints,crystals=a.rules.unitCrystals),now)
-                dao.unlock(UnlockRow(profileId,"La prima scintilla",now))
+                if(reward(profileId,"unit:${unit.id}",Points(effort=a.rules.unitPoints,crystals=e.unit),now))
+                    vault=vault.copy(ore=vault.ore+2)
+                badge(profileId,"La prima scintilla",now)
                 val chapter=a.chapters.first { c -> c.units.any { it.id==unit.id } }
                 val completed=dao.progress().filter { it.profileId==profileId && it.versionId==s.versionId && it.completed }.map { it.unitId }.toSet()
                 if(chapter.units.all { it.id in completed }) {
-                    reward(profileId,"chapter:${chapter.id}",Points(effort=a.rules.chapterEffort,growth=a.rules.chapterGrowth,crystals=25),now)
-                    dao.unlock(UnlockRow(profileId,"Apprendista arcano",now))
+                    if(reward(profileId,"chapter:${chapter.id}",Points(effort=a.rules.chapterEffort,growth=a.rules.chapterGrowth,crystals=e.chapter),now) && e.gifts)
+                        vault=vault.copy(tickets=vault.tickets+1)
+                    if(a.units().all { it.id in completed } && reward(profileId,"adventure:${a.id}",Points(crystals=e.adventure),now)) {
+                        if(e.gifts) vault=vault.copy(tickets=vault.tickets+3)
+                        a.relic?.takeIf { it.valid() }?.let { vault=vault.copy(relics=vault.relics+(a.id to it)) }
+                    }
+                    badge(profileId,"Apprendista arcano",now)
                 }
             }
+            if(vault!=prefs.vault) writeSettings(player,prefs.copy(vault=vault))
             val current=dao.assignments().firstOrNull { it.profileId==profileId && it.adventureId==a.id }
             if(current!=null && current.versionId!=s.versionId) carryProgress(profileId,requireNotNull(dao.version(s.versionId)),requireNotNull(dao.version(current.versionId)))
             updateMissions(profileId,a.id,now)
@@ -362,7 +408,7 @@ import javax.inject.Singleton
                 reward(profileId,MissionEngine.rewardKey(adventure.id,mission.id,day),Points(crystals=mission.crystals),now)
         }
     }
-    private suspend fun reward(profile:String,key:String,points:Points,now:Long) { dao.reward(RewardRow(profile,key,points.intelligence,points.effort,points.concentration,points.growth,points.crystals,now)) }
+    private suspend fun reward(profile:String,key:String,points:Points,now:Long) = dao.reward(RewardRow(profile,key,points.intelligence,points.effort,points.concentration,points.growth,points.crystals,now))!=-1L
     suspend fun saveNote(profileId:String,id:String,title:String,text:String) { require(dao.profiles().any { it.id==profileId }); dao.journal(JournalRow(id,profileId,title,text,System.currentTimeMillis())) }
     suspend fun deleteNote(profileId:String,id:String) = dao.deleteNote(id,profileId)
     suspend fun exportContent(id:String):ByteArray { val cap=gate.authorize(); val a=LuminaJson.decodeFromString<Adventure>(requireNotNull(dao.adventure(id)).draft); gate.check(cap); return ContentPackage.write(a) }

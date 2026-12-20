@@ -75,22 +75,31 @@ import kotlin.math.*
         }
     }
 }
-@Composable fun GuardianScreen(data:AppData,profile:ProfileRow,vm:LuminaViewModel) {
-    var choosing by remember { mutableStateOf(false) }
+@Composable fun GuardianOverview(data:AppData,profile:ProfileRow,vm:LuminaViewModel,controls:@Composable ()->Unit) {
+    val prefs=LocalLuminaPreferences.current
+    val bonus=prefs.vault.stats(prefs.economy)
+    val stage=guardianStage(data,profile)
 
     val points=data.points(profile.id); val level=Progression.level(points.xp); val guardian=Guardian.valueOf(profile.guardian)
     val stats=listOf("Potere arcano" to points.intelligence,"Forza interiore" to points.effort,"Precisione magica" to points.concentration,"Energia vitale" to points.growth)
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),verticalArrangement=Arrangement.spacedBy(20.dp),horizontalAlignment=Alignment.CenterHorizontally) {
-        SectionTitle(profile.guardianName,"${guardian.creature} · ${level.stage} · Livello ${level.number}")
-        GuardianArt(guardian,Modifier.width(230.dp).height(350.dp),if(level.number>=25) 3 else if(level.number>=10) 2 else 1)
+        SectionTitle(profile.guardianName,"${guardian.creature} · Forma $stage · Livello ${level.number}")
+        Box(Modifier.fillMaxWidth().height(300.dp),contentAlignment=Alignment.Center) {
+            CinematicArt(ArtLibrary.setting(SoundRouting.settings[listOf(0,6,8,9,5)[guardian.ordinal]]),Modifier.matchParentSize())
+            Ambient(guardian.ordinal,Modifier.matchParentSize())
+            GuardianArt(guardian,Modifier.width(192.dp).height(298.dp),stage)
+            if(prefs.vault.worn.any { Treasury.items[it].slot==7 } || prefs.vault.worn.groupBy { Treasury.items[it].collection }.values.any { it.size>=4 })
+                Magic(Gold,stage,Modifier.matchParentSize())
+        }
+        controls()
         Text("Il docente può cambiare il Custode dall’Officina.")
         Text(guardian.motto,style=MaterialTheme.typography.titleMedium)
         LuminaCard(Modifier.fillMaxWidth()) { Text("${points.xp} XP complessivi · ${points.crystals} cristalli"); LinearProgressIndicator(progress={ level.current.toFloat()/level.next },modifier=Modifier.fillMaxWidth()); Text("${level.current} / ${level.next} XP verso il prossimo livello") }
         LuminaCard(Modifier.fillMaxWidth()) {
             Text("Le qualità del tuo Custode",style=MaterialTheme.typography.titleLarge)
             Text("Sono caratteristiche del personaggio, non misure delle tue capacità personali.")
-            stats.forEach { (name,value) -> Text("$name · $value punti"); LinearProgressIndicator(progress={ (value%100)/100f },modifier=Modifier.fillMaxWidth()) }
-            Text("Le barre mostrano i punti verso il prossimo traguardo di 100.",style=MaterialTheme.typography.bodySmall)
+            stats.forEachIndexed { index,(name,value) -> Text("$name · $value + ${bonus[index]} = ${value+bonus[index]} punti"); LinearProgressIndicator(progress={ (value%100)/100f },modifier=Modifier.fillMaxWidth()) }
+            Text("Le barre mostrano i punti base verso il prossimo traguardo di 100.",style=MaterialTheme.typography.bodySmall)
             Canvas(Modifier.fillMaxWidth().height(220.dp).semantics { contentDescription=stats.joinToString { "${it.first}: ${it.second} punti" } }) {
                 val center=Offset(size.width/2,size.height/2); val radius=min(size.width,size.height)*.43f
                 repeat(4) { ring -> val r=radius*(ring+1)/4; drawPath(Path().apply { moveTo(center.x,center.y-r); lineTo(center.x+r,center.y); lineTo(center.x,center.y+r); lineTo(center.x-r,center.y); close() },Color(0x558D80A5),style=Stroke(1.dp.toPx())) }
@@ -204,6 +213,7 @@ val achievementRules=linkedMapOf("La prima scintilla" to "Completa una tappa.","
         SceneHeader("Il tuo modo di esplorare","Le preferenze vengono salvate per questo profilo.",ArtLibrary.setting("Cittadella delle stelle"))
         LuminaCard { Text("Dimensione del testo · ${(prefs.textScale*100).toInt()}%"); Slider(prefs.textScale,{ save(prefs.copy(textScale=it)) },valueRange=1f..1.6f,steps=5) }
         AudioControls(vm,profile.id,prefs)
+        MotionSettings(prefs.theatre) { save(prefs.copy(theatre=it)) }
         SettingToggle("Carattere ad alta leggibilità",prefs.readableFont) { save(prefs.copy(readableFont=it)) }
         SettingToggle("Contrasto elevato",prefs.highContrast) { save(prefs.copy(highContrast=it)) }
         SettingToggle("Modalità scura",prefs.dark) { save(prefs.copy(dark=it)) }
@@ -217,7 +227,10 @@ val achievementRules=linkedMapOf("La prima scintilla" to "Completa una tappa.","
 }
 @Composable fun SettingToggle(label:String,checked:Boolean,onChange:(Boolean)->Unit) { Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) { Text(label,Modifier.weight(1f)); Switch(checked,onChange) } }
 
-fun guardianStage(data:AppData,profile:ProfileRow):Int = Progression.level(data.points(profile.id).xp).number.let { if(it>=25) 3 else if(it>=10) 2 else 1 }
+fun guardianStage(data:AppData,profile:ProfileRow):Int {
+    val p=LuminaJson.decodeFromString<Preferences>(profile.settings)
+    return p.vault.visible(p.economy,Progression.level(data.points(profile.id).xp).number)
+}
 @Composable fun WorldMapScreen(data:AppData,profile:ProfileRow,prefs:Preferences,vm:LuminaViewModel) {
     val catalog = remember(data.assignments, data.versions, profile.id) { data.catalog(profile.id) }
     MapTrail(catalog, prefs, completedFor = { versionId ->

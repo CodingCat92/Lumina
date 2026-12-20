@@ -108,6 +108,7 @@ object Validator {
                 }
             }
         }
+        if(a.relic?.valid()==false) add("Controlla la reliquia di fine avventura.")
         if(a.missions.map { it.id }.distinct().size!=a.missions.size) add("Identificativi missioni duplicati.")
         a.missions.forEach { mission ->
             if(mission.title.isBlank()) add("Assegna un titolo a ogni missione.")

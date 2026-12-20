@@ -58,6 +58,8 @@ internal fun BoxScope.MapPanorama(state: LazyListState, reducedMotion: Boolean) 
                 )
             }
         }
+        val active=scenes.firstOrNull()?.art
+        Ambient(it.lumina.domain.SoundRouting.settings.indexOfFirst { ArtLibrary.setting(it)==active },Modifier.matchParentSize())
         Spacer(Modifier.matchParentSize().background(Night.copy(alpha = .4f)))
     }
 }

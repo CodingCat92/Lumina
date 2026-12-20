@@ -38,8 +38,9 @@ import kotlinx.serialization.encodeToString
     if(addingProfile) { Column { TextButton(onClick={ addingProfile=false }) { Text("Torna ai profili") }; ProfileForm("Un nuovo esploratore",busy) { name,g,gn -> vm.action { vm.repository.createProfile(name,g,gn); addingProfile=false } } }; return }
     Column(Modifier.fillMaxSize().padding(20.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
         Row(verticalAlignment=Alignment.CenterVertically) { Text("Officina del docente",style=MaterialTheme.typography.headlineMedium,modifier=Modifier.weight(1f)); TextButton(onClick={ vm.gate.close() }) { CinematicIcon(Icons.Default.Lock,null); Text("Blocca") } }
-        Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) { listOf("Percorsi","Profili","Report","Testo AI","Multiplayer","Suoni e musica","Trasferimenti","Azzeramenti","PIN").forEach { label -> FilterChip(tab==label,{ tab=label },label={ Text(label) }) } }
+        Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) { listOf("Percorsi","Profili","Report","Testo AI","Multiplayer","Suoni e musica","Trasferimenti","Economia e Custodi","Azzeramenti","PIN").forEach { label -> FilterChip(tab==label,{ tab=label },label={ Text(label) }) } }
         when(tab) {
+            "Economia e Custodi" -> EconomyPanel(data,vm,busy)
             "Percorsi" -> LazyColumn(verticalArrangement=Arrangement.spacedBy(14.dp)) {
                 item { SceneHeader("La tua Officina","Dai forma ai mondi della conoscenza.",ArtLibrary.workshop) }
                 item { PrimaryButton("Crea un’avventura da zero",{ val a=Adventure(); vm.action { vm.repository.saveDraft(a); editing=a.id } }) }
@@ -164,6 +165,7 @@ private fun <T> moved(list:List<T>,from:Int,to:Int)=list.toMutableList().apply {
         Text("Regno e avventura",style=MaterialTheme.typography.titleLarge)
         OutlinedTextField(draft.subject,{ onDraft(draft.copy(subject=it)) },label={ Text("Regno / materia") },modifier=Modifier.fillMaxWidth().testTag("realm-name"))
         OutlinedTextField(draft.title,{ onDraft(draft.copy(title=it)) },label={ Text("Avventura / percorso") },modifier=Modifier.fillMaxWidth().testTag("adventure-name"))
+        RelicEditor(draft.relic) { onDraft(draft.copy(relic=it)) }
         Text("Avanzamento",style=MaterialTheme.typography.titleMedium)
         FilterChip(draft.rules.unlock==UnlockMode.COMPLETION,{ onDraft(draft.copy(rules=draft.rules.copy(unlock=UnlockMode.COMPLETION))) },label={ Text("Attività obbligatorie completate") })
         OutlinedButton(onClick={ val c=Chapter(); onDraft(draft.copy(chapters=draft.chapters+c)); onSelect(c.id,null) }) { Text("Aggiungi capitolo") }

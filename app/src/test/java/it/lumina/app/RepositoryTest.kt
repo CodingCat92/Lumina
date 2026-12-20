@@ -35,6 +35,29 @@ class RepositoryTest {
         db.dao().adventure(AdventureRow(demo.id,demo.title,json)); db.dao().version(VersionRow("demo-version",demo.id,1,json,1))
         listOf("a","b").forEach { id -> db.dao().profile(ProfileRow(id,id,"FENN","Fenn",LuminaJson.encodeToString(Preferences()))); db.dao().assignment(AssignmentRow(id,"demo-earth",db.dao().versions().first().id)) }
     }
+    @Test fun purchasesAreAtomicAndIsolated()=runBlocking {
+        suspend fun prefs()=LuminaJson.decodeFromString<Preferences>(db.dao().profiles().first { it.id=="a" }.settings)
+        val old=prefs()
+        try { repo.economy("a",Economy());fail("Locked") } catch(_:IllegalStateException) {}
+        val action=VaultAction.Pick(0,25)
+        try { repo.treasure("a",action);fail("Overdraft") } catch(_:IllegalArgumentException) {}
+        db.dao().reward(RewardRow("a","test",crystals=25,at=1))
+        repo.treasure("a",action)
+        try { repo.treasure("a",action);fail("Duplicate") } catch(_:IllegalArgumentException) {}
+        repo.treasure("a",VaultAction.Wear(0))
+        repo.preferences("a",old.copy(economy=Economy(forge=0),dark=true))
+        assertEquals(10,prefs().economy.forge)
+        assertEquals(setOf(0),prefs().vault.worn)
+        assertEquals(0,db.dao().rewards().sumOf { it.crystals })
+        assertEquals(1,db.dao().rewards().count { it.eventKey=="chest:0" })
+        assertTrue(db.dao().rewards().all { it.profileId=="a" })
+        auth.allowed=true
+        repo.changeGuardian("a",Guardian.NAMI)
+        assertEquals(setOf(0),prefs().vault.worn)
+        repo.resetProfile("a")
+        assertTrue(prefs().vault.owned.isEmpty())
+        assertTrue(db.dao().rewards().isEmpty())
+    }
     @After fun close() { db.close() }
     @Test fun scriptImportChecksAuthorizationAndRollsBackConflicts()=runBlocking {
         val existing=db.dao().adventures().single()

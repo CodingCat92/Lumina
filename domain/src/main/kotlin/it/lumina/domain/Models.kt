@@ -42,7 +42,7 @@ fun newId(): String = UUID.randomUUID().toString()
 @Serializable data class Adventure(
     val id: String = newId(), val title: String = "", val subject: String = "",
     val chapters: List<Chapter> = emptyList(), val rules: LearningRules = LearningRules(),
-    val missions: List<MissionDefinition> = emptyList()
+    val missions: List<MissionDefinition> = emptyList(), val relic:Relic?=null
 ) { fun units() = chapters.flatMap { it.units }; fun activities() = units().flatMap { it.activities } }
 @Serializable enum class Guardian(val title: String, val creature: String, val motto: String) {
     FENN("Fenn", "Volpe arcana", "Ogni domanda può aprire una nuova strada."),
@@ -55,7 +55,8 @@ fun newId(): String = UUID.randomUUID().toString()
     val textScale: Float = 1f, val dark: Boolean = false, val highContrast: Boolean = false,
     val reducedMotion: Boolean = false, val focus: Boolean = false, val timerDisabled: Boolean = true,
     val readableFont: Boolean = true, val tts: Boolean = false, val speechRate: Float = .9f, val guardianSelectionRequired: Boolean = false,
-    val audio: AudioPreferences = AudioPreferences()
+    val audio: AudioPreferences = AudioPreferences(),
+    val theatre:Theatre=Theatre(),val economy:Economy=Economy(),val vault:Vault=Vault()
 )
 @Serializable data class Evidence(val activityId: String, val correct: Boolean, val help: Int, val at: Long)
 @Serializable data class Mastery(val score: Double?, val state: String, val validEvidence: Int, val independent: Int)

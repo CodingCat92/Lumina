@@ -44,7 +44,7 @@ val destinations=listOf(
     Destination("adventure","Avventura",Icons.Default.Explore),Destination("world","Mappa del mondo",Icons.Default.Map),
     Destination("guardian","Custode",Icons.Default.AutoAwesome),Destination("review","Allenamento",Icons.Default.Psychology),
     Destination("grimoire","Grimorio",Icons.AutoMirrored.Filled.MenuBook),Destination("achievements","Achievement",Icons.Default.WorkspacePremium),
-    Destination("journal","Diario",Icons.AutoMirrored.Filled.Notes),Destination("progress","Progressi",Icons.Default.Insights),
+    Destination("treasures","Tesori",Icons.Default.Diamond),Destination("journal","Diario",Icons.AutoMirrored.Filled.Notes),Destination("progress","Progressi",Icons.Default.Insights),
     Destination("settings","Accessibilità",Icons.Default.AccessibilityNew),Destination("workshop","Officina del docente",Icons.Default.Handyman)
 )
 @Composable fun LuminaRoot(vm:LuminaViewModel=hiltViewModel()) {
@@ -129,7 +129,7 @@ val destinations=listOf(
                                     if(!wide) Text("Lumina",style=MaterialTheme.typography.titleLarge)
                                     Text(destinations.find { it.route==route }?.title ?: "",modifier=Modifier.weight(1f),style=MaterialTheme.typography.titleMedium)
                                     AudioQuickControl(vm,profile.id,prefs)
-                                    AssistChip(onClick={ navigate("guardian",SoundEvent.CRYSTAL) },label={ Text("${data.points(profile.id).crystals} cristalli") },leadingIcon={ CinematicIcon(Icons.Default.Diamond,null,Modifier.size(18.dp)) })
+                                    AssistChip(onClick={ navigate("treasures",SoundEvent.CRYSTAL) },label={ Text("${data.points(profile.id).crystals} cristalli") },leadingIcon={ CinematicIcon(Icons.Default.Diamond,null,Modifier.size(18.dp)) })
                                     Box { TextButton(onClick={ profileMenu=true }) { CinematicIcon(Icons.Default.AccountCircle,null); Spacer(Modifier.width(6.dp)); Text(profile.name) }
                                         DropdownMenu(profileMenu,{ profileMenu=false }) { data.profiles.forEach { p -> DropdownMenuItem(text={ Text(p.name) },onClick={ profileMenu=false; vm.choose(p.id); navigate("adventure") }) } }
                                     }
@@ -141,7 +141,8 @@ val destinations=listOf(
                                 NavHost(nav,startDestination="adventure",modifier=Modifier.weight(1f)) {
                                     composable("adventure") { AdventureScreen(scoped,profile,prefs,vm,false) }
                                     composable("world") { WorldMapScreen(scoped,profile,prefs,vm) }
-                                    composable("guardian") { GuardianScreen(data,profile,vm) }
+                                    composable("guardian") { Column { Companion(data,profile,vm) } }
+                                    composable("treasures") { Treasures(data,profile,vm) }
                                     composable("review") { ReviewScreen(scoped,profile,vm) }
                                     composable("grimoire") { GrimoireScreen(scoped,profile) }
                                     composable("achievements") { AchievementScreen(data,profile) }

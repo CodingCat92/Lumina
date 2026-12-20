@@ -29,6 +29,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import it.lumina.app.R
 import it.lumina.domain.Guardian
+import it.lumina.domain.SoundRouting
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -150,6 +151,7 @@ internal fun BoxScope.RealmBackdrop(scene: RealmScene) {
     if(prefs.focus || prefs.highContrast) { SectionTitle(title,subtitle); return }
     Box(Modifier.fillMaxWidth().heightIn(min=156.dp).clip(RoundedCornerShape(16.dp)).border(1.dp,Brass,RoundedCornerShape(16.dp))) {
         CinematicArt(art,Modifier.matchParentSize())
+        Ambient((0..9).find { ArtLibrary.setting(SoundRouting.settings[it])==art } ?: 8,Modifier.matchParentSize())
         Box(Modifier.matchParentSize().background(Brush.horizontalGradient(listOf(Night.copy(alpha=.94f),Night.copy(alpha=.73f),Night.copy(alpha=.45f)))))
         Column(Modifier.padding(24.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
             Text(title,style=MaterialTheme.typography.headlineMedium,color=Parchment)
