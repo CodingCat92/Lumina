@@ -28,3 +28,7 @@ Prima di un eventuale passaggio a una nuova installazione, esportare un backup c
 ## Test di aggiornamento
 
 Lo script dispositivo esegue un test in due processi: configura un PIN, salva risposte, XP, nota, completamento e sessione interrotta, cambia Custode; quindi installa un APK con versionCode maggiore mediante `adb install -r`, senza cancellare dati. Il secondo processo verifica PIN corretto/errato, blocco docente, nome personalizzato, Custode, risposta, tempo, aiuti, premi e ripresa della sessione. Questo verifica la sostituzione del pacchetto con firma coerente; non dimostra compatibilità con il vecchio certificato della release 0.2.
+
+## Audio dalla 0.6.0-alpha
+
+L'aggiornamento mantiene il PIN e i progressi. Per evitare suoni inattesi in classe, sui profili precedenti l'audio parte spento. Dal pulsante dell'altoparlante si sceglie Cinematico o Discreto. I volumi sono inclusi nel backup cifrato di ciascun profilo. L'Officina esporta i file importati e le associazioni in un secondo archivio `.luminasound`. Conservare entrambi per il passaggio a un altro dispositivo e ripristinare per primo il backup didattico. [Manuale audio](audio/README.md).

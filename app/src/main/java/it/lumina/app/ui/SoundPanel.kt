@@ -64,12 +64,13 @@ val LocalLuminaAudio=staticCompositionLocalOf<LuminaAudio?> { null }
     val library by vm.sounds.library.collectAsStateWithLifecycle(); val catalog by vm.sounds.catalog.collectAsStateWithLifecycle()
     val preview by vm.audio.preview.collectAsStateWithLifecycle(); val message by vm.audio.message.collectAsStateWithLifecycle()
     val all=catalog+library.custom
+    val eventNames=remember { SoundEvent.entries.associate { it.name.lowercase() to it.title } }
     var tab by remember { mutableStateOf("Libreria") }; var query by remember { mutableStateOf("") }; var channel by remember { mutableStateOf<SoundChannel?>(null) }
     var scope by remember { mutableStateOf("global") }; var event by remember { mutableStateOf(SoundEvent.MUSIC) }
     var selecting by remember { mutableStateOf(false) }; var deleting by remember { mutableStateOf<SoundTrack?>(null) }
     var title by remember { mutableStateOf("") }; var license by remember { mutableStateOf("") }; var importChannel by remember { mutableStateOf(SoundChannel.MUSIC) }
     val selectedProfile=data.profiles.find { it.id==vm.selected.value }
-    val courses=data.adventures.map { LuminaJson.decodeFromString<Adventure>(it.draft) }
+    val courses=remember(data.adventures) { data.adventures.map { LuminaJson.decodeFromString<Adventure>(it.draft) } }
     val scopes=listOf("global" to "Tutta Lumina")+SoundRouting.settings.map { "environment:$it" to "Ambiente · $it" }+Guardian.entries.map { "guardian:${it.name}" to "Custode · ${it.title}" }+courses.flatMap { a -> a.chapters.flatMap { c -> listOf("chapter:${c.id}" to "${a.title} / ${c.title}")+c.units.map { "unit:${it.id}" to "${a.title} / ${c.title} / ${it.title}" } } }
     DisposableEffect(Unit) { onDispose { vm.audio.stopPreview() } }
     LazyColumn(verticalArrangement=Arrangement.spacedBy(14.dp)) {
@@ -81,8 +82,8 @@ val LocalLuminaAudio=staticCompositionLocalOf<LuminaAudio?> { null }
             "Volumi" -> item { if(selectedProfile!=null) { Text("Impostazioni di ${selectedProfile.name}"); AudioControls(vm,selectedProfile.id,LuminaJson.decodeFromString(selectedProfile.settings)) } }
             "Libreria" -> {
                 item { Text("Le anteprime si ascoltano al 65% del volume multimediale del dispositivo. Per iniziare, attiva l’audio dai controlli in alto.",style=MaterialTheme.typography.bodySmall) }
-                item { OutlinedTextField(query,{ query=it },label={ Text("Cerca titolo o atmosfera") },modifier=Modifier.fillMaxWidth()); Row(Modifier.horizontalScroll(rememberScrollState())) { FilterChip(channel==null,{ channel=null },label={ Text("Tutti") }); SoundChannel.entries.forEach { c -> FilterChip(channel==c,{ channel=c },label={ Text(c.title) }) } } }
-                items(all.filter { (channel==null || it.channel==channel) && (it.title+it.description).contains(query,true) },key={ it.id }) { track -> LuminaCard(Modifier.fillMaxWidth()) {
+                item { OutlinedTextField(query,{ query=it },label={ Text("Cerca titolo, atmosfera o evento") },modifier=Modifier.fillMaxWidth()); Row(Modifier.horizontalScroll(rememberScrollState())) { FilterChip(channel==null,{ channel=null },label={ Text("Tutti") }); SoundChannel.entries.forEach { c -> FilterChip(channel==c,{ channel=c },label={ Text(c.title) }) } } }
+                items(all.filter { (channel==null || it.channel==channel) && (it.title+" "+it.description+" "+eventNames[it.id.substringBeforeLast('_')].orEmpty()).contains(query.trim(),true) },key={ it.id }) { track -> LuminaCard(Modifier.fillMaxWidth()) {
                     Text(track.title,style=MaterialTheme.typography.titleMedium); Text("${track.channel.title} · ${track.seconds.toInt()} s"); Text(track.description)
                     Row { OutlinedButton(onClick={ vm.gate.authorize(); vm.audio.audition(track) }) { Text("Ascolta") }; if(track.imported) TextButton(onClick={ deleting=track }) { Text("Elimina") } }
                     Text(track.license,style=MaterialTheme.typography.bodySmall)
@@ -110,13 +111,13 @@ val LocalLuminaAudio=staticCompositionLocalOf<LuminaAudio?> { null }
     }
     if(selecting) {
         var choices by remember(scope,event) { mutableStateOf(library.bindings[SoundRouting.key(scope,event)] ?: emptyList()) }
-        AlertDialog(onDismissRequest={ selecting=false },title={ Text("Suoni per ${event.title}") },text={ Column(Modifier.verticalScroll(rememberScrollState())) {
+        AlertDialog(onDismissRequest={ selecting=false; vm.audio.stopPreview() },title={ Text("Suoni per ${event.title}") },text={ Column(Modifier.verticalScroll(rememberScrollState())) {
             Text(if(event.channel==SoundChannel.EFFECT) "Seleziona più varianti per evitare ripetizioni consecutive." else "Seleziona una traccia continua.")
             all.filter { it.channel==event.channel }.forEach { track ->
                 SettingToggle(track.title,track.id in choices) { yes -> choices=if(!yes) choices-track.id else if(event.channel==SoundChannel.EFFECT) choices+track.id else listOf(track.id) }
                 TextButton(onClick={ vm.gate.authorize(); vm.audio.audition(track) }) { Text("Ascolta ${track.title}") }
             }
-        } },confirmButton={ TextButton(onClick={ val ids=choices; vm.action { vm.sounds.assign(scope,event,ids); selecting=false } },enabled=!busy) { Text("Salva associazione") } },dismissButton={ TextButton(onClick={ selecting=false; vm.audio.stopPreview() }) { Text("Annulla") } })
+        } },confirmButton={ TextButton(onClick={ val ids=choices; vm.action { vm.sounds.assign(scope,event,ids); vm.audio.stopPreview(); selecting=false } },enabled=!busy) { Text("Salva associazione") } },dismissButton={ TextButton(onClick={ selecting=false; vm.audio.stopPreview() }) { Text("Annulla") } })
     }
     deleting?.let { track -> AlertDialog(onDismissRequest={ deleting=null },title={ Text("Eliminare ${track.title}?") },text={ Text("Verranno rimossi il file importato e i suoi collegamenti. Le associazioni rimaste senza suoni torneranno automatiche.") },confirmButton={ TextButton(onClick={ vm.audio.stopPreview(); vm.action { vm.sounds.remove(track.id); deleting=null; vm.audio.refresh() } }) { Text("Elimina") } },dismissButton={ TextButton(onClick={ deleting=null }) { Text("Annulla") } }) }
 }

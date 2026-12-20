@@ -52,7 +52,7 @@ import javax.inject.Singleton
         val staging=File.createTempFile("incoming-",".audio",context.cacheDir)
         try {
             requireNotNull(context.contentResolver.openInputStream(uri)).use { input -> staging.outputStream().use { copyBounded(input,it,20L*1024*1024) } }
-            val duration=duration(staging); val hash=digest(staging.readBytes()); val id="custom_$hash"
+            val duration=duration(staging); val hash=digest(staging); val id="custom_$hash"
             require(tracks().none { it.id==id }) { "Questo file è già presente nella libreria." }
             val track=SoundTrack(id,title.trim().take(160),channel,"$id.audio",duration,"File locale importato dal docente",license.trim().take(1000),true)
             gate.check(cap); val target=File(directory,track.file); staging.copyTo(target,overwrite=true)
@@ -65,46 +65,79 @@ import javax.inject.Singleton
         val next=library.value.copy(custom=library.value.custom.filterNot { it.id==id },bindings=library.value.bindings.mapValues { it.value-id }.filter { (key,ids) -> ids.isNotEmpty() || library.value.bindings[key]?.isEmpty()==true })
         commit(next,cap); File(directory,track.file).delete(); Unit
     } }
-    suspend fun exportPack():ByteArray=withContext(Dispatchers.IO) { lock.withLock {
-        val cap=gate.authorize(); val out=ByteArrayOutputStream()
-        ZipOutputStream(out).use { zip ->
-            fun entry(name:String,bytes:ByteArray) { zip.putNextEntry(ZipEntry(name)); zip.write(bytes); zip.closeEntry() }
-            entry("library.json",LuminaJson.encodeToString(library.value).toByteArray())
-            var total=0L
-            library.value.custom.forEach { track -> val bytes=File(directory,track.file).readBytes(); total+=bytes.size; require(total<=80L*1024*1024) { "La libreria supera 80 MB: esporta meno file alla volta." }; entry(track.file,bytes) }
+    /** Stream archives through private storage so size limits do not become heap allocations. */
+    suspend fun exportPack(target:Uri)=withContext(Dispatchers.IO) { lock.withLock {
+        val cap=gate.authorize()
+        val snapshot=library.value
+        val metadata=LuminaJson.encodeToString(snapshot).toByteArray()
+        require(metadata.size<=2*1024*1024 && snapshot.custom.size<1024 &&
+            snapshot.custom.sumOf { File(directory,it.file).length() }<=80L*1024*1024) {
+            "La libreria supera i limiti di un pacchetto (80 MiB di audio, 1023 file e 2 MiB di metadati)."
         }
-        gate.check(cap); out.toByteArray()
-    } }
-    suspend fun importPack(bytes:ByteArray)=withContext(Dispatchers.IO) { lock.withLock {
-        val cap=gate.authorize(); require(bytes.size<=85*1024*1024) { "Pacchetto audio troppo grande." }
-        val entries=mutableMapOf<String,ByteArray>(); var total=0L
-        ZipInputStream(ByteArrayInputStream(bytes)).use { zip ->
-            while(true) {
-                val e=zip.nextEntry ?: break
-                require(entries.size<1024) { "Il pacchetto contiene troppe voci per un singolo trasferimento (massimo 1024)." }
-                require(!e.isDirectory && (e.name=="library.json" || e.name.matches(Regex("custom_[a-f0-9]{64}\\.audio"))) && !entries.containsKey(e.name)) { "Percorso o voce duplicata non valida nel pacchetto." }
-                val out=ByteArrayOutputStream(); val count=copyBounded(zip,out,if(e.name=="library.json") 2L*1024*1024 else 20L*1024*1024)
-                total+=count; require(total<=82L*1024*1024) { "Pacchetto audio espanso troppo grande." }; entries[e.name]=out.toByteArray()
+        gate.check(cap)
+        ZipOutputStream(requireNotNull(context.contentResolver.openOutputStream(target,"wt")).buffered()).use { zip ->
+            zip.putNextEntry(ZipEntry("library.json"))
+            zip.write(metadata)
+            zip.closeEntry()
+            for(track in snapshot.custom) {
+                gate.check(cap)
+                zip.putNextEntry(ZipEntry(track.file))
+                File(directory,track.file).inputStream().use { copyBounded(it,zip,20L*1024*1024) }
+                zip.closeEntry()
             }
         }
-        val imported=LuminaJson.decodeFromString<SoundLibrary>(requireNotNull(entries.remove("library.json")) { "Manifest audio mancante." }.toString(Charsets.UTF_8))
-        SoundRouting.validate(imported,catalog.value)
-        require(entries.keys==imported.custom.map { it.file }.toSet()) { "Allegati audio mancanti o inattesi." }
-        val staging=File(context.cacheDir,"audio-restore-${newId()}").apply { mkdirs() }
+        gate.check(cap)
+    } }
+    suspend fun importPack(source:Uri)=withContext(Dispatchers.IO) { lock.withLock {
+        val cap=gate.authorize()
+        val staging=File(context.cacheDir,"audio-restore-${newId()}").apply { check(mkdirs()) }
         val created=mutableListOf<File>()
         try {
-            imported.custom.forEach { track ->
-                val data=entries.getValue(track.file); require("custom_"+digest(data)==track.id) { "Integrità audio non valida." }
-                val f=File(staging,track.file); f.writeBytes(data); require(kotlin.math.abs(duration(f)-track.seconds)<1) { "Durata audio non valida." }
+            val archive=File(staging,"archive.zip")
+            requireNotNull(context.contentResolver.openInputStream(source)).use { input ->
+                archive.outputStream().use { copyBounded(input,it,85L*1024*1024) }
             }
-            // Merge disjoint associations; conflicts require explicit removal by the teacher first.
-            require(imported.bindings.none { (key,value) -> library.value.bindings[key]?.let { it!=value }==true }) { "Associazioni in conflitto. Ripristina prima i valori automatici delle associazioni interessate." }
-            require(imported.custom.none { track -> library.value.custom.any { it.id==track.id && it!=track } }) { "Metadati audio in conflitto." }
-            val next=SoundLibrary(custom=(library.value.custom+imported.custom).distinctBy { it.id },bindings=library.value.bindings+imported.bindings)
-            gate.check(cap)
-            imported.custom.filter { track -> library.value.custom.none { it.id==track.id } }.forEach { track -> File(directory,track.file).also { target -> File(staging,track.file).copyTo(target,overwrite=true); created+=target } }
+            val names=mutableSetOf<String>()
+            var total=0L
+            ZipInputStream(archive.inputStream().buffered()).use { zip ->
+                while(true) {
+                    val e=zip.nextEntry ?: break
+                    gate.check(cap)
+                    require(names.size<1024) { "Troppe voci nel pacchetto audio." }
+                    require(!e.isDirectory && (e.name=="library.json" || e.name.matches(Regex("custom_[a-f0-9]{64}[.]audio"))) && names.add(e.name)) {
+                        "Percorso o voce duplicata non valida nel pacchetto."
+                    }
+                    val limit=if(e.name=="library.json") 2L else 20L
+                    total+=File(staging,e.name).outputStream().use { copyBounded(zip,it,limit*1024*1024) }
+                    require(total<=82L*1024*1024) { "Pacchetto audio espanso troppo grande." }
+                }
+            }
+            require(names.remove("library.json")) { "Manifest audio mancante." }
+            val imported=LuminaJson.decodeFromString<SoundLibrary>(File(staging,"library.json").readText())
+            SoundRouting.validate(imported,catalog.value)
+            require(names==imported.custom.map { it.file }.toSet()) { "Allegati audio mancanti o inattesi." }
+            imported.custom.forEach { track ->
+                val f=File(staging,track.file)
+                require("custom_"+digest(f)==track.id) { "Integrità audio non valida." }
+                require(kotlin.math.abs(duration(f)-track.seconds)<1) { "Durata audio non valida." }
+            }
+            val current=library.value
+            require(imported.bindings.none { (key,value) -> current.bindings[key]?.let { it!=value }==true }) {
+                "Associazioni in conflitto. Ripristina prima i valori automatici delle associazioni interessate."
+            }
+            require(imported.custom.none { track -> current.custom.any { it.id==track.id && it!=track } }) { "Metadati audio in conflitto." }
+            val next=SoundLibrary(custom=(current.custom+imported.custom).distinctBy { it.id },bindings=current.bindings+imported.bindings)
+            imported.custom.filter { track -> current.custom.none { it.id==track.id } }.forEach { track ->
+                gate.check(cap)
+                val target=File(directory,track.file)
+                created+=target
+                File(staging,track.file).copyTo(target,overwrite=true)
+            }
             commit(next,cap)
-        } catch(e:Exception) { created.forEach { it.delete() }; throw e } finally { staging.deleteRecursively() }
+        } catch(e:Exception) {
+            created.forEach { it.delete() }
+            throw e
+        } finally { staging.deleteRecursively() }
     } }
     private fun duration(file:File):Double {
         val extractor=MediaExtractor()
@@ -117,6 +150,17 @@ import javax.inject.Singleton
             return seconds
         } finally { extractor.release() }
     }
-    private fun digest(bytes:ByteArray)=MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+    private fun digest(file:File):String {
+        val sha=MessageDigest.getInstance("SHA-256")
+        file.inputStream().buffered().use { input ->
+            val block=ByteArray(8192)
+            while(true) {
+                val n=input.read(block)
+                if(n<0) break
+                sha.update(block,0,n)
+            }
+        }
+        return sha.digest().joinToString("") { "%02x".format(it) }
+    }
     private fun copyBounded(input:InputStream,out:OutputStream,max:Long):Long { var total=0L; val buffer=ByteArray(8192); while(true) { val n=input.read(buffer); if(n<0) break; total+=n; require(total<=max) { "Il file audio supera il limite consentito." }; out.write(buffer,0,n) }; return total }
 }

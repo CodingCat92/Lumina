@@ -50,7 +50,7 @@ class SoundIntegrationTest {
         repo.importAudio(Uri.fromFile(input),"Suono locale","Campione di prova CC0",SoundChannel.EFFECT)
         val imported=repo.library.value.custom.single()
         repo.assign("unit:verification",SoundEvent.CORRECT,listOf(imported.id))
-        val pack=repo.exportPack(); repo.remove(imported.id); assertTrue(repo.library.value.custom.isEmpty())
+        val pack=Uri.fromFile(File(root,"pack.zip")); repo.exportPack(pack); repo.remove(imported.id); assertTrue(repo.library.value.custom.isEmpty())
         repo.importPack(pack); assertEquals(imported,repo.library.value.custom.single())
         val reloaded=SoundRepository(context,auth); reloaded.load(); assertEquals(repo.library.value,reloaded.library.value)
         auth.open=false

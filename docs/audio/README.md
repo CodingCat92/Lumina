@@ -1,6 +1,8 @@
 # Il suono di Lumina — 0.6.0-alpha
 
-Il tema **Lumina · Il sapere è un mondo da esplorare** è una composizione originale di circa 76 secondi, scritta per questo progetto. Il motivo Re–La–Sol–Fa–Mi–Re attraversa una prima esposizione raccolta, un'apertura orchestrale e un ritorno più disteso. Non è una registrazione di un'orchestra dal vivo: la partitura è eseguita tramite campioni orchestrali VSCO 2 Community Edition, distribuiti sotto CC0, con orchestrazione, dinamiche, panorama stereo e riverbero elaborati offline.
+[Ascolta il tema in MP3](Lumina-tema-originale.mp3)
+
+Il tema **Lumina · Il sapere è un mondo da esplorare** è una composizione originale di circa 76 secondi, scritta per questo progetto. Il motivo Re–La–Sol–Fa–Mi–Re attraversa una prima esposizione raccolta, un'apertura orchestrale e un ritorno più disteso. Un coro sintetico senza parole accompagna il passaggio centrale. La partitura usa campioni orchestrali VSCO 2 Community Edition, distribuiti sotto CC0, con orchestrazione, dinamiche, panorama stereo e riverbero elaborati offline.
 
 ## Libreria distribuita
 
@@ -52,6 +54,8 @@ Non sono introdotti servizi in background, accesso al microfono, download audio 
 1. Installare Python 3 con NumPy/SciPy e FFmpeg con encoder libvorbis.
 2. Eseguire `python3 scripts/audio/fetch_samples.py`: scarica solo i campioni indicati dalla revisione VSCO fissata nel manifest, con la licenza.
 3. Eseguire `python3 scripts/audio/render_library.py`: genera partiture eseguibili, effetti, atmosfere, catalogo e misure dei render.
-4. Eseguire i controlli documentati nel report dei test. I campioni sorgente e i WAV intermedi sono esclusi da Git; gli Ogg sono versionati per rendere la build Android indipendente dagli strumenti musicali.
+4. Eseguire `python3 scripts/audio/check_library.py` per ricontrollare gli Ogg con FFmpeg.
+5. Per creare la versione da ascolto con dissolvenza finale, eseguire `ffmpeg -i app/src/main/assets/audio/music_lumina.ogg -af 'afade=t=in:d=0.4,afade=t=out:st=72.7:d=3' -c:a libmp3lame -b:a 192k docs/audio/Lumina-tema-originale.mp3`.
+6. Eseguire i controlli documentati nel report dei test. I campioni sorgente e i WAV intermedi sono esclusi da Git; gli Ogg sono versionati per rendere la build Android indipendente dagli strumenti musicali.
 
 Gli aggiornamenti del motore non cambiano la composizione già distribuita. Le prove su un emulatore non sostituiscono l'ascolto su diversi tablet e cuffie.

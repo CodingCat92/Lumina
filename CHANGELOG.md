@@ -1,3 +1,10 @@
+## 0.6.0-alpha — Libreria sonora
+
+- Il tema di Lumina riprende il motivo Re–La–Sol–Fa–Mi–Re con archi, flauto, arpa, corni, timpani e coro sintetico senza parole.
+- La libreria offline offre 6 brani, 10 atmosfere e 63 effetti. L'Officina consente ricerca, anteprima, importazione e scelta dei suoni per tappa, capitolo, ambientazione, Custode ed evento.
+- I profili conservano i volumi di musica, ambienti, effetti e voce. L'audio parte spento. La modalità Focus e la lettura vocale riducono le distrazioni.
+- L'archivio separato `.luminasound` include associazioni e file personali. Il [manuale](docs/audio/README.md) descrive importazione e ripristino.
+
 ## 0.5.0-alpha — 2026-12-14
 
 - Direzione cinematografica comune a tutte le sezioni, con nuovi pannelli, pulsanti, icone, colori e titoli.

@@ -5,7 +5,7 @@
     "channel": "MUSIC",
     "file": "music_lumina.ogg",
     "seconds": 75.789,
-    "description": "Tema originale e variazione orchestrale: archi, violoncelli, corni, arpa, flauto, glockenspiel e timpani. Loop musicale.",
+    "description": "Tema di Lumina per flauto, arpa, archi, corni e coro sintetico senza parole.",
     "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
     "imported": false
   },
@@ -15,7 +15,7 @@
     "channel": "MUSIC",
     "file": "music_study.ogg",
     "seconds": 60.0,
-    "description": "Tema originale e variazione orchestrale: archi, violoncelli, corni, arpa, flauto, glockenspiel e timpani. Loop musicale.",
+    "description": "Archi e arpa per la lettura.",
     "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
     "imported": false
   },
@@ -25,7 +25,7 @@
     "channel": "MUSIC",
     "file": "music_workshop.ogg",
     "seconds": 53.333,
-    "description": "Tema originale e variazione orchestrale: archi, violoncelli, corni, arpa, flauto, glockenspiel e timpani. Loop musicale.",
+    "description": "Arpeggi e risposte del flauto per accompagnare la progettazione.",
     "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
     "imported": false
   },
@@ -35,7 +35,7 @@
     "channel": "MUSIC",
     "file": "music_mystery.ogg",
     "seconds": 58.182,
-    "description": "Tema originale e variazione orchestrale: archi, violoncelli, corni, arpa, flauto, glockenspiel e timpani. Loop musicale.",
+    "description": "Voci eteree sintetiche e flauto per i Custodi.",
     "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
     "imported": false
   },
@@ -45,7 +45,7 @@
     "channel": "MUSIC",
     "file": "music_challenge.ogg",
     "seconds": 43.636,
-    "description": "Tema originale e variazione orchestrale: archi, violoncelli, corni, arpa, flauto, glockenspiel e timpani. Loop musicale.",
+    "description": "Violoncelli ritmici, corni e timpani per le sfide.",
     "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
     "imported": false
   },
@@ -55,7 +55,7 @@
     "channel": "MUSIC",
     "file": "music_triumph.ogg",
     "seconds": 48.0,
-    "description": "Tema originale e variazione orchestrale: archi, violoncelli, corni, arpa, flauto, glockenspiel e timpani. Loop musicale.",
+    "description": "Orchestra e coro sintetico per celebrare i traguardi.",
     "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
     "imported": false
   },

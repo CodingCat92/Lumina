@@ -23,6 +23,7 @@ class SoundRepositoryTest {
         override fun authorize():Long { check(open); return 1L }
         override fun check(capability:Long) { check(open && capability==1L) }
     }
+    private val pack get()=android.net.Uri.fromFile(File(context.filesDir,"test.zip"))
     @Before fun setup() {
         val base=ApplicationProvider.getApplicationContext<Context>(); val root=File(base.cacheDir,"audio-${newId()}").apply { mkdirs() }
         context=object:ContextWrapper(base) { override fun getFilesDir()=root }
@@ -38,23 +39,24 @@ class SoundRepositoryTest {
     @Test fun lockedWorkshopRejectsAllAdministrativeEntryPoints()=runBlocking {
         val r=SoundRepository(context,auth); r.load(); auth.open=false
         try { r.assign("global",SoundEvent.MUSIC,emptyList()); fail() } catch(_:IllegalStateException) {}
-        try { r.exportPack(); fail() } catch(_:IllegalStateException) {}
-        try { r.importPack(byteArrayOf()); fail() } catch(_:IllegalStateException) {}
+        try { r.exportPack(pack); fail() } catch(_:IllegalStateException) {}
+        try { r.importPack(pack); fail() } catch(_:IllegalStateException) {}
         try { r.remove("missing"); fail() } catch(_:IllegalStateException) {}
         assertTrue(r.library.value.bindings.isEmpty())
     }
     @Test fun packRoundTripAndConflictsPreserveExistingChoices()=runBlocking {
         val r=SoundRepository(context,auth); r.load(); r.assign("global",SoundEvent.MUSIC,listOf("music_workshop"))
-        val bytes=r.exportPack(); r.assign("global",SoundEvent.MUSIC,null); r.importPack(bytes)
+        r.exportPack(pack); r.assign("global",SoundEvent.MUSIC,null); r.importPack(pack)
         assertEquals(listOf("music_workshop"),r.library.value.bindings["global|MUSIC"])
         r.assign("global",SoundEvent.MUSIC,listOf("music_study"))
-        try { r.importPack(bytes); fail() } catch(_:IllegalArgumentException) {}
+        try { r.importPack(pack); fail() } catch(_:IllegalArgumentException) {}
         assertEquals(listOf("music_study"),r.library.value.bindings["global|MUSIC"])
     }
     @Test fun traversalAndMissingAudioCannotPartiallyChangeLibrary()=runBlocking {
         val r=SoundRepository(context,auth); r.load()
         val out=ByteArrayOutputStream(); ZipOutputStream(out).use { it.putNextEntry(ZipEntry("../library.json")); it.write("{}".toByteArray()); it.closeEntry() }
-        try { r.importPack(out.toByteArray()); fail() } catch(_:IllegalArgumentException) {}
+        File(context.filesDir,"test.zip").writeBytes(out.toByteArray())
+        try { r.importPack(pack); fail() } catch(_:IllegalArgumentException) {}
         assertEquals(SoundLibrary(),r.library.value)
     }
     @Test fun invalidAssignmentsDoNotOverwriteSavedConfiguration()=runBlocking {

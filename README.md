@@ -1,4 +1,4 @@
-> Versione 0.5.0-alpha: [APK e release](https://github.com/CodingCat92/Lumina/releases/tag/v0.5.0-alpha) · [restyling cinematografico](docs/CINEMATIC-DESIGN.md) · [funzioni e modalità d’uso](docs/UPDATE-0.4.md) · [verifiche eseguite](docs/testing/RESULTS.md).
+> Versione 0.6.0-alpha: [APK e release](https://github.com/CodingCat92/Lumina/releases/tag/v0.6.0-alpha) · [restyling cinematografico](docs/CINEMATIC-DESIGN.md) · [funzioni e modalità d’uso](docs/UPDATE-0.4.md) · [verifiche eseguite](docs/testing/RESULTS.md).
 
 # Lumina
 
@@ -6,11 +6,17 @@
 
 Applicazione Android nativa, offline, per costruire ed esplorare percorsi didattici con un Custode fantasy. Progetto in italiano, pensato per tablet e per l’uso sullo stesso dispositivo da parte di docente e alunni.
 
-## Stato: 0.5.0-alpha
+## Stato: 0.6.0-alpha
 
 Questo repository contiene un incremento funzionante del progetto, **non la versione finale delle specifiche 1.0**. Il ciclo essenziale collega editor, pubblicazione, assegnazione, prove, progressi persistenti e ricompense. [ROADMAP.md](ROADMAP.md) e [matrice dei requisiti](docs/REQUIREMENTS.md) distinguono implementazione attuale, parti parziali e lavoro restante. Non usare l’alpha come unica copia di dati scolastici importanti.
 
 [Direzione grafica cinematografica](docs/CINEMATIC-DESIGN.md) · [Conservazione dei dati, PIN e firma degli aggiornamenti](docs/UPDATES.md)
+
+### Musica e suoni
+
+[Ascolta il tema originale in MP3](docs/audio/Lumina-tema-originale.mp3) · [Guida alla libreria e al backup audio](docs/audio/README.md)
+
+L'audio parte spento per ogni profilo. Tocca l'altoparlante e scegli **Cinematico** o **Discreto**. In **Officina → Suoni e musica** il docente può ascoltare, cercare e assegnare 6 brani, 10 atmosfere e 63 effetti, importare file locali ed esportare la libreria `.luminasound`. I file personalizzati vanno salvati separatamente dal backup dei progressi.
 
 ### Funzioni presenti
 

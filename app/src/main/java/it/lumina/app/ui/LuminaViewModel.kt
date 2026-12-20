@@ -55,7 +55,7 @@ import javax.inject.Inject
     }
     override fun onCleared() { audio.release(); super.onCleared() }
     fun choose(id:String) { gate.close(); currentSession.value=null; selected.value=id; realm.value=null; adventure.value=null }
-    fun begin(version:String,unit:String,review:Boolean=false) { val profile=selected.value ?: return; action { val id=repository.begin(profile,version,unit,review); currentSession.value=repository.dao.session(id); audio.event(SoundEvent.OPEN,2) } }
+    fun begin(version:String,unit:String,review:Boolean=false) { val profile=selected.value ?: return; action { val id=repository.begin(profile,version,unit,review); currentSession.value=repository.dao.session(id) } }
     fun resume(session:SessionRow) { require(session.profileId==selected.value); currentSession.value=session }
     private suspend fun totalXp(profile:String)=dao.rewards().filter { it.profileId==profile }.sumOf { it.intelligence+it.effort+it.concentration+it.growth }
     private suspend fun progressSound(profile:String,before:Int,fallback:SoundEvent,newAchievement:Boolean=false) {
@@ -76,7 +76,7 @@ import javax.inject.Inject
             val course=LuminaJson.decodeFromString<Adventure>(requireNotNull(dao.version(s.versionId)).content)
             val chapter=course.chapters.first { c -> c.units.any { it.id==s.unitId } }
             val completed=dao.progress().filter { it.profileId==s.profileId && it.versionId==s.versionId && it.completed }.map { it.unitId }.toSet()
-            progressSound(s.profileId,before,if(chapter.units.all { it.id in completed }) SoundEvent.CHAPTER else SoundEvent.UNIT,dao.unlocks().count { it.profileId==s.profileId }>achievements)
+            progressSound(s.profileId,before,when { s.reviewKey!=null -> SoundEvent.CORRECT; s.unitId !in completed -> SoundEvent.PAGE; chapter.units.all { it.id in completed } -> SoundEvent.CHAPTER; else -> SoundEvent.UNIT },dao.unlocks().count { it.profileId==s.profileId }>achievements)
         } else audio.event(SoundEvent.PAGE)
     } }
     fun revealSolution() { val s=currentSession.value ?: return; action { currentSession.value=repository.revealSolution(s.id,s.profileId,s.cursor); audio.event(SoundEvent.SOLUTION,2) } }

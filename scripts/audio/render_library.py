@@ -31,6 +31,18 @@ def add(buf,kind,pitch,start,duration,velocity=.5,pan=0):
  y=note(kind,pitch,duration,velocity,pan); at=int(start*SR); n=min(len(y),len(buf)-at)
  if n>0: buf[at:at+n]+=y[:n]
 
+def choir(buf,chord,start,seconds,level):
+ # Gentle wordless "o" vowel. Spread the voices in pitch, vibrato and stereo.
+ t=np.arange(int(seconds*SR))/SR
+ env=np.minimum(1,t/.75)*np.minimum(1,(seconds-t)/.8)
+ i=int(start*SR)
+ for j,p in enumerate(chord):
+  f=440*2**((p-69)/12)
+  for side in range(2):
+   phase=2*np.pi*f*(1+(side-.5)*.006)*t+.12*np.sin(2*np.pi*(4.7+.13*j)*t+side)
+   y=sum(np.sin(h*phase)*(.65/h+np.exp(-((f*h-520)/140)**2)+.32*np.exp(-((f*h-960)/190)**2)) for h in range(1,7))
+   buf[i:i+len(t),side]+=level*env*y
+
 def hall(x,wet=.25):
  # Stereo diffuse room with early reflections and a band-limited late tail.
  size=int(2.6*SR); t=np.arange(size)/SR; out=x.copy()
@@ -78,18 +90,26 @@ for idx,(id,title,bars,bpm,style) in enumerate([
   for j,p in enumerate(chord): add(x,'strings',p+(12 if j==2 else 0),start+.04*j,4.1*beat,.1 if style=='study' else .14,-.5+j*.5)
   pattern=[0,2,1,2,0,1,2,1] if bar%2==0 else [0,1,2,1,0,2,1,2]
   for j,c in enumerate(pattern):
-   if style=='study' and j%2: continue
+   if (style=='study' and j%2) or (style=='mystery' and j not in [0,3,6]): continue
    add(x,'harp',chord[c]+(12 if j in [3,7] else 0),start+j*.5*beat,2.1,.16 if style=='study' else .23,(-1)**j*.45)
   if style!='study' and (style!='workshop' or bar%2==0):
    for p,t,d in phrases[bar%8]:
     if bar==bars-1: p=74
     add(x,'horn' if majestic else 'flute',p-(12 if majestic else 0),start+t*beat,d*beat+.15,.3 if majestic else .22,.12)
+  if style in ['mystery','triumph'] or style=='theme' and 6<=bar<=18:
+   choir(x,chord,start,4.35*beat,.028 if majestic else .019)
+  if style=='challenge':
+   for pulse in [0,1.5,2,3.5]: add(x,'cello',bass+12,start+pulse*beat,.38,.3,.2)
   if majestic:
    for j,p in enumerate(chord): add(x,'horn',p-12,start,3.9*beat,.1,-.3+j*.3)
    add(x,'timpani',50,start,2,.14,0)
    if bar%2==1: add(x,'timpani',50,start+3*beat,1.2,.09,.15)
   if bar%4==0 and style!='study': add(x,'bell',chord[0]+24,start+.03,3,.1,.4)
- write(id,title,'MUSIC',x,'Tema originale e variazione orchestrale: archi, violoncelli, corni, arpa, flauto, glockenspiel e timpani. Loop musicale.',True,.4)
+ if style=='theme':
+  knots=np.array([0,5,8,12,15,16,19,23,24])*beat*4
+  x*=np.interp(np.arange(len(x))/SR,knots,[.61,.78,.9,1,1.14,.86,.75,.48,.61])[:,None]
+ descriptions=['Tema di Lumina per flauto, arpa, archi, corni e coro sintetico senza parole.','Archi e arpa per la lettura.','Arpeggi e risposte del flauto per accompagnare la progettazione.','Voci eteree sintetiche e flauto per i Custodi.','Violoncelli ritmici, corni e timpani per le sfide.','Orchestra e coro sintetico per celebrare i traguardi.']
+ write(id,title,'MUSIC',x,descriptions[idx],True,.4)
 
 settings=['Foresta incantata','Biblioteca arcana','Rovine dimenticate','Isole celesti','Terre di fuoco','Regno sommerso','Montagne dei cristalli','Deserto delle meraviglie','Cittadella delle stelle','Giardini della conoscenza']
 for k,title in enumerate(settings):
@@ -112,23 +132,40 @@ for k,title in enumerate(settings):
  write('ambience_'+str(k),title+' · atmosfera','AMBIENCE',x,'Paesaggio sonoro originale costruito con aria, risonanze e dettagli radi. Non una registrazione sul campo.',True,.6)
 
 events={'navigate':'Passo arcano','select':'Sigillo scelto','page':'Pagina di pergamena','open':'Portale aperto','save':'Memoria custodita','correct':'Scintilla di comprensione','retry':'Un nuovo punto di vista','hint':'Sussurro di luce','solution':'La chiave del mistero','unit':'Una nuova scoperta','chapter':'Un mondo illuminato','level':'Ascesa del Custode','evolution':'La grande trasformazione','achievement':'Traguardo conquistato','crystal':'Cristallo luminoso','spell':'Incanto della conoscenza','fenn':'Fenn · ingegno arcano','drako':'Drako · cristallo e coraggio','nyx':'Nyx · stelle lontane','milo':'Milo · radici e crescita','nami':'Nami · acqua e meraviglia'}
+# Motifs use semitone offsets and a distinct pace for each action.
+motifs={
+ 'navigate':([7,12],.09),'page':([0],.1),'select':([19],.06),'save':([7,14,19],.11),
+ 'correct':([12,16,19],.145),'retry':([7,12],.34),'hint':([19,14,16],.24),
+ 'solution':([7,12,16,19],.17),'open':([0,7,12,19,24],.13),
+ 'spell':([24,19,16,12,19,26],.11),'crystal':([24,31],.09),
+ 'fenn':([12,19,17,21],.14),'nyx':([19,14,12],.35),'drako':([0,7,12],.29),
+ 'milo':([0,5,7],.34),'nami':([12,19,24,21,19],.16),
+ 'unit':([0,7,12],.23),'chapter':([0,7,12,16,19],.18),'level':([7,12,19,24],.14),
+ 'achievement':([12,16,19,14,19],.125),'evolution':([0,4,7,12,16,19,24],.18)
+}
 for event,title in events.items():
  for v in range(1,4):
   grand=event in ['unit','chapter','level','evolution','achievement']; duration=5.5 if grand else 2.4
-  x=np.zeros((int(duration*SR),2),np.float32); base=62+(v-1)*2
+  x=np.zeros((int(duration*SR),2),np.float32); base=[62,65,57][v-1]
+  offsets,step=motifs[event]; step*=[1,.94,1.1][v-1]
   if event in ['navigate','select','page','save']:
-   add(x,'harp',base+12,0,.7,.25,-.2); add(x,'harp',base+19,.09,.65,.16,.3)
-   length=int(.18*SR); breath=signal.sosfilt(signal.butter(2,[900,4500],btype='bandpass',fs=SR,output='sos'),rng.normal(size=length))*.025*np.sin(np.pi*np.arange(length)/length)**2
-   x[:length]+=breath[:,None]
+   for j,offset in enumerate(offsets): add(x,'harp',base+offset,j*step,.65,.07 if event=='page' else .23,-.2+j*.2)
+   length=int((.44 if event=='page' else .13)*SR); breath=signal.sosfilt(signal.butter(2,[900,4500],btype='bandpass',fs=SR,output='sos'),rng.normal(size=length))*.025*np.sin(np.pi*np.arange(length)/length)**2
+   x[:length]+=breath[:,None]*(3 if event=='page' else .6)
   elif grand:
-   for j,p in enumerate([base,base+7,base+12,base+16,base+19]):
-    add(x,'harp',p,.17*j,2.5,.32,-.5+j*.25); add(x,'bell',p+12,.17*j,3,.12,.3)
+   if event=='evolution': choir(x,[base,base+4,base+7],.12,4,.055)
+   for j,p in enumerate(base+d for d in offsets):
+    add(x,'harp',p,step*j,2.5,.32,-.5+j*.16); add(x,'bell',p+12,step*j,3,.12,.3)
    for j,p in enumerate([base,base+4,base+7]): add(x,'horn',p,.6,3,.17,-.3+j*.3); add(x,'strings',p+12,.55,3.5,.15,-.5+j*.5)
    add(x,'timpani',50,.6,2,.13)
   else:
    instrument={'drako':'horn','nyx':'flute','milo':'cello','nami':'harp','fenn':'flute','retry':'harp'}.get(event,'bell')
-   seq=[base+12,base+19,base+24] if event!='retry' else [base+7,base+12]
-   for j,p in enumerate(seq): add(x,instrument,p-(12 if instrument in ['horn','cello'] else 0),j*.22,1.5,.24 if instrument!='bell' else .2,-.4+j*.4)
+   seq=[base+d for d in offsets]
+   if event=='drako': add(x,'bell',base+24,.4,1.8,.18,.5)
+   if event=='nami':
+    t=np.arange(SR)/SR
+    x[:SR]+=(.07*np.sin(2*np.pi*(640*t+24*(1-np.exp(-14*t))))*np.exp(-7*t))[:,None]
+   for j,p in enumerate(seq): add(x,instrument,p-(12 if instrument in ['horn','cello'] else 0),j*step,1.5,.24 if instrument!='bell' else .2,-.4+j*.22)
    add(x,'harp',base,.04,1.8,.15,-.3)
   write(f'{event}_{v}',f'{title} · {v}','EFFECT',x,'Variante originale. Feedback non punitivo e volume controllato.',False,.4)
 (OUT/'catalog.json').write_text(json.dumps(catalog,ensure_ascii=False,indent=2)+'\n')

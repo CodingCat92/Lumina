@@ -40,6 +40,10 @@ import kotlin.random.Random
     var paused by rememberSaveable(session.id) { mutableStateOf(false) }; var foreground by remember { mutableStateOf(true) }
     val chapter=adventure.chapters.first { c -> c.units.any { it.id==session.unitId } }
     LaunchedEffect(chapter.id,session.unitId,paused,session.done) { vm.audio.scene(SoundScene(route="activity",chapterId=chapter.id,unitId=session.unitId,setting=chapter.setting,guardian=Guardian.valueOf(profile.guardian),studying=!session.done,paused=paused)) }
+    var entered by rememberSaveable(session.id) { mutableStateOf(false) }
+    LaunchedEffect(session.id) {
+        if(!entered && !session.done) { entered=true; vm.audio.event(SoundEvent.OPEN,2) }
+    }
     val owner=LocalLifecycleOwner.current
     val latestResponse by rememberUpdatedState(response); val latestHelp by rememberUpdatedState(help); val latestElapsed by rememberUpdatedState(elapsed)
     DisposableEffect(owner,session.id,session.cursor) {
@@ -170,8 +174,9 @@ import kotlin.random.Random
     val context=LocalContext.current; val owner=LocalLifecycleOwner.current
     val sound=LocalLuminaAudio.current; val prefs=LocalLuminaPreferences.current
     var engine by remember { mutableStateOf<TextToSpeech?>(null) }; var available by remember { mutableStateOf<Boolean?>(null) }; var reading by remember { mutableStateOf(false) }
+    val interrupted= sound?.interrupted?.collectAsStateWithLifecycle()?.value==true
     val main=remember { android.os.Handler(android.os.Looper.getMainLooper()) }
-    DisposableEffect(context,owner) {
+    DisposableEffect(context,owner,text) {
         var tts:TextToSpeech?=null
         tts=TextToSpeech(context) { status ->
             main.post {
@@ -183,7 +188,7 @@ import kotlin.random.Random
         }
         tts.setOnUtteranceProgressListener(object:android.speech.tts.UtteranceProgressListener() {
             override fun onStart(id:String?) { main.post { reading=true; sound?.speech(true) } }
-            override fun onDone(id:String?) { main.post { reading=false; sound?.speech(false) } }
+            override fun onDone(id:String?) { if(id=="lumina-reading") main.post { reading=false; sound?.speech(false) } }
             @Deprecated("Platform callback") override fun onError(id:String?) { main.post { reading=false; sound?.speech(false) } }
             override fun onStop(id:String?,interrupted:Boolean) { main.post { reading=false; sound?.speech(false) } }
         })
@@ -191,15 +196,21 @@ import kotlin.random.Random
         owner.lifecycle.addObserver(observer); engine=tts
         onDispose { owner.lifecycle.removeObserver(observer); tts.stop(); tts.shutdown(); sound?.speech(false) }
     }
-    LaunchedEffect(prefs.audio.muted,prefs.audio.voice) { if(prefs.audio.muted || prefs.audio.voice==0f) { engine?.stop(); reading=false; sound?.speech(false) } }
+    LaunchedEffect(prefs.audio.muted,prefs.audio.voice,interrupted) { if(prefs.audio.muted || prefs.audio.voice==0f || interrupted) { engine?.stop(); reading=false; sound?.speech(false) } }
     if(available==false) Text("Nessuna voce italiana locale disponibile. Puoi continuare leggendo il testo.",style=MaterialTheme.typography.bodySmall)
-    else if(prefs.audio.muted) Text("Attiva l’audio dai controlli per ascoltare il testo.",style=MaterialTheme.typography.bodySmall)
+    else if(prefs.audio.muted || interrupted) Text("Attiva l’audio dai controlli per ascoltare il testo.",style=MaterialTheme.typography.bodySmall)
     else TextButton(onClick={
         if(reading) { engine?.stop(); reading=false; sound?.speech(false) }
         else {
             engine?.setSpeechRate(rate); sound?.speech(true)
             val params=android.os.Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME,prefs.audio.voice*.8f) }
-            if(engine?.speak(text,TextToSpeech.QUEUE_FLUSH,params,"lumina-reading")==TextToSpeech.ERROR) sound?.speech(false)
+            val chunks=text.chunked(TextToSpeech.getMaxSpeechInputLength()-1)
+            for((i,chunk) in chunks.withIndex()) {
+                val id=if(i==chunks.lastIndex) "lumina-reading" else "part-$i"
+                if(engine?.speak(chunk,if(i==0) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD,params,id)==TextToSpeech.ERROR) {
+                    engine?.stop(); reading=false; sound?.speech(false); break
+                }
+            }
         }
     },enabled=available==true && prefs.audio.voice>0) { CinematicIcon(Icons.AutoMirrored.Filled.VolumeUp,null); Text(if(reading) "Ferma lettura" else "Ascolta il testo") }
 }

@@ -90,11 +90,16 @@ val destinations=listOf(
                     val scoped=data.scoped(profile.id,selectedIds)
                     val nav=rememberNavController(); val back by nav.currentBackStackEntryAsState(); val route=back?.destination?.route ?: "adventure"
                     var profileMenu by remember { mutableStateOf(false) }; var more by remember { mutableStateOf(false) }
-                    LaunchedEffect(route,activeAdventure,profile.guardian) {
-                        val first=catalog.find { it.content.id==activeAdventure }?.content?.chapters?.firstOrNull()
+                    val first=if(route in listOf("adventure","world")) catalog.firstOrNull { it.content.id in selectedIds }?.content?.chapters?.firstOrNull() else null
+                    LaunchedEffect(route,first?.id,first?.setting,profile.guardian) {
                         vm.audio.scene(SoundScene(route=route,chapterId=first?.id,setting=first?.setting.orEmpty(),guardian=Guardian.valueOf(profile.guardian)))
                     }
-                    fun navigate(path:String) { vm.audio.stopPreview(); vm.audio.event(SoundEvent.NAVIGATE); if(path=="guardian") vm.audio.event(SoundEvent.valueOf(profile.guardian),2); if(route=="workshop" && path!=route) vm.gate.close(); nav.navigate(path) { launchSingleTop=true; popUpTo("adventure") { saveState=true }; restoreState=true } }
+                    fun navigate(path:String,cue:SoundEvent=if(path=="guardian") SoundEvent.valueOf(profile.guardian) else SoundEvent.NAVIGATE) {
+                        vm.audio.stopPreview()
+                        vm.audio.event(cue)
+                        if(route=="workshop" && path!=route) vm.gate.close()
+                        nav.navigate(path) { launchSingleTop=true; popUpTo("adventure") { saveState=true }; restoreState=true }
+                    }
                     BackHandler(route!="adventure") { vm.gate.close(); navigate("adventure") }
                     BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
                         val wide=maxWidth>=900.dp && maxWidth>maxHeight
@@ -113,7 +118,7 @@ val destinations=listOf(
                                     if(!wide) Text("Lumina",style=MaterialTheme.typography.titleLarge)
                                     Text(destinations.find { it.route==route }?.title ?: "",modifier=Modifier.weight(1f),style=MaterialTheme.typography.titleMedium)
                                     AudioQuickControl(vm,profile.id,prefs)
-                                    AssistChip(onClick={ navigate("guardian") },label={ Text("${data.points(profile.id).crystals} cristalli") },leadingIcon={ CinematicIcon(Icons.Default.Diamond,null,Modifier.size(18.dp)) })
+                                    AssistChip(onClick={ navigate("guardian",SoundEvent.CRYSTAL) },label={ Text("${data.points(profile.id).crystals} cristalli") },leadingIcon={ CinematicIcon(Icons.Default.Diamond,null,Modifier.size(18.dp)) })
                                     Box { TextButton(onClick={ profileMenu=true }) { CinematicIcon(Icons.Default.AccountCircle,null); Spacer(Modifier.width(6.dp)); Text(profile.name) }
                                         DropdownMenu(profileMenu,{ profileMenu=false }) { data.profiles.forEach { p -> DropdownMenuItem(text={ Text(p.name) },onClick={ profileMenu=false; vm.choose(p.id); navigate("adventure") }) } }
                                     }

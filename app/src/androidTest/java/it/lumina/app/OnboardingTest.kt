@@ -116,7 +116,7 @@ class OnboardingTest {
         compose.onNodeWithText("Conferma").performClick()
         compose.waitUntil(30000) { compose.onAllNodesWithText("Bozza salvata.",substring=true).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Suoni e musica").performScrollTo().performClick()
-        compose.onNodeWithText("Cerca titolo o atmosfera").performScrollTo().performTextInput("Lumina ·")
+        compose.onNodeWithText("Cerca titolo, atmosfera o evento").performScrollTo().performTextInput("Lumina ·")
         compose.onNodeWithText("Lumina · Il sapere è un mondo da esplorare").assertExists()
         compose.captureVisual("app-suoni")
         compose.onNodeWithText("Associazioni").performScrollTo().performClick()

@@ -55,15 +55,14 @@ fun InputStream.boundedBytes(max:Int):ByteArray { val out=ByteArrayOutputStream(
             try {
                 val cap=vm.gate.authorize()
                 if(p.kind=="audio") { vm.sounds.importAudio(target,p.audioTitle,p.audioLicense,p.audioChannel) }
-                else if(p.kind=="sound-import") {
-                    val bytes=withContext(Dispatchers.IO) { requireNotNull(context.contentResolver.openInputStream(target)).use { it.boundedBytes(85*1024*1024) } }; vm.gate.check(cap); vm.sounds.importPack(bytes)
-                } else if(p.kind=="import" || p.kind=="restore") {
+                else if(p.kind=="sound-import") vm.sounds.importPack(target)
+                else if(p.kind=="sound-export") vm.sounds.exportPack(target)
+                else if(p.kind=="import" || p.kind=="restore") {
                     val bytes=withContext(Dispatchers.IO) { requireNotNull(context.contentResolver.openInputStream(target)).use { it.boundedBytes(if(p.kind=="import") ContentPackage.MAX_BYTES else 32*1024*1024) } }
                     vm.gate.check(cap)
                     if(p.kind=="import") vm.repository.importContent(bytes) else vm.repository.restore(bytes,p.password)
                 } else {
                     val bytes=when(p.kind) {
-                        "sound-export" -> vm.sounds.exportPack()
                         "content" -> vm.repository.exportContent(p.entityId)
                         "backup" -> vm.repository.backup(p.password)
                         "csv" -> vm.repository.reportCsv(p.entityId).toByteArray()
