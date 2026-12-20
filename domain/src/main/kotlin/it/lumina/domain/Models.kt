@@ -54,7 +54,8 @@ fun newId(): String = UUID.randomUUID().toString()
 @Serializable data class Preferences(
     val textScale: Float = 1f, val dark: Boolean = false, val highContrast: Boolean = false,
     val reducedMotion: Boolean = false, val focus: Boolean = false, val timerDisabled: Boolean = true,
-    val readableFont: Boolean = true, val tts: Boolean = false, val speechRate: Float = .9f, val guardianSelectionRequired: Boolean = false
+    val readableFont: Boolean = true, val tts: Boolean = false, val speechRate: Float = .9f, val guardianSelectionRequired: Boolean = false,
+    val audio: AudioPreferences = AudioPreferences()
 )
 @Serializable data class Evidence(val activityId: String, val correct: Boolean, val help: Int, val at: Long)
 @Serializable data class Mastery(val score: Double?, val state: String, val validEvidence: Int, val independent: Int)

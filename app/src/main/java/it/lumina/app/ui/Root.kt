@@ -54,6 +54,8 @@ val destinations=listOf(
     val error by vm.error.collectAsStateWithLifecycle(); val busy by vm.busy.collectAsStateWithLifecycle(); val session by vm.currentSession.collectAsStateWithLifecycle()
     val realmChoice by vm.realm.collectAsStateWithLifecycle(); val adventureChoice by vm.adventure.collectAsStateWithLifecycle()
     val profile=data.profiles.find { it.id==selected }; val prefs=profile?.let { LuminaJson.decodeFromString<Preferences>(it.settings) } ?: Preferences()
+    CompositionLocalProvider(LocalLuminaAudio provides vm.audio) {
+    SoundHost(vm,profile?.id,prefs)
     LuminaTheme(prefs) {
         val view=LocalView.current
         SideEffect {
@@ -88,7 +90,11 @@ val destinations=listOf(
                     val scoped=data.scoped(profile.id,selectedIds)
                     val nav=rememberNavController(); val back by nav.currentBackStackEntryAsState(); val route=back?.destination?.route ?: "adventure"
                     var profileMenu by remember { mutableStateOf(false) }; var more by remember { mutableStateOf(false) }
-                    fun navigate(path:String) { if(route=="workshop" && path!=route) vm.gate.close(); nav.navigate(path) { launchSingleTop=true; popUpTo("adventure") { saveState=true }; restoreState=true } }
+                    LaunchedEffect(route,activeAdventure,profile.guardian) {
+                        val first=catalog.find { it.content.id==activeAdventure }?.content?.chapters?.firstOrNull()
+                        vm.audio.scene(SoundScene(route=route,chapterId=first?.id,setting=first?.setting.orEmpty(),guardian=Guardian.valueOf(profile.guardian)))
+                    }
+                    fun navigate(path:String) { vm.audio.stopPreview(); vm.audio.event(SoundEvent.NAVIGATE); if(path=="guardian") vm.audio.event(SoundEvent.valueOf(profile.guardian),2); if(route=="workshop" && path!=route) vm.gate.close(); nav.navigate(path) { launchSingleTop=true; popUpTo("adventure") { saveState=true }; restoreState=true } }
                     BackHandler(route!="adventure") { vm.gate.close(); navigate("adventure") }
                     BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
                         val wide=maxWidth>=900.dp && maxWidth>maxHeight
@@ -106,6 +112,7 @@ val destinations=listOf(
                                 Row(Modifier.fillMaxWidth().padding(horizontal=20.dp,vertical=10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
                                     if(!wide) Text("Lumina",style=MaterialTheme.typography.titleLarge)
                                     Text(destinations.find { it.route==route }?.title ?: "",modifier=Modifier.weight(1f),style=MaterialTheme.typography.titleMedium)
+                                    AudioQuickControl(vm,profile.id,prefs)
                                     AssistChip(onClick={ navigate("guardian") },label={ Text("${data.points(profile.id).crystals} cristalli") },leadingIcon={ CinematicIcon(Icons.Default.Diamond,null,Modifier.size(18.dp)) })
                                     Box { TextButton(onClick={ profileMenu=true }) { CinematicIcon(Icons.Default.AccountCircle,null); Spacer(Modifier.width(6.dp)); Text(profile.name) }
                                         DropdownMenu(profileMenu,{ profileMenu=false }) { data.profiles.forEach { p -> DropdownMenuItem(text={ Text(p.name) },onClick={ profileMenu=false; vm.choose(p.id); navigate("adventure") }) } }
@@ -140,6 +147,7 @@ val destinations=listOf(
             if(error!=null) AlertDialog(onDismissRequest={ vm.error.value=null },title={ Text("Un momento…") },text={ Text(error!!) },confirmButton={ TextButton(onClick={ vm.error.value=null }) { Text("Ho capito") } })
         }
     }
+}
 }
 @Composable fun SetupScreen(vm:LuminaViewModel,busy:Boolean) {
     var pin by remember { mutableStateOf("") }; var confirm by remember { mutableStateOf("") }; var acknowledged by rememberSaveable { mutableStateOf(false) }

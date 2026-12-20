@@ -13,8 +13,8 @@ android {
         applicationId = "it.lumina.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = providers.gradleProperty("luminaVersionCode").orNull?.toInt() ?: 6
-        versionName = "0.5.0-alpha"
+        versionCode = providers.gradleProperty("luminaVersionCode").orNull?.toInt() ?: 7
+        versionName = "0.6.0-alpha"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     signingConfigs {
@@ -36,6 +36,7 @@ kotlin { jvmToolchain(17) }
 ksp { arg("room.schemaLocation", "$projectDir/schemas") }
 dependencies {
     implementation(project(":domain"))
+    implementation("androidx.media3:media3-exoplayer:1.8.0")
     implementation(platform("androidx.compose:compose-bom:2025.11.01"))
     implementation("androidx.activity:activity-compose:1.12.0")
     implementation("androidx.compose.ui:ui")

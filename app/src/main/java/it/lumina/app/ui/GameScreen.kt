@@ -40,6 +40,8 @@ import it.lumina.domain.*
     val session by remember(state.sessionIds,state.unitIndex) { vm.repository.dao.observeSession(state.sessionIds[state.unitIndex]) }.collectAsStateWithLifecycle(null)
     val s=session ?: return
     val unit=course.units().first { it.id==state.unitIds[state.unitIndex] }
+    val prefs=LuminaJson.decodeFromString<Preferences>(profile.settings)
+    LaunchedEffect(unit.id) { val chapter=course.chapters.first { c -> c.units.any { it.id==unit.id } }; vm.audio.scene(SoundScene(route="multiplayer",chapterId=chapter.id,unitId=unit.id,setting=chapter.setting,guardian=Guardian.valueOf(profile.guardian),studying=true)) }
     val own=data.attempts.filter { it.sessionId==s.id && it.correct!=null }
     val guestTurn=own.size>state.guestCursor && state.guestCursor<state.guestQuizIds[state.unitIndex].size
     val finished=s.done && state.guestCursor==state.guestQuizIds[state.unitIndex].size
@@ -55,6 +57,7 @@ import it.lumina.domain.*
     if(reread) AlertDialog(onDismissRequest={ reread=false },title={ Text("Letture condivise") },text={ Column(Modifier.verticalScroll(rememberScrollState())) { unit.activities.filter { it.type==ActivityType.TEXT }.forEach { Text(it.prompt); Text(it.body) } } },confirmButton={ TextButton(onClick={ reread=false }) { Text("Torna al turno") } })
     Column(Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(14.dp)) {
         SceneHeader("Multiplayer · ${unit.title}",art=ArtLibrary.setting(course.chapters.first { chapter -> chapter.units.any { it.id==unit.id } }.setting))
+        AudioQuickControl(vm,profile.id,prefs)
         TextButton(onClick={ suspendGame() }) { Text("Salva e sospendi multiplayer") }
         TextButton(onClick={ abandoning=true }) { Text("Abbandona e cancella i dati dell’ospite") }
         if(finished) {
@@ -76,6 +79,7 @@ import it.lumina.domain.*
             // Solution-bearing hints are deferred until both participants finish their block.
             if(activity.type.graded) Text("Puoi rileggere i testi. Soluzioni e spiegazioni saranno visibili dopo i quiz di entrambi.")
             PrimaryButton(if(activity.type==ActivityType.TEXT) "Abbiamo letto" else "Conferma e passa il tablet",{ vm.action {
+                vm.audio.event(SoundEvent.PAGE,2)
                 if(guestTurn) vm.repository.guestAnswer(row.id,profile.id,response)
                 else {
                     if(!s.submitted) vm.repository.submit(s.id,profile.id,response,help,0,s.cursor)

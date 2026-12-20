@@ -38,6 +38,8 @@ import kotlin.random.Random
     if(rereading) AlertDialog(onDismissRequest={ rereading=false },title={ Text("Rileggi le informazioni") },text={ Column(Modifier.verticalScroll(rememberScrollState())) { adventure.units().first { it.id==session.unitId }.activities.filter { it.type==ActivityType.TEXT }.forEach { Text(it.prompt,style=MaterialTheme.typography.titleMedium); Text(it.body,Modifier.padding(vertical=12.dp)) } } },confirmButton={ TextButton(onClick={ rereading=false }) { Text("Torna al quiz") } })
     var reviewing by rememberSaveable(session.id) { mutableStateOf(false) }
     var paused by rememberSaveable(session.id) { mutableStateOf(false) }; var foreground by remember { mutableStateOf(true) }
+    val chapter=adventure.chapters.first { c -> c.units.any { it.id==session.unitId } }
+    LaunchedEffect(chapter.id,session.unitId,paused,session.done) { vm.audio.scene(SoundScene(route="activity",chapterId=chapter.id,unitId=session.unitId,setting=chapter.setting,guardian=Guardian.valueOf(profile.guardian),studying=!session.done,paused=paused)) }
     val owner=LocalLifecycleOwner.current
     val latestResponse by rememberUpdatedState(response); val latestHelp by rememberUpdatedState(help); val latestElapsed by rememberUpdatedState(elapsed)
     DisposableEffect(owner,session.id,session.cursor) {
@@ -61,6 +63,7 @@ import kotlin.random.Random
             IconButton(onClick={ exit() }) { CinematicIcon(Icons.AutoMirrored.Filled.ArrowBack,"Salva ed esci") }
             Text(adventure.units().first { it.id==session.unitId }.title,Modifier.weight(1f),style=MaterialTheme.typography.titleMedium)
 
+            AudioQuickControl(vm,profile.id,prefs)
             if(!session.done) TextButton(onClick={ paused=!paused }) { CinematicIcon(if(paused) Icons.Default.PlayArrow else Icons.Default.Pause,null); Text(if(paused) "Riprendi" else "Pausa") }
         }
         LinearProgressIndicator(progress={ if(session.done) 1f else session.cursor.toFloat()/ids.size },modifier=Modifier.fillMaxWidth())
@@ -120,7 +123,7 @@ import kotlin.random.Random
             if(activity.type.graded) TextButton(onClick={ rereading=true }) { Text("Rileggi") }
             if(activity.type.graded && help<4) TextButton(onClick={ vm.revealSolution() },enabled=!busy) { Text("Mostra soluzione") }
             if(session.submitted && session.correct==false) OutlinedButton(onClick={ vm.retry() },enabled=!busy,modifier=Modifier.fillMaxWidth()) { Text("Riprova questa risposta") }
-            if(!session.submitted && activity.hints.isNotEmpty()) OutlinedButton(onClick={ help=(help+1).coerceAtMost(activity.hints.size.coerceAtMost(4)) },enabled=help<activity.hints.size.coerceAtMost(4),modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)) { CinematicIcon(Icons.Default.Lightbulb,null); Spacer(Modifier.width(8.dp)); Text(if(help==0) "Chiedi un aiuto" else "Un altro aiuto") }
+            if(!session.submitted && activity.hints.isNotEmpty()) OutlinedButton(onClick={ vm.audio.event(SoundEvent.HINT,2); help=(help+1).coerceAtMost(activity.hints.size.coerceAtMost(4)) },enabled=help<activity.hints.size.coerceAtMost(4),modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)) { CinematicIcon(Icons.Default.Lightbulb,null); Spacer(Modifier.width(8.dp)); Text(if(help==0) "Chiedi un aiuto" else "Un altro aiuto") }
             if(!activity.required && !session.submitted) TextButton(onClick={ vm.skip() },enabled=!busy) { Text("Salta questa prova facoltativa") }
             PrimaryButton(if(session.submitted) "Continua" else if(activity.type==ActivityType.TEXT) "Ho esplorato questa scoperta" else "Conferma la risposta",{ if(session.submitted) vm.advance() else vm.submit(response,help,elapsed) },enabled=!busy && (session.submitted || activity.type==ActivityType.TEXT || response.isNotEmpty() && response.all { it.isNotBlank() }))
         }
@@ -164,18 +167,39 @@ import kotlin.random.Random
     }
 }
 @Composable fun SpeechButton(text:String,rate:Float) {
-    val context=LocalContext.current; var engine by remember { mutableStateOf<TextToSpeech?>(null) }; var available by remember { mutableStateOf<Boolean?>(null) }
-    DisposableEffect(context) {
+    val context=LocalContext.current; val owner=LocalLifecycleOwner.current
+    val sound=LocalLuminaAudio.current; val prefs=LocalLuminaPreferences.current
+    var engine by remember { mutableStateOf<TextToSpeech?>(null) }; var available by remember { mutableStateOf<Boolean?>(null) }; var reading by remember { mutableStateOf(false) }
+    val main=remember { android.os.Handler(android.os.Looper.getMainLooper()) }
+    DisposableEffect(context,owner) {
         var tts:TextToSpeech?=null
         tts=TextToSpeech(context) { status ->
-            if(status==TextToSpeech.SUCCESS) {
-                val voice=tts?.voices?.firstOrNull { !it.isNetworkConnectionRequired && it.locale.language==Locale.ITALIAN.language }
-                available=voice!=null; if(voice!=null) tts?.voice=voice
-            } else available=false
+            main.post {
+                if(status==TextToSpeech.SUCCESS) {
+                    val voice=tts?.voices?.firstOrNull { !it.isNetworkConnectionRequired && it.locale.language==Locale.ITALIAN.language }
+                    available=voice!=null; if(voice!=null) tts?.voice=voice
+                } else available=false
+            }
         }
-        engine=tts
-        onDispose { tts?.stop(); tts?.shutdown() }
+        tts.setOnUtteranceProgressListener(object:android.speech.tts.UtteranceProgressListener() {
+            override fun onStart(id:String?) { main.post { reading=true; sound?.speech(true) } }
+            override fun onDone(id:String?) { main.post { reading=false; sound?.speech(false) } }
+            @Deprecated("Platform callback") override fun onError(id:String?) { main.post { reading=false; sound?.speech(false) } }
+            override fun onStop(id:String?,interrupted:Boolean) { main.post { reading=false; sound?.speech(false) } }
+        })
+        val observer=LifecycleEventObserver { _,event -> if(event==Lifecycle.Event.ON_STOP) { tts.stop(); reading=false; sound?.speech(false) } }
+        owner.lifecycle.addObserver(observer); engine=tts
+        onDispose { owner.lifecycle.removeObserver(observer); tts.stop(); tts.shutdown(); sound?.speech(false) }
     }
+    LaunchedEffect(prefs.audio.muted,prefs.audio.voice) { if(prefs.audio.muted || prefs.audio.voice==0f) { engine?.stop(); reading=false; sound?.speech(false) } }
     if(available==false) Text("Nessuna voce italiana locale disponibile. Puoi continuare leggendo il testo.",style=MaterialTheme.typography.bodySmall)
-    else TextButton(onClick={ engine?.setSpeechRate(rate); engine?.speak(text,TextToSpeech.QUEUE_FLUSH,null,"lumina-reading") },enabled=available==true) { CinematicIcon(Icons.AutoMirrored.Filled.VolumeUp,null); Text("Ascolta il testo") }
+    else if(prefs.audio.muted) Text("Attiva l’audio dai controlli per ascoltare il testo.",style=MaterialTheme.typography.bodySmall)
+    else TextButton(onClick={
+        if(reading) { engine?.stop(); reading=false; sound?.speech(false) }
+        else {
+            engine?.setSpeechRate(rate); sound?.speech(true)
+            val params=android.os.Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME,prefs.audio.voice*.8f) }
+            if(engine?.speak(text,TextToSpeech.QUEUE_FLUSH,params,"lumina-reading")==TextToSpeech.ERROR) sound?.speech(false)
+        }
+    },enabled=available==true && prefs.audio.voice>0) { CinematicIcon(Icons.AutoMirrored.Filled.VolumeUp,null); Text(if(reading) "Ferma lettura" else "Ascolta il testo") }
 }

@@ -32,7 +32,7 @@ import kotlinx.serialization.encodeToString
     if(addingProfile) { Column { TextButton(onClick={ addingProfile=false }) { Text("Torna ai profili") }; ProfileForm("Un nuovo esploratore",busy) { name,g,gn -> vm.action { vm.repository.createProfile(name,g,gn); addingProfile=false } } }; return }
     Column(Modifier.fillMaxSize().padding(20.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
         Row(verticalAlignment=Alignment.CenterVertically) { Text("Officina del docente",style=MaterialTheme.typography.headlineMedium,modifier=Modifier.weight(1f)); TextButton(onClick={ vm.gate.close() }) { CinematicIcon(Icons.Default.Lock,null); Text("Blocca") } }
-        Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) { listOf("Percorsi","Profili","Report","Testo AI","Multiplayer","Trasferimenti","Azzeramenti","PIN").forEach { label -> FilterChip(tab==label,{ tab=label },label={ Text(label) }) } }
+        Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) { listOf("Percorsi","Profili","Report","Testo AI","Multiplayer","Suoni e musica","Trasferimenti","Azzeramenti","PIN").forEach { label -> FilterChip(tab==label,{ tab=label },label={ Text(label) }) } }
         when(tab) {
             "Percorsi" -> LazyColumn(verticalArrangement=Arrangement.spacedBy(14.dp)) {
                 item { SceneHeader("La tua Officina","Dai forma ai mondi della conoscenza.",ArtLibrary.workshop) }
@@ -51,6 +51,7 @@ import kotlinx.serialization.encodeToString
             }
             "Profili" -> ProfilesPanel(data,vm,busy) { addingProfile=true }
             "Report" -> ReportsPanel(data,vm)
+            "Suoni e musica" -> SoundPanel(data,vm,busy)
             "Multiplayer" -> GameSetup(data,vm,busy)
             "Testo AI" -> AiPanel(data,vm,busy)
             "Trasferimenti" -> TransfersPanel(data,vm)

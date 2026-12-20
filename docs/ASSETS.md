@@ -28,3 +28,7 @@ Gli originali sono inclusi senza alterazioni visive; i ritagli sono definiti nel
 Le immagini sono fornite al proprietario per questo progetto. Non è stata scelta autonomamente una licenza open source per codice e asset. La pubblicazione su GitHub non equivale a una licenza generale di riuso. Prima di una distribuzione con licenza aperta, il proprietario dovrà esplicitare la propria scelta.
 
 Vedere `CINEMATIC-DESIGN.md` per applicazione, accessibilità e limiti artistici.
+
+## Audio (0.6.0-alpha)
+
+La libreria sonora include composizioni e sound design originali del progetto, eseguiti con campioni VSCO 2 Community Edition CC0. Il tema, le sei tracce, le dieci atmosfere e i sessantatré effetti sono descritti in [audio/README.md](audio/README.md). Provenienza, revisione e hash dei campioni sono in [audio/SAMPLES.json](audio/SAMPLES.json); la licenza integrale è in [licenses/VSCO-2-CE-CC0.txt](licenses/VSCO-2-CE-CC0.txt). Gli script di composizione e rendering sono versionati. Non si tratta di una registrazione dal vivo; i paesaggi sonori sono costruiti e non registrati sul campo.

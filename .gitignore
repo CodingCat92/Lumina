@@ -13,3 +13,6 @@ local.properties
 captures/
 *.p12
 *.pfx
+
+.audio-samples/
+.audio-render/

@@ -1,0 +1,792 @@
+[
+  {
+    "id": "music_lumina",
+    "title": "Lumina · Il sapere è un mondo da esplorare",
+    "channel": "MUSIC",
+    "file": "music_lumina.ogg",
+    "seconds": 75.789,
+    "description": "Tema originale e variazione orchestrale: archi, violoncelli, corni, arpa, flauto, glockenspiel e timpani. Loop musicale.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "music_study",
+    "title": "Tra le pagine del cielo",
+    "channel": "MUSIC",
+    "file": "music_study.ogg",
+    "seconds": 60.0,
+    "description": "Tema originale e variazione orchestrale: archi, violoncelli, corni, arpa, flauto, glockenspiel e timpani. Loop musicale.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "music_workshop",
+    "title": "L’officina delle costellazioni",
+    "channel": "MUSIC",
+    "file": "music_workshop.ogg",
+    "seconds": 53.333,
+    "description": "Tema originale e variazione orchestrale: archi, violoncelli, corni, arpa, flauto, glockenspiel e timpani. Loop musicale.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "music_mystery",
+    "title": "Il respiro dei Custodi",
+    "channel": "MUSIC",
+    "file": "music_mystery.ogg",
+    "seconds": 58.182,
+    "description": "Tema originale e variazione orchestrale: archi, violoncelli, corni, arpa, flauto, glockenspiel e timpani. Loop musicale.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "music_challenge",
+    "title": "Oltre il portale",
+    "channel": "MUSIC",
+    "file": "music_challenge.ogg",
+    "seconds": 43.636,
+    "description": "Tema originale e variazione orchestrale: archi, violoncelli, corni, arpa, flauto, glockenspiel e timpani. Loop musicale.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "music_triumph",
+    "title": "La luce delle scoperte",
+    "channel": "MUSIC",
+    "file": "music_triumph.ogg",
+    "seconds": 48.0,
+    "description": "Tema originale e variazione orchestrale: archi, violoncelli, corni, arpa, flauto, glockenspiel e timpani. Loop musicale.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "ambience_0",
+    "title": "Foresta incantata · atmosfera",
+    "channel": "AMBIENCE",
+    "file": "ambience_0.ogg",
+    "seconds": 36.0,
+    "description": "Paesaggio sonoro originale costruito con aria, risonanze e dettagli radi. Non una registrazione sul campo.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "ambience_1",
+    "title": "Biblioteca arcana · atmosfera",
+    "channel": "AMBIENCE",
+    "file": "ambience_1.ogg",
+    "seconds": 36.0,
+    "description": "Paesaggio sonoro originale costruito con aria, risonanze e dettagli radi. Non una registrazione sul campo.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "ambience_2",
+    "title": "Rovine dimenticate · atmosfera",
+    "channel": "AMBIENCE",
+    "file": "ambience_2.ogg",
+    "seconds": 36.0,
+    "description": "Paesaggio sonoro originale costruito con aria, risonanze e dettagli radi. Non una registrazione sul campo.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "ambience_3",
+    "title": "Isole celesti · atmosfera",
+    "channel": "AMBIENCE",
+    "file": "ambience_3.ogg",
+    "seconds": 36.0,
+    "description": "Paesaggio sonoro originale costruito con aria, risonanze e dettagli radi. Non una registrazione sul campo.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "ambience_4",
+    "title": "Terre di fuoco · atmosfera",
+    "channel": "AMBIENCE",
+    "file": "ambience_4.ogg",
+    "seconds": 36.0,
+    "description": "Paesaggio sonoro originale costruito con aria, risonanze e dettagli radi. Non una registrazione sul campo.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "ambience_5",
+    "title": "Regno sommerso · atmosfera",
+    "channel": "AMBIENCE",
+    "file": "ambience_5.ogg",
+    "seconds": 36.0,
+    "description": "Paesaggio sonoro originale costruito con aria, risonanze e dettagli radi. Non una registrazione sul campo.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "ambience_6",
+    "title": "Montagne dei cristalli · atmosfera",
+    "channel": "AMBIENCE",
+    "file": "ambience_6.ogg",
+    "seconds": 36.0,
+    "description": "Paesaggio sonoro originale costruito con aria, risonanze e dettagli radi. Non una registrazione sul campo.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "ambience_7",
+    "title": "Deserto delle meraviglie · atmosfera",
+    "channel": "AMBIENCE",
+    "file": "ambience_7.ogg",
+    "seconds": 36.0,
+    "description": "Paesaggio sonoro originale costruito con aria, risonanze e dettagli radi. Non una registrazione sul campo.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "ambience_8",
+    "title": "Cittadella delle stelle · atmosfera",
+    "channel": "AMBIENCE",
+    "file": "ambience_8.ogg",
+    "seconds": 36.0,
+    "description": "Paesaggio sonoro originale costruito con aria, risonanze e dettagli radi. Non una registrazione sul campo.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "ambience_9",
+    "title": "Giardini della conoscenza · atmosfera",
+    "channel": "AMBIENCE",
+    "file": "ambience_9.ogg",
+    "seconds": 36.0,
+    "description": "Paesaggio sonoro originale costruito con aria, risonanze e dettagli radi. Non una registrazione sul campo.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "navigate_1",
+    "title": "Passo arcano · 1",
+    "channel": "EFFECT",
+    "file": "navigate_1.ogg",
+    "seconds": 2.4,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "navigate_2",
+    "title": "Passo arcano · 2",
+    "channel": "EFFECT",
+    "file": "navigate_2.ogg",
+    "seconds": 2.4,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "navigate_3",
+    "title": "Passo arcano · 3",
+    "channel": "EFFECT",
+    "file": "navigate_3.ogg",
+    "seconds": 2.4,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "select_1",
+    "title": "Sigillo scelto · 1",
+    "channel": "EFFECT",
+    "file": "select_1.ogg",
+    "seconds": 2.4,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "select_2",
+    "title": "Sigillo scelto · 2",
+    "channel": "EFFECT",
+    "file": "select_2.ogg",
+    "seconds": 2.4,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "select_3",
+    "title": "Sigillo scelto · 3",
+    "channel": "EFFECT",
+    "file": "select_3.ogg",
+    "seconds": 2.4,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "page_1",
+    "title": "Pagina di pergamena · 1",
+    "channel": "EFFECT",
+    "file": "page_1.ogg",
+    "seconds": 2.4,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "page_2",
+    "title": "Pagina di pergamena · 2",
+    "channel": "EFFECT",
+    "file": "page_2.ogg",
+    "seconds": 2.4,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "page_3",
+    "title": "Pagina di pergamena · 3",
+    "channel": "EFFECT",
+    "file": "page_3.ogg",
+    "seconds": 2.4,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "open_1",
+    "title": "Portale aperto · 1",
+    "channel": "EFFECT",
+    "file": "open_1.ogg",
+    "seconds": 2.4,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "open_2",
+    "title": "Portale aperto · 2",
+    "channel": "EFFECT",
+    "file": "open_2.ogg",
+    "seconds": 2.4,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "open_3",
+    "title": "Portale aperto · 3",
+    "channel": "EFFECT",
+    "file": "open_3.ogg",
+    "seconds": 2.4,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "save_1",
+    "title": "Memoria custodita · 1",
+    "channel": "EFFECT",
+    "file": "save_1.ogg",
+    "seconds": 2.4,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "save_2",
+    "title": "Memoria custodita · 2",
+    "channel": "EFFECT",
+    "file": "save_2.ogg",
+    "seconds": 2.4,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "save_3",
+    "title": "Memoria custodita · 3",
+    "channel": "EFFECT",
+    "file": "save_3.ogg",
+    "seconds": 2.4,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "correct_1",
+    "title": "Scintilla di comprensione · 1",
+    "channel": "EFFECT",
+    "file": "correct_1.ogg",
+    "seconds": 2.4,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "correct_2",
+    "title": "Scintilla di comprensione · 2",
+    "channel": "EFFECT",
+    "file": "correct_2.ogg",
+    "seconds": 2.4,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "correct_3",
+    "title": "Scintilla di comprensione · 3",
+    "channel": "EFFECT",
+    "file": "correct_3.ogg",
+    "seconds": 2.4,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "retry_1",
+    "title": "Un nuovo punto di vista · 1",
+    "channel": "EFFECT",
+    "file": "retry_1.ogg",
+    "seconds": 2.4,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "retry_2",
+    "title": "Un nuovo punto di vista · 2",
+    "channel": "EFFECT",
+    "file": "retry_2.ogg",
+    "seconds": 2.4,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "retry_3",
+    "title": "Un nuovo punto di vista · 3",
+    "channel": "EFFECT",
+    "file": "retry_3.ogg",
+    "seconds": 2.4,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "hint_1",
+    "title": "Sussurro di luce · 1",
+    "channel": "EFFECT",
+    "file": "hint_1.ogg",
+    "seconds": 2.4,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "hint_2",
+    "title": "Sussurro di luce · 2",
+    "channel": "EFFECT",
+    "file": "hint_2.ogg",
+    "seconds": 2.4,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "hint_3",
+    "title": "Sussurro di luce · 3",
+    "channel": "EFFECT",
+    "file": "hint_3.ogg",
+    "seconds": 2.4,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "solution_1",
+    "title": "La chiave del mistero · 1",
+    "channel": "EFFECT",
+    "file": "solution_1.ogg",
+    "seconds": 2.4,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "solution_2",
+    "title": "La chiave del mistero · 2",
+    "channel": "EFFECT",
+    "file": "solution_2.ogg",
+    "seconds": 2.4,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "solution_3",
+    "title": "La chiave del mistero · 3",
+    "channel": "EFFECT",
+    "file": "solution_3.ogg",
+    "seconds": 2.4,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "unit_1",
+    "title": "Una nuova scoperta · 1",
+    "channel": "EFFECT",
+    "file": "unit_1.ogg",
+    "seconds": 5.5,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "unit_2",
+    "title": "Una nuova scoperta · 2",
+    "channel": "EFFECT",
+    "file": "unit_2.ogg",
+    "seconds": 5.5,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "unit_3",
+    "title": "Una nuova scoperta · 3",
+    "channel": "EFFECT",
+    "file": "unit_3.ogg",
+    "seconds": 5.5,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "chapter_1",
+    "title": "Un mondo illuminato · 1",
+    "channel": "EFFECT",
+    "file": "chapter_1.ogg",
+    "seconds": 5.5,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "chapter_2",
+    "title": "Un mondo illuminato · 2",
+    "channel": "EFFECT",
+    "file": "chapter_2.ogg",
+    "seconds": 5.5,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "chapter_3",
+    "title": "Un mondo illuminato · 3",
+    "channel": "EFFECT",
+    "file": "chapter_3.ogg",
+    "seconds": 5.5,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "level_1",
+    "title": "Ascesa del Custode · 1",
+    "channel": "EFFECT",
+    "file": "level_1.ogg",
+    "seconds": 5.5,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "level_2",
+    "title": "Ascesa del Custode · 2",
+    "channel": "EFFECT",
+    "file": "level_2.ogg",
+    "seconds": 5.5,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "level_3",
+    "title": "Ascesa del Custode · 3",
+    "channel": "EFFECT",
+    "file": "level_3.ogg",
+    "seconds": 5.5,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "evolution_1",
+    "title": "La grande trasformazione · 1",
+    "channel": "EFFECT",
+    "file": "evolution_1.ogg",
+    "seconds": 5.5,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "evolution_2",
+    "title": "La grande trasformazione · 2",
+    "channel": "EFFECT",
+    "file": "evolution_2.ogg",
+    "seconds": 5.5,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "evolution_3",
+    "title": "La grande trasformazione · 3",
+    "channel": "EFFECT",
+    "file": "evolution_3.ogg",
+    "seconds": 5.5,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "achievement_1",
+    "title": "Traguardo conquistato · 1",
+    "channel": "EFFECT",
+    "file": "achievement_1.ogg",
+    "seconds": 5.5,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "achievement_2",
+    "title": "Traguardo conquistato · 2",
+    "channel": "EFFECT",
+    "file": "achievement_2.ogg",
+    "seconds": 5.5,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "achievement_3",
+    "title": "Traguardo conquistato · 3",
+    "channel": "EFFECT",
+    "file": "achievement_3.ogg",
+    "seconds": 5.5,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "crystal_1",
+    "title": "Cristallo luminoso · 1",
+    "channel": "EFFECT",
+    "file": "crystal_1.ogg",
+    "seconds": 2.4,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "crystal_2",
+    "title": "Cristallo luminoso · 2",
+    "channel": "EFFECT",
+    "file": "crystal_2.ogg",
+    "seconds": 2.4,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "crystal_3",
+    "title": "Cristallo luminoso · 3",
+    "channel": "EFFECT",
+    "file": "crystal_3.ogg",
+    "seconds": 2.4,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "spell_1",
+    "title": "Incanto della conoscenza · 1",
+    "channel": "EFFECT",
+    "file": "spell_1.ogg",
+    "seconds": 2.4,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "spell_2",
+    "title": "Incanto della conoscenza · 2",
+    "channel": "EFFECT",
+    "file": "spell_2.ogg",
+    "seconds": 2.4,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "spell_3",
+    "title": "Incanto della conoscenza · 3",
+    "channel": "EFFECT",
+    "file": "spell_3.ogg",
+    "seconds": 2.4,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "fenn_1",
+    "title": "Fenn · ingegno arcano · 1",
+    "channel": "EFFECT",
+    "file": "fenn_1.ogg",
+    "seconds": 2.4,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "fenn_2",
+    "title": "Fenn · ingegno arcano · 2",
+    "channel": "EFFECT",
+    "file": "fenn_2.ogg",
+    "seconds": 2.4,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "fenn_3",
+    "title": "Fenn · ingegno arcano · 3",
+    "channel": "EFFECT",
+    "file": "fenn_3.ogg",
+    "seconds": 2.4,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "drako_1",
+    "title": "Drako · cristallo e coraggio · 1",
+    "channel": "EFFECT",
+    "file": "drako_1.ogg",
+    "seconds": 2.4,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "drako_2",
+    "title": "Drako · cristallo e coraggio · 2",
+    "channel": "EFFECT",
+    "file": "drako_2.ogg",
+    "seconds": 2.4,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "drako_3",
+    "title": "Drako · cristallo e coraggio · 3",
+    "channel": "EFFECT",
+    "file": "drako_3.ogg",
+    "seconds": 2.4,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "nyx_1",
+    "title": "Nyx · stelle lontane · 1",
+    "channel": "EFFECT",
+    "file": "nyx_1.ogg",
+    "seconds": 2.4,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "nyx_2",
+    "title": "Nyx · stelle lontane · 2",
+    "channel": "EFFECT",
+    "file": "nyx_2.ogg",
+    "seconds": 2.4,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "nyx_3",
+    "title": "Nyx · stelle lontane · 3",
+    "channel": "EFFECT",
+    "file": "nyx_3.ogg",
+    "seconds": 2.4,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "milo_1",
+    "title": "Milo · radici e crescita · 1",
+    "channel": "EFFECT",
+    "file": "milo_1.ogg",
+    "seconds": 2.4,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "milo_2",
+    "title": "Milo · radici e crescita · 2",
+    "channel": "EFFECT",
+    "file": "milo_2.ogg",
+    "seconds": 2.4,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "milo_3",
+    "title": "Milo · radici e crescita · 3",
+    "channel": "EFFECT",
+    "file": "milo_3.ogg",
+    "seconds": 2.4,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "nami_1",
+    "title": "Nami · acqua e meraviglia · 1",
+    "channel": "EFFECT",
+    "file": "nami_1.ogg",
+    "seconds": 2.4,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "nami_2",
+    "title": "Nami · acqua e meraviglia · 2",
+    "channel": "EFFECT",
+    "file": "nami_2.ogg",
+    "seconds": 2.4,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  },
+  {
+    "id": "nami_3",
+    "title": "Nami · acqua e meraviglia · 3",
+    "channel": "EFFECT",
+    "file": "nami_3.ogg",
+    "seconds": 2.4,
+    "description": "Variante originale. Feedback non punitivo e volume controllato.",
+    "license": "Composizione e sound design originali Lumina; campioni VSCO 2 CE (CC0-1.0).",
+    "imported": false
+  }
+]

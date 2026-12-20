@@ -21,7 +21,7 @@ import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
 
-class TransferPlan(val kind:String,val entityId:String="",val password:CharArray=charArrayOf(),val requestId:String=newId()) { fun clear() { password.fill('\u0000') } }
+class TransferPlan(val kind:String,val entityId:String="",val password:CharArray=charArrayOf(),val requestId:String=newId(),val audioTitle:String="",val audioLicense:String="",val audioChannel:SoundChannel=SoundChannel.MUSIC) { fun clear() { password.fill('\u0000') } }
 fun InputStream.boundedBytes(max:Int):ByteArray { val out=ByteArrayOutputStream(); val buffer=ByteArray(8192); var total=0; while(true) { val n=read(buffer); if(n<0) break; total+=n; require(total<=max) { "Il file supera il limite consentito." }; out.write(buffer,0,n) }; return out.toByteArray() }
 
 /** Registered outside the protected route: picker callbacks survive workshop auto-lock. */
@@ -37,6 +37,9 @@ fun InputStream.boundedBytes(max:Int):ByteArray { val out=ByteArrayOutputStream(
         if(launched==p.requestId) return@LaunchedEffect
         vm.gate.authorize(); launched=p.requestId; vm.gate.close()
         when(p.kind) {
+            "audio" -> open.launch(arrayOf("audio/*"))
+            "sound-import" -> open.launch(arrayOf("*/*"))
+            "sound-export" -> create.launch("lumina-suoni.luminasound")
             "import","restore" -> open.launch(arrayOf("application/octet-stream","application/zip","application/json","*/*"))
             "content" -> create.launch("percorso.lumina")
             "backup" -> create.launch("lumina-backup.luminab")
@@ -51,12 +54,16 @@ fun InputStream.boundedBytes(max:Int):ByteArray { val out=ByteArrayOutputStream(
         vm.action {
             try {
                 val cap=vm.gate.authorize()
-                if(p.kind=="import" || p.kind=="restore") {
+                if(p.kind=="audio") { vm.sounds.importAudio(target,p.audioTitle,p.audioLicense,p.audioChannel) }
+                else if(p.kind=="sound-import") {
+                    val bytes=withContext(Dispatchers.IO) { requireNotNull(context.contentResolver.openInputStream(target)).use { it.boundedBytes(85*1024*1024) } }; vm.gate.check(cap); vm.sounds.importPack(bytes)
+                } else if(p.kind=="import" || p.kind=="restore") {
                     val bytes=withContext(Dispatchers.IO) { requireNotNull(context.contentResolver.openInputStream(target)).use { it.boundedBytes(if(p.kind=="import") ContentPackage.MAX_BYTES else 32*1024*1024) } }
                     vm.gate.check(cap)
                     if(p.kind=="import") vm.repository.importContent(bytes) else vm.repository.restore(bytes,p.password)
                 } else {
                     val bytes=when(p.kind) {
+                        "sound-export" -> vm.sounds.exportPack()
                         "content" -> vm.repository.exportContent(p.entityId)
                         "backup" -> vm.repository.backup(p.password)
                         "csv" -> vm.repository.reportCsv(p.entityId).toByteArray()
@@ -66,6 +73,7 @@ fun InputStream.boundedBytes(max:Int):ByteArray { val out=ByteArrayOutputStream(
                     vm.gate.check(cap)
                     withContext(Dispatchers.IO) { requireNotNull(context.contentResolver.openOutputStream(target,"wt")).use { it.write(bytes) } }
                 }
+                vm.audio.event(SoundEvent.SAVE,2)
                 vm.error.value="Operazione completata. Il PIN di questa installazione non è stato modificato."
             } finally { p.clear(); vm.transfer.value=null }
         }
@@ -89,7 +97,7 @@ private fun makePdf(csv:String):ByteArray {
         Text("I pacchetti di questa versione contengono attività testuali, concetti e regole. Gli allegati multimediali non sono ancora supportati.")
         HorizontalDivider()
         Text("Backup completo cifrato",style=MaterialTheme.typography.titleMedium)
-        Text("Usa una passphrase di almeno 12 caratteri, diversa dal PIN, e conservala separatamente. Il backup include profili, risposte e diario; non include il PIN o le chiavi del dispositivo.")
+        Text("Usa una passphrase di almeno 12 caratteri, diversa dal PIN, e conservala separatamente. Il backup include profili, risposte, diario e volumi personali. Esporta separatamente la libreria sonora dall’Officina → Suoni e musica; non include il PIN o le chiavi del dispositivo.")
         OutlinedTextField(password,{ password=it },Modifier.fillMaxWidth(),label={ Text("Passphrase del backup") },visualTransformation=PasswordVisualTransformation())
         MetalButton(onClick={ start("backup") },enabled=password.length>=12) { Text("Salva backup cifrato") }
         OutlinedButton(onClick={ start("restore") },enabled=password.length>=12) { Text("Ripristina da backup") }

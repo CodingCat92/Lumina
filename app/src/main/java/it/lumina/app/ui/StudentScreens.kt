@@ -97,7 +97,7 @@ import kotlin.math.*
         }
         LuminaCard(Modifier.fillMaxWidth()) { Text("Incantesimi simbolici",style=MaterialTheme.typography.titleLarge)
             if(points.xp==0) Text("La Scintilla della curiosità si accenderà con i primi XP.")
-            else { CinematicIcon(Icons.Default.AutoAwesome,null,tint=MaterialTheme.colorScheme.primary); Text("Scintilla della curiosità · Hai mosso i primi passi nella conoscenza.") }
+            else { CinematicIcon(Icons.Default.AutoAwesome,null,tint=MaterialTheme.colorScheme.primary); Text("Scintilla della curiosità · Hai mosso i primi passi nella conoscenza."); OutlinedButton(onClick={ vm.audio.event(SoundEvent.SPELL,2) }) { Text("Ascolta l’incantesimo") } }
             if(points.growth>=50) Text("Radici della crescita · Hai nutrito l’energia del tuo Custode.")
             if(points.intelligence>=100) Text("Luce dell’autonomia · Le tue scoperte illuminano il cammino.")
         }
@@ -201,6 +201,7 @@ val achievementRules=linkedMapOf("La prima scintilla" to "Completa una tappa.","
     Column(Modifier.fillMaxSize().padding(24.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(18.dp)) {
         SceneHeader("Il tuo modo di esplorare","Le preferenze vengono salvate per questo profilo.",ArtLibrary.setting("Cittadella delle stelle"))
         LuminaCard { Text("Dimensione del testo · ${(prefs.textScale*100).toInt()}%"); Slider(prefs.textScale,{ save(prefs.copy(textScale=it)) },valueRange=1f..1.6f,steps=5) }
+        AudioControls(vm,profile.id,prefs)
         SettingToggle("Carattere ad alta leggibilità",prefs.readableFont) { save(prefs.copy(readableFont=it)) }
         SettingToggle("Contrasto elevato",prefs.highContrast) { save(prefs.copy(highContrast=it)) }
         SettingToggle("Modalità scura",prefs.dark) { save(prefs.copy(dark=it)) }

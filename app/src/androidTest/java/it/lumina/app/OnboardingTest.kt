@@ -115,6 +115,16 @@ class OnboardingTest {
         compose.onNodeWithText("Salva come bozza").performScrollTo().performClick()
         compose.onNodeWithText("Conferma").performClick()
         compose.waitUntil(30000) { compose.onAllNodesWithText("Bozza salvata.",substring=true).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Suoni e musica").performScrollTo().performClick()
+        compose.onNodeWithText("Cerca titolo o atmosfera").performScrollTo().performTextInput("Lumina ·")
+        compose.onNodeWithText("Lumina · Il sapere è un mondo da esplorare").assertExists()
+        compose.captureVisual("app-suoni")
+        compose.onNodeWithText("Associazioni").performScrollTo().performClick()
+        compose.onNodeWithText("Silenzia questo evento").performScrollTo().performClick()
+        compose.waitUntil(10000) { compose.onAllNodesWithText("Silenzio").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Ripristina selezione automatica").performScrollTo().performClick()
+        compose.waitUntil(10000) { compose.onAllNodesWithText("Selezione automatica").fetchSemanticsNodes().isNotEmpty() }
+
 
     }
     private fun selectPaneIfPresent(title:String) {

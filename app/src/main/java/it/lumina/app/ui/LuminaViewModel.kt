@@ -12,7 +12,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 
-@HiltViewModel class LuminaViewModel @Inject constructor(val repository:LuminaRepository,val gate:TeacherGate,private val factoryReset:it.lumina.app.security.FactoryReset):ViewModel() {
+@HiltViewModel class LuminaViewModel @Inject constructor(val repository:LuminaRepository,val gate:TeacherGate,private val factoryReset:it.lumina.app.security.FactoryReset, val sounds:it.lumina.app.audio.SoundRepository, val audio:it.lumina.app.audio.LuminaAudio):ViewModel() {
     private val dao=repository.dao
     val games=dao.gamesFlow().stateIn(viewModelScope,SharingStarted.Eagerly,emptyList())
     val gameOpen=MutableStateFlow(false)
@@ -40,6 +40,7 @@ import javax.inject.Inject
     private var pendingActions=0
     init {
         action { repository.initialize(); ready.value=true }
+        action { sounds.load(); audio.refresh() }
         viewModelScope.launch { profiles.collect { if(it.none { p -> p.id==selected.value }) selected.value=it.firstOrNull()?.id } }
         viewModelScope.launch { while(isActive) { delay(1000); gate.expire() } }
     }
@@ -52,13 +53,33 @@ import javax.inject.Inject
             finally { pendingActions--; busy.value=pendingActions>0 }
         }
     }
+    override fun onCleared() { audio.release(); super.onCleared() }
     fun choose(id:String) { gate.close(); currentSession.value=null; selected.value=id; realm.value=null; adventure.value=null }
-    fun begin(version:String,unit:String,review:Boolean=false) { val profile=selected.value ?: return; action { val id=repository.begin(profile,version,unit,review); currentSession.value=repository.dao.session(id) } }
+    fun begin(version:String,unit:String,review:Boolean=false) { val profile=selected.value ?: return; action { val id=repository.begin(profile,version,unit,review); currentSession.value=repository.dao.session(id); audio.event(SoundEvent.OPEN,2) } }
     fun resume(session:SessionRow) { require(session.profileId==selected.value); currentSession.value=session }
-    fun submit(response:List<String>,help:Int,elapsed:Long) { val session=currentSession.value ?: return; action { currentSession.value=repository.submit(session.id,session.profileId,response,help,elapsed,session.cursor) } }
+    private suspend fun totalXp(profile:String)=dao.rewards().filter { it.profileId==profile }.sumOf { it.intelligence+it.effort+it.concentration+it.growth }
+    private suspend fun progressSound(profile:String,before:Int,fallback:SoundEvent,newAchievement:Boolean=false) {
+        val old=Progression.level(before); val next=Progression.level(totalXp(profile))
+        val event=when { old.stage!=next.stage -> SoundEvent.EVOLUTION; old.number<next.number -> SoundEvent.LEVEL; newAchievement -> SoundEvent.ACHIEVEMENT; else -> fallback }
+        audio.event(event,if(event in listOf(SoundEvent.UNIT,SoundEvent.CHAPTER,SoundEvent.LEVEL,SoundEvent.EVOLUTION,SoundEvent.ACHIEVEMENT)) 3 else 2)
+    }
+    fun submit(response:List<String>,help:Int,elapsed:Long) { val session=currentSession.value ?: return; action {
+        val before=totalXp(session.profileId); val achievements=dao.unlocks().count { it.profileId==session.profileId }
+        currentSession.value=repository.submit(session.id,session.profileId,response,help,elapsed,session.cursor)
+        if(!session.submitted) progressSound(session.profileId,before,when(currentSession.value?.correct) { true -> SoundEvent.CORRECT; false -> SoundEvent.RETRY; null -> SoundEvent.PAGE },dao.unlocks().count { it.profileId==session.profileId }>achievements)
+    } }
     fun skip() { val s=currentSession.value ?: return; action { currentSession.value=repository.skipOptional(s.id,s.profileId) } }
-    fun advance() { val s=currentSession.value ?: return; action { currentSession.value=repository.advance(s.id,s.profileId,s.cursor) } }
-    fun revealSolution() { val s=currentSession.value ?: return; action { currentSession.value=repository.revealSolution(s.id,s.profileId,s.cursor) } }
+    fun advance() { val s=currentSession.value ?: return; action {
+        val before=totalXp(s.profileId); val achievements=dao.unlocks().count { it.profileId==s.profileId }
+        currentSession.value=repository.advance(s.id,s.profileId,s.cursor)
+        if(!s.done && currentSession.value?.done==true) {
+            val course=LuminaJson.decodeFromString<Adventure>(requireNotNull(dao.version(s.versionId)).content)
+            val chapter=course.chapters.first { c -> c.units.any { it.id==s.unitId } }
+            val completed=dao.progress().filter { it.profileId==s.profileId && it.versionId==s.versionId && it.completed }.map { it.unitId }.toSet()
+            progressSound(s.profileId,before,if(chapter.units.all { it.id in completed }) SoundEvent.CHAPTER else SoundEvent.UNIT,dao.unlocks().count { it.profileId==s.profileId }>achievements)
+        } else audio.event(SoundEvent.PAGE)
+    } }
+    fun revealSolution() { val s=currentSession.value ?: return; action { currentSession.value=repository.revealSolution(s.id,s.profileId,s.cursor); audio.event(SoundEvent.SOLUTION,2) } }
     fun retry() { val s=currentSession.value ?: return; action { currentSession.value=repository.retry(s.id,s.profileId,s.cursor) } }
     fun factoryReset(pin:String) { action { factoryReset.execute(pin) } }
     fun resetProfile(id:String) { action {
