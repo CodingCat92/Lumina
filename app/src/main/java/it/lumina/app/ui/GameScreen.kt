@@ -19,7 +19,7 @@ import it.lumina.domain.*
     var selected by remember { mutableStateOf(setOf<String>()) }; var count by remember { mutableStateOf("3") }; var guardian by remember { mutableStateOf(Guardian.NAMI) }
     val course=data.versions.find { it.id==versionId }?.let { LuminaJson.decodeFromString<Adventure>(it.content) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)) {
-        Text("Multiplayer con ospite",style=MaterialTheme.typography.headlineMedium)
+        SceneHeader("Multiplayer con ospite",art=ArtLibrary.setting("Isole celesti"))
         Text("Stesso tablet, turni separati. Letture condivise, quiz distinti. Verifica che le domande siano diverse anche nel significato e di difficoltà comparabile. Nessun profilo permanente per l’ospite.")
         data.profiles.forEach { p -> FilterChip(profileId==p.id,{ profileId=p.id; versionId=null; selected=emptySet() },label={ Text(p.name) }) }
         data.assignments.filter { it.profileId==profileId }.forEach { a -> FilterChip(versionId==a.versionId,{ versionId=a.versionId; selected=emptySet() },label={ Text(data.adventures.find { it.id==a.adventureId }?.title.orEmpty()) }) }
@@ -86,8 +86,11 @@ import it.lumina.domain.*
             else PrimaryButton("Termina e cancella i dati dell’ospite",{ vm.action { vm.repository.endGame(row.id,profile.id); vm.gameOpen.value=false } },enabled=!busy)
         } else {
             Text(if(activity.type==ActivityType.TEXT) "Lettura condivisa" else if(guestTurn) "Turno dell’ospite · ${state.guardian.title}" else "Turno di ${profile.name}",style=MaterialTheme.typography.titleLarge)
-            Text(activity.prompt); if(activity.body.isNotBlank()) Text(activity.body)
-            ActivityInput(activity,response,{ response=it },busy || !guestTurn && s.submitted)
+            LuminaCard(Modifier.fillMaxWidth()) {
+                Text(activity.prompt,style=MaterialTheme.typography.titleLarge)
+                if(activity.body.isNotBlank()) Text(activity.body,style=MaterialTheme.typography.bodyLarge)
+                ActivityInput(activity,response,{ response=it },busy || !guestTurn && s.submitted)
+            }
             TextButton(onClick={ reread=true }) { Text("Rileggi") }
             // Solution-bearing hints are deferred until both participants finish their block.
             if(activity.type.graded) Text("Puoi rileggere i testi. Soluzioni e spiegazioni saranno visibili dopo i quiz di entrambi.")

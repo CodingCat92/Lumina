@@ -89,7 +89,7 @@ import kotlinx.serialization.Serializable
         }.plus(this).maxBy(::score)
     }
 }
-data class Treasure(val id:Int,val name:String,val rank:Int,val slot:Int,val collection:Int,val stat:Int) {
+data class Treasure(val id:Int,val name:String,val rank:Int,val slot:Int,val collection:Int,val stat:Int,val shape:Int) {
     /** Even a low teacher-set power must yield a tangible benefit for each paid step. */
     fun bonus(e:Economy,level:Int):Int {
         val base=e.power[rank]
@@ -111,7 +111,7 @@ object Treasury {
     val items=List(120) { id ->
         val set=id%10
         val shape=(id/10+set)%12
-        Treasure(id,roots[shape]+" "+places[set],id/20,shape%8,set,(shape+set+id/10/2)%4)
+        Treasure(id,roots[shape]+" "+places[set],id/20,shape%8,set,(shape+set+id/10/2)%4,shape)
     }
 }
 

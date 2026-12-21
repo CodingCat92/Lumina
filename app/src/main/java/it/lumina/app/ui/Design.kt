@@ -62,7 +62,9 @@ val Inscription=FontFamily(Font(R.font.cinzel))
         labelSmall=base.labelSmall.copy(fontFamily=body))
     val density=LocalDensity.current
     CompositionLocalProvider(LocalLuminaPreferences provides preferences,LocalDensity provides Density(density.density,density.fontScale*preferences.textScale)) {
-        MaterialTheme(colorScheme=colors,typography=typography,shapes=Shapes(extraSmall=RoundedCornerShape(6.dp),small=RoundedCornerShape(8.dp),medium=RoundedCornerShape(12.dp),large=RoundedCornerShape(16.dp),extraLarge=RoundedCornerShape(20.dp)),content=content)
+        PaintedSurfaces(!preferences.focus && !preferences.highContrast && preferences.theatre.quality>0) {
+            MaterialTheme(colorScheme=colors,typography=typography,shapes=Shapes(extraSmall=RoundedCornerShape(6.dp),small=RoundedCornerShape(8.dp),medium=RoundedCornerShape(12.dp),large=RoundedCornerShape(16.dp),extraLarge=RoundedCornerShape(20.dp)),content=content)
+        }
     }
 }
 @Composable private fun panelBrush():Brush {
@@ -73,17 +75,17 @@ val Inscription=FontFamily(Font(R.font.cinzel))
 @Composable fun LuminaCard(modifier:Modifier=Modifier,content:@Composable ColumnScope.()->Unit) {
     val brush=panelBrush()
     Surface(modifier,shape=MaterialTheme.shapes.large,color=MaterialTheme.colorScheme.surface,border=BorderStroke(1.dp,MaterialTheme.colorScheme.outlineVariant),shadowElevation=if(LocalLuminaPreferences.current.highContrast) 0.dp else 3.dp) {
-        Column(Modifier.background(brush).padding(22.dp),verticalArrangement=Arrangement.spacedBy(12.dp),content=content)
+        Column(Modifier.background(brush).bookGrain().padding(22.dp),verticalArrangement=Arrangement.spacedBy(12.dp),content=content)
     }
 }
 @Composable fun FramedCard(onClick:()->Unit,modifier:Modifier=Modifier,enabled:Boolean=true,content:@Composable ColumnScope.()->Unit) {
     val brush=panelBrush(); val sound=LocalLuminaAudio.current
     Surface(onClick={ sound?.event(it.lumina.domain.SoundEvent.SELECT); onClick() },modifier=modifier,enabled=enabled,shape=MaterialTheme.shapes.medium,color=MaterialTheme.colorScheme.surface,border=BorderStroke(1.dp,MaterialTheme.colorScheme.outlineVariant),shadowElevation=2.dp) {
-        Column(Modifier.background(brush),content=content)
+        Column(Modifier.background(brush).bookGrain(),content=content)
     }
 }
 @Composable fun FramedCard(modifier:Modifier=Modifier,content:@Composable ColumnScope.()->Unit) {
-    Surface(modifier,shape=MaterialTheme.shapes.medium,color=MaterialTheme.colorScheme.surface,border=BorderStroke(1.dp,MaterialTheme.colorScheme.outlineVariant)) { Column(Modifier.background(panelBrush()),content=content) }
+    Surface(modifier,shape=MaterialTheme.shapes.medium,color=MaterialTheme.colorScheme.surface,border=BorderStroke(1.dp,MaterialTheme.colorScheme.outlineVariant)) { Column(Modifier.background(panelBrush()).bookGrain(),content=content) }
 }
 /** Brass edge and light falloff are visual only: native button focus, ripple and semantics remain. */
 @Composable fun MetalButton(onClick:()->Unit,modifier:Modifier=Modifier,enabled:Boolean=true,content:@Composable RowScope.()->Unit) {
@@ -94,7 +96,7 @@ val Inscription=FontFamily(Font(R.font.cinzel))
     val press=remember { MutableInteractionSource() }
     val down by press.collectIsPressedAsState()
     val scale by animateFloatAsState(if(down && prefs.animate) .968f else 1f,label="Pressione")
-    Button(interactionSource=press,onClick={ sound?.event(it.lumina.domain.SoundEvent.SELECT); onClick() },modifier=modifier.graphicsLayer { scaleX=scale;scaleY=scale }.heightIn(min=48.dp).clip(MaterialTheme.shapes.small).then(if(enabled) Modifier.background(brush) else Modifier),enabled=enabled,shape=MaterialTheme.shapes.small,
+    Button(interactionSource=press,onClick={ sound?.event(it.lumina.domain.SoundEvent.SELECT); onClick() },modifier=modifier.graphicsLayer { scaleX=scale;scaleY=scale }.heightIn(min=48.dp).clip(MaterialTheme.shapes.small).then(if(enabled) Modifier.background(brush).bookGrain(action=true) else Modifier),enabled=enabled,shape=MaterialTheme.shapes.small,
         border=BorderStroke(1.dp,if(enabled) Brass else MaterialTheme.colorScheme.outlineVariant),colors=ButtonDefaults.buttonColors(containerColor=Color.Transparent),contentPadding=PaddingValues(horizontal=18.dp,vertical=12.dp),content=content)
 }
 @Composable fun PrimaryButton(label:String,onClick:()->Unit,modifier:Modifier=Modifier,enabled:Boolean=true) {
@@ -116,7 +118,7 @@ val Inscription=FontFamily(Font(R.font.cinzel))
         "Handyman"->9; "Diamond"->10; "Lock"->11; "Lightbulb"->12; "Search"->13
         else->null
     }
-    if(index!=null && !prefs.focus && !prefs.highContrast) Artifact(index,modifier.size(28.dp),contentDescription)
+    if(index!=null && !prefs.focus && !prefs.highContrast) CinematicArt(ArtRegion(R.drawable.regalia,4,4,index),modifier.size(31.dp),contentDescription,fit=true,placeholder=Color.Transparent)
     else Icon(imageVector,contentDescription,modifier,tint)
 }
 @Composable fun AppBackdrop(content:@Composable BoxScope.()->Unit) {

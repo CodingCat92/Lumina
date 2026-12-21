@@ -38,7 +38,7 @@ import kotlinx.coroutines.withContext
 data class ArtRegion(@param:DrawableRes val resource:Int,val columns:Int=1,val rows:Int=1,val index:Int=0)
 object ArtLibrary {
     val world=ArtRegion(R.drawable.world_vista)
-    val emblem=ArtRegion(R.drawable.lumina_emblem)
+    val emblem=ArtRegion(R.drawable.sigil)
     val settings=listOf("Foresta incantata","Biblioteca arcana","Rovine dimenticate","Isole celesti","Terre di fuoco","Regno sommerso","Montagne dei cristalli","Deserto delle meraviglie","Cittadella delle stelle","Giardini della conoscenza")
     fun setting(name:String):ArtRegion {
         val index=settings.indexOfFirst { it.equals(name.trim(),true) }
@@ -62,7 +62,7 @@ internal object ArtBitmaps {
     private val cache=object:LruCache<String,Bitmap>(24*1024*1024) {
         override fun sizeOf(key:String,value:Bitmap)=value.allocationByteCount
     }
-    // openRawResource supports original PNG bytes in drawable-nodpi too; all callers use our PNG catalog.
+    // Decode the requested section of our packaged PNG or WebP atlas only.
     // The DrawableRes annotation deliberately prevents callers from passing unrelated IDs.
     @SuppressLint("ResourceType")
     @Suppress("DEPRECATION")
@@ -77,6 +77,21 @@ internal object ArtBitmaps {
                 val rect=if(art.resource==R.drawable.crypt) {
                     val y=intArrayOf(0,389,782,1254)
                     Rect(col*418+3,y[row]+3,(col+1)*418-3,y[row+1]-3)
+                } else if(art.resource==R.drawable.tree_gems) {
+                    val x=intArrayOf(277,760,1252)[col]
+                    val y=if(row==0) 263 else 745
+                    Rect(x-205,y-205,x+205,y+205)
+                } else if(art.resource in collectionSheets || art.resource==R.drawable.medallions || art.resource==R.drawable.regalia) {
+                    // The hand-painted margins vary slightly. Cut inside the clear gap between rows.
+                    val icons=art.resource==R.drawable.regalia
+                    val xs=if(icons) intArrayOf(0,250,504,749,1000) else intArrayOf(0,251,495,752,1000)
+                    val ys=if(icons) intArrayOf(0,248,496,739,1000) else intArrayOf(0,328,when(art.resource) {
+                        R.drawable.treasury_2 -> 638
+                        R.drawable.treasury_3 -> 654
+                        else -> 643
+                    },1000)
+                    Rect(xs[col]*decoder.width/1000,ys[row]*decoder.height/1000,
+                        xs[col+1]*decoder.width/1000,ys[row+1]*decoder.height/1000)
                 } else Rect(col*decoder.width/art.columns,row*decoder.height/art.rows,(col+1)*decoder.width/art.columns,(row+1)*decoder.height/art.rows)
                 var sample=1
                 while(maxOf(rect.width(),rect.height())/(sample*2)>=bucket) sample*=2
@@ -88,7 +103,7 @@ internal object ArtBitmaps {
     }
 }
 @Composable fun CinematicArt(art:ArtRegion,modifier:Modifier=Modifier,description:String?=null,fit:Boolean=false,
-    alignment:Alignment=Alignment.Center,placeholder:Color=Night) {
+    alignment:Alignment=Alignment.Center,placeholder:Color=if(art==ArtLibrary.emblem) Color.Transparent else Night) {
     val resources=LocalContext.current.resources
     BoxWithConstraints(modifier.background(placeholder).then(if(description==null) Modifier else Modifier.semantics { contentDescription=description })) {
         val density=LocalDensity.current
@@ -104,6 +119,15 @@ internal object ArtBitmaps {
 /** Fixed decorative layer. Only the landscape is tinted, never the controls over it. */
 internal enum class RealmScene(val art: ArtRegion) {
     ADVENTURE(ArtLibrary.setting("Giardini della conoscenza")),
+    FIRST_LIGHT(ArtLibrary.world),
+    STUDIO(ArtLibrary.workshop),
+    GALLERY(ArtLibrary.setting("Rovine dimenticate")),
+    VAULT(ArtLibrary.setting("Montagne dei cristalli")),
+    STUDY(ArtLibrary.setting("Biblioteca arcana")),
+    WILD(ArtLibrary.setting("Foresta incantata")),
+    SKY(ArtLibrary.setting("Isole celesti")),
+    JOURNAL(ArtLibrary.journal),
+    ATLAS(ArtLibrary.setting("Cittadella delle stelle")),
     WORKSHOP(ArtLibrary.setting("Biblioteca arcana")),
     MENU(ArtLibrary.setting("Cittadella delle stelle"));
 
@@ -112,8 +136,11 @@ internal enum class RealmScene(val art: ArtRegion) {
         fun tint(alpha: Float) = tone.copy(alpha = alpha)
         return when (this) {
             // Keep the filters and account controls on a quieter part of the image.
-            ADVENTURE -> Brush.verticalGradient(
+            ADVENTURE, FIRST_LIGHT -> Brush.verticalGradient(
                 0f to tint(.91f), .18f to tint(.86f), .42f to tint(.73f), 1f to tint(.69f)
+            )
+            STUDIO, GALLERY, VAULT, STUDY, WILD, SKY, JOURNAL, ATLAS -> Brush.verticalGradient(
+                0f to tint(.94f), .19f to tint(.88f), .75f to tint(if(dark) .72f else .78f), 1f to tint(.85f)
             )
             // The opaque PIN card allows more of the architecture to show around it.
             WORKSHOP -> Brush.verticalGradient(
@@ -138,7 +165,14 @@ internal fun BoxScope.RealmBackdrop(scene: RealmScene) {
         alignment = alignment,
         placeholder = if (scene == RealmScene.MENU) Night else MaterialTheme.colorScheme.background
     )
-    Ambient(when(scene) { RealmScene.MENU->8; RealmScene.WORKSHOP->1; else->9 },Modifier.matchParentSize())
+    if (scene != RealmScene.STUDIO) Ambient(when(scene) {
+        RealmScene.MENU, RealmScene.ATLAS -> 8
+        RealmScene.STUDY, RealmScene.WORKSHOP, RealmScene.JOURNAL -> 1
+        RealmScene.SKY -> 3
+        RealmScene.VAULT -> 6
+        RealmScene.WILD -> 0
+        else -> 9
+    },Modifier.matchParentSize())
     Spacer(Modifier.matchParentSize().background(veil))
 }
 

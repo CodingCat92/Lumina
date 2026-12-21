@@ -2,6 +2,11 @@ package it.lumina.app.ui
 
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -20,57 +25,105 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
 import it.lumina.app.data.*
 import it.lumina.app.BuildConfig
 import it.lumina.domain.*
 import java.time.*
 import java.time.format.DateTimeFormatter
-import kotlin.math.*
 
 @Composable fun AdventureScreen(data:AppData,profile:ProfileRow,prefs:Preferences,vm:LuminaViewModel,world:Boolean) {
-    val assigned=data.assigned(profile.id)
-    LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(24.dp),verticalArrangement=Arrangement.spacedBy(20.dp)) {
-        item { SectionTitle(if(world) "Un mondo che cresce con te" else "Bentornato, ${profile.name}",if(world) "Ogni tappa completata accende una nuova scoperta." else "Non serve correre. La prossima scoperta ti aspetta.",subtitleColor=MaterialTheme.colorScheme.onBackground) }
-        if(!prefs.focus && !prefs.highContrast) item {
-            Box(Modifier.fillMaxWidth().heightIn(min=240.dp).clip(RoundedCornerShape(16.dp))) {
-                Landscape(Modifier.matchParentSize(),assigned.firstOrNull()?.let { LuminaJson.decodeFromString<Adventure>(it.content).chapters.firstOrNull()?.setting })
-                Box(Modifier.matchParentSize().background(Brush.horizontalGradient(listOf(Night.copy(alpha=.95f),Night.copy(alpha=.7f),Night.copy(alpha=.3f)))))
-                Row(Modifier.fillMaxWidth().padding(24.dp),verticalAlignment=Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(12.dp)) {
-                        Text("IL TUO VIAGGIO",color=Gold,style=MaterialTheme.typography.labelLarge)
-                        Text("Piccoli passi.\nGrandi scoperte.",color=androidx.compose.ui.graphics.Color.White,style=MaterialTheme.typography.headlineMedium)
-                        Text("Insieme a ${profile.guardianName}",color=androidx.compose.ui.graphics.Color.White)
-                    }
-                    GuardianArt(Guardian.valueOf(profile.guardian),Modifier.width(100.dp).height(170.dp),guardianStage(data,profile))
-                }
+    val catalog=remember(data.assignments,data.versions,profile.id) { data.catalog(profile.id) }
+    val pending=data.sessions.filter { it.profileId==profile.id }
+    val completedByVersion=data.progress.filter { it.profileId==profile.id && it.completed }.groupBy { it.versionId }
+    val selected=catalog.firstOrNull { it.version.id==pending.firstOrNull()?.versionId }
+        ?: catalog.firstOrNull { (version,a) -> completedByVersion[version.id].orEmpty().size<a.units().size }
+        ?: catalog.firstOrNull()
+    val done=selected?.let { completedByVersion[it.version.id] }.orEmpty().map { it.unitId }.toSet()
+    val landscape=selected?.content?.chapters?.let { chapters ->
+        chapters.firstOrNull { c -> c.units.any { it.id==pending.firstOrNull()?.unitId } }
+            ?: chapters.firstOrNull { c -> c.units.any { it.id !in done } } ?: chapters.lastOrNull()
+    }
+    LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(24.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
+        item {
+            JourneyPortrait(
+                if(world) "Un mondo che cresce con te" else "Bentornato, ${profile.name}",
+                selected?.let { "${it.content.title}\n${done.size} di ${it.content.units().size} tappe completate" }
+                    ?: "Non serve correre. La prossima scoperta ti aspetta.",
+                "Insieme a ${profile.guardianName}",landscape?.setting,Guardian.valueOf(profile.guardian),guardianStage(data,profile)
+            )
+        }
+        items(pending,key={ "session-${it.id}" }) { s ->
+            val course=remember(data.versions,s.versionId) {
+                data.versions.find { it.id==s.versionId }?.let { LuminaJson.decodeFromString<Adventure>(it.content) }
+            }
+            LuminaCard(Modifier.fillMaxWidth()) {
+                Text("Un viaggio da riprendere",style=MaterialTheme.typography.titleMedium)
+                course?.units()?.find { it.id==s.unitId }?.let { Text(it.title,style=MaterialTheme.typography.titleLarge) }
+                Text("La sessione conserva la versione con cui hai iniziato.")
+                PrimaryButton("Riprendi",{ vm.resume(s) })
             }
         }
-        val pending=data.sessions.filter { it.profileId==profile.id }
-        items(pending,key={ "session-${it.id}" }) { s -> LuminaCard { Text("Un viaggio da riprendere",style=MaterialTheme.typography.titleMedium); Text("La sessione conserva la versione con cui hai iniziato."); PrimaryButton("Riprendi",{ vm.resume(s) }) } }
-        if(assigned.isEmpty()) item { LuminaCard { Text("Il tuo mondo è pronto a nascere."); Text("Il docente può creare e assegnare un’avventura dall’Officina.") } }
-        assigned.forEach { version ->
-            val a=LuminaJson.decodeFromString<Adventure>(version.content)
-            item(key=version.id) { SectionTitle("${a.subject} · ${a.title}","Versione ${version.number} · ${a.units().size} tappe",subtitleColor=MaterialTheme.colorScheme.onBackground) }
+        if(catalog.isEmpty()) item {
+            BoundPage {
+                Text("Il tuo mondo è pronto a nascere.",style=MaterialTheme.typography.headlineMedium)
+                Text("Il docente può creare e assegnare un’avventura dall’Officina.")
+            }
+        }
+        catalog.forEach { (version,a) ->
+            val allUnits=a.units()
+            val completed=completedByVersion[version.id].orEmpty().map { it.unitId }.toSet()
+            val attemptsByUnit=data.attempts.filter { it.profileId==profile.id && it.versionId==version.id }.groupBy { it.unitId }
+            item(key=version.id) {
+                SectionTitle("${a.subject} · ${a.title}","Versione ${version.number} · ${allUnits.size} tappe",subtitleColor=MaterialTheme.colorScheme.onBackground)
+            }
+            var offset=0
             a.chapters.forEach { chapter ->
-                item(key="${version.id}-${chapter.id}") { Column(verticalArrangement=Arrangement.spacedBy(12.dp)) { SceneHeader(chapter.title,chapter.setting,ArtLibrary.setting(chapter.setting)); if(chapter.narrative.isNotBlank()) LuminaCard { Text(chapter.narrative) } } }
-                items(chapter.units,key={ "${version.id}-${it.id}" }) { unit ->
-                    val completed=data.progress.filter { it.profileId==profile.id && it.versionId==version.id && it.completed }.map { it.unitId }.toSet()
-                    val index=a.units().indexOf(unit)
-                    val available=index==0 || unit.id in completed || a.units()[index-1].id in completed
-                    val attempts=data.attempts.filter { it.profileId==profile.id && it.versionId==version.id && it.unitId==unit.id }
+                item(key="chapter-${version.id}-${chapter.id}") {
+                    Column(verticalArrangement=Arrangement.spacedBy(12.dp)) {
+                        SceneHeader(chapter.title,chapter.setting,ArtLibrary.setting(chapter.setting))
+                        if(chapter.narrative.isNotBlank()) BoundPage { Text(chapter.narrative) }
+                    }
+                }
+                val start=offset
+                itemsIndexed(chapter.units,key={ _,unit -> "stage-${version.id}-${unit.id}" }) { i,unit ->
+                    val index=start+i
+                    val available=index==0 || unit.id in completed || allUnits[index-1].id in completed
+                    val attempts=attemptsByUnit[unit.id].orEmpty()
                     val mastery=attempts.filter { it.correct!=null }.map { Evidence(it.activityId,it.correct==true,it.help,it.at) }.let { MemoryEngine.estimate(it,a.rules) }
                     val label=when { !available->"Bloccata"; unit.id in completed && mastery.state=="Consolidato"->"Padroneggiata"; unit.id in completed->"Completata"; attempts.any { it.correct==false }->"Da consolidare"; attempts.isNotEmpty()->"In corso"; else->"Disponibile" }
-                    val color=when(label) { "Completata","Padroneggiata"->Emerald; "Bloccata"->Color.Gray; "Da consolidare"->Color(0xFF995B26); "In corso"->Color(0xFF326D9A); else->Arcane }
                     FramedCard(onClick={ vm.begin(version.id,unit.id) },enabled=available,modifier=Modifier.fillMaxWidth()) {
-                        Row(Modifier.padding(20.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(18.dp)) {
-                            Box(Modifier.size(56.dp).background(color,CircleShape),contentAlignment=Alignment.Center) { CinematicIcon(when(label) { "Bloccata"->Icons.Default.Lock; "Padroneggiata"->Icons.Default.Star; "Completata"->Icons.Default.Check; else->Icons.Default.Route },null,tint=Color.White) }
-                            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) { Text("TAPPA ${index+1} · $label",style=MaterialTheme.typography.labelMedium,color=if(prefs.dark) MaterialTheme.colorScheme.onSurface else color); Text(unit.title,style=MaterialTheme.typography.titleLarge); Text("${unit.activities.size} prove · circa 5–10 minuti",style=MaterialTheme.typography.bodyMedium) }
+                        Row(Modifier.fillMaxWidth().padding(16.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(16.dp)) {
+                            if(!prefs.focus && !prefs.highContrast && LocalDensity.current.fontScale<1.5f) {
+                                val art=when(label) {
+                                    "Bloccata" -> ArtLibrary.artifact(11)
+                                    "Padroneggiata" -> badgeArt(9)
+                                    "Completata" -> ArtLibrary.artifact(15)
+                                    "Da consolidare" -> badgeArt(3)
+                                    "In corso" -> badgeArt(8)
+                                    else -> badgeArt(5)
+                                }
+                                CinematicArt(art,Modifier.size(64.dp).clip(CircleShape).border(1.dp,Brass,CircleShape))
+                            }
+                            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                                Text("TAPPA ${index+1} · $label",style=MaterialTheme.typography.labelLarge,
+                                    color=if(unit.id in completed) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurface)
+                                Text(unit.title,style=MaterialTheme.typography.titleLarge)
+                                val readings=unit.activities.count { it.type==ActivityType.TEXT }
+                                val tests=unit.activities.count { it.type in AiAuthoring.quizTypes }
+                                val other=unit.activities.size-readings-tests
+                                val details=buildList {
+                                    if(readings>0) add(if(readings==1) "1 lettura" else "$readings letture")
+                                    if(tests>0) add("$tests quiz")
+                                    if(other>0) add(if(other==1) "1 prova" else "$other prove")
+                                }
+                                Text(details.joinToString(" · "),style=MaterialTheme.typography.bodyMedium)
+                            }
                             if(available) CinematicIcon(Icons.AutoMirrored.Filled.ArrowForward,"Apri tappa")
                         }
                     }
                 }
+                offset+=chapter.units.size
             }
         }
     }
@@ -79,46 +132,44 @@ import kotlin.math.*
     val prefs=LocalLuminaPreferences.current
     val bonus=prefs.vault.stats(prefs.economy)
     val stage=guardianStage(data,profile)
-
-    val points=data.points(profile.id); val level=Progression.level(points.xp); val guardian=Guardian.valueOf(profile.guardian)
+    val points=data.points(profile.id)
+    val level=Progression.level(points.xp)
+    val guardian=Guardian.valueOf(profile.guardian)
     val stats=listOf("Potere arcano" to points.intelligence,"Forza interiore" to points.effort,"Precisione magica" to points.concentration,"Energia vitale" to points.growth)
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),verticalArrangement=Arrangement.spacedBy(20.dp),horizontalAlignment=Alignment.CenterHorizontally) {
-        SectionTitle(profile.guardianName,"${guardian.creature} · Forma $stage · Livello ${level.number}")
-        Box(Modifier.fillMaxWidth().height(300.dp),contentAlignment=Alignment.Center) {
-            CinematicArt(ArtLibrary.setting(SoundRouting.settings[listOf(0,6,8,9,5)[guardian.ordinal]]),Modifier.matchParentSize())
-            Ambient(listOf(0,6,8,9,5)[guardian.ordinal],Modifier.matchParentSize())
-            GuardianArt(guardian,Modifier.width(149.dp).height(298.dp),stage)
-            if(prefs.vault.worn.any { Treasury.items[it].slot==7 } || prefs.vault.worn.groupBy { Treasury.items[it].collection }.values.any { it.size>=4 })
-                Magic(Gold,stage,Modifier.matchParentSize())
-        }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),verticalArrangement=Arrangement.spacedBy(18.dp),horizontalAlignment=Alignment.CenterHorizontally) {
+        val aura=prefs.vault.worn.any { Treasury.items[it].slot==7 } ||
+            prefs.vault.worn.groupBy { Treasury.items[it].collection }.values.any { it.size>=4 }
+        JourneyPortrait(profile.guardianName,guardian.motto,"${guardian.creature} · Forma $stage · Livello ${level.number}",
+            SoundRouting.settings[listOf(0,6,8,9,5)[guardian.ordinal]],guardian,stage,companion=true,aura=aura)
         controls()
-        Text("Il docente può cambiare il Custode dall’Officina.")
-        Text(guardian.motto,style=MaterialTheme.typography.titleMedium)
-        LuminaCard(Modifier.fillMaxWidth()) { Text("${points.xp} XP complessivi · ${points.crystals} cristalli"); LinearProgressIndicator(progress={ level.current.toFloat()/level.next },modifier=Modifier.fillMaxWidth()); Text("${level.current} / ${level.next} XP verso il prossimo livello") }
+        Text("Il docente può cambiare il Custode dall’Officina.",style=MaterialTheme.typography.bodyMedium)
+        LuminaCard(Modifier.fillMaxWidth()) {
+            Text("${points.xp} XP complessivi · ${points.crystals} cristalli",style=MaterialTheme.typography.titleLarge)
+            LinearProgressIndicator(progress={ level.current.toFloat()/level.next },modifier=Modifier.fillMaxWidth())
+            Text("${level.current} / ${level.next} XP verso il prossimo livello")
+        }
         LuminaCard(Modifier.fillMaxWidth()) {
             Text("Le qualità del tuo Custode",style=MaterialTheme.typography.titleLarge)
-            Text("Sono caratteristiche del personaggio, non misure delle tue capacità personali.")
-            stats.forEachIndexed { index,(name,value) -> Text("$name · $value + ${bonus[index]} = ${value+bonus[index]} punti"); LinearProgressIndicator(progress={ (value%100)/100f },modifier=Modifier.fillMaxWidth()) }
+            Text("Ogni totale somma i punti base del Custode e i bonus dell’equipaggiamento.")
+            GuardianCompass(stats,bonus)
             Text("Le barre mostrano i punti base verso il prossimo traguardo di 100.",style=MaterialTheme.typography.bodySmall)
-            Canvas(Modifier.fillMaxWidth().height(220.dp).semantics { contentDescription=stats.joinToString { "${it.first}: ${it.second} punti" } }) {
-                val center=Offset(size.width/2,size.height/2); val radius=min(size.width,size.height)*.43f
-                repeat(4) { ring -> val r=radius*(ring+1)/4; drawPath(Path().apply { moveTo(center.x,center.y-r); lineTo(center.x+r,center.y); lineTo(center.x,center.y+r); lineTo(center.x-r,center.y); close() },Color(0x558D80A5),style=Stroke(1.dp.toPx())) }
-                val p=Path(); stats.forEachIndexed { index,(_,value) -> val r=radius*(value%100)/100; val angle=-PI/2+index*PI/2; val x=center.x+(cos(angle)*r).toFloat(); val y=center.y+(sin(angle)*r).toFloat(); if(index==0) p.moveTo(x,y) else p.lineTo(x,y) }; p.close(); drawPath(p,Arcane.copy(alpha=.35f)); drawPath(p,Arcane,style=Stroke(2.dp.toPx()))
-            }
+            Text("Questi valori descrivono il personaggio. Le tue capacità personali non vengono valutate da questo grafico.",style=MaterialTheme.typography.bodyMedium)
         }
-
     }
 }
 @Composable fun ReviewScreen(data:AppData,profile:ProfileRow,vm:LuminaViewModel) {
-    val day by produceState(LocalDate.now()) { while(true) { value=LocalDate.now(); kotlinx.coroutines.delay(30_000) } }
-    val conceptIds=conceptsFor(data,profile).map { it.id }.toSet()
-    val due=data.reviews.filter { it.profileId==profile.id && it.conceptId in conceptIds && it.due<=System.currentTimeMillis() }
-    val attempts=data.attempts.filter { it.profileId==profile.id }
-    val encountered=attempts.flatMap { LuminaJson.decodeFromString<List<String>>(it.concepts) }.toSet()
+    val now by produceState(System.currentTimeMillis()) { while(true) { value=System.currentTimeMillis(); kotlinx.coroutines.delay(30_000) } }
+    val day=Instant.ofEpochMilli(now).atZone(ZoneId.systemDefault()).toLocalDate()
+    val missionCourses=remember(data.assignments,data.versions,profile.id) { data.catalog(profile.id) }
+    val conceptIds=remember(missionCourses) { missionCourses.flatMap { it.content.chapters }.flatMap { it.concepts }.map { it.id }.toSet() }
+    val due=data.reviews.filter { it.profileId==profile.id && it.conceptId in conceptIds && it.due<=now }
+    val dueIds=due.map { it.conceptId }.toSet()
+    val encountered=remember(data.attempts,profile.id) {
+        data.attempts.filter { it.profileId==profile.id }.flatMap { LuminaJson.decodeFromString<List<String>>(it.concepts) }.toSet()
+    }
     LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(24.dp),verticalArrangement=Arrangement.spacedBy(18.dp)) {
         item { SceneHeader("Memoria di Lumina","Ripassa ciò che hai già incontrato, senza fretta e senza perdere progressi.",ArtLibrary.setting("Giardini della conoscenza")) }
         item { SectionTitle("Le tue missioni","Obiettivi facoltativi creati dal docente. Nessuna penalità per i giorni di pausa.") }
-        val missionCourses=data.catalog(profile.id)
         if(missionCourses.none { it.content.missions.any { mission -> mission.enabled } }) item {
             LuminaCard { Text("Non ci sono missioni pubblicate per questa selezione."); Text("Il docente può crearle nel pannello Missioni dell’avventura.") }
         }
@@ -128,27 +179,41 @@ import kotlin.math.*
                 val zone=ZoneId.systemDefault()
                 val count=MissionEngine.progress(mission,events,day,zone)
                 val reward=data.rewards.firstOrNull { it.profileId==profile.id && it.eventKey==MissionEngine.rewardKey(entry.content.id,mission.id,day) }
-                LuminaCard(Modifier.fillMaxWidth()) {
-                    Text("${entry.content.subject} · ${entry.content.title}",style=MaterialTheme.typography.labelMedium)
-                    Text(mission.title,style=MaterialTheme.typography.titleLarge)
-                    if(mission.description.isNotBlank()) Text(mission.description)
-                    Text("${mission.objective.label} · $count/${mission.target}")
-                    LinearProgressIndicator(progress={ count.toFloat()/mission.target },modifier=Modifier.fillMaxWidth())
-                    Text(if(reward!=null) "Ricompensa ottenuta oggi · ${reward.crystals} cristalli" else "Ricompensa: ${mission.crystals} cristalli")
+                val fraction=count.toFloat()/mission.target.coerceAtLeast(1)
+                FramedCard(Modifier.fillMaxWidth()) {
+                    BoxWithConstraints(Modifier.fillMaxWidth().padding(18.dp)) {
+                        val enoughRoom=maxWidth>=390.dp*LocalDensity.current.fontScale
+                        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(18.dp),verticalAlignment=Alignment.CenterVertically) {
+                            if(enoughRoom) MissionMedal(mission.objective,fraction,reward!=null)
+                            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                                Text("${entry.content.subject} · ${entry.content.title}",style=MaterialTheme.typography.labelMedium)
+                                Text(mission.title,style=MaterialTheme.typography.titleLarge)
+                                if(mission.description.isNotBlank()) Text(mission.description)
+                                Text("${mission.objective.label} · $count/${mission.target}")
+                                if(!enoughRoom || !showStudentArt()) LinearProgressIndicator(progress={ fraction },modifier=Modifier.fillMaxWidth())
+                                Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                                    CinematicIcon(Icons.Default.Diamond,null)
+                                    Text(if(reward!=null) "Ricompensa ottenuta oggi · ${reward.crystals} cristalli" else "Ricompensa: ${mission.crystals} cristalli",
+                                        style=MaterialTheme.typography.titleMedium,color=MaterialTheme.colorScheme.secondary)
+                                }
+                            }
+                        }
+                    }
                 }
             } }
         }
 
-        if(due.isEmpty()) item { LuminaCard { CinematicIcon(Icons.Default.Spa,null); Text("La memoria sta riposando.",style=MaterialTheme.typography.titleLarge); Text("Non hai ripassi in scadenza. Puoi sempre tornare alle tappe già disponibili.") } }
+        item { SectionTitle("Ripassi programmati") }
+        if(due.isEmpty()) item { LuminaCard(Modifier.fillMaxWidth()) { CinematicIcon(Icons.Default.Spa,null); Text("La memoria sta riposando.",style=MaterialTheme.typography.titleLarge); Text("Non hai ripassi in scadenza. Puoi sempre tornare alle tappe già disponibili.") } }
         var available=0
-        data.assigned(profile.id).forEach { version ->
-            val a=LuminaJson.decodeFromString<Adventure>(version.content)
+        missionCourses.forEach { (version,a) ->
             val complete=data.progress.filter { it.profileId==profile.id && it.versionId==version.id && it.completed }.map { it.unitId }.toSet()
-            a.units().forEachIndexed { index,u ->
-                val candidates=MemoryEngine.candidates(u.activities,encountered,due.map { it.conceptId }.toSet())
-                if(candidates.isNotEmpty() && (index==0 || u.id in complete || a.units()[index-1].id in complete)) {
+            val allUnits=a.units()
+            allUnits.forEachIndexed { index,u ->
+                val candidates=MemoryEngine.candidates(u.activities,encountered,dueIds)
+                if(candidates.isNotEmpty() && (index==0 || u.id in complete || allUnits[index-1].id in complete)) {
                     available++
-                    item(key="review-${version.id}-${u.id}") { LuminaCard { Text(u.title,style=MaterialTheme.typography.titleLarge); Text("${candidates.size} prove su concetti già incontrati"); PrimaryButton("Ripassa con il Custode",{ vm.begin(version.id,u.id,true) }) } }
+                    item(key="review-${version.id}-${u.id}") { BoundPage(bookmark=Emerald) { Text(a.title,style=MaterialTheme.typography.labelLarge); Text(u.title,style=MaterialTheme.typography.titleLarge); Text("${candidates.size} prove su concetti già incontrati"); PrimaryButton("Ripassa con il Custode",{ vm.begin(version.id,u.id,true) }) } }
                 }
             }
         }
@@ -158,60 +223,168 @@ import kotlin.math.*
 fun conceptsFor(data:AppData,profile:ProfileRow):List<Concept> = data.assigned(profile.id).flatMap { LuminaJson.decodeFromString<Adventure>(it.content).chapters }.flatMap { it.concepts }.distinctBy { it.id }
 fun evidenceFor(data:AppData,profile:ProfileRow,id:String)=data.attempts.filter { it.profileId==profile.id && it.correct!=null && id in LuminaJson.decodeFromString<List<String>>(it.concepts) }.map { Evidence(it.activityId,it.correct==true,it.help,it.at) }
 @Composable fun GrimoireScreen(data:AppData,profile:ProfileRow) {
-    var query by rememberSaveable { mutableStateOf("") }
-    val encountered=data.attempts.filter { it.profileId==profile.id }.flatMap { LuminaJson.decodeFromString<List<String>>(it.concepts) }.toSet()
-    val concepts=conceptsFor(data,profile).filter { it.id in encountered && (it.title.contains(query,true) || it.definition.contains(query,true)) }
-    LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(24.dp),verticalArrangement=Arrangement.spacedBy(18.dp)) {
-        item { SceneHeader("Il Grimorio della conoscenza","Le pagine si aprono con le tue scoperte.",ArtLibrary.setting("Biblioteca arcana")) }
-        item { OutlinedTextField(query,{ query=it },Modifier.fillMaxWidth(),label={ Text("Cerca una conoscenza") },leadingIcon={ CinematicIcon(Icons.Default.Search,null) }) }
-        if(concepts.isEmpty()) item { Text("Non ci sono ancora pagine da mostrare. Esplora una tappa per scoprire nuovi concetti.") }
-        items(concepts,key={ it.id }) { c -> PageEntrance(c.id) { LuminaCard { CinematicIcon(Icons.Default.AutoStories,null,tint=MaterialTheme.colorScheme.primary); Text(c.title,style=MaterialTheme.typography.titleLarge); Text(c.definition,style=MaterialTheme.typography.bodyLarge); Text(MemoryEngine.estimate(evidenceFor(data,profile,c.id)).state,color=MaterialTheme.colorScheme.secondary) } } }
+    var query by rememberSaveable(profile.id) { mutableStateOf("") }
+    val encountered=remember(data.attempts,profile.id) {
+        data.attempts.filter { it.profileId==profile.id }.flatMap { LuminaJson.decodeFromString<List<String>>(it.concepts) }.toSet()
+    }
+    val chapters=remember(data.versions,data.assignments,profile.id) { data.catalog(profile.id).flatMap { it.content.chapters } }
+    val pages=remember(chapters,encountered) {
+        chapters.flatMap { chapter -> chapter.concepts.filter { it.id in encountered }.map { chapter to it } }.distinctBy { it.second.id }
+    }
+    val visible=pages.filter { (chapter,c) ->
+        c.title.contains(query,true) || c.definition.contains(query,true) || chapter.title.contains(query,true)
+    }
+    val scale=LocalDensity.current.fontScale
+    LazyVerticalGrid(columns=GridCells.Adaptive(352.dp*scale),modifier=Modifier.fillMaxSize(),
+        contentPadding=PaddingValues(22.dp),verticalArrangement=Arrangement.spacedBy(16.dp),horizontalArrangement=Arrangement.spacedBy(14.dp)) {
+        item(span={ GridItemSpan(maxLineSpan) }) {
+            SceneHeader("Il Grimorio della conoscenza","Le pagine si aprono con le tue scoperte.",ArtLibrary.setting("Biblioteca arcana"))
+        }
+        item(span={ GridItemSpan(maxLineSpan) }) {
+            OutlinedTextField(query,{ query=it },Modifier.fillMaxWidth(),label={ Text("Cerca una conoscenza") },
+                singleLine=true,leadingIcon={ CinematicIcon(Icons.Default.Search,null) },
+                supportingText={ Text("${visible.size} di ${pages.size} pagine · Cerca anche per capitolo") })
+        }
+        if(visible.isEmpty()) item(span={ GridItemSpan(maxLineSpan) }) {
+            BoundPage {
+                Text(if(pages.isEmpty()) "Non ci sono ancora pagine da mostrare. Esplora una tappa per scoprire nuovi concetti."
+                    else "Nessuna pagina corrisponde alla ricerca.")
+                if(query.isNotBlank()) OutlinedButton({ query="" }) { Text("Mostra tutte le pagine") }
+            }
+        }
+        items(count=visible.size,key={ visible[it].second.id }) { index ->
+            val (chapter,c)=visible[index]
+            val mastery=remember(data.attempts,c.id,profile.id) { MemoryEngine.estimate(evidenceFor(data,profile,c.id)) }
+            PageEntrance(c.id) {
+                BoundPage(bookmark=if(mastery.state=="Consolidato") Emerald else Brass) {
+                    Text(chapter.title,style=MaterialTheme.typography.labelLarge,color=MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(c.title,style=MaterialTheme.typography.headlineMedium)
+                    HorizontalDivider(Modifier.width(58.dp),color=MaterialTheme.colorScheme.outline)
+                    Text(c.definition.ifBlank { "Il docente può aggiungere una definizione a questa pagina." },style=MaterialTheme.typography.bodyLarge)
+                    Text(mastery.state,color=MaterialTheme.colorScheme.secondary,style=MaterialTheme.typography.titleMedium)
+                }
+            }
+        }
     }
 }
 val achievementRules=linkedMapOf("La prima scintilla" to "Completa una tappa.","Apprendista arcano" to "Completa un capitolo.","Mente brillante" to "Raggiungi dieci risposte autonome corrette.","Il coraggio di riprovare" to "Supera una difficoltà incontrata in precedenza.","Custode della memoria" to "Completa cinque ripassi programmati.")
 @Composable fun AchievementScreen(data:AppData,profile:ProfileRow) {
-    val unlocks=data.unlocks.filter { it.profileId==profile.id }
-    LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(24.dp),verticalArrangement=Arrangement.spacedBy(18.dp)) {
-        item { SceneHeader("L’album dei traguardi","${unlocks.size} carte ottenute · ogni scoperta ha il suo tempo",ArtLibrary.setting("Cittadella delle stelle")) }
-        achievementRules.forEach { (title,rule) -> item { val unlocked=unlocks.find { it.key==title }; PageEntrance(title) { LuminaCard { Artifact(if(unlocked==null) 11 else listOf(12,5,13,14,3)[achievementRules.keys.indexOf(title)],Modifier.size(100.dp)); Text(title,style=MaterialTheme.typography.titleLarge); Text(rule); Text(unlocked?.let { "Ottenuta il "+Instant.ofEpochMilli(it.at).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("dd/MM/yyyy")) } ?: "Un traguardo ancora da scoprire") } } } }
+    val unlocked=data.unlocks.filter { it.profileId==profile.id }.associateBy { it.key }
+    val titles=achievementRules.keys.toList()
+    val obtained=titles.count { it in unlocked }
+    var selected by rememberSaveable(profile.id) { mutableStateOf<String?>(null) }
+    val date=remember { DateTimeFormatter.ofPattern("dd/MM/yyyy") }
+    val art=showStudentArt()
+    val scale=LocalDensity.current.fontScale
+    fun status(title:String)=unlocked[title]?.let {
+        "Ottenuta il "+Instant.ofEpochMilli(it.at).atZone(ZoneId.systemDefault()).format(date)
+    } ?: "Un traguardo ancora da scoprire"
+    LazyVerticalGrid(columns=GridCells.Adaptive(225.dp*scale),modifier=Modifier.fillMaxSize(),
+        contentPadding=PaddingValues(22.dp),verticalArrangement=Arrangement.spacedBy(16.dp),horizontalArrangement=Arrangement.spacedBy(16.dp)) {
+        item(span={ GridItemSpan(maxLineSpan) }) {
+            SceneHeader("L’album dei traguardi","$obtained carte ottenute · ogni scoperta ha il suo tempo",ArtLibrary.setting("Cittadella delle stelle"))
+        }
+        items(count=titles.size,key={ titles[it] }) { index ->
+            val title=titles[index]
+            val earned=title in unlocked
+            PageEntrance(title) {
+                FramedCard(onClick={ selected=title },modifier=Modifier.fillMaxWidth()) {
+                    if(art) Box(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(
+                        if(earned) Color(0xFF4F3A24) else Color(0xFF283B41),Night))).padding(18.dp),contentAlignment=Alignment.Center) {
+                        MeritSeal(index,earned)
+                        if(!earned) Artifact(11,Modifier.size(38.dp).align(Alignment.BottomCenter).clip(CircleShape))
+                    }
+                    Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                        Text(title,style=MaterialTheme.typography.titleLarge)
+                        Text(achievementRules.getValue(title),style=MaterialTheme.typography.bodyMedium)
+                        Text(status(title),style=MaterialTheme.typography.labelLarge,
+                            color=if(earned) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+        }
+    }
+    selected?.takeIf { it in titles }?.let { title ->
+        val paid=data.rewards.find { it.profileId==profile.id && it.eventKey=="badge:$title" }
+        AlertDialog(onDismissRequest={ selected=null },confirmButton={ TextButton({ selected=null }) { Text("Torna all’album") } },
+            text={
+                Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+                    horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(12.dp)) {
+                    if(art) MeritSeal(titles.indexOf(title),title in unlocked,large=true)
+                    Text(title,style=MaterialTheme.typography.headlineMedium)
+                    Text(achievementRules.getValue(title))
+                    Text(status(title))
+                    if(paid!=null) Text("${paid.crystals} cristalli ricevuti",style=MaterialTheme.typography.titleMedium)
+                }
+            })
     }
 }
-@Composable fun ProgressScreen(data:AppData,profile:ProfileRow) {
-    val attempts=data.attempts.filter { it.profileId==profile.id }; val graded=attempts.filter { it.correct!=null }; val concepts=conceptsFor(data,profile)
-    LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(24.dp),verticalArrangement=Arrangement.spacedBy(18.dp)) {
-        item { SceneHeader("Il tuo albero della conoscenza","Queste sono stime didattiche: servono a scegliere il prossimo passo.",ArtLibrary.setting("Giardini della conoscenza")) }
-        item { LuminaCard { Text("${data.progress.filter { it.profileId==profile.id && it.completed }.distinctBy { it.unitId }.size} tappe completate",style=MaterialTheme.typography.titleLarge); Text("${graded.count { it.correct==true && it.help==0 }} risposte autonome corrette · ${graded.size} tentativi valutabili"); Text("${data.points(profile.id).xp} XP del Custode") } }
-        item {
-            val seen=remember(data.attempts,concepts,profile.id) {
-                val exposed=attempts.flatMap { LuminaJson.decodeFromString<List<String>>(it.concepts) }.toSet()
-                concepts.filter { it.id in exposed }
-            }
-            var selectedLeaf by remember(seen) { mutableStateOf<Concept?>(null) }
-            val ripe=remember(seen,data.attempts) { seen.filter { MemoryEngine.estimate(evidenceFor(data,profile,it.id)).state=="Consolidato" }.map { it.id }.toSet() }
-            KnowledgeTree(seen,ripe) { selectedLeaf=seen[it] }
-            if(seen.isNotEmpty()) Text("${seen.size} concetti scoperti · ${ripe.size} frutti dorati")
-            selectedLeaf?.let { c -> LuminaCard { Text(c.title,style=MaterialTheme.typography.titleLarge); Text(c.definition) } }
-        }
-        items(concepts,key={ it.id }) { concept -> val mastery=MemoryEngine.estimate(evidenceFor(data,profile,concept.id)); LuminaCard { Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) { CinematicIcon(if(mastery.state=="Consolidato") Icons.Default.Park else Icons.Default.Eco,null,tint=Emerald); Text(concept.title,style=MaterialTheme.typography.titleLarge) }; Text(mastery.state); mastery.score?.let { score -> LinearProgressIndicator(progress={ score.toFloat() },Modifier.fillMaxWidth()); Text("${(score*100).roundToInt()}% · ${mastery.validEvidence} evidenze · ${mastery.independent} successi autonomi") }; if(mastery.score==null) Text("Nessuna evidenza valutabile: non significa mancata acquisizione.") } }
-    }
+@Composable fun ProgressScreen(data:AppData,profile:ProfileRow,vm:LuminaViewModel) {
+    KnowledgeExpedition(data,profile.id) { version,unit -> vm.begin(version,unit,true) }
 }
 @Composable fun JournalScreen(data:AppData,profile:ProfileRow,vm:LuminaViewModel) {
-    var selected by rememberSaveable(profile.id) { mutableStateOf<String?>(null) }; var title by rememberSaveable(profile.id,selected) { mutableStateOf(data.journal.find { it.id==selected && it.profileId==profile.id }?.title ?: "") }; var text by rememberSaveable(profile.id,selected) { mutableStateOf(data.journal.find { it.id==selected && it.profileId==profile.id }?.text ?: "") }; var query by rememberSaveable { mutableStateOf("") }; var delete by remember { mutableStateOf(false) }
-
-    Column(Modifier.fillMaxSize().padding(24.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(16.dp)) {
-        SceneHeader("Diario dell’esploratore","Le annotazioni appartengono al tuo profilo. Il docente può leggerle nei backup e nell’Officina; non vengono pubblicate.",ArtLibrary.journal)
-        if(selected==null) {
-            PrimaryButton("Una nuova scoperta",{ selected=newId(); title=""; text="" })
-            OutlinedTextField(query,{ query=it },Modifier.fillMaxWidth(),label={ Text("Cerca nel diario") })
-            data.journal.filter { it.profileId==profile.id && (it.title.contains(query,true) || it.text.contains(query,true)) }.forEach { note -> FramedCard(onClick={ selected=note.id; title=note.title; text=note.text },Modifier.fillMaxWidth()) { Column(Modifier.padding(18.dp)) { Text(note.title.ifBlank { "Senza titolo" },style=MaterialTheme.typography.titleLarge); Text(note.text.take(160)) } } }
-        } else {
-            OutlinedTextField(title,{ value -> title=value; val noteId=selected!!; val body=text; vm.action { vm.repository.saveNote(profile.id,noteId,value,body) } },Modifier.fillMaxWidth(),label={ Text("Titolo") })
-            OutlinedTextField(text,{ value -> text=value; val noteId=selected!!; val heading=title; vm.action { vm.repository.saveNote(profile.id,noteId,heading,value) } },Modifier.fillMaxWidth().heightIn(min=240.dp),label={ Text("Che cosa hai scoperto?") })
-            Text("Salvataggio automatico",style=MaterialTheme.typography.bodySmall)
-            Row(horizontalArrangement=Arrangement.spacedBy(12.dp)) { MetalButton(onClick={ val id=selected!!; vm.action { vm.repository.saveNote(profile.id,id,title,text); selected=null } }) { Text("Salva e torna") }; TextButton(onClick={ delete=true }) { Text("Elimina") } }
+    // Scope the saved search and open entry to their owner when the navigation stack is restored.
+    key(profile.id) { ExplorerJournal(data,profile,vm) }
+}
+@Composable private fun ExplorerJournal(data:AppData,profile:ProfileRow,vm:LuminaViewModel) {
+    var selected by rememberSaveable(profile.id) { mutableStateOf<String?>(null) }
+    var query by rememberSaveable(profile.id) { mutableStateOf("") }
+    val noteId=selected
+    val entries=data.journal.filter { it.profileId==profile.id }
+    val date=remember { DateTimeFormatter.ofPattern("d MMMM yyyy · HH:mm",java.util.Locale.ITALIAN) }
+    if(noteId==null) {
+        val notes=entries.filter { it.title.contains(query,true) || it.text.contains(query,true) }
+        LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(22.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
+            item {
+                SceneHeader("Diario dell’esploratore","Le note appartengono al tuo profilo. Il docente può leggerle nei backup e nell’Officina.",ArtLibrary.journal)
+            }
+            item { PrimaryButton("Una nuova scoperta",{ selected=newId() }) }
+            if(entries.isEmpty()) item {
+                BoundPage {
+                    Text("La prima pagina",style=MaterialTheme.typography.headlineMedium)
+                    Text("Quale scoperta di oggi racconteresti a un amico?")
+                }
+            } else {
+                item {
+                    OutlinedTextField(query,{ query=it },Modifier.fillMaxWidth(),label={ Text("Cerca nel diario") },singleLine=true,
+                        leadingIcon={ CinematicIcon(Icons.Default.Search,null) })
+                }
+                if(notes.isEmpty()) item { Text("Nessuna annotazione corrisponde alla ricerca.") }
+                items(notes,key={ it.id }) { note ->
+                    BoundPage(Modifier.clickable(onClickLabel="Apri annotazione") { selected=note.id },bookmark=Arcane) {
+                        Text(Instant.ofEpochMilli(note.at).atZone(ZoneId.systemDefault()).format(date),
+                            color=MaterialTheme.colorScheme.onSurfaceVariant,style=MaterialTheme.typography.labelLarge)
+                        Text(note.title.ifBlank { "Senza titolo" },style=MaterialTheme.typography.titleLarge)
+                        if(note.text.isNotBlank()) Text(note.text,maxLines=3,overflow=TextOverflow.Ellipsis)
+                    }
+                }
+            }
+        }
+        return
+    }
+    val original=entries.find { it.id==noteId }
+    var title by rememberSaveable(profile.id,noteId) { mutableStateOf(original?.title.orEmpty()) }
+    var text by rememberSaveable(profile.id,noteId) { mutableStateOf(original?.text.orEmpty()) }
+    var delete by remember(profile.id,noteId) { mutableStateOf(false) }
+    fun save(heading:String,body:String,exit:Boolean=false) {
+        vm.action {
+            vm.repository.saveNote(profile.id,noteId,heading,body)
+            if(exit) selected=null
         }
     }
-    if(delete) AlertDialog(onDismissRequest={ delete=false },title={ Text("Eliminare questa annotazione?") },text={ Text("Questa operazione non può essere annullata.") },confirmButton={ TextButton(onClick={ val id=selected!!; vm.action { vm.repository.deleteNote(profile.id,id); selected=null }; delete=false }) { Text("Elimina") } },dismissButton={ TextButton(onClick={ delete=false }) { Text("Conserva") } })
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
+        SectionTitle("Diario dell’esploratore","Salvataggio automatico")
+        BoundPage(bookmark=Arcane) {
+            OutlinedTextField(title,{ title=it; save(it,text) },Modifier.fillMaxWidth(),label={ Text("Titolo") })
+            OutlinedTextField(text,{ text=it; save(title,it) },Modifier.fillMaxWidth().heightIn(min=240.dp),label={ Text("Che cosa hai scoperto?") })
+        }
+        PrimaryButton("Salva e torna",{ save(title,text,true) })
+        TextButton(onClick={ delete=true }) { Text("Elimina") }
+    }
+    if(delete) AlertDialog(onDismissRequest={ delete=false },title={ Text("Eliminare questa annotazione?") },
+        text={ Text("Questa operazione non può essere annullata.") },
+        confirmButton={ TextButton(onClick={ vm.action { vm.repository.deleteNote(profile.id,noteId); selected=null }; delete=false }) { Text("Elimina") } },
+        dismissButton={ TextButton(onClick={ delete=false }) { Text("Conserva") } })
 }
 @Composable fun SettingsScreen(profile:ProfileRow,prefs:Preferences,vm:LuminaViewModel) {
     fun save(p:Preferences) { vm.action { vm.repository.preferences(profile.id,p) } }

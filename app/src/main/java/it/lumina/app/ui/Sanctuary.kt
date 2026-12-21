@@ -221,6 +221,7 @@ private val legends=listOf(
             Column(Modifier.background(Night,RoundedCornerShape(18.dp)).padding(16.dp),horizontalAlignment=Alignment.CenterHorizontally) {
                 Text(Treasury.spells[play],color=Gold)
                 Box(Modifier.fillMaxWidth().height(290.dp),contentAlignment=Alignment.Center) {
+                    if(!p.focus && !p.highContrast) CinematicArt(spellArt(play),Modifier.matchParentSize().clip(RoundedCornerShape(16.dp)))
                     GuardianArt(g,Modifier.width(136.dp).height(272.dp),visible)
                     Magic(tones[play%6],play,Modifier.matchParentSize())
                 }
@@ -240,8 +241,14 @@ private val legends=listOf(
             items(Treasury.spells.size) { i ->
                 val min=Treasury.spellPower[i]
                 LuminaCard(Modifier.fillMaxWidth()) {
-                    Text(Treasury.spells[i],style=MaterialTheme.typography.titleLarge)
-                    Text("Potere richiesto · $min")
+                    Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(16.dp)) {
+                        if(!p.focus && !p.highContrast) CinematicArt(spellArt(i), Modifier.size(86.dp).clip(RoundedCornerShape(14.dp)))
+                        Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                            Text(Treasury.spells[i],style=MaterialTheme.typography.titleLarge)
+                            Text("Potere richiesto · $min")
+                            if(i==v.spell) Text("Incantesimo equipaggiato",style=MaterialTheme.typography.labelLarge)
+                        }
+                    }
                     if(power>=min) OutlinedButton({ choose(VaultAction.Spell(i));vm.audio.event(SoundEvent.SPELL,2);play=i }) {
                         Text(if(i==v.spell) "Attiva" else "Equipaggia e attiva")
                     }

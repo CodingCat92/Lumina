@@ -72,6 +72,9 @@ val destinations=listOf(
             else SideEffect { vm.showIntro=false }
         }
         AppBackdrop {
+            if(ready && (configured==false || (unlocked && (data.profiles.isEmpty() || prefs.guardianSelectionRequired)))) {
+                RealmBackdrop(RealmScene.FIRST_LIGHT)
+            }
             when {
                 !ready || configured==null -> Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center) { CircularProgressIndicator() }
                 configured==false -> SetupScreen(vm,busy)
@@ -90,7 +93,10 @@ val destinations=listOf(
                         GuardianArt(g,Modifier.size(80.dp)); Text("${g.title} · ${g.creature}")
                     } }
                 }
-                gameOpen && games.any { it.profileId==profile.id } -> GameScreen(games.first { it.profileId==profile.id },data,profile,vm,busy)
+                gameOpen && games.any { it.profileId==profile.id } -> {
+                    RealmBackdrop(RealmScene.SKY)
+                    GameScreen(games.first { it.profileId==profile.id },data,profile,vm,busy)
+                }
                 session!=null -> ActivityScreen(vm,session!!,data,profile,prefs,busy)
                 else -> {
                     val catalog=data.catalog(profile.id)
@@ -112,8 +118,17 @@ val destinations=listOf(
                     }
                     LaunchedEffect(nav) { if(vm.journey!=null) navigate("world",SoundEvent.OPEN) }
                     BackHandler(route!="adventure") { vm.gate.close(); navigate("adventure") }
-                    if (route == "adventure") RealmBackdrop(RealmScene.ADVENTURE)
-                    if (route == "workshop" && !unlocked) RealmBackdrop(RealmScene.WORKSHOP)
+                    RealmBackdrop(when(route) {
+                        "workshop" -> if(unlocked) RealmScene.STUDIO else RealmScene.WORKSHOP
+                        "guardian", "progress" -> RealmScene.WILD
+                        "review" -> RealmScene.SKY
+                        "grimoire" -> RealmScene.STUDY
+                        "achievements" -> RealmScene.GALLERY
+                        "treasures" -> RealmScene.VAULT
+                        "journal" -> RealmScene.JOURNAL
+                        "world", "settings" -> RealmScene.ATLAS
+                        else -> RealmScene.ADVENTURE
+                    })
                     BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
                         val wide=maxWidth>=900.dp && maxWidth>maxHeight
                         Row(Modifier.fillMaxSize()) {
@@ -121,21 +136,21 @@ val destinations=listOf(
                                 Box(Modifier.fillMaxSize()) {
                                     RealmBackdrop(RealmScene.MENU)
                                     Column(Modifier.padding(18.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)) {
-                                        CinematicArt(ArtLibrary.emblem,Modifier.size(64.dp))
+                                        LuminaSeal(Modifier.size(80.dp))
                                         Text("LUMINA",style=MaterialTheme.typography.headlineMedium,color=Gold,modifier=Modifier.padding(vertical=10.dp))
                                         Text("IL TUO MONDO DI SCOPERTE",style=MaterialTheme.typography.labelSmall,modifier=Modifier.padding(bottom=18.dp))
-                                        destinations.forEach { d -> NavigationDrawerItem(label={ Text(d.title) },selected=route==d.route,onClick={ navigate(d.route) },icon={ CinematicIcon(d.icon,null) },modifier=Modifier.heightIn(min=54.dp),colors=NavigationDrawerItemDefaults.colors(selectedContainerColor=androidx.compose.ui.graphics.Color(0xFF3B4146),unselectedContainerColor=androidx.compose.ui.graphics.Color.Transparent,selectedTextColor=Gold,unselectedTextColor=Parchment,selectedIconColor=Gold,unselectedIconColor=Parchment)) }
-                                        Spacer(Modifier.weight(1f)); Text("Il sapere è un mondo\nda esplorare.",style=MaterialTheme.typography.bodyMedium,modifier=Modifier.padding(12.dp))
+                                        destinations.forEach { d -> NavigationDrawerItem(label={ Text(d.title) },selected=route==d.route,onClick={ navigate(d.route) },icon={ CinematicIcon(d.icon,null) },modifier=Modifier.heightIn(min=54.dp),colors=NavigationDrawerItemDefaults.colors(selectedContainerColor=androidx.compose.ui.graphics.Color(0xC13E324D),unselectedContainerColor=androidx.compose.ui.graphics.Color.Transparent,selectedTextColor=Gold,unselectedTextColor=Parchment,selectedIconColor=Gold,unselectedIconColor=Parchment)) }
+                                        Text("Il sapere è un mondo\nda esplorare.",style=MaterialTheme.typography.bodyMedium,modifier=Modifier.padding(12.dp))
                                     }
                                 }
                             }
                             Column(Modifier.weight(1f)) {
                                 Row(Modifier.fillMaxWidth().padding(horizontal=20.dp,vertical=10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-                                    if(!wide) Text("Lumina",style=MaterialTheme.typography.titleLarge)
+                                    if(!wide && maxWidth>=600.dp && !prefs.focus) LuminaSeal(Modifier.size(40.dp))
                                     Text(destinations.find { it.route==route }?.title ?: "",modifier=Modifier.weight(1f),style=MaterialTheme.typography.titleMedium)
                                     AudioQuickControl(vm,profile.id,prefs)
                                     AssistChip(onClick={ navigate("treasures",SoundEvent.CRYSTAL) },label={ Text("${data.points(profile.id).crystals} cristalli") },leadingIcon={ CinematicIcon(Icons.Default.Diamond,null,Modifier.size(18.dp)) })
-                                    Box { TextButton(onClick={ profileMenu=true }) { CinematicIcon(Icons.Default.AccountCircle,null); Spacer(Modifier.width(6.dp)); Text(profile.name) }
+                                    Box { TextButton(onClick={ profileMenu=true }) { CinematicIcon(Icons.Default.AccountCircle,null); Spacer(Modifier.width(6.dp)); Text(profile.name,Modifier.widthIn(max=144.dp),maxLines=1,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
                                         DropdownMenu(profileMenu,{ profileMenu=false }) { data.profiles.forEach { p -> DropdownMenuItem(text={ Text(p.name) },onClick={ profileMenu=false; vm.choose(p.id); navigate("adventure") }) } }
                                     }
                                 }
@@ -152,7 +167,7 @@ val destinations=listOf(
                                     composable("grimoire") { GrimoireScreen(scoped,profile) }
                                     composable("achievements") { AchievementScreen(data,profile) }
                                     composable("journal") { JournalScreen(data,profile,vm) }
-                                    composable("progress") { ProgressScreen(scoped,profile) }
+                                    composable("progress") { ProgressScreen(scoped,profile,vm) }
                                     composable("settings") { SettingsScreen(profile,prefs,vm) }
                                     composable("workshop") { if(unlocked) WorkshopScreen(data,vm,busy) else PinScreen(vm,busy) }
                                 }
@@ -174,7 +189,10 @@ val destinations=listOf(
 @Composable fun SetupScreen(vm:LuminaViewModel,busy:Boolean) {
     var pin by remember { mutableStateOf("") }; var confirm by remember { mutableStateOf("") }; var acknowledged by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(28.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(18.dp)) {
-        Text("LUMINA",style=MaterialTheme.typography.headlineLarge,color=MaterialTheme.colorScheme.primary)
+        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(14.dp)) {
+            LuminaSeal(Modifier.size(56.dp))
+            Text("LUMINA",style=MaterialTheme.typography.headlineLarge,color=MaterialTheme.colorScheme.primary)
+        }
         SceneHeader("Un mondo da esplorare",art=ArtLibrary.world)
         SectionTitle("Ogni scoperta accende un mondo", "Il sapere è un mondo da esplorare.")
         LuminaCard(Modifier.widthIn(max=600.dp).fillMaxWidth()) {

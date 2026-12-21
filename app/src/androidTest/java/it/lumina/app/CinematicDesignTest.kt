@@ -38,6 +38,23 @@ class CinematicDesignTest {
         background.assertExists()
     }
 
+    @Test fun originalInventoryAndTransparentSeal() {
+        val res = InstrumentationRegistry.getInstrumentation().targetContext.resources
+        val frames = Treasury.items.map(::treasureArt)
+        assertEquals(120, frames.distinct().size)
+        val images = frames + (0..5).flatMap { listOf(chestArt(it),chestArt(it,true),ArtRegion(R.drawable.tree_gems,3,2,it)) } +
+            (0..9).flatMap { listOf(badgeArt(it),spellArt(it)) } + (0..15).map { ArtRegion(R.drawable.regalia,4,4,it) } +
+            listOf(forgeArt,ArtRegion(R.drawable.tree_world))
+        images.forEach { art ->
+            val image = ArtBitmaps.load(res, art, 256)
+            assertTrue("Empty atlas region $art", image.width>0 && image.height>0)
+        }
+        val sigil = ArtBitmaps.load(res, ArtLibrary.emblem, 256)
+        assertTrue(sigil.hasAlpha())
+        assertEquals(0,android.graphics.Color.alpha(sigil.getPixel(0,0)))
+        assertTrue(android.graphics.Color.alpha(sigil.getPixel(sigil.width/2,sigil.height/2)) > 200)
+    }
+
     @Test fun portraitsEnvironmentsAndAccessibleReading() {
         val resources=InstrumentationRegistry.getInstrumentation().targetContext.resources
         // Decode the actual shipped regions: every stage, environment and inventory icon.

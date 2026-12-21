@@ -67,40 +67,32 @@ import it.lumina.app.data.SessionRow
 }
 
 /** The encounter is a visual account of answered questions. It never writes to the gradebook. */
-@Composable internal fun Encounter(data:AppData,profile:ProfileRow,s:SessionRow,chapter:Chapter,ids:List<String>,prefs:Preferences) {
+@Composable internal fun Encounter(data:AppData,profile:ProfileRow,s:SessionRow,chapter:Chapter,ids:List<String>,prefs:Preferences,label:String?=null) {
+    val unit=chapter.units.lastOrNull()
+    val quizzes=remember(unit,ids) {
+        unit?.activities.orEmpty().filter { it.type in AiAuthoring.quizTypes && it.id in ids }.map { it.id }.toSet()
+    }
     if(prefs.focus || prefs.highContrast || !prefs.economy.encounters || s.reviewKey!=null ||
-        chapter.units.lastOrNull()?.id!=s.unitId) return
-    val unit=chapter.units.last()
-    val quizzes=unit.activities.filter { it.type in AiAuthoring.quizTypes && it.id in ids }.map { it.id }
-    if(quizzes.isEmpty() || (!s.done && ids[s.cursor] !in quizzes)) return
+        unit?.id!=s.unitId || quizzes.isEmpty() || (!s.done && ids[s.cursor] !in quizzes)) {
+        if(label!=null) ChapterScene(chapter,label,chapter.title)
+        return
+    }
     val strikes=data.attempts.filter { it.sessionId==s.id && it.correct==true }.map { it.activityId }.distinct().count { it in quizzes }
     val enemy=(chapter.id.hashCode() and Int.MAX_VALUE)%3
     val title=listOf("Golem del muschio","Serpente delle maree","Fenice di rame")[enemy]
     val v=prefs.vault
     val spell=if(data.points(profile.id).xp+v.stats(prefs.economy).sum()>=Treasury.spellPower[v.spell]) v.spell else 0
     val hit=s.submitted && s.correct==true && !s.done
-    val t=remember(s.id,s.cursor,s.submitted) { Animatable(if(hit && prefs.animate) 0f else 1f) }
     val audio=LocalLuminaAudio.current
-    LaunchedEffect(hit,s.cursor) { if(hit && prefs.animate) { audio?.event(SoundEvent.BATTLE,2); t.animateTo(1f,tween(1150)) } }
-    Row(Modifier.fillMaxWidth().background(Night,RoundedCornerShape(14.dp)).padding(8.dp),verticalAlignment=Alignment.CenterVertically) {
-        GuardianArt(Guardian.valueOf(profile.guardian),Modifier.size(74.dp),guardianStage(data,profile))
-        Column(Modifier.weight(1f).padding(horizontal=10.dp)) {
-            Text("Grande Sfida · $title",style=MaterialTheme.typography.titleMedium,color=Gold)
-            Text(if(s.done) "Il passaggio è aperto · $strikes magie" else if(s.correct==false) "Rileggi oppure scopri la soluzione." else Treasury.spells[spell]+" · $strikes/${quizzes.size}",color=Parchment)
-            LinearProgressIndicator(progress={ if(s.done) 1f else strikes.toFloat()/quizzes.size },modifier=Modifier.fillMaxWidth(),color=tones[spell%6])
-            Canvas(Modifier.fillMaxWidth().height(16.dp)) {
-                if(t.value<1f) for(i in 0..15) {
-                    val u=t.value-i*.012f
-                    val pos=Offset(size.width*u,center.y+sin(u*3.14f*(spell+1))*size.height*.32f)
-                    drawCircle(tones[spell%6].copy(alpha=1-i/16f),size.height*.41f,pos)
-                }
-            }
-        }
-        Box(Modifier.size(78.dp)) {
-            CinematicArt(ArtLibrary.crypt(6+enemy),Modifier.matchParentSize().clip(RoundedCornerShape(12.dp)))
-            if(hit || s.done) Magic(Gold,spell,Modifier.matchParentSize())
-        }
+    LaunchedEffect(hit,s.cursor) { if(hit && prefs.animate) audio?.event(SoundEvent.BATTLE,2) }
+    val message=when {
+        s.done -> "Il passaggio è aperto · $strikes magie"
+        s.correct==false -> "Rileggi oppure scopri la soluzione."
+        else -> Treasury.spells[spell]+" · $strikes/${quizzes.size}"
     }
+    ChallengeScene(chapter,label,"Grande Sfida · $title",message,
+        if(s.done) 1f else strikes.toFloat()/quizzes.size,enemy,spell,hit,s.done,
+        ArtLibrary.guardian(Guardian.valueOf(profile.guardian),guardianStage(data,profile)))
 }
 
 @Composable internal fun PageEntrance(key:Any,content:@Composable ()->Unit) {
@@ -112,54 +104,6 @@ import it.lumina.app.data.SessionRow
         transformOrigin=TransformOrigin(0f,.5f);rotationY=(1-show.value)*-26
         cameraDistance=16*density
     }) { content() }
-}
-
-@Composable internal fun KnowledgeTree(concepts:List<Concept>,known:Set<String>,select:(Int)->Unit) {
-    val prefs=LocalLuminaPreferences.current
-    if(prefs.focus || prefs.highContrast || concepts.isEmpty()) return
-    val wave=phase(7800,prefs.effects)
-    var scale by remember { mutableFloatStateOf(1f) }
-    var move by remember { mutableStateOf(Offset.Zero) }
-    fun leaf(i:Int,size:Size):Offset {
-        val n=concepts.size
-        val a=i*2.39996f
-        val radius=sqrt((i+.6f)/n)
-        return Offset(size.width*(.5f+.38f*radius*cos(a)),size.height*(.4f+.31f*radius*sin(a)))
-    }
-    Box(Modifier.fillMaxWidth().height(290.dp).background(Night,RoundedCornerShape(18.dp)).clipToBounds()) {
-        Canvas(Modifier.matchParentSize().pointerInput(concepts) {
-            detectTransformGestures { _,pan,zoom,_ ->
-                scale=(scale*zoom).coerceIn(1f,4f)
-                val limit=Offset(size.width*.5f,size.height*.5f)*(scale-1)
-                move=Offset((move.x+pan.x).coerceIn(-limit.x,limit.x),(move.y+pan.y).coerceIn(-limit.y,limit.y))
-            }
-        }.pointerInput(concepts) {
-            detectTapGestures { p ->
-                val s=Size(size.width.toFloat(),size.height.toFloat())
-                val local=(p-s.center-move)/scale+s.center
-                val i=concepts.indices.minBy { (leaf(it,s)-local).getDistance() }
-                if((leaf(i,s)-local).getDistance()<35.dp.toPx()) select(i)
-            }
-        }) {
-            translate(move.x,move.y) { scale(scale,scale,center) {
-                val root=Offset(center.x,size.height*.94f)
-                val trunk=Offset(center.x,size.height*.58f)
-                drawLine(Brass,root,trunk,14.dp.toPx(),StrokeCap.Round)
-                for(i in -4..4) drawLine(Brass,trunk+Offset(0f,size.height*.23f),root+Offset(i*19.dp.toPx(),sin(i*1f)*14),4.dp.toPx(),StrokeCap.Round)
-                concepts.indices.forEach { i ->
-                    val p=leaf(i,size)
-                    drawPath(Path().apply { moveTo(trunk.x,trunk.y);quadraticBezierTo(trunk.x,p.y,p.x,p.y) },Brass,style=Stroke(2.dp.toPx()))
-                }
-                concepts.forEachIndexed { i,c ->
-                    val p=leaf(i,size)+Offset(4*sin(i+6.283f*wave.value),0f)
-                    if(c.id in known) {
-                        drawCircle(Gold.copy(alpha=.26f),15.dp.toPx(),p)
-                        drawCircle(Gold,8.dp.toPx(),p)
-                    } else rotate(i*127f+wave.value*14,p) { drawOval(Color(0xff6ed0aa),p-Offset(10.dp.toPx(),5.dp.toPx()),Size(20.dp.toPx(),10.dp.toPx())) }
-                }
-            } }
-        }
-    }
 }
 
 internal data class Journey(val from:String,val to:String,val who:Guardian,val stage:Int)
