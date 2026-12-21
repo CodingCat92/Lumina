@@ -24,6 +24,11 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import it.lumina.app.R
 import kotlin.math.*
 
@@ -108,6 +113,13 @@ private class Grove(val view:Size) {
         val current=page.coerceIn(0,pages-1)
         val children=selected.children.drop(current*GEMS_PER_PAGE).take(GEMS_PER_PAGE)
         val motion=phase(26000,prefs.effects)
+        val res=LocalContext.current.resources
+        val foliage by produceState<List<ImageBitmap>>(emptyList(),res) {
+            value=withContext(Dispatchers.IO) {
+                (0..3).map { ArtBitmaps.load(res,ArtRegion(R.drawable.sprigs,2,2,it),120).asImageBitmap() }
+            }
+        }
+        val wideLabels=maxWidth>=448.dp && maxHeight>=320.dp && density.fontScale<1.38f
         val backdropSize=with(density) { Modifier.requiredSize(world.width.toDp(),world.height.toDp()) }
         CinematicArt(ArtRegion(R.drawable.tree_world),backdropSize.graphicsLayer {
             val c=camera.value
@@ -122,13 +134,22 @@ private class Grove(val view:Size) {
             }
         }) {
             val c=camera.value
+            if(foliage.isNotEmpty()) {
+                children.forEachIndexed { i,node ->
+                    val centerPoint=world.project(world.anchor(destination,i),c)
+                    val pin=centerPoint-Offset(0f,if(wideLabels) 16.dp.toPx() else 0f)
+                    growTwig(pin,node.bloom,i,travel.floatValue,foliage,c.scale/destination.scale)
+                }
+                if(children.isEmpty() && selected.kind!=BranchKind.ROOT) {
+                    growTwig(world.project(destination.focus,c),selected.bloom,1,travel.floatValue,foliage,1.45f)
+                }
+            }
             if(moving) currentOfLight(world,c,travel.floatValue)
             if(prefs.effects) glade(world,c,motion.value,prefs.theatre.quality)
         }
 
         // Maps remain legible on a narrow tablet or with very large text. Every
         // location is also reachable through the complete, scrollable chapter index.
-        val wideLabels=maxWidth>=448.dp && maxHeight>=320.dp && density.fontScale<1.38f
         val maxLabel=minOf(160.dp,maxWidth*.33f)
         children.forEachIndexed { i,child ->
             val anchor=world.anchor(destination,i)
@@ -250,4 +271,43 @@ private fun DrawScope.glade(world:Grove,c:Lens,t:Float,quality:Int) {
             glint(p,(3+3*plane).dp.toPx(),if(i%6==0) Color(0xFF92E6FF) else Gold,intensity)
         }
     }
+}
+
+/** A small live shoot for each explored branch. Its leaf, blossom or fruit follows
+ * the learner's evidence. The stem is drawn progressively in world space. */
+private fun DrawScope.growTwig(
+    pin:Offset, bloom:Bloom, index:Int, progress:Float, foliage:List<ImageBitmap>, zoom:Float
+) {
+    val stage=when(bloom) {
+        Bloom.SPROUT -> 0
+        Bloom.LEAF -> 1
+        Bloom.FLOWER -> 2
+        Bloom.FRUIT -> 3
+        else -> return
+    }
+    val growth=((progress-.30f-.04f*index)*2f).coerceIn(0f,1f)
+    if(growth==0f) return
+    val side=if(index%2==0) -1f else 1f
+    val span=min(76.dp.toPx(),size.minDimension*.18f)*zoom.coerceIn(.75f,1.6f)
+    val tip=pin+Offset(span*side*(.42f+.10f*stage),-span*.16f)
+    val stem=Path().apply {
+        moveTo(pin.x,pin.y)
+        cubicTo(pin.x+span*.43f*side,pin.y+span*.44f,tip.x-side*span*.08f,tip.y+span*.09f,tip.x,tip.y)
+    }
+    val visible=if(growth==1f) stem else Path().also { segment ->
+        val measure=PathMeasure().apply { setPath(stem,false) }
+        measure.getSegment(0f,measure.length*growth,segment,true)
+    }
+    drawPath(visible,Color(0xFF482816),style=Stroke(5.dp.toPx(),cap=StrokeCap.Round))
+    drawPath(visible,Brush.linearGradient(listOf(Brass,Gold,Color(0xffafac63)),pin,tip),
+        style=Stroke(2.dp.toPx(),cap=StrokeCap.Round))
+    val reveal=((progress-.68f-index*.04f)*5f).coerceIn(0f,1f)
+    if(reveal<=0f) return
+    val d=(span*(.75f+stage*.08f)).roundToInt().coerceAtLeast(1)
+    val baseFraction=when(stage) { 0,2 -> .32f; else -> .25f }
+    scale(side,1f,tip) {
+        drawImage(foliage[stage],dstOffset=IntOffset((tip.x-d*baseFraction).roundToInt(),(tip.y-d*.91f).roundToInt()),
+            dstSize=IntSize(d,d),alpha=reveal)
+    }
+    if(stage>=2) glint(tip-Offset(0f,d*.4f),d*.68f,Gold,.23f*reveal)
 }

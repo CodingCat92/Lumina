@@ -131,6 +131,7 @@ val destinations=listOf(
                     })
                     BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
                         val wide=maxWidth>=900.dp && maxWidth>maxHeight
+                        val showSmallSeal=!wide && maxWidth>=600.dp && !prefs.focus
                         Row(Modifier.fillMaxSize()) {
                             if(wide) Surface(Modifier.width(232.dp).fillMaxHeight(),color=Night,contentColor=Parchment) {
                                 Box(Modifier.fillMaxSize()) {
@@ -146,7 +147,7 @@ val destinations=listOf(
                             }
                             Column(Modifier.weight(1f)) {
                                 Row(Modifier.fillMaxWidth().padding(horizontal=20.dp,vertical=10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-                                    if(!wide && maxWidth>=600.dp && !prefs.focus) LuminaSeal(Modifier.size(40.dp))
+                                    if(showSmallSeal) LuminaSeal(Modifier.size(40.dp))
                                     Text(destinations.find { it.route==route }?.title ?: "",modifier=Modifier.weight(1f),style=MaterialTheme.typography.titleMedium)
                                     AudioQuickControl(vm,profile.id,prefs)
                                     AssistChip(onClick={ navigate("treasures",SoundEvent.CRYSTAL) },label={ Text("${data.points(profile.id).crystals} cristalli") },leadingIcon={ CinematicIcon(Icons.Default.Diamond,null,Modifier.size(18.dp)) })

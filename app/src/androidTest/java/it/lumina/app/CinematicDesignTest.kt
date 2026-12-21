@@ -44,7 +44,7 @@ class CinematicDesignTest {
         assertEquals(120, frames.distinct().size)
         val images = frames + (0..5).flatMap { listOf(chestArt(it),chestArt(it,true),ArtRegion(R.drawable.tree_gems,3,2,it)) } +
             (0..9).flatMap { listOf(badgeArt(it),spellArt(it)) } + (0..15).map { ArtRegion(R.drawable.regalia,4,4,it) } +
-            listOf(forgeArt,ArtRegion(R.drawable.tree_world))
+            listOf(forgeArt,ArtRegion(R.drawable.tree_world)) + (0..3).map { ArtRegion(R.drawable.sprigs,2,2,it) }
         images.forEach { art ->
             val image = ArtBitmaps.load(res, art, 256)
             assertTrue("Empty atlas region $art", image.width>0 && image.height>0)
