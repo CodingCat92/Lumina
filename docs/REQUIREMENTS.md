@@ -8,7 +8,7 @@ Stati: **presente** = comportamento implementato nell’incremento, con evidenze
 | 2 Filosofia | Presente nei flussi attuali | Nessuna perdita premi/pressione, scelta del ritmo |
 | 3 Fondamenti pedagogici | Parziale | Aiuti, retrieval, ripasso, soglia e riflessione; fading/interleaving automatici mancanti |
 | 4 Gerarchia | Parziale | Cinque livelli nel documento, UUID, copie, riordino per pulsanti e drag delle prove; CRUD/archivio e drag a ogni livello da completare |
-| 5 Grafica | Parziale | Palette, font, illustrazioni iniziali; scenari definitivi e grafica professionale da completare |
+| 5 Grafica | Parziale | Paesaggi, carte, materiali e 120 oggetti illustrati. Restano da verificare leggibilità e prestazioni su più tablet fisici. |
 | 6 Onboarding | Parziale | PIN confermato, avviso, profilo, Custode; wizard grafico e accessibilità prima del primo profilo da ampliare |
 | 7 Officina protetta | Presente | Gate interno, KDF, Keystore, cooldown, blocco; test lifecycle/Keystore reali da verificare nel report |
 | 8 Profili | Parziale | Profili indipendenti con guardaroba, saldo e preferenze. Restano codici individuali e avatar dedicati. |
@@ -23,11 +23,11 @@ Stati: **presente** = comportamento implementato nell’incremento, con evidenze
 | 17 Aiuti | Presente | Quattro livelli, massimo persistito, soluzione esclusa dalla padronanza, nessuna perdita punti |
 | 18 Timer | Parziale | Quattro modalità, pausa, preferenza profilo, bonus corretto; durata individuale e chiusura fase opzionale mancanti |
 | 19 Memoria di Lumina | Parziale | Motore deterministico, evidenze, intervalli, materiali preparati; composizione adattiva e UI parametri incomplete |
-| 20 Specchio | Parziale | Tre scelte e testo riflessivo, premio indipendente dal contenuto; editor domande/Likert/materiali mancanti |
-| 21 Achievement | Parziale | Cinque regole e album persistente; carte definitive, rarità e editor visuale mancanti |
+| 20 Specchio | Parziale | Tre scelte di autovalutazione con lo stesso premio. Manca un editor di questionari e scale di valutazione. |
+| 21 Achievement | Parziale | Cinque traguardi con carte illustrate e album persistente. Restano da aggiungere rarità ed editor visuale. |
 | 22 Grimorio | Parziale | Concetti incontrati, definizioni, ricerca, stato; schede avanzate, filtri, preferiti, collegamenti mancanti |
 | 23 Incantesimi | Parziale | Dieci magie animate in base al potere. Manca la personalizzazione dei requisiti per incantesimo. |
-| 24 Albero | Parziale | Albero interattivo con foglie e frutti dai dati reali. Manca un grafo dei prerequisiti. |
+| 24 Albero | Parziale | Albero con zoom, spostamenti, rami per contenuto assegnato, statistiche e ripassi dovuti. Vista a elenco accessibile. Manca un grafo dei prerequisiti. |
 | 25 Grande Sfida | Parziale | Tre creature per la sfida narrativa nella tappa finale con quiz. Manca un editor dedicato della sfida. |
 | 26 Narrativa | Parziale | Introduzione capitolo; scene, transizioni e ramificazioni mancanti |
 | 27 Dialoghi | Pianificato | Editor a nodi, ritratti, ramificazioni, cicli e anteprima da sviluppare |
@@ -39,11 +39,11 @@ Stati: **presente** = comportamento implementato nell’incremento, con evidenze
 | 33 Accessibilità | Parziale | Font, testo, contrasto, tema, focus, voce locale, timer; audit TalkBack/tastiera e personalizzazioni complete mancanti |
 | 34 Tecnologia | Presente per le feature attuali | Kotlin/Compose/Room/StateFlow/DataStore/Hilt/SAF/Keystore; media/Lottie da integrare quando usati |
 | 35 Architettura | Presente con espansione pianificata | Domain puro + app per responsabilità; moduli feature successivi |
-| 36 Database | Parziale | 11 tabelle relazionali, snapshot gerarchia e schema Room; normalizzazione di tutte le entità finali mancante |
+| 36 Database | Parziale | 12 tabelle relazionali, versioni salvate della gerarchia e schema Room. Manca la normalizzazione di tutte le entità finali. |
 | 37 Offline | Presente | Nessun permesso INTERNET; font, contenuti e logica locali |
 | 38 Pacchetti/backup | Parziale | Pacchetto testuale validato, copia indipendente, backup cifrato senza PIN; media/conflitti avanzati mancanti |
 | 39 Tablet UX | Parziale | Pannelli e navigazione adattivi, touch e bottoni accessibili; collaudo tablet ampio necessario |
-| 40 Asset | Parziale | Ritratti, ambientazioni, forzieri e avversari illustrati. Le icone degli oggetti condividono elementi disegnati da codice. |
+| 40 Asset | Parziale | Ritratti, ambientazioni, forzieri e avversari illustrati. I 120 oggetti hanno illustrazioni dedicate. Gli effetti sono animati in Compose. |
 | 41 Sicurezza/privacy | Parziale | Misure locali e documentazione; audit indipendente e collaudo release necessari |
 | 42 Esclusioni | Aggiornate | Le richieste successive ammettono il multiplayer locale con ospite, i bonus ludici degli oggetti e il trasferimento manuale di testi da un assistente esterno. Nessun acquisto in denaro o generazione AI interna. |
 | 43 Roadmap | Presente | Cinque fasi conservate, nessuna fase finale dichiarata completa |

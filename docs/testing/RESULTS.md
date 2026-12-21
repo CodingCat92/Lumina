@@ -1,34 +1,34 @@
-# Verifica 0.8.0-alpha
+# Verifica di Lumina 0.9.0-alpha
 
-[Build Android 50655858476](https://github.com/CodingCat92/Lumina/actions/runs/50655858476) · [Codice verificato 0819710](https://github.com/CodingCat92/Lumina/commit/081971040556fcdbe023fa00b211ae7c9ac2d8a1) · [Schermate del collaudo](../screenshots/0.8.0/README.md) · [Risultati della 0.7](RESULTS-0.7.md)
-
-Entrambi i lavori GitHub Actions sono terminati con successo il 20 dicembre 2026.
+[Build Android 50743718924](https://github.com/CodingCat92/Lumina/actions/runs/50743718924) · [Codice verificato 3cb0585](https://github.com/CodingCat92/Lumina/commit/3cb058588a2a393c9511c5141f7f87e24dccca27) · [Galleria del collaudo](../screenshots/0.9.0/README.md) · [Risultati della 0.8](RESULTS-0.8.md)
 
 ## Compilazione e test JVM
 
-Sono passati 81 test del dominio e 38 dell’app, senza omissioni. Le prove includono il calcolo dei bonus, le soglie di evoluzione, i premi al primo completamento, gli acquisti, la Forgia e la validazione dell’inventario al ripristino. Android Lint segnala 0 errori e 21 avvisi nelle categorie UseKtx, AndroidGradlePluginVersion, GradleDependency, OldTargetApi e NewerVersionAvailable.
-
-## Prove su tablet emulato
-
-Sono passati tutti e cinque i test strumentali della suite su Pixel C emulato, Android 10 (API 29).
-
-- Il test del Santuario ha aperto il confronto per ogni specie con tre stadi già disponibili. Ha verificato il caricamento dei ritratti, acquisito [le cinque schermate](../screenshots/0.8.0/README.md) e ripristinato la vista singola. Il controllo visivo delle schermate ha confermato tre illustrazioni diverse per specie.
-- Il test di navigazione ha esercitato il PIN, l’Officina, la pubblicazione, il percorso, il Santuario, il blocco dell’acquisto con saldo insufficiente, le ricompense, la scelta dell’oggetto, l’equipaggiamento e la Forgia.
-- Due prove hanno controllato le preferenze di lettura, le ambientazioni e la resa dei ritratti. Un’altra ha esercitato il catalogo sonoro, l’importazione di audio locale e la riproduzione.
-
-## Aggiornamento e ripristino di fabbrica
-
-Lo [script](../../scripts/device-test.sh) ha installato la versione pubblica 0.7.0-alpha, creato dati di prova, arrestato il processo e installato la 0.8.0-alpha sullo stesso emulatore con `adb install -r`. Sono passate le tre verifiche separate `seedBeforeUpdate`, `verifyAfterUpdate` e `verifyFactoryReset`.
-
-Dopo l’aggiornamento il PIN errato è stato rifiutato, quello corretto ha riaperto l’Officina. Sono stati verificati il profilo, il Custode con il suo nome, l’audio disattivato, i progressi, le ricompense, il diario e la ripresa della sessione con risposta, aiuti e tempo trascorso. La prova di azzeramento è stata eseguita solo sui dati sintetici dell’emulatore. Android interrompe il processo di strumentazione alla cancellazione dei dati. La verifica indipendente successiva ha accertato l’assenza dei dati precedenti e la possibilità di impostare un nuovo PIN.
+Sono passati tutti i 123 test JVM, 81 del dominio e 42 dell’app. I quattro casi di `KnowledgeModelTest` verificano l’isolamento dei profili e delle versioni assegnate, il conteggio degli XP dopo lo spostamento di un’attività, l’accesso al ripasso e l’esclusione delle soluzioni mostrate dalla stima della padronanza. Android Lint segnala 0 errori e 23 avvisi nelle categorie UseKtx, AndroidGradlePluginVersion, GradleDependency, OldTargetApi e NewerVersionAvailable.
 
 ## Identità dell’APK di prova
 
-- Pacchetto `it.lumina.app`, codice versione 10, Android minimo 8.0 (API 26), destinazione API 36. Il manifest risultante non richiede il permesso INTERNET.
-- SHA-256 dell’APK `52fb59ed05fd04ca274db485dabf633442bb524a06b354266ad6b16d7b05ac4b`.
+- Pacchetto `it.lumina.app`, codice versione 11, Android minimo 8.0 (API 26), destinazione API 36. Il manifest risultante non richiede il permesso INTERNET.
+- SHA-256 dell’APK `988d03c257da9e0ab47c7a36cdbdcd53a469b38aabfdbe4ed44fdef2b5d56146`.
 - SHA-256 del certificato stabile verificato con apksigner `674fb00c327c7e7c58d9aee9038cdf9f6cd105b9a0b8160cd8de3fbf67b13071`.
-- I cinque trittici presenti nell’APK coincidono byte per byte con le immagini della galleria. Verificati anche il catalogo e le impronte delle 88 tracce Ogg.
+- Le 20 risorse WebP incluse nell’APK coincidono byte per byte con le immagini del progetto e occupano 10 288 230 byte. I ritagli dei 120 oggetti risultano distinti e contengono tutti un’immagine. Il sigillo è trasparente agli angoli. Verificati anche il catalogo e le impronte delle 88 tracce Ogg.
+
+## Prove su tablet emulato
+
+Sono passati tutti i sette test strumentali su Pixel C emulato con Android 10 (API 29). Il [collaudo](../../scripts/device-test.sh) ha usato dati di prova.
+
+- L’Albero della conoscenza mostra i conteggi della prima tappa e del primo frutto. La prova passa dal ramo di Geografia a quello di Italiano, aziona i pulsanti di zoom, torna all’ultima scoperta e seleziona un concetto. Verifica che il comando di ripasso indichi la versione e la tappa attese e che il passaggio al contrasto elevato conservi il concetto selezionato.
+- Le prove grafiche controllano la decodifica delle immagini dei 120 oggetti, dei sei forzieri aperti e chiusi, degli incantesimi e delle altre icone. Controllano anche la trasparenza del sigillo, gli sfondi, le preferenze di lettura e il confronto delle 15 forme nel Santuario.
+- La prova di navigazione attraversa il primo avvio, la rotazione, il PIN, l’Officina, la pubblicazione, l’importazione di testo, il percorso e le ricompense. Verifica il blocco della spesa con saldo insufficiente, poi l’acquisto, l’equipaggiamento e il potenziamento della corona alla Forgia. La prova audio comprende catalogo, importazione locale e riproduzione.
+
+## Aggiornamento dalla 0.8.0-alpha
+
+Lo script ha installato sull’emulatore la 0.8.0-alpha pubblicata e ha preparato un profilo con una sessione interrotta e un oggetto indossato. Dopo l’arresto del processo ha installato la 0.9.0-alpha con `adb install -r`. Sono passate le verifiche separate `seedBeforeUpdate`, `verifyAfterUpdate` e `verifyFactoryReset`.
+
+Il PIN errato è stato rifiutato, quello corretto ha riaperto l’Officina. Sono stati controllati il profilo, il Custode e il suo nome, l’audio disattivato, i progressi, le ricompense, il prezzo personalizzato, l’inventario, l’oggetto indossato, il diario e la ripresa della sessione con risposta, aiuti e tempo trascorso. La prova verifica che l’acquisto sia registrato una sola volta.
+
+L’azzeramento è stato provato solo sui dati sintetici dell’emulatore. Android interrompe il processo di test durante la cancellazione dei dati. Il messaggio `Process crashed` nella fase `requestFactoryReset` corrisponde a questa interruzione. Una verifica successiva, indipendente, ha accertato l’assenza dei dati precedenti e la possibilità di impostare un nuovo PIN.
 
 ## Limiti
 
-La prova ha usato dati predisposti per il confronto delle 15 forme. Resta da verificare un percorso reale fino al livello 25. Gli effetti sono animati su ritratti illustrati, con l’equipaggiamento attivo indicato a parte. Restano da collaudare su tablet fisici le prestazioni durante le animazioni, la compatibilità con TalkBack e la resa sonora. L’emulatore usa le animazioni di sistema disabilitate.
+Le [schermate](../screenshots/0.9.0/README.md) documentano stati dell’interfaccia. Le animazioni di sistema erano disattivate sull’emulatore. Il collaudo ha usato i pulsanti dell’albero. I gesti a due dita, la fluidità durante le transizioni, la resa sonora e la navigazione con TalkBack richiedono ancora prove su un tablet fisico. Il confronto delle evoluzioni usa livelli predisposti per il test. Il percorso fino al livello 25 resta da provare in una classe.

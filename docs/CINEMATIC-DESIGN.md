@@ -1,44 +1,58 @@
-# Direzione cinematografica — Lumina
+# Direzione artistica di Lumina · Versione 0.9
 
-La direzione scelta dal proprietario è il realismo cinematografico su tutta l’app. Materiali fisici credibili, luce naturale, profondità atmosferica, ottone anticato e magia discreta sostituiscono le precedenti creature geometriche e le colline disegnate con Canvas.
+I quindici ritratti dei Custodi danno il tono alle altre illustrazioni. La luce attraversa i rami dell’Albero della conoscenza, il metallo dei forzieri riflette il colore del tesoro e le braci illuminano l’incudine della Forgia. Il gioco usa immagini locali, con effetti di luce e movimenti animati da Jetpack Compose.
 
-## Inventario e applicazione
+## Orientarsi fra le sezioni
 
-- Cinque Custodi, ciascuno con tre ritratti coerenti: Novizio, Esploratore, Custode. I ritratti sono immagini, non modelli 3D o animazioni articolate. In 0.8 ogni creatura cambia corporatura, silhouette, gesto e tratti magici con la crescita. Il [Santuario](TESORI.md) permette di confrontare le forme già ottenute. Le apparenze sono illustrate. Particelle, incantesimi ed effetti di trasformazione sono animati separatamente.
-- Dieci ambientazioni selezionabili dal docente, utilizzate nelle intestazioni dei capitoli e nella mappa. I nomi personalizzati non vengono riscritti: quando non corrispondono al catalogo, si utilizza il panorama generale di Lumina.
-- Panorama del mondo, biblioteca, giardino, osservatorio, studio del diario e banco dell’Officina.
-- Sedici oggetti illustrati per navigazione, cristalli, incantesimi, ricompense e stati delle tappe.
-- Emblema originale nell’icona adattiva Android e nella navigazione tablet. Il simbolo monocromatico rimane vettoriale per le icone a tema del sistema.
-- Titoli Cinzel; testi Nunito o Atkinson Hyperlegible. Pannelli chiari in pergamena oppure ardesia nella modalità scura; bordi, ombre e pulsanti coordinati. Frecce e comandi di sistema conservano simboli leggibili e semantica Android.
+Il menu laterale si apre sulla Cittadella delle stelle. La posizione dell’osservatorio resta fissa durante lo scorrimento. Il sigillo di Lumina misura 80 dp, rispetto ai precedenti 64 dp. Lo sfondo trasparente lascia intravedere il paesaggio anche tra il cristallo e l’anello. Con gli effetti attivi compaiono un alone viola e un riflesso sulla pietra. La navigazione compatta lascia spazio al titolo della sezione e ai comandi del profilo.
 
-## Responsabilità e dati
+Ogni ambiente ha una velatura che si adatta al tema chiaro o scuro. La parte superiore protegge il contrasto di menu e comandi.
 
-`CinematicArt.kt` contiene il catalogo e il caricamento delle immagini. `Design.kt` definisce colori, tipografia, pannelli, pulsanti e icone comuni. Le schermate scelgono l’immagine in base alla propria funzione e ai dati del capitolo. Nessun contenuto didattico, PIN, assegnazione o progresso è modificato dal restyling. Il database resta alla versione 2.
+| Dove | Paesaggio di fondo |
+| --- | --- |
+| Primo avvio | Panorama di Lumina |
+| Avventura | Giardini della conoscenza |
+| Custode e Progressi | Foresta incantata |
+| Allenamento e multiplayer | Isole celesti |
+| Grimorio e accesso con PIN | Biblioteca arcana |
+| Achievement | Rovine dimenticate |
+| Tesori | Montagne dei cristalli |
+| Diario | Studio dell’esploratore |
+| Mappa e Accessibilità | Cittadella delle stelle |
+| Officina aperta | Banco di lavoro del docente |
 
-Gli atlanti originali sono conservati in `drawable-nodpi`; il ritaglio avviene soltanto durante la decodifica Android. `BitmapRegionDecoder` carica la regione necessaria su `Dispatchers.IO`, con campionamento per la dimensione richiesta e cache massima di 24 MiB. Le immagini non sono scaricate da Internet. Nessuna dipendenza grafica o servizio remoto aggiunto.
+Le scene interne possono variare. Per esempio, la Cripta dei Tesori mostra le rovine e l’esame di un oggetto richiama l’ambientazione del suo set. Il docente sceglie fra dieci ambientazioni per i capitoli. Un nome personalizzato rimane invariato anche quando il gioco deve ricorrere al panorama generale.
 
-La mappa mantiene un sentiero sinuoso con nodi collegati e usa elementi lazy per le singole tappe, evitando una bitmap o un Canvas alto quanto un percorso arbitrariamente lungo. Le condizioni di sblocco restano quelle globali del percorso e non ripartono a ogni capitolo.
+## L’albero esplorabile
 
-## Accessibilità
+Il modello in `KnowledgeModel.kt` ricostruisce i rami dalle assegnazioni del profilo e dai filtri attivi. Per ogni avventura riunisce i tentativi relativi alle attività presenti nel percorso e legge i completamenti della versione assegnata. I concetti compaiono dopo la prima esposizione. Foglie, fiori, frutti e cristalli rappresentano stati calcolati dai dati del profilo. Le soglie e le date dei ripassi rimangono quelle del motore didattico.
 
-Focus e contrasto elevato eliminano le intestazioni scenografiche e le icone decorative dalla navigazione. I contenuti didattici sono su pannelli uniformi; nessun testo di lettura viene incorporato nelle immagini. Il carattere ad alta leggibilità si applica anche ai titoli. Le preferenze di colore e dimensione del testo esistenti sono preservate. I comandi conservano gli stati disabilitati, il focus, il ripple e le descrizioni accessibili. In verticale la navigazione diventa compatta; in orizzontale, sui tablet sufficientemente larghi, appare la barra laterale.
+`KnowledgeScene.kt` proietta i simboli sulla stessa illustrazione a ogni livello di ingrandimento. Una traccia di luce sale dalle radici verso il punto scelto. I riflessi e tre piani di polline si muovono a velocità diverse per dare profondità. Il trascinamento manuale interrompe il movimento automatico della visuale. Su un ramo esplorato, un nuovo ramoscello si allunga fino alla gemma. I germogli, le foglie, i fiori e i frutti seguono i dati del profilo. La sagoma dipinta del tronco resta fissa.
 
-## Limiti artistici
+`KnowledgeTree.kt` affianca alla scena i dettagli del ramo sui tablet larghi e li colloca sotto l’immagine negli spazi più stretti. I simboli sull’albero sono divisi in gruppi. L’elenco permette di raggiungere tutti gli elementi con i loro nomi interi. La [guida dell’esploratore](STUDENT.md#esplora-lalbero-della-conoscenza) descrive i comandi e il ripasso.
 
-Il realismo è illustrativo: non viene introdotto un motore 3D. Espressioni animate, lip-sync, abiti liberamente combinabili e illustrazioni specifiche per ogni contenuto scritto dal docente non sono prodotti da questo aggiornamento. Le immagini scientifiche o storiche di terzi e il testo delle lezioni non vengono alterati. Il generatore esterno usato nello sviluppo degli asset non fa parte dell’app e non genera contenuti sul tablet.
+## Forzieri, Forgia e Custodi
 
-## Sfondi dei Regni dalla 0.6.1-alpha
-
-La schermata Avventura usa i Giardini della conoscenza come sfondo fisso. Il riquadro del viaggio e i capitoli conservano le illustrazioni del percorso selezionato. Il PIN docente compare davanti alla Biblioteca arcana. La velatura più chiara in alto mantiene leggibili i comandi e si attenua intorno alla scheda di accesso. Dopo lo sblocco, l'editor mantiene il fondo neutro.
-
-Il menu laterale mostra la Cittadella delle stelle. L'inquadratura è spostata verso l'osservatorio per il formato stretto e verticale. La scena resta ferma durante lo scorrimento. Il menu compatto in verticale conserva la sua disposizione.
-
-I tre sfondi riutilizzano le immagini locali e la cache del gioco. Il livello decorativo è separato dai testi e dai controlli. La tinta di Avventura e del PIN passa dalla pergamena al blu notte in modalità scura. Il menu laterale mantiene il blu notte. Focus e contrasto elevato escludono queste immagini.
+- I sei forzieri hanno due illustrazioni ciascuno, chiuso e aperto. La sequenza avvicina la visuale, illumina la serratura e passa in dissolvenza al forziere aperto. Il premio appare con il proprio nome, livello e bonus.
+- I dieci set hanno dodici oggetti ciascuno. **Esamina** apre una vista ingrandibile e un confronto dei bonus. La Forgia usa una scena dedicata con incudine, scintille e bagliori sincronizzati con i colpi.
+- Le sequenze partono dopo il salvataggio dell’acquisto o del potenziamento. **Salta** modifica soltanto la presentazione del risultato.
+- Ogni Custode ha tre ritratti con corporatura, postura e tratti magici distinti. Nel [Santuario](TESORI.md) si possono confrontare le forme sbloccate. Gli abiti dipinti appartengono alla forma scelta. L’equipaggiamento attivo appare in un elenco separato.
+- Le Grandi Sfide mostrano il Custode, l’avversario e la magia selezionata. L’effetto dell’incantesimo accompagna la risposta corretta. La valutazione resta affidata alle regole della prova.
 
 ## Continuità della mappa
 
-Il paesaggio riempie la porzione visibile dell'atlante. Ogni tappa disegna solo il proprio tratto di sentiero e il suo contenuto. I capitoli consecutivi con la stessa illustrazione condividono la scena, anche quando il docente usa nomi personalizzati che rimandano allo stesso panorama generale.
+Il paesaggio riempie la porzione visibile dell’atlante. Ogni tappa disegna solo il proprio tratto di sentiero. I capitoli consecutivi con la stessa illustrazione condividono la scena. Durante lo scorrimento il paesaggio si sposta lentamente in base alla posizione delle righe, comprese quelle con titoli su più righe. Un margine di ingrandimento del 18% consente il movimento verticale. L’immagine del capitolo successivo si sovrappone gradualmente alla precedente. La transizione segue il dito in entrambe le direzioni.
 
-Durante lo scorrimento il paesaggio si sposta lentamente in base alla posizione delle righe, comprese quelle con titoli su più righe. L'ingrandimento uniforme del 18% lascia un margine per il movimento verticale. Quando un nuovo capitolo entra dal basso, la nuova immagine si sovrappone gradualmente alla precedente. La transizione segue il dito in entrambe le direzioni e si ferma al rilascio, terminata l'inerzia della lista. Non viene creata un'immagine alta quanto il percorso.
+**Riduci animazioni** mantiene fermo lo sfondo e cambia il panorama al passaggio del capitolo al centro dello schermo. Focus e contrasto elevato presentano le tappe su schede senza panorama.
 
-Con Riduci animazioni lo sfondo resta fermo e cambia al passaggio del capitolo al centro dello schermo. Focus e contrasto elevato presentano le tappe su schede senza panorama.
+## Lettura e accessibilità
+
+I titoli usano Cinzel, i testi Nunito. Chi sceglie Atkinson Hyperlegible lo ritrova anche nei titoli. Le superfici richiamano pergamena, cuoio e metallo. Le letture, il Grimorio e il Diario seguono la composizione di una pagina rilegata. Il testo rimane separato dalle immagini e segue la dimensione scelta dal profilo.
+
+Le medaglie delle missioni e le carte dell’album affiancano quantità, condizioni e date. **Modalità Focus** e **Contrasto elevato** rimuovono i paesaggi decorativi, usano icone funzionali per i menu e aprono direttamente l’elenco dei progressi. **Riduci animazioni** permette di conservare le illustrazioni senza gli spostamenti automatici dell’albero. I controlli per selezionare un ramo e ingrandire la scena sono disponibili anche senza gesti a due dita.
+
+## Risorse locali e limiti
+
+`CinematicArt.kt` carica gli atlanti PNG e WebP da `drawable-nodpi`. `BitmapRegionDecoder` decodifica su `Dispatchers.IO` la porzione richiesta, campionata in base alla dimensione di visualizzazione. La cache delle immagini decodificate ha un limite di 24 MiB. `Illuminations.kt` associa gli oggetti alle illustrazioni e condivide le texture fra i pannelli. `Design.kt` applica le preferenze di colore e leggibilità.
+
+Le scene sono illustrazioni bidimensionali con movimenti della visuale, particelle e luci. Il gesto di ingrandimento esplora i dettagli disponibili nella risorsa locale. I personaggi non hanno articolazioni tridimensionali. Il gioco non genera immagini sul dispositivo e non modifica il testo delle lezioni. Per provenienza e licenze consulta [Asset e licenze](ASSETS.md).

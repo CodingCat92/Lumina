@@ -1,10 +1,15 @@
-# I Regni viventi · Guida alla versione 0.8
-
-[La Cripta](screenshots/0.8.0/app-tesori.png) · [Scelta del premio](screenshots/0.8.0/app-forziere.png) · [Inventario](screenshots/0.8.0/app-inventario.png)
+# Guida ai Tesori e ai Custodi · Versione 0.9
 
 ## Primo acquisto
 
-Apri **Tesori** dal menu o tocca il saldo dei cristalli. La Cripta mostra i sei forzieri. **Mostra premi** è gratuito. Scegli un oggetto, controlla costo e saldo residuo e premi **Conferma**. Annullando, il saldo resta invariato. Si usano esclusivamente cristalli di gioco.
+Apri **Tesori** dal menu o tocca il saldo dei cristalli. Nella Cripta ogni forziere indica quanti premi sono ancora disponibili. Usi soltanto i cristalli guadagnati nel gioco.
+
+1. Premi **Mostra premi**. Puoi consultare le proposte gratuitamente, anche se ti mancano cristalli.
+2. Tocca l’illustrazione o scegli **Esamina**. Leggi la storia del set, osserva l’oggetto con **Ingrandisci** e trascina il dettaglio. Puoi anche usare due dita. **Ripristina vista** riporta alla figura intera.
+3. Controlla **Se lo indossi**. La scheda simula la sostituzione del pezzo attuale, compresi gli effetti sui bonus del set. **Chiudi** ti riporta ai premi senza modificare l’equipaggiamento.
+4. Scegli un oggetto, verifica il costo e il saldo residuo e premi **Conferma**. Con **Annulla** il saldo resta invariato. Se hai un’apertura gratuita, compare **Usa apertura regalo**.
+
+Dopo la conferma il forziere si illumina e si apre. La schermata mostra nome, rarità, livello e bonus del premio. **Salta** porta direttamente al risultato. L’acquisto è già registrato. Premi **Vai all’inventario** per ritrovare l’oggetto.
 
 | Forziere | Rarità | Prezzo iniziale | Bonus base |
 | --- | --- | ---: | ---: |
@@ -25,9 +30,15 @@ Se hai 55 cristalli, apri **Mostra premi** sotto il Forziere dell’Avventuriero
 
 In **Inventario** confronta i bonus e premi **Indossa**. Gli otto spazi sono testa, corpo, dorso, collo, zampe, reliquia, cristallo e aura. Puoi sostituire un oggetto alla volta e conservare gli altri. **Equipaggiamento** offre una selezione automatica che cerca una buona combinazione per il potere totale o per la caratteristica preferita. Usa una ricerca per set e miglioramenti successivi. Il massimo matematico globale non è garantito.
 
-Ogni ambientazione ha dodici oggetti. Due pezzi indossati dello stesso set aggiungono 15 Intelligenza, tre aggiungono anche 25 Concentrazione e quattro aggiungono anche 50 Crescita e un’aura. Il bonus finale è configurabile. La schermata mostra i punti base e quelli forniti dall’equipaggiamento. Gli XP, le regole didattiche e le risposte corrette restano indipendenti dall’equipaggiamento.
+Apri **Collezione** e scegli un’ambientazione per sfogliare i suoi dodici oggetti. I dieci set comprendono in tutto 120 illustrazioni. Per i pezzi che ancora ti mancano, la scheda indica il forziere in cui cercarli o la loro indisponibilità.
 
-La **Forgia** porta un oggetto fino al quinto livello. Ogni nuova tappa dona due frammenti e ogni ripasso programmato ne dona uno. I passaggi richiedono 1, 2, 3 e 4 frammenti e inizialmente 10, 20, 30 e 40 cristalli. La riuscita è garantita. Le maggiorazioni di riferimento sono 0%, 10%, 20%, 35% e 50% del valore base, arrotondate per difetto. Ogni passaggio garantisce almeno un punto aggiuntivo. Per esempio, un oggetto comune passa da 5 a 6, 7, 8 e 9 punti. Verifica il valore indicato prima di spendere.
+Due pezzi indossati dello stesso set aggiungono 15 Intelligenza, tre aggiungono anche 25 Concentrazione e quattro aggiungono anche 50 Crescita e un’aura. Il bonus finale è configurabile. La schermata mostra i punti base e quelli forniti dall’equipaggiamento. Gli XP, le regole didattiche e le risposte corrette restano indipendenti dall’equipaggiamento.
+
+### Come potenziare un oggetto
+
+Apri **Tesori → Forgia**, oppure scegli **Esamina → Apri la Forgia** su un oggetto che possiedi e che può ancora crescere. Tocca **Potenzia** dopo aver controllato il nuovo bonus. Prima di confermare puoi verificare quanti frammenti e cristalli ti rimarranno. Il pulsante è disponibile quando la Forgia è attiva per il tuo profilo e hai entrambe le risorse. Se cambi idea, scegli **Annulla**.
+
+La Forgia porta un oggetto fino al quinto livello. Ogni nuova tappa dona due frammenti e ogni ripasso programmato ne dona uno. I passaggi richiedono 1, 2, 3 e 4 frammenti e inizialmente 10, 20, 30 e 40 cristalli. La riuscita è garantita. Le maggiorazioni di riferimento sono 0%, 10%, 20%, 35% e 50% del valore base, arrotondate per difetto. Ogni passaggio garantisce almeno un punto aggiuntivo. Per esempio, un oggetto comune passa da 5 a 6, 7, 8 e 9 punti. Verifica il valore indicato prima di spendere.
 
 ## Custodi e sfide
 
@@ -49,7 +60,7 @@ Ogni specie ha un richiamo. Per Fenn cerca **Braci solari**, per Drako **Fioritu
 
 **Incantesimi** mostra dieci effetti e la potenza richiesta. Il potere è la somma degli XP base e dei bonus attivi. Nell’ultima tappa di ciascun capitolo con quiz, una delle tre creature della Grande Sfida accompagna le domande. Le risposte corrette attivano la magia equipaggiata. Gli errori lasciano disponibili ripasso, spiegazione e avanzamento. Il passaggio si apre al completamento. Non ci sono vite, danni subiti o bonus sui risultati. La sfida è una rappresentazione narrativa del quiz.
 
-**Torna al sentiero** apre la mappa del corso assegnato dopo una tappa ordinaria. Un medaglione del Custode segue il passaggio fra i nodi. In **Progressi**, tocca le foglie e i frutti dell’albero per leggere i concetti incontrati. Rimane disponibile l’elenco testuale.
+**Torna al sentiero** apre la mappa del corso assegnato dopo una tappa ordinaria. Un medaglione del Custode segue il passaggio fra i nodi. Per rivedere le conoscenze e avviare un ripasso in scadenza, esplora l’[Albero della conoscenza](STUDENT.md#esplora-lalbero-della-conoscenza) in **Progressi**.
 
 ## Configurazione del docente
 
@@ -59,7 +70,7 @@ In **Percorsi → Struttura**, attiva la reliquia prima della prima conclusione 
 
 ## Animazione e accessibilità
 
-In **Accessibilità** scegli Essenziale, Bilanciata, Cinematografica o Ultra. Il profilo iniziale è Cinematografica. Imposta ora del giorno e clima, particelle, intro e sequenze. Il risparmio energetico limita gli effetti atmosferici. Focus, contrasto elevato e riduzione delle animazioni disattivano i movimenti decorativi. L’introduzione appare ai successivi avvii con un profilo già esistente. Premi **Salta** per chiuderla. Le preferenze audio continuano a essere individuali.
+In **Accessibilità** scegli Essenziale, Bilanciata, Cinematografica o Ultra. Il profilo iniziale è Cinematografica. Imposta ora del giorno e clima, particelle, intro e sequenze. Disattiva **Sequenze animate** per passare direttamente al riepilogo di un acquisto o potenziamento. **Risparmio energetico** limita gli effetti atmosferici e salta le sequenze di apertura e potenziamento. Focus, contrasto elevato e riduzione delle animazioni disattivano i movimenti decorativi. L’introduzione appare ai successivi avvii con un profilo già esistente. Premi **Salta** per chiuderla. Le preferenze audio continuano a essere individuali.
 
 ## Cosa viene conservato
 

@@ -10,13 +10,15 @@ Restano: CRUD completo e riordino drag and drop a ogni livello, modelli di fasi 
 
 ## Fase II — Adventure
 
+La [versione 0.9](docs/CINEMATIC-DESIGN.md) aggiunge illustrazioni individuali, dettagli ingrandibili, animazioni di apertura e potenziamento e superfici ispirate alla pergamena e al cuoio. La regia degli incantesimi riprende i dieci soggetti visibili nella sezione Custode.
+
 La [versione 0.8](docs/TESORI.md) include quindici ritratti evolutivi, Santuario interattivo, rituali, premi, inventario, Forgia, sei forzieri, dieci set, reliquie, dieci incantesimi, effetti sonori e atmosfera animata. Il docente configura economia ed evoluzioni per profilo. La mappa accompagna il passaggio fra le tappe.
 
 Restano da affinare la resa delle creature e degli accessori, le espressioni, i dialoghi contestuali, i filmati specifici di ciascuna specie, le trasformazioni permanenti della mappa e le carte collezionabili.
 
 ## Fase III — Mind: motori iniziali presenti
 
-È disponibile un albero esplorabile basato sulle conoscenze incontrate. Il motore comprende nuclei, padronanza ponderata, evidenze autonome/assistite, memoria dei tentativi, intervalli 1/3/7/14/30, recupero mirato, ripassi autorizzati, missioni giornaliere configurabili per avventura con sei tipi di obiettivo, catalogo condiviso con filtri Regno/Avventura e pubblicazione verso profili scelti, statistiche e report CSV/PDF.
+L’albero segue le assegnazioni del profilo e i filtri. Permette di spostarsi tra i rami, seguire i progressi per tappa, rivedere le conoscenze e avviare i ripassi in scadenza. Il motore comprende nuclei, padronanza ponderata, evidenze autonome/assistite, memoria dei tentativi, intervalli 1/3/7/14/30, recupero mirato, ripassi autorizzati, missioni giornaliere configurabili per avventura con sei tipi di obiettivo, catalogo condiviso con filtri Regno/Avventura e pubblicazione verso profili scelti, statistiche e report CSV/PDF.
 
 Restano: composizione adattiva delle tappe nelle proporzioni previste, scaffolding automatico/fading, generazione automatica di suggerimenti per missioni e regole avanzate, collegamenti fra prerequisiti nell’albero, report filtrabili completi e confronto autovalutazione/prestazione, configurazione completa degli algoritmi dal docente. Le formule sono già configurabili nel modello e testate; il relativo pannello amministrativo non è completo.
 

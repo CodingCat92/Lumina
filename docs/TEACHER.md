@@ -2,7 +2,7 @@
 
 ## Primo avvio
 
-Creare un PIN numerico di sei cifre e confermarlo. Non è recuperabile dall’app. Accettare l’avviso solo dopo aver compreso che cancellare i dati o disinstallare può eliminare tutto ciò che non è stato esportato. Creare un profilo con pseudonimo e scegliere il Custode. Il catalogo è inizialmente vuoto. Puoi creare qualsiasi disciplina; **Aggiungi l’esempio facoltativo sui vulcani** inserisce soltanto una bozza modificabile, senza assegnarla.
+Creare un PIN numerico di sei cifre e confermarlo. Non è recuperabile dall’app. Accettare l’avviso solo dopo aver compreso che cancellare i dati o disinstallare può eliminare tutto ciò che non è stato esportato. Creare un profilo con pseudonimo e scegliere il Custode. Il catalogo è inizialmente vuoto. Puoi creare qualsiasi disciplina. **Aggiungi l’esempio facoltativo sui vulcani** inserisce soltanto una bozza modificabile, senza assegnarla.
 
 La barra laterale compare nei layout ampi. In verticale le sezioni secondarie sono nel pulsante **Altro**. Aprire **Officina del docente** e inserire il PIN. Uscire dalla sezione, portare l’app in background o restare inattivi per cinque minuti blocca nuovamente l’accesso. Il PIN si cambia soltanto conoscendo quello precedente.
 
@@ -18,7 +18,7 @@ Per un corso lungo, prepara prima **Indice** e sviluppa i capitoli separatamente
 2. In **Struttura**, dare un nome al Regno (materia) e all’avventura. Verificare che sia selezionato **Attività obbligatorie completate**. Gli errori lasciano aperta la possibilità di avanzare e rivedere le soluzioni.
 3. Aggiungere un capitolo, il suo titolo, l’ambientazione nominale e il testo narrativo. La mappa usa l’ambientazione del capitolo per il panorama del sentiero.
 4. Aggiungere i nuclei concettuali con definizione. Queste definizioni formeranno le prime pagine del Grimorio dopo l’esposizione.
-5. Aggiungere una tappa e le prove. Nei tablet larghi i pannelli sono affiancati; negli altri layout usare Struttura, Prove e Proprietà.
+5. Aggiungere una tappa e le prove. Nei tablet larghi i pannelli sono affiancati. Negli altri layout usare Struttura, Prove e Proprietà.
 6. In Proprietà compilare consegna, contenuti, opzioni, soluzioni, feedback, aiuti, nuclei, obbligatorietà, disponibilità nel ripasso e timer.
 7. Riordinare con le frecce, oppure tenere premuta una prova e trascinarla. Duplicare una prova crea un ID distinto. Eliminare dalla bozza richiede conferma. Annulla/Ripristina vale nella sessione editor aperta.
 8. L’anteprima esegue le prove senza modificare profili, premi o progressi. Non pubblicare prima di verificarne il valore didattico.
@@ -29,13 +29,23 @@ Le modifiche alla bozza vengono salvate con ogni cambiamento. Rinominare o riord
 
 ## Visibilità, aggiornamenti e missioni
 
-Avventura, Mappa, Allenamento, Grimorio e Progressi condividono i menu Regno/Avventura. Solo contenuti pubblicati e assegnati compaiono all’alunno. Il Grimorio mostra inoltre soltanto i concetti già incontrati; modificare la loro definizione e ripubblicare aggiorna le schede. Le statistiche restano basate su risposte reali, non sui soli contenuti creati.
+Avventura, Mappa, Allenamento, Grimorio e Progressi condividono i menu Regno/Avventura. Solo contenuti pubblicati e assegnati compaiono all’alunno. Il Grimorio mostra inoltre soltanto i concetti già incontrati. Modificare la loro definizione e ripubblicare aggiorna le schede. Le statistiche restano basate sulle risposte registrate.
 
-La pubblicazione propone i destinatari attuali; per una nuova avventura propone il profilo attivo. In **Profili** puoi assegnare anche una versione precedente o **Nascondere** un percorso senza eliminarne lo storico. Le nuove installazioni non hanno discipline predefinite; gli aggiornamenti non cancellano l’esempio già presente.
+La pubblicazione propone i destinatari attuali. Per una nuova avventura propone il profilo attivo. In **Profili** puoi assegnare anche una versione precedente o **Nascondere** un percorso senza eliminarne lo storico. Le nuove installazioni non hanno discipline predefinite. Gli aggiornamenti non cancellano l’esempio già presente.
 
-Rinominare Regno, Avventura, capitoli o tappe e riordinare tappe con prove invariate conserva il loro completamento. Modificare le prove conserva le evidenze storiche ma non trasferisce automaticamente il completamento della tappa interessata. Le sessioni interrotte restano riprendibili sulla loro versione; quando terminano, il completamento passa alla versione assegnata solo se le prove sono rimaste compatibili.
+Rinominare Regno, Avventura, capitoli o tappe e riordinare tappe con prove invariate conserva il loro completamento. Modificare le prove conserva le evidenze storiche ma non trasferisce automaticamente il completamento della tappa interessata. Le sessioni interrotte restano riprendibili sulla loro versione. Quando terminano, il completamento passa alla versione assegnata solo se le prove sono rimaste compatibili.
 
-Le missioni sono specifiche dell’avventura e rinnovate dal calendario locale. Obiettivi disponibili: prove completate, prove valutabili, risposte corrette senza soluzione integrale, tappe, riflessioni e ripassi programmati. Il conteggio considera soltanto quel profilo e quell’avventura. Non generano nuovi materiali né sbloccano tappe bloccate. Duplicare crea una missione distinta; rinominare mantiene l’identità e non assegna nuovamente un premio già ottenuto nella giornata. Il credito già ricevuto non cambia se modifichi i cristalli. La rimozione non sottrae ricompense.
+Le missioni sono specifiche dell’avventura e rinnovate dal calendario locale. Puoi impostare obiettivi per prove completate, prove valutabili, risposte corrette senza soluzione integrale, tappe, riflessioni e ripassi programmati. Il conteggio considera soltanto quel profilo e quell’avventura. Non generano nuovi materiali né sbloccano tappe bloccate. Duplicare crea una missione distinta. Rinominare mantiene l’identità e non assegna nuovamente un premio già ottenuto nella giornata. Il credito già ricevuto non cambia se modifichi i cristalli. La rimozione non sottrae ricompense.
+
+## Come nasce l’Albero della conoscenza
+
+In **Progressi**, ogni Regno raccoglie le avventure che hai pubblicato e assegnato al profilo. I rami seguono la struttura dei capitoli e delle tappe. Per controllare come appare un concetto, aggiungi la sua definizione, associalo a una prova e pubblica il percorso. La foglia diventa visibile dopo che l’alunno ha incontrato il concetto. Un albero senza foglie può quindi indicare un percorso ancora da iniziare o prove prive di associazioni.
+
+Il fiore di un ramo indica che tutte le tappe del ramo sono complete. Per un singolo concetto il fiore segnala invece un apprendimento in consolidamento e il frutto dorato indica la padronanza stimata come consolidata. Una tappa completata con errori può già aprire la successiva, anche quando i suoi concetti richiedono un ripasso.
+
+Se lo stesso concetto compare in più tappe, la scheda raccoglie le prove associate nell’avventura. I tentativi e gli XP possono riferirsi a più concetti. Per leggere i totali usa il ramo dell’avventura, evitando di sommare le singole foglie. Gli XP del Custode e i traguardi riguardano il profilo nel suo insieme.
+
+Per consentire il ripasso dall’albero, associa al concetto prove valutabili disponibili nel ripasso. **Ripassa la tappa** appare quando ci sono attività ammesse e un ripasso in scadenza nella tappa accessibile. L’alunno può consultare gli stessi dati da **Elenco**. Con Focus o contrasto elevato questa è la vista predefinita.
 
 ## Strutturare le prove
 
@@ -45,7 +55,7 @@ Gli aiuti procedono da un indizio a un suggerimento, poi a un esempio e infine a
 
 ## Tesori e Custodi
 
-In **Economia e Custodi** scegliere il profilo, regolare premi, soglie di evoluzione, disponibilità degli oggetti, prezzi e incontri. Premere **Salva economia** prima di cambiare profilo. Le modifiche ai bonus valgono anche per gli oggetti già posseduti.
+In **Economia e Custodi** scegliere il profilo, regolare premi, soglie di evoluzione, disponibilità degli oggetti, prezzi e incontri. Premere **Salva economia** prima di cambiare profilo. Le modifiche ai bonus valgono anche per gli oggetti già posseduti. L’alunno può vedere le illustrazioni e confrontare i bonus dei 120 oggetti in **Tesori → Collezione**. Gli oggetti disattivati sono indicati come non disponibili e restano esclusi dalle offerte dei forzieri.
 
 In **Custode → Apri il Santuario** l’alunno può esplorare le forme sbloccate, ingrandire i ritratti e interagire con gli effetti atmosferici. Il Santuario è disponibile a tutti i livelli di qualità grafica. L’equipaggiamento e i relativi bonus si consultano separatamente. Gli accessori lasciano invariato il ritratto.
 
@@ -63,6 +73,6 @@ In **Trasferimenti**, esportare il percorso o un backup completo. I pacchetti di
 
 Il backup completo include anche inventario, ricompense e impostazioni. Esportare separatamente i [suoni personalizzati](audio/README.md) in `.luminasound`. Prima del trasferimento aggiornare anche il dispositivo di destinazione. Le versioni precedenti alla 0.8 possono rifiutare i nuovi campi, incluso `relic` nei pacchetti di percorso.
 
-Dopo il selettore file Android, reinserire il PIN: è il blocco previsto per il background. Il trasferimento riprende dopo l’autenticazione. Su un nuovo dispositivo creare prima un nuovo PIN e un profilo locale, poi importare il backup; i profili importati mantengono gli ID e i progressi. I conflitti vengono rifiutati. Non usare un backup per sostituire il PIN.
+Dopo il selettore file Android, reinserire il PIN perché il passaggio in background blocca l’Officina. Il trasferimento riprende dopo l’autenticazione. Su un nuovo dispositivo creare prima un nuovo PIN e un profilo locale, poi importare il backup. I profili importati mantengono gli ID e i progressi. I conflitti vengono rifiutati. Non usare un backup per sostituire il PIN.
 
 Vedere [le limitazioni](../ROADMAP.md) prima di pianificare un percorso che richieda media, immagini interattive, dialoghi a grafo o altre tipologie avanzate.
