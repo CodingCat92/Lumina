@@ -48,7 +48,7 @@ import java.time.format.DateTimeFormatter
         item {
             JourneyPortrait(
                 if(world) "Un mondo che cresce con te" else "Bentornato, ${profile.name}",
-                selected?.let { "${it.content.title}\n${done.size} di ${it.content.units().size} tappe completate" }
+                selected?.let { "${it.content.title}\n${done.size.completedOf(it.content.units().size)}" }
                     ?: "Non serve correre. La prossima scoperta ti aspetta.",
                 "Insieme a ${profile.guardianName}",landscape?.setting,Guardian.valueOf(profile.guardian),guardianStage(data,profile)
             )
@@ -75,7 +75,7 @@ import java.time.format.DateTimeFormatter
             val completed=completedByVersion[version.id].orEmpty().map { it.unitId }.toSet()
             val attemptsByUnit=data.attempts.filter { it.profileId==profile.id && it.versionId==version.id }.groupBy { it.unitId }
             item(key=version.id) {
-                SectionTitle("${a.subject} · ${a.title}","Versione ${version.number} · ${allUnits.size} tappe",subtitleColor=MaterialTheme.colorScheme.onBackground)
+                SectionTitle("${a.subject} · ${a.title}","Versione ${version.number} · ${allUnits.size.quantity("tappa", "tappe")}",subtitleColor=MaterialTheme.colorScheme.onBackground)
             }
             var offset=0
             a.chapters.forEach { chapter ->
@@ -144,7 +144,7 @@ import java.time.format.DateTimeFormatter
         controls()
         Text("Il docente può cambiare il Custode dall’Officina.",style=MaterialTheme.typography.bodyMedium)
         LuminaCard(Modifier.fillMaxWidth()) {
-            Text("${points.xp} XP complessivi · ${points.crystals} cristalli",style=MaterialTheme.typography.titleLarge)
+            Text("${points.xp} XP complessivi · ${points.crystals.crystalCount()}",style=MaterialTheme.typography.titleLarge)
             LinearProgressIndicator(progress={ level.current.toFloat()/level.next },modifier=Modifier.fillMaxWidth())
             Text("${level.current} / ${level.next} XP verso il prossimo livello")
         }
@@ -193,7 +193,7 @@ import java.time.format.DateTimeFormatter
                                 if(!enoughRoom || !showStudentArt()) LinearProgressIndicator(progress={ fraction },modifier=Modifier.fillMaxWidth())
                                 Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                                     CinematicIcon(Icons.Default.Diamond,null)
-                                    Text(if(reward!=null) "Ricompensa ottenuta oggi · ${reward.crystals} cristalli" else "Ricompensa: ${mission.crystals} cristalli",
+                                    Text(if(reward!=null) "Ricompensa ottenuta oggi · ${reward.crystals.crystalCount()}" else "Ricompensa · ${mission.crystals.crystalCount()}",
                                         style=MaterialTheme.typography.titleMedium,color=MaterialTheme.colorScheme.secondary)
                                 }
                             }
@@ -213,7 +213,7 @@ import java.time.format.DateTimeFormatter
                 val candidates=MemoryEngine.candidates(u.activities,encountered,dueIds)
                 if(candidates.isNotEmpty() && (index==0 || u.id in complete || allUnits[index-1].id in complete)) {
                     available++
-                    item(key="review-${version.id}-${u.id}") { BoundPage(bookmark=Emerald) { Text(a.title,style=MaterialTheme.typography.labelLarge); Text(u.title,style=MaterialTheme.typography.titleLarge); Text("${candidates.size} prove su concetti già incontrati"); PrimaryButton("Ripassa con il Custode",{ vm.begin(version.id,u.id,true) }) } }
+                    item(key="review-${version.id}-${u.id}") { BoundPage(bookmark=Emerald) { Text(a.title,style=MaterialTheme.typography.labelLarge); Text(u.title,style=MaterialTheme.typography.titleLarge); Text("${candidates.size.quantity("prova", "prove")} su concetti già incontrati"); PrimaryButton("Ripassa con il Custode",{ vm.begin(version.id,u.id,true) }) } }
                 }
             }
         }
@@ -243,7 +243,7 @@ fun evidenceFor(data:AppData,profile:ProfileRow,id:String)=data.attempts.filter 
         item(span={ GridItemSpan(maxLineSpan) }) {
             OutlinedTextField(query,{ query=it },Modifier.fillMaxWidth(),label={ Text("Cerca una conoscenza") },
                 singleLine=true,leadingIcon={ CinematicIcon(Icons.Default.Search,null) },
-                supportingText={ Text("${visible.size} di ${pages.size} pagine · Cerca anche per capitolo") })
+                supportingText={ Text("${visible.size} di ${pages.size.quantity("pagina", "pagine")} · Cerca anche per capitolo") })
         }
         if(visible.isEmpty()) item(span={ GridItemSpan(maxLineSpan) }) {
             BoundPage {
@@ -282,7 +282,7 @@ val achievementRules=linkedMapOf("La prima scintilla" to "Completa una tappa.","
     LazyVerticalGrid(columns=GridCells.Adaptive(225.dp*scale),modifier=Modifier.fillMaxSize(),
         contentPadding=PaddingValues(22.dp),verticalArrangement=Arrangement.spacedBy(16.dp),horizontalArrangement=Arrangement.spacedBy(16.dp)) {
         item(span={ GridItemSpan(maxLineSpan) }) {
-            SceneHeader("L’album dei traguardi","$obtained carte ottenute · ogni scoperta ha il suo tempo",ArtLibrary.setting("Cittadella delle stelle"))
+            SceneHeader("L’album dei traguardi","${obtained.quantity("carta ottenuta", "carte ottenute")} · ogni scoperta ha il suo tempo",ArtLibrary.setting("Cittadella delle stelle"))
         }
         items(count=titles.size,key={ titles[it] }) { index ->
             val title=titles[index]
@@ -314,7 +314,7 @@ val achievementRules=linkedMapOf("La prima scintilla" to "Completa una tappa.","
                     Text(title,style=MaterialTheme.typography.headlineMedium)
                     Text(achievementRules.getValue(title))
                     Text(status(title))
-                    if(paid!=null) Text("${paid.crystals} cristalli ricevuti",style=MaterialTheme.typography.titleMedium)
+                    if(paid!=null) Text(paid.crystals.quantity("cristallo ricevuto", "cristalli ricevuti"),style=MaterialTheme.typography.titleMedium)
                 }
             })
     }

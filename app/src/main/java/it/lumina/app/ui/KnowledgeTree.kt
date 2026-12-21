@@ -129,8 +129,8 @@ private fun Branch.caption()=when {
     }
     mastery!=null -> mastery.state
     kind==BranchKind.CRYSTAL -> stats.last?.let(::date).orEmpty()
-    kind==BranchKind.AWARDS -> "${children.size} traguardi"
-    else -> "${stats.finished} / ${stats.units} tappe"
+    kind==BranchKind.AWARDS -> children.size.quantity("traguardo", "traguardi")
+    else -> "${stats.finished} / ${stats.units.quantity("tappa", "tappe")}"
 }
 
 @Composable private fun BranchDetails(index:KnowledgeIndex,item:Branch,totalXp:Int,mapVisible:Boolean,
@@ -153,8 +153,8 @@ private fun Branch.caption()=when {
                 if(root) {
                     if(stats.units==0) Text("Ogni avventura assegnata dal docente farà crescere un ramo.")
                     else {
-                        Text("${stats.finished} tappe completate su ${stats.units} · ${(100.0*stats.finished/stats.units).roundToInt()}%")
-                        Text("${index.discoveries.size} concetti scoperti · ${index.discoveries.count { it.bloom==Bloom.FRUIT }} frutti dorati")
+                        Text("${stats.finished.completedOf(stats.units)} · ${(100.0*stats.finished/stats.units).roundToInt()}%")
+                        Text("${index.discoveries.size.quantity("concetto scoperto", "concetti scoperti")} · ${index.discoveries.count { it.bloom==Bloom.FRUIT }.quantity("frutto dorato", "frutti dorati")}")
                     }
                 }
                 if(stats.units>0 && item.kind!=BranchKind.UNIT)
@@ -164,7 +164,7 @@ private fun Branch.caption()=when {
                     else {
                         Text("Padronanza stimata · ${(100*m.score!!).roundToInt()}%")
                         LinearProgressIndicator(progress={ m.score!!.toFloat() },modifier=Modifier.fillMaxWidth())
-                        Text("${m.validEvidence} prove considerate · ${m.independent} successi autonomi",style=MaterialTheme.typography.bodyMedium)
+                        Text("${m.validEvidence.quantity("prova considerata", "prove considerate")} · ${m.independent.quantity("successo autonomo", "successi autonomi")}",style=MaterialTheme.typography.bodyMedium)
                     }
                 }
             }
@@ -195,9 +195,9 @@ private fun Branch.caption()=when {
             Column(verticalArrangement=Arrangement.spacedBy(7.dp)) {
                 HorizontalDivider()
                 Text(if(item.mastery!=null) "Il concetto nell’avventura" else "Il tuo cammino",style=MaterialTheme.typography.titleLarge)
-                Text("${stats.correct} risposte corrette su ${stats.answered} tentativi valutabili")
-                Text("${stats.autonomous} risposte autonome corrette")
-                Text("${stats.helped} prove con aiuti · livello massimo ${stats.maxHelp}")
+                Text("${stats.correct.quantity("risposta corretta", "risposte corrette")} su ${stats.answered.quantity("tentativo valutabile", "tentativi valutabili")}")
+                Text(stats.autonomous.quantity("risposta autonoma corretta", "risposte autonome corrette"))
+                Text("${stats.helped.quantity("prova con aiuti", "prove con aiuti")} · livello massimo ${stats.maxHelp}")
                 Text(when(item.kind) {
                     BranchKind.CONCEPT -> "${stats.xp} XP dalle prove associate e dai ripassi"
                     BranchKind.CHAPTER, BranchKind.UNIT -> "${stats.xp} XP dalle prove e dai completamenti"

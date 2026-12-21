@@ -62,13 +62,13 @@ private fun LazyGridScope.band(content:@Composable ColumnScope.()->Unit) {
         val cost=e.forge*n
         details=-1
         confirm=VaultAction.Upgrade(item.id,n,cost) to
-            "${item.name} · Livello ${n+1}\n$cost cristalli e $n frammenti.\nSaldo successivo · ${p.crystals-cost} cristalli e ${v.ore-n} frammenti."
+            "${item.name} · Livello ${n+1}\n${cost.crystalCount()} e ${n.fragmentCount()}.\nSaldo successivo · ${(p.crystals-cost).crystalCount()} e ${(v.ore-n).fragmentCount()}."
     }
 
     BackHandler(enabled=tab==0 && rank>=0 && details<0 && receipt<0 && confirm==null) { rank=-1 }
     Column(Modifier.fillMaxSize().padding(horizontal=16.dp)) {
         if(!embedded) Ribbon(listOf("Forzieri","Inventario","Equipaggiamento","Forgia","Collezione"),tab) { tab=it;rank=-1 }
-        Text("${p.crystals} cristalli  ·  ${v.ore} frammenti  ·  ${v.owned.size}/${Treasury.items.size} oggetti",style=MaterialTheme.typography.titleMedium)
+        Text("${p.crystals.crystalCount()}  ·  ${v.ore.fragmentCount()}  ·  ${v.owned.size}/${Treasury.items.size} oggetti",style=MaterialTheme.typography.titleMedium)
         key(tab,rank,slot,set) {
             BoxWithConstraints(Modifier.fillMaxSize()) {
                 val minCard=if(LocalDensity.current.fontScale>1.3f) 315.dp else 236.dp
@@ -97,16 +97,17 @@ private fun LazyGridScope.band(content:@Composable ColumnScope.()->Unit) {
                             band {
                                 TextButton(onClick={ rank=-1 }) { Text("Tutti i forzieri") }
                                 ChestBanner(rank,when {
+                                    price-p.crystals==1 -> "Ti manca 1 cristallo. Puoi tornare più avanti."
                                     price>p.crystals -> "Ti mancano ${price-p.crystals} cristalli. Puoi tornare più avanti."
                                     rank in v.tickets -> "Hai un’apertura in regalo. Scegli un premio senza spendere cristalli."
-                                    else -> "Scegli un solo premio. Costo totale · $price cristalli"
+                                    else -> "Scegli un solo premio. Costo totale · ${price.crystalCount()}"
                                 })
                             }
                             items(v.options(e,rank),key={ it.id }) { item ->
                                 GearCard(item,v,e,{ inspect(item) }) {
-                                    MetalButton({ confirm=VaultAction.Pick(item.id,price) to "Ricevi ${item.name} per $price cristalli. Saldo successivo · ${p.crystals-price}." },
+                                    MetalButton({ confirm=VaultAction.Pick(item.id,price) to "Ricevi ${item.name} per ${price.crystalCount()}. Saldo successivo · ${p.crystals-price}." },
                                         Modifier.fillMaxWidth(),enabled=!busy && price<=p.crystals) {
-                                        Text(if(rank in v.tickets) "Usa apertura regalo" else "Scegli · $price cristalli")
+                                        Text(if(rank in v.tickets) "Usa apertura regalo" else "Scegli · ${price.crystalCount()}")
                                     }
                                 }
                             }
@@ -197,9 +198,9 @@ private fun LazyGridScope.band(content:@Composable ColumnScope.()->Unit) {
         }
         Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
             Text("Forziere ${Treasury.chests[rank]}",style=MaterialTheme.typography.titleLarge,minLines=2)
-            Text("${Treasury.rarity[rank]} · $left disponibili")
+            Text("${Treasury.rarity[rank]} · ${left.quantity("disponibile", "disponibili")}")
             Text(when(gifts) {
-                0 -> "$cost cristalli"
+                0 -> cost.crystalCount()
                 1 -> "Un’apertura in regalo"
                 else -> "$gifts aperture in regalo"
             },style=MaterialTheme.typography.titleMedium)
@@ -249,6 +250,6 @@ private fun LazyGridScope.band(content:@Composable ColumnScope.()->Unit) {
     val n=v.owned[item.id] ?: return
     if(n>=5) { Text("Livello massimo"); return }
     val cost=e.forge*n
-    Text("Livello ${n+1} · +${item.bonus(e,n+1)} ${Treasury.stats[item.stat]} · $cost cristalli e $n frammenti")
+    Text("Livello ${n+1} · +${item.bonus(e,n+1)} ${Treasury.stats[item.stat]} · ${cost.crystalCount()} e ${n.fragmentCount()}")
     OutlinedButton({ ask(n) },enabled=e.forging && !busy && v.ore>=n && crystals>=cost) { Text("Potenzia") }
 }

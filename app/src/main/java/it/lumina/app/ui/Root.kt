@@ -150,7 +150,7 @@ val destinations=listOf(
                                     if(showSmallSeal) LuminaSeal(Modifier.size(40.dp))
                                     Text(destinations.find { it.route==route }?.title ?: "",modifier=Modifier.weight(1f),style=MaterialTheme.typography.titleMedium)
                                     AudioQuickControl(vm,profile.id,prefs)
-                                    AssistChip(onClick={ navigate("treasures",SoundEvent.CRYSTAL) },label={ Text("${data.points(profile.id).crystals} cristalli") },leadingIcon={ CinematicIcon(Icons.Default.Diamond,null,Modifier.size(18.dp)) })
+                                    AssistChip(onClick={ navigate("treasures",SoundEvent.CRYSTAL) },label={ Text(data.points(profile.id).crystals.crystalCount()) },leadingIcon={ CinematicIcon(Icons.Default.Diamond,null,Modifier.size(18.dp)) })
                                     Box { TextButton(onClick={ profileMenu=true }) { CinematicIcon(Icons.Default.AccountCircle,null); Spacer(Modifier.width(6.dp)); Text(profile.name,Modifier.widthIn(max=144.dp),maxLines=1,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
                                         DropdownMenu(profileMenu,{ profileMenu=false }) { data.profiles.forEach { p -> DropdownMenuItem(text={ Text(p.name) },onClick={ profileMenu=false; vm.choose(p.id); navigate("adventure") }) } }
                                     }

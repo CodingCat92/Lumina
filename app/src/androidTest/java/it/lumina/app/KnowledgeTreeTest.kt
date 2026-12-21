@@ -53,6 +53,8 @@ class KnowledgeTreeTest {
         }
         waitTag("art-${R.drawable.tree_world}-0")
         waitTag("art-${R.drawable.tree_gems}-5")
+        compose.onNodeWithText("1 tappa completata su 6 · 17%").assertExists()
+        compose.onNodeWithText("3 concetti scoperti · 1 frutto dorato").assertExists()
         compose.captureVisual("app-albero")
         compose.onNodeWithTag("tree-node-0").performClick()
         compose.onNodeWithTag("branch-title").assertTextEquals("Geografia")

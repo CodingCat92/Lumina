@@ -81,7 +81,7 @@ import kotlin.random.Random
                     val own=data.attempts.filter { it.sessionId==session.id }
                     val graded=own.filter { it.correct!=null }
                     val finishedCount=own.distinctBy { it.activityId }.size
-                    val countLabel=if(finishedCount==1) "1 prova completata" else "$finishedCount prove completate"
+                    val countLabel=finishedCount.quantity("prova completata", "prove completate")
                     val result=if(graded.isEmpty()) countLabel
                         else "$countLabel · Risposte corrette su tutti i tentativi · ${graded.count { it.correct==true }}/${graded.size}"
                     val portrait=ArtLibrary.guardian(Guardian.valueOf(profile.guardian),guardianStage(data,profile))
@@ -93,7 +93,7 @@ import kotlin.random.Random
                     if(gifts.isNotBlank()) ActivityNotice("I tuoi tesori",gifts,ArtLibrary.artifact(10),"Li ritrovi nel menu Tesori.")
                     LuminaCard(Modifier.fillMaxWidth()) {
                         val points=data.points(profile.id)
-                        Text("Custode: ${points.xp} XP complessivi · ${points.crystals} cristalli",style=MaterialTheme.typography.titleMedium)
+                        Text("Custode: ${points.xp} XP complessivi · ${points.crystals.crystalCount()}",style=MaterialTheme.typography.titleMedium)
                         Text("Gli aiuti fanno parte dell’apprendimento. I tuoi progressi sono stati salvati.")
                         OutlinedButton(onClick={ reviewing=!reviewing }) { Text(if(reviewing) "Chiudi revisione" else "Rivedi le risposte") }
                     }

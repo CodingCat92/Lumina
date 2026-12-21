@@ -104,7 +104,7 @@ internal fun DrawScope.radiance(position:Offset,color:Color,radius:Float,strengt
                                     Text(Treasury.lore[item.collection],style=MaterialTheme.typography.bodyLarge)
                                     Text("Bonus · +${item.bonus(e,level?:1)} ${Treasury.stats[item.stat]}",style=MaterialTheme.typography.titleMedium)
                                     if(forge) {
-                                        Text("$crystals cristalli · ${v.ore} frammenti")
+                                        Text("${crystals.crystalCount()} · ${v.ore.fragmentCount()}")
                                         UpgradeControl(item,v,e,crystals,busy,onUpgrade)
                                         TextButton({ forge=false }) { Text("Torna al confronto") }
                                     } else {
