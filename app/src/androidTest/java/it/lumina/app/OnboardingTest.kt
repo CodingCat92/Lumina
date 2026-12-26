@@ -115,7 +115,7 @@ class OnboardingTest {
         compose.waitUntil(30000) { compose.onAllNodesWithText("Un viaggio da riprendere").fetchSemanticsNodes().isNotEmpty() }
         navigate("Mappa del mondo")
         compose.onNodeWithText("Avventura: Parole in viaggio").assertExists()
-        compose.onNodeWithText("Incontri",substring=true).assertExists()
+        compose.onNode(hasText("Incontri") and hasAnyAncestor(hasTestTag("map-panorama")),useUnmergedTree=true).assertIsDisplayed()
         compose.captureVisual("app-mappa")
         navigate("Allenamento")
         compose.onNodeWithText("Il saluto del giorno").performScrollTo().assertIsDisplayed()
