@@ -37,7 +37,7 @@ val LocalLuminaAudio=staticCompositionLocalOf<LuminaAudio?> { null }
 @Composable fun AudioQuickControl(vm:LuminaViewModel,profileId:String,prefs:Preferences) {
     var open by remember { mutableStateOf(false) }; val interrupted by vm.audio.interrupted.collectAsStateWithLifecycle()
     IconButton(onClick={ open=true }) { Icon(if(prefs.audio.muted || interrupted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,if(prefs.audio.muted) "Audio disattivato: apri i controlli" else "Controlli audio") }
-    if(open) AlertDialog(onDismissRequest={ open=false },title={ Text("Il suono di Lumina") },text={ Column(Modifier.verticalScroll(rememberScrollState())) { AudioControls(vm,profileId,prefs) } },confirmButton={ TextButton(onClick={ open=false }) { Text("Chiudi") } })
+    if(open) ManuscriptDialog(onDismissRequest={ open=false },title={ Text("Il suono di Lumina") },text={ Column(Modifier.verticalScroll(rememberScrollState())) { AudioControls(vm,profileId,prefs) } },confirmButton={ TextButton(onClick={ open=false }) { Text("Chiudi") } })
 }
 @Composable fun AudioControls(vm:LuminaViewModel,profileId:String,prefs:Preferences) {
     fun save(audio:AudioPreferences) { val next=prefs.copy(audio=audio.safe()); vm.audio.configure(profileId,next); vm.audio.resumeAudio(); vm.action { vm.repository.preferences(profileId,next) } }
@@ -112,7 +112,7 @@ val LocalLuminaAudio=staticCompositionLocalOf<LuminaAudio?> { null }
     }
     if(selecting) {
         var choices by remember(scope,event) { mutableStateOf(library.bindings[SoundRouting.key(scope,event)] ?: emptyList()) }
-        AlertDialog(onDismissRequest={ selecting=false; vm.audio.stopPreview() },title={ Text("Suoni per ${event.title}") },text={ Column(Modifier.verticalScroll(rememberScrollState())) {
+        ManuscriptDialog(onDismissRequest={ selecting=false; vm.audio.stopPreview() },title={ Text("Suoni per ${event.title}") },text={ Column(Modifier.verticalScroll(rememberScrollState())) {
             Text(if(event.channel==SoundChannel.EFFECT) "Seleziona più varianti per evitare ripetizioni consecutive." else "Seleziona una traccia continua.")
             all.filter { it.channel==event.channel }.forEach { track ->
                 SettingToggle(track.title,track.id in choices) { yes -> choices=if(!yes) choices-track.id else if(event.channel==SoundChannel.EFFECT) choices+track.id else listOf(track.id) }
@@ -120,7 +120,7 @@ val LocalLuminaAudio=staticCompositionLocalOf<LuminaAudio?> { null }
             }
         } },confirmButton={ TextButton(onClick={ val ids=choices; vm.action { vm.sounds.assign(scope,event,ids); vm.audio.stopPreview(); selecting=false } },enabled=!busy) { Text("Salva associazione") } },dismissButton={ TextButton(onClick={ selecting=false; vm.audio.stopPreview() }) { Text("Annulla") } })
     }
-    deleting?.let { track -> AlertDialog(onDismissRequest={ deleting=null },title={ Text("Eliminare ${track.title}?") },text={ Text("Verranno rimossi il file importato e i suoi collegamenti. Le associazioni rimaste senza suoni torneranno automatiche.") },confirmButton={ TextButton(onClick={ vm.audio.stopPreview(); vm.action { vm.sounds.remove(track.id); deleting=null; vm.audio.refresh() } }) { Text("Elimina") } },dismissButton={ TextButton(onClick={ deleting=null }) { Text("Annulla") } }) }
+    deleting?.let { track -> ManuscriptDialog(onDismissRequest={ deleting=null },title={ Text("Eliminare ${track.title}?") },text={ Text("Verranno rimossi il file importato e i suoi collegamenti. Le associazioni rimaste senza suoni torneranno automatiche.") },confirmButton={ TextButton(onClick={ vm.audio.stopPreview(); vm.action { vm.sounds.remove(track.id); deleting=null; vm.audio.refresh() } }) { Text("Elimina") } },dismissButton={ TextButton(onClick={ deleting=null }) { Text("Annulla") } }) }
 }
 @Composable private fun SoundChoice(label:String,value:String,options:List<Pair<String,String>>,onChange:(String)->Unit) {
     var open by remember { mutableStateOf(false) }

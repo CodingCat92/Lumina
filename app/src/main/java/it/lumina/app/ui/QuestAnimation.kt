@@ -73,7 +73,7 @@ import it.lumina.app.data.SessionRow
         unit?.activities.orEmpty().filter { it.type in AiAuthoring.quizTypes && it.id in ids }.map { it.id }.toSet()
     }
     if(prefs.focus || prefs.highContrast || !prefs.economy.encounters || s.reviewKey!=null ||
-        unit?.id!=s.unitId || quizzes.isEmpty() || (!s.done && ids[s.cursor] !in quizzes)) {
+        unit?.id!=s.unitId || quizzes.isEmpty() || (!s.done && ids.getOrNull(s.cursor) !in quizzes)) {
         if(label!=null) ChapterScene(chapter,label,chapter.title)
         return
     }
@@ -81,7 +81,8 @@ import it.lumina.app.data.SessionRow
     val enemy=(chapter.id.hashCode() and Int.MAX_VALUE)%3
     val title=listOf("Golem del muschio","Serpente delle maree","Fenice di rame")[enemy]
     val v=prefs.vault
-    val spell=if(data.points(profile.id).xp+v.stats(prefs.economy).sum()>=Treasury.spellPower[v.spell]) v.spell else 0
+    val spell=if(v.valid() && prefs.economy.valid() && v.spell in Treasury.spellPower.indices &&
+        data.points(profile.id).xp+v.stats(prefs.economy).sum()>=Treasury.spellPower[v.spell]) v.spell else 0
     val hit=s.submitted && s.correct==true && !s.done
     val audio=LocalLuminaAudio.current
     LaunchedEffect(hit,s.cursor) { if(hit && prefs.animate) audio?.event(SoundEvent.BATTLE,2) }
@@ -100,6 +101,9 @@ import it.lumina.app.data.SessionRow
     val show=remember(key) { Animatable(if(motion) 0f else 1f) }
     LaunchedEffect(key,motion) { if(motion) show.animateTo(1f,tween(420)) else show.snapTo(1f) }
     Box(Modifier.graphicsLayer {
+        // Pages live in a vertical scroller. A long reading must not allocate a single
+        // translucent GPU texture as tall as the whole page during a feedback transition.
+        compositingStrategy=CompositingStrategy.ModulateAlpha
         alpha=.65f+show.value*.35f
         transformOrigin=TransformOrigin(0f,.5f);rotationY=(1-show.value)*-26
         cameraDistance=16*density
@@ -107,76 +111,3 @@ import it.lumina.app.data.SessionRow
 }
 
 internal data class Journey(val from:String,val to:String,val who:Guardian,val stage:Int)
-
-/** Map coordinates come from the laid-out rows, including variable-height headings. */
-@Composable internal fun Travel(state:LazyListState,catalog:List<CatalogEntry>,trip:Journey,prefs:Preferences) {
-    val keys=remember(catalog) {
-        buildList {
-            add("opening")
-            for(entry in catalog) {
-                val id=entry.version.id
-                add(id)
-                for(c in entry.content.chapters) {
-                    add("map-$id-${c.id}")
-                    c.units.forEach { add("node-$id-${it.id}") }
-                }
-            }
-        }
-    }
-    val start=keys.indexOf(trip.from);val end=keys.indexOf(trip.to)
-    if(start<0 || end<0) return
-    val t=remember(trip) { Animatable(0f) }
-    var running by remember(trip) { mutableStateOf(false) }
-    LaunchedEffect(trip) {
-        if(!prefs.animate || start==end) {
-            state.scrollToItem(end)
-            return@LaunchedEffect
-        }
-        try {
-            state.scrollToItem(start)
-            running=true
-            t.animateTo(1f,tween(2200,easing=FastOutSlowInEasing))
-            if(state.layoutInfo.visibleItemsInfo.none { it.index==end && it.offset+it.size<state.layoutInfo.viewportEndOffset })
-                state.animateScrollToItem(end)
-        } finally { running=false }
-    }
-    if(!running) return
-    val left=catalog.flatMap { it.content.units().mapIndexed { i,u -> "node-${it.version.id}-${u.id}" to (i%2==0) } }.toMap()
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        val compact=maxWidth-48.dp<520.dp
-        val path=remember { Path() }
-        val meter=remember { PathMeasure() }
-        Box(Modifier.size(76.dp).graphicsLayer {
-            val rows=state.layoutInfo.visibleItemsInfo
-            val a=rows.find { it.index==start }
-            val b=rows.find { it.index==end }
-            val width=state.layoutInfo.viewportSize.width-48.dp.toPx()
-            val k=t.value
-            val mid=width*.5f
-            val x=if(compact) mid else if(left[trip.from]==true) width*.25f else width*.75f
-            val y1=a?.offset?.toFloat() ?: -160.dp.toPx()
-            val h=a?.size?.toFloat() ?: 180.dp.toPx()
-            val y2=b?.offset?.toFloat() ?: maxOf(y1+h,state.layoutInfo.viewportEndOffset.toFloat())
-            val node=52.dp.toPx()
-            // Mirror the two cubic segments drawn by WorldMapNode. Cross chapter headings at centre.
-            path.reset()
-            path.moveTo(x,y1+node)
-            path.cubicTo(x,y1+h*.8f,mid,y1+h*.8f,mid,y1+h)
-            path.lineTo(mid,y2)
-            path.cubicTo(mid,y2+node*.4f,width-x,y2+node*.6f,width-x,y2+node)
-            meter.setPath(path,false)
-            val point=meter.getPosition(k*meter.length)
-            translationX=24.dp.toPx()+point.x-size.width/2
-            val hop=when(trip.who) {
-                Guardian.DRAKO,Guardian.NYX -> 54*sin(k*PI.toFloat())
-                Guardian.NAMI -> 22*sin(k*PI.toFloat()*4)
-                else -> abs(18*sin(k*PI.toFloat()*5))
-            }
-            translationY=24.dp.toPx()+point.y-size.height/2-hop.dp.toPx()
-            alpha=if(a==null && b==null) 0f else 1f
-        },contentAlignment=Alignment.Center) {
-            GuardianArt(trip.who,Modifier.size(56.dp),trip.stage)
-            Magic(Gold,2,Modifier.matchParentSize())
-        }
-    }
-}

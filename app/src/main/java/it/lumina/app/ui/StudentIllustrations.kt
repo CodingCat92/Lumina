@@ -91,11 +91,11 @@ internal fun MissionMedal(objective: MissionObjective, fraction: Float, rewarded
 internal fun BoundPage(modifier: Modifier = Modifier, bookmark: Color = Brass, content: @Composable ColumnScope.() -> Unit) {
     val illustrated = showStudentArt()
     val p = LocalLuminaPreferences.current
-    val edge = if (p.dark) Night else Color(0xFFCAB999)
-    Surface(modifier.fillMaxWidth(), shape = RoundedCornerShape(5.dp, 16.dp, 16.dp, 5.dp),
+    val edge = if (p.dark) Color(0xff29190d) else Color(0xffc7a364)
+    Surface(modifier.fillMaxWidth(), shape = PaperShape,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         shadowElevation = if (illustrated) 4.dp else 0.dp) {
-        Box {
+        Box(Modifier.manuscript()) {
             if (illustrated) Canvas(Modifier.matchParentSize()) {
                 val spine = 15.dp.toPx()
                 drawRect(Brush.horizontalGradient(listOf(edge, Color.Transparent, edge.copy(alpha = .54f), Color.Transparent), endX = spine * 2.4f))

@@ -111,12 +111,16 @@ val destinations=listOf(
                         vm.audio.scene(SoundScene(route=route,chapterId=first?.id,setting=first?.setting.orEmpty(),guardian=Guardian.valueOf(profile.guardian)))
                     }
                     fun navigate(path:String,cue:SoundEvent=if(path=="guardian") SoundEvent.valueOf(profile.guardian) else SoundEvent.NAVIGATE) {
+                        if(path!="guardian") vm.skyRequest=null
                         vm.audio.stopPreview()
                         vm.audio.event(cue)
                         if(route=="workshop" && path!=route) vm.gate.close()
                         nav.navigate(path) { launchSingleTop=true; popUpTo("adventure") { saveState=true }; restoreState=true }
                     }
-                    LaunchedEffect(nav) { if(vm.journey!=null) navigate("world",SoundEvent.OPEN) }
+                    LaunchedEffect(nav) {
+                        if(vm.skyRequest?.first==profile.id) navigate("guardian")
+                        else if(vm.journey!=null) navigate("world",SoundEvent.OPEN)
+                    }
                     BackHandler(route!="adventure") { vm.gate.close(); navigate("adventure") }
                     RealmBackdrop(when(route) {
                         "workshop" -> if(unlocked) RealmScene.STUDIO else RealmScene.WORKSHOP
@@ -162,7 +166,7 @@ val destinations=listOf(
                                 NavHost(nav,startDestination="adventure",modifier=Modifier.weight(1f)) {
                                     composable("adventure") { AdventureScreen(scoped,profile,prefs,vm,false) }
                                     composable("world") { WorldMapScreen(scoped,profile,prefs,vm) }
-                                    composable("guardian") { Column { Companion(data,profile,vm) } }
+                                    composable("guardian") { Column { Companion(data,profile,vm,latest=vm.skyRequest?.takeIf { it.first==profile.id }?.second) } }
                                     composable("treasures") { Treasures(data,profile,vm) }
                                     composable("review") { ReviewScreen(scoped,profile,vm) }
                                     composable("grimoire") { GrimoireScreen(scoped,profile) }
@@ -179,10 +183,10 @@ val destinations=listOf(
                             }
                         }
                     }
-                    if(more) AlertDialog(onDismissRequest={ more=false },title={ Text("Esplora Lumina") },text={ Column(Modifier.verticalScroll(rememberScrollState())) { destinations.drop(1).forEach { d -> TextButton(onClick={ more=false; navigate(d.route) },Modifier.fillMaxWidth()) { CinematicIcon(d.icon,null); Spacer(Modifier.width(12.dp)); Text(d.title) } } } },confirmButton={ TextButton(onClick={ more=false }) { Text("Chiudi") } })
+                    if(more) ManuscriptDialog(onDismissRequest={ more=false },title={ Text("Esplora Lumina") },text={ Column(Modifier.verticalScroll(rememberScrollState())) { destinations.drop(1).forEach { d -> TextButton(onClick={ more=false; navigate(d.route) },Modifier.fillMaxWidth()) { CinematicIcon(d.icon,null); Spacer(Modifier.width(12.dp)); Text(d.title) } } } },confirmButton={ TextButton(onClick={ more=false }) { Text("Chiudi") } })
                 }
             }
-            if(error!=null) AlertDialog(onDismissRequest={ vm.error.value=null },title={ Text("Un momento…") },text={ Text(error!!) },confirmButton={ TextButton(onClick={ vm.error.value=null }) { Text("Ho capito") } })
+            if(error!=null) ManuscriptDialog(onDismissRequest={ vm.error.value=null },title={ Text("Un momento…") },text={ Text(error!!) },confirmButton={ TextButton(onClick={ vm.error.value=null }) { Text("Ho capito") } })
         }
     }
 }

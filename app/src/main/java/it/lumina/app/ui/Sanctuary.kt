@@ -105,6 +105,8 @@ private val legends=listOf(
     val names=Treasury.names[g.ordinal]
     var selected by rememberSaveable(g,stage) { mutableIntStateOf(stage) }
     var compare by rememberSaveable(g) { mutableStateOf(false) }
+    var stars by rememberSaveable(g) { mutableStateOf(false) }
+    if(stars && selected<=reached) ConstellationFigure(g,selected) { stars=false }
     var zoom by remember(g,selected,compare) { mutableFloatStateOf(1f) }
     var pan by remember(g,selected,compare) { mutableStateOf(Offset.Zero) }
     var trigger by remember(g,selected) { mutableIntStateOf(0) }
@@ -175,6 +177,9 @@ private val legends=listOf(
                         }
                         if(reached>1) OutlinedButton({ compare=!compare }) { Text(if(compare) "Ritratto singolo" else "Confronta le forme",color=Gold) }
                         if(!compare) {
+                            if(!prefs.focus && !prefs.highContrast) OutlinedButton({ stars=true }) {
+                                Text("Costellazione di ${names[selected-1]}",color=Gold)
+                            }
                             if(!prefs.focus) Button({ summon() }) { Text(giftsOfNature[g.ordinal]) }
                             if(trigger>0 && !prefs.effects) Text(g.motto,color=Parchment)
                             OutlinedButton({ if(zoom==1f) zoom=1.75f else resetView() }) {
@@ -200,7 +205,7 @@ private val legends=listOf(
     }
 }
 
-@Composable internal fun Companion(data:AppData,profile:ProfileRow,vm:LuminaViewModel) {
+@Composable internal fun Companion(data:AppData,profile:ProfileRow,vm:LuminaViewModel,latest:Long?=null) {
     val p=LocalLuminaPreferences.current
     val g=Guardian.valueOf(profile.guardian)
     val v=p.vault;val e=p.economy
@@ -212,7 +217,7 @@ private val legends=listOf(
     var scene by remember(profile.id) { mutableStateOf(false) }
     var ritual by remember(profile.id) { mutableIntStateOf(0) }
     var play by remember(profile.id) { mutableIntStateOf(-1) }
-    var page by rememberSaveable(profile.id) { mutableIntStateOf(0) }
+    var page by rememberSaveable(profile.id,latest) { mutableIntStateOf(0) }
     fun choose(action:VaultAction) { vm.action { vm.repository.treasure(profile.id,action) } }
     if(scene) Sanctuary(g,visible,reached,v,p) { scene=false }
     if(ritual>0) Evolution(g,ritual,p) { ritual=0 }
@@ -257,7 +262,7 @@ private val legends=listOf(
         }
         return
     }
-    GuardianOverview(data,profile) {
+    GuardianOverview(data,profile,vm,latest) {
         Text("${names[visible-1]} · Potere $power",style=MaterialTheme.typography.titleLarge)
         MetalButton({ scene=true }) { Text("Apri il Santuario") }
         Text("Forme · livelli 1, ${e.evolution} e ${e.ancient}")

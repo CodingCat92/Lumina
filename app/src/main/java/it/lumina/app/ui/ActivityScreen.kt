@@ -14,6 +14,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.selected
@@ -27,21 +29,33 @@ import kotlinx.coroutines.delay
 import java.util.Locale
 import kotlin.random.Random
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable fun ActivityScreen(vm:LuminaViewModel,session:SessionRow,data:AppData,profile:ProfileRow,prefs:Preferences,busy:Boolean) {
     val version=data.versions.find { it.id==session.versionId } ?: return
     val adventure=remember(version.id) { LuminaJson.decodeFromString<Adventure>(version.content) }
     val ids=remember(session.id) { LuminaJson.decodeFromString<List<String>>(session.activityIds) }
-    val activity=adventure.activities().first { it.id==ids[session.cursor] }
-    var response by rememberSaveable(session.id,session.cursor) { mutableStateOf(LuminaJson.decodeFromString<List<String>>(session.response)) }
+    val chapter=adventure.chapters.find { c -> c.units.any { it.id==session.unitId } }
+    val unit=chapter?.units?.find { it.id==session.unitId }
+    val activity=unit?.activities?.find { it.id==ids.getOrNull(session.cursor) }
+    if(chapter==null || unit==null || activity==null) {
+        // Old imported sessions can refer to an unavailable activity. Never guess its answer.
+        BackHandler { vm.currentSession.value=null }
+        LuminaCard(Modifier.fillMaxWidth().safeDrawingPadding()) {
+            Text("Questa prova non è disponibile nella versione salvata. Avvisa il docente.")
+            PrimaryButton("Torna all’avventura",{ vm.currentSession.value=null })
+        }
+        return
+    }
+    val focus=LocalFocusManager.current
+    // Read the committed answer on submission and a fresh draft on retry in the same frame.
+    var response by rememberSaveable(session.id,session.cursor,session.submitted) { mutableStateOf(LuminaJson.decodeFromString<List<String>>(session.response)) }
     var help by rememberSaveable(session.id,session.cursor) { mutableIntStateOf(session.help) }
     var elapsed by rememberSaveable(session.id,session.cursor) { mutableLongStateOf(session.elapsedMs) }
-    LaunchedEffect(session.submitted) { if(!session.submitted) response=LuminaJson.decodeFromString(session.response) }
     LaunchedEffect(session.help) { help=maxOf(help,session.help) }
     var rereading by remember { mutableStateOf(false) }
-    if(rereading) AlertDialog(onDismissRequest={ rereading=false },title={ Text("Rileggi le informazioni") },text={ Column(Modifier.verticalScroll(rememberScrollState())) { adventure.units().first { it.id==session.unitId }.activities.filter { it.type==ActivityType.TEXT }.forEach { Text(it.prompt,style=MaterialTheme.typography.titleMedium); Text(it.body,Modifier.padding(vertical=12.dp)) } } },confirmButton={ TextButton(onClick={ rereading=false }) { Text("Torna al quiz") } })
+    if(rereading) ManuscriptDialog(onDismissRequest={ rereading=false },title={ Text("Rileggi le informazioni") },text={ Column(Modifier.verticalScroll(rememberScrollState())) { unit.activities.filter { it.type==ActivityType.TEXT }.forEach { Text(it.prompt,style=MaterialTheme.typography.titleMedium); Text(it.body,Modifier.padding(vertical=12.dp)) } } },confirmButton={ TextButton(onClick={ rereading=false }) { Text("Torna al quiz") } })
     var reviewing by rememberSaveable(session.id) { mutableStateOf(false) }
     var paused by rememberSaveable(session.id) { mutableStateOf(false) }; var foreground by remember { mutableStateOf(true) }
-    val chapter=adventure.chapters.first { c -> c.units.any { it.id==session.unitId } }
     LaunchedEffect(chapter.id,session.unitId,paused,session.done) { vm.audio.scene(SoundScene(route="activity",chapterId=chapter.id,unitId=session.unitId,setting=chapter.setting,guardian=Guardian.valueOf(profile.guardian),studying=!session.done,paused=paused)) }
     var entered by rememberSaveable(session.id) { mutableStateOf(false) }
     LaunchedEffect(session.id) {
@@ -49,18 +63,26 @@ import kotlin.random.Random
     }
     val owner=LocalLifecycleOwner.current
     val latestResponse by rememberUpdatedState(response); val latestHelp by rememberUpdatedState(help); val latestElapsed by rememberUpdatedState(elapsed)
+    fun checkpointDraft(duration:Long=latestElapsed) {
+        // A timer tick or lifecycle callback can arrive between a commit and recomposition.
+        val current=vm.currentSession.value ?: return
+        if(current.id==session.id && current.cursor==session.cursor && !current.submitted && !current.done)
+            vm.checkpoint(latestResponse,latestHelp,duration)
+    }
     DisposableEffect(owner,session.id,session.cursor) {
         val observer=LifecycleEventObserver { _,event ->
-            if(event==Lifecycle.Event.ON_STOP) { foreground=false; vm.checkpoint(latestResponse,latestHelp,latestElapsed) }
+            if(event==Lifecycle.Event.ON_STOP) { foreground=false; checkpointDraft() }
             if(event==Lifecycle.Event.ON_START) foreground=true
         }
         owner.lifecycle.addObserver(observer)
         onDispose { owner.lifecycle.removeObserver(observer) }
     }
     LaunchedEffect(session.id,session.cursor,session.submitted,session.done,paused,foreground) {
-        while(!session.submitted && !session.done && !paused && foreground) { delay(1000); elapsed+=1000; vm.checkpoint(latestResponse,latestHelp,elapsed) }
+        while(!session.submitted && !session.done && !paused && foreground) { delay(1000); elapsed+=1000; checkpointDraft(elapsed) }
     }
-    LaunchedEffect(response,help) { vm.checkpoint(response,help,elapsed) }
+    LaunchedEffect(session.id,session.cursor,session.submitted,response,help) {
+        checkpointDraft()
+    }
 
     fun exit() { vm.action { vm.repository.checkpoint(session.id,profile.id,response,help,elapsed,session.cursor); vm.currentSession.value=null } }
     BackHandler { exit() }
@@ -70,7 +92,7 @@ import kotlin.random.Random
             verticalArrangement=Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment=Alignment.CenterVertically) {
                 IconButton(onClick={ exit() }) { CinematicIcon(Icons.AutoMirrored.Filled.ArrowBack,"Salva ed esci") }
-                Text(adventure.units().first { it.id==session.unitId }.title,Modifier.weight(1f),style=MaterialTheme.typography.titleMedium)
+                Text(unit.title,Modifier.weight(1f),style=MaterialTheme.typography.titleMedium,maxLines=1,overflow=TextOverflow.Ellipsis)
 
                 AudioQuickControl(vm,profile.id,prefs)
                 if(!session.done) TextButton(onClick={ paused=!paused }) { CinematicIcon(if(paused) Icons.Default.PlayArrow else Icons.Default.Pause,null); Text(if(paused) "Riprendi" else "Pausa") }
@@ -95,11 +117,23 @@ import kotlin.random.Random
                         val points=data.points(profile.id)
                         Text("Custode: ${points.xp} XP complessivi · ${points.crystals.crystalCount()}",style=MaterialTheme.typography.titleMedium)
                         Text("Gli aiuti fanno parte dell’apprendimento. I tuoi progressi sono stati salvati.")
+                        val gains=remember(session,data.attempts,data.progress,data.rewards) {
+                            sessionGrowth(session,chapter.id,own,data.progress,data.rewards)
+                        }
+                        if(gains.any { it>0 }) {
+                            Text(gains.indices.filter { gains[it]>0 }.joinToString("  ·  ") {
+                                "${elements[it].name} +${gains[it]}"
+                            })
+                            OutlinedButton(onClick={
+                                vm.skyRequest=profile.id to System.currentTimeMillis()
+                                vm.currentSession.value=null
+                            }) { Text("Guarda nel cielo") }
+                        }
                         OutlinedButton(onClick={ reviewing=!reviewing }) { Text(if(reviewing) "Chiudi revisione" else "Rivedi le risposte") }
                     }
                     if(reviewing) {
                         own.forEach { attempt ->
-                            val reviewed=adventure.activities().first { it.id==attempt.activityId }
+                            val reviewed=unit.activities.find { it.id==attempt.activityId } ?: return@forEach
                             LuminaCard(Modifier.fillMaxWidth()) {
                                 Text(reviewed.prompt,style=MaterialTheme.typography.titleMedium)
                                 Text("La tua risposta: "+AnswerReview.response(reviewed,LuminaJson.decodeFromString(attempt.response)).ifBlank { "Contenuto consultato" })
@@ -124,63 +158,78 @@ import kotlin.random.Random
             } else if(paused) {
                 Box(Modifier.weight(1f).fillMaxWidth(),contentAlignment=Alignment.Center) { LuminaCard { CinematicIcon(Icons.Default.Spa,null); Text("Una pausa per respirare",style=MaterialTheme.typography.headlineMedium); Text("Il tempo è fermo. Riprendi quando ti senti pronto."); PrimaryButton("Continua",{ paused=false }) } }
             } else {
-                // A new task or submitted answer starts at the top so feedback never ends up below a long reading.
-                val scroll=key(session.id,session.cursor,session.submitted,help) { rememberScrollState() }
-                Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll),verticalArrangement=Arrangement.spacedBy(14.dp)) {
-                    Encounter(data,profile,session,chapter,ids,prefs,
-                        "PROVA ${session.cursor+1} DI ${ids.size} · ${activity.type.title.uppercase()}")
-                    if(!prefs.timerDisabled && activity.timer!=TimerMode.FREE) {
-                        val remaining=(activity.seconds-elapsed/1000).coerceAtLeast(0)
-                        Text(if(activity.timer==TimerMode.STOPWATCH) "Tempo dedicato: ${elapsed/1000} s" else "Tempo della sfida: $remaining s")
-                        if(remaining==0L && activity.timer!=TimerMode.STOPWATCH) Text("Il tempo della sfida è terminato. Puoi rispondere: la correttezza non dipende dalla velocità.")
-                    }
-                    if(session.submitted) {
-                        val feedbackTitle=when(session.correct) {
-                            true -> if(help==4) "Corretta dopo aver visto la soluzione" else "Risposta corretta"
-                            false -> "Da approfondire"
-                            null -> "Scoperta registrata"
+                // Recreate the scroll container together with its content. A scrolled or focused
+                // option must not keep the feedback off-screen when the layout changes.
+                key(session.id,session.cursor,session.submitted,help) {
+                    Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(14.dp)) {
+                        Encounter(data,profile,session,chapter,ids,prefs,
+                            "PROVA ${session.cursor+1} DI ${ids.size} · ${activity.type.title.uppercase()}")
+                        if(!prefs.timerDisabled && activity.timer!=TimerMode.FREE) {
+                            val remaining=(activity.seconds-elapsed/1000).coerceAtLeast(0)
+                            Text(if(activity.timer==TimerMode.STOPWATCH) "Tempo dedicato: ${elapsed/1000} s" else "Tempo della sfida: $remaining s")
+                            if(remaining==0L && activity.timer!=TimerMode.STOPWATCH) Text("Il tempo della sfida è terminato. Puoi rispondere: la correttezza non dipende dalla velocità.")
                         }
-                        val icon=when(session.correct) { true -> 15; false -> 12; null -> 4 }
-                        ActivityNotice(feedbackTitle,session.feedback,ArtLibrary.artifact(icon))
-                    }
-                    if(help>0) {
-                        val hint=activity.hints.getOrNull(help-1).orEmpty()
-                        val note=if(help==4) "Hai esplorato la soluzione. Potrai provare in autonomia in un secondo momento." else ""
-                        ActivityNotice("Un aiuto dal tuo Custode · livello $help",hint.ifBlank { note },
-                            ArtLibrary.artifact(12),if(hint.isBlank()) "" else note)
-                    }
-                    if(help==4 && activity.type.graded) ActivityNotice("Soluzione",AnswerReview.solution(activity),
-                        ArtLibrary.artifact(4),activity.explanation)
-                    PageEntrance(activity.id) {
-                        val lesson:@Composable ColumnScope.()->Unit = {
-                            Text(activity.prompt,style=MaterialTheme.typography.headlineMedium)
-                            if(activity.body.isNotBlank()) Text(activity.body,style=MaterialTheme.typography.bodyLarge)
-                            if(prefs.tts) SpeechButton(activity.prompt+". "+activity.body,prefs.speechRate)
-                            ActivityInput(activity,response,{ if(!session.submitted) response=it },session.submitted)
-                        }
-                        if(activity.type==ActivityType.TEXT && !prefs.focus && !prefs.highContrast && prefs.theatre.quality>0)
-                            BoundPage(content=lesson)
-                        else LuminaCard(Modifier.fillMaxWidth(),content=lesson)
-                    }
-                }
-                if(activity.type.graded || !activity.required && !session.submitted || !session.submitted && activity.hints.isNotEmpty()) {
-                    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(12.dp)) {
-                        if(activity.type.graded) TextButton(onClick={ rereading=true }) { Text("Rileggi") }
-                        if(activity.type.graded && help<4) TextButton(onClick={ vm.revealSolution() },enabled=!busy) { Text("Mostra soluzione") }
-                        if(!session.submitted && activity.hints.isNotEmpty()) {
-                            val limit=activity.hints.size.coerceAtMost(4)
-                            OutlinedButton(onClick={ vm.audio.event(SoundEvent.HINT,2); help=(help+1).coerceAtMost(limit) },
-                                enabled=help<limit && !busy,modifier=Modifier.heightIn(min=48.dp)) {
-                                CinematicIcon(Icons.Default.Lightbulb,null)
-                                Spacer(Modifier.width(8.dp))
-                                Text(if(help==0) "Chiedi un aiuto" else "Un altro aiuto")
+                        if(session.submitted) {
+                            val feedbackTitle=when(session.correct) {
+                                true -> if(help==4) "Corretta dopo aver visto la soluzione" else "Risposta corretta"
+                                false -> "Da approfondire"
+                                null -> "Scoperta registrata"
+                            }
+                            val icon=when(session.correct) { true -> 15; false -> 12; null -> 4 }
+                            ActivityNotice(feedbackTitle,session.feedback,ArtLibrary.artifact(icon))
+                            if(session.correct==false) {
+                                OutlinedButton(onClick={ vm.retry() },enabled=!busy,modifier=Modifier.fillMaxWidth()) {
+                                    Text("Riprova questa risposta")
+                                }
                             }
                         }
-                        if(!activity.required && !session.submitted) TextButton(onClick={ vm.skip() },enabled=!busy) { Text("Salta questa prova facoltativa") }
+                        if(help>0) {
+                            val hint=activity.hints.getOrNull(help-1).orEmpty()
+                            val note=if(help==4) "Hai esplorato la soluzione. Potrai provare in autonomia in un secondo momento." else ""
+                            ActivityNotice("Un aiuto dal tuo Custode · livello $help",hint.ifBlank { note },
+                                ArtLibrary.artifact(12),if(hint.isBlank()) "" else note)
+                        }
+                        if(help==4 && activity.type.graded) ActivityNotice("Soluzione",AnswerReview.solution(activity),
+                            ArtLibrary.artifact(4),activity.explanation)
+                        if(activity.type.graded || !session.submitted && (!activity.required || activity.hints.isNotEmpty())) {
+                            FlowRow(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                                if(activity.type.graded) TextButton(onClick={ rereading=true }) { Text("Rileggi") }
+                                if(activity.type.graded && help<4) TextButton(onClick={ vm.revealSolution() },enabled=!busy) { Text("Mostra soluzione") }
+                                if(!session.submitted && activity.hints.isNotEmpty()) {
+                                    val limit=activity.hints.size.coerceAtMost(4)
+                                    OutlinedButton(onClick={ vm.audio.event(SoundEvent.HINT,2); help=(help+1).coerceAtMost(limit) },
+                                        enabled=help<limit && !busy,modifier=Modifier.heightIn(min=48.dp)) {
+                                        CinematicIcon(Icons.Default.Lightbulb,null)
+                                        Spacer(Modifier.width(8.dp))
+                                        Text(if(help==0) "Chiedi un aiuto" else "Un altro aiuto")
+                                    }
+                                }
+                                if(!activity.required && !session.submitted) TextButton(onClick={ vm.skip() },enabled=!busy) { Text("Salta questa prova facoltativa") }
+                            }
+                        }
+                        PageEntrance(activity.id) {
+                            val lesson:@Composable ColumnScope.()->Unit = {
+                                Text(activity.prompt,style=MaterialTheme.typography.headlineMedium)
+                                if(activity.body.isNotBlank()) Text(activity.body,style=MaterialTheme.typography.bodyLarge)
+                                if(prefs.tts) SpeechButton(activity.prompt+". "+activity.body,prefs.speechRate)
+                                ActivityInput(activity,response,{ if(!session.submitted) response=it },busy || session.submitted)
+                            }
+                            if(activity.type==ActivityType.TEXT && !prefs.focus && !prefs.highContrast && prefs.theatre.quality>0)
+                                BoundPage(content=lesson)
+                            else LuminaCard(Modifier.fillMaxWidth(),content=lesson)
+                        }
                     }
                 }
-                if(session.submitted && session.correct==false) OutlinedButton(onClick={ vm.retry() },enabled=!busy,modifier=Modifier.fillMaxWidth()) { Text("Riprova questa risposta") }
-                PrimaryButton(if(session.submitted) "Continua" else if(activity.type==ActivityType.TEXT) "Ho esplorato questa scoperta" else "Conferma la risposta",{ if(session.submitted) vm.advance() else vm.submit(response,help,elapsed) },enabled=!busy && (session.submitted || activity.type==ActivityType.TEXT || response.isNotEmpty() && response.all { it.isNotBlank() }))
+                // The only non-scrolling action. Hints, solutions and retry can wrap without
+                // consuming the button’s space in a short window or with large fonts.
+                val ready=activity.type==ActivityType.TEXT || response.isNotEmpty() && response.all { it.isNotBlank() }
+                when {
+                    session.submitted -> PrimaryButton("Continua",{ vm.advance() },enabled=!busy)
+                    else -> PrimaryButton(if(activity.type==ActivityType.TEXT) "Ho esplorato questa scoperta" else "Conferma la risposta",{
+                        focus.clearFocus()
+                        vm.submit(response,help,elapsed)
+                    },enabled=!busy && ready)
+                }
             }
         }
     }

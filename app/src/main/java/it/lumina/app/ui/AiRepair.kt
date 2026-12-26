@@ -27,8 +27,8 @@ internal fun RepairDialog(
     var notice by remember { mutableStateOf("") }
     val reason=report.issues.filter { it.activityId==original.id }.joinToString(" ") { it.reason }
     Dialog(onDismissRequest=close,properties=DialogProperties(usePlatformDefaultWidth=false)) {
-        Surface(Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp),shape=MaterialTheme.shapes.large) {
-            Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+        Surface(Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp),shape=PaperShape) {
+            Column(Modifier.manuscript().padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
                 Text("${target.unit.title} · ${original.type.title}",style=MaterialTheme.typography.titleLarge,maxLines=2)
                 if(original.type in AiAuthoring.quizTypes) Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                     FilterChip(!external,{ external=false },label={ Text("Editor") })
@@ -70,8 +70,8 @@ internal fun ReviewCenter(report:ScriptReview,onClose:()->Unit,onEdit:(RepairTar
     var onlyIssues by remember { mutableStateOf(report.invalidIds.isNotEmpty()) }
     val activityIssues=remember(report) { report.issues.groupBy { it.activityId } }
     Dialog(onDismissRequest=onClose,properties=DialogProperties(usePlatformDefaultWidth=false)) {
-        Surface(Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp),shape=MaterialTheme.shapes.large) {
-            Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+        Surface(Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp),shape=PaperShape) {
+            Column(Modifier.manuscript().padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
                 Text("Centro di validazione",style=MaterialTheme.typography.titleLarge)
                 SettingToggle("Solo attività da controllare",onlyIssues) { onlyIssues=it }
                 LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(10.dp)) {

@@ -54,6 +54,14 @@ private fun LazyGridScope.band(content:@Composable ColumnScope.()->Unit) {
             }
         }
     }
+    val stars=remember(p,v,e) { StarPower(p,v,e) }
+    fun simulate(action:VaultAction) {
+        val after=stars.trial(action)
+        val changes=Treasury.slots.indices.filter { stars.name(it)!=after.name(it) }.map {
+            "${Treasury.slots[it]} · ${stars.name(it) ?: "Libero"} → ${after.name(it) ?: "Libero"}"
+        }
+        confirm=action to (changes+stars.comparison(after)).joinToString("\n")
+    }
     fun inspect(item:Treasure) {
         details=item.id
         vm.audio.event(SoundEvent.PAGE)
@@ -133,14 +141,11 @@ private fun LazyGridScope.band(content:@Composable ColumnScope.()->Unit) {
                             if(!e.forging) Text("La Forgia è disattivata per questo profilo.")
                         }
                         if(tab==2) band {
+                            Observatory(profile,p,data.rewards,busy=busy,commit=::act)
                             LuminaCard(Modifier.fillMaxWidth()) {
-                                Text("Potere del Custode · ${p.xp+v.stats(e).sum()}",style=MaterialTheme.typography.titleLarge)
-                                Treasury.slots.forEachIndexed { i,name ->
-                                    val worn=v.worn.map { Treasury.items[it] }.find { it.slot==i }?.name ?: if(i==5) v.relics[v.relicKey]?.title else null
-                                    Text("$name · ${worn ?: "Libero"}")
-                                }
+                                Text("Ottimizza l’equipaggiamento",style=MaterialTheme.typography.titleLarge)
                                 Ribbon(listOf("Potere")+Treasury.stats,focus) { focus=it }
-                                OutlinedButton({ act(VaultAction.Auto(focus-1)) },enabled=!busy && (v.owned.isNotEmpty() || v.relics.isNotEmpty())) { Text("Equipaggia automaticamente") }
+                                OutlinedButton({ simulate(VaultAction.Auto(focus-1)) },enabled=!busy && (v.owned.isNotEmpty() || v.relics.isNotEmpty())) { Text("Equipaggia automaticamente") }
                             }
                         }
                         if(tab!=3) v.relics.forEach { (id,relic) -> band {
@@ -148,7 +153,7 @@ private fun LazyGridScope.band(content:@Composable ColumnScope.()->Unit) {
                                 Artifact(relic.icon,Modifier.size(80.dp))
                                 Text(relic.title,style=MaterialTheme.typography.titleLarge); Text(relic.story)
                                 Text("Reliquia · +${e.power[relic.rank]} ${Treasury.stats[relic.stat]}")
-                                OutlinedButton({ act(VaultAction.Link(if(v.relicKey==id) null else id)) },enabled=!busy) { Text(if(v.relicKey==id) "Rimuovi reliquia" else "Usa reliquia") }
+                                OutlinedButton({ simulate(VaultAction.Link(if(v.relicKey==id) null else id)) },enabled=!busy) { Text(if(v.relicKey==id) "Rimuovi reliquia" else "Usa reliquia") }
                             }
                         } }
                         band { Ribbon(listOf("Tutti")+Treasury.slots,slot) { slot=it } }
@@ -160,9 +165,10 @@ private fun LazyGridScope.band(content:@Composable ColumnScope.()->Unit) {
                                 if(tab==3) {
                                     UpgradeControl(item,v,e,p.crystals,busy) { askUpgrade(item,it) }
                                 } else {
-                                    val after=v.wear(id).stats(e);val before=v.stats(e)
+                                    val action=VaultAction.Wear(id)
+                                    val after=stars.trial(action).totals;val before=stars.totals
                                     Text(Treasury.stats.indices.filter { after[it]!=before[it] }.joinToString(" · ") { "${Treasury.stats[it]} ${before[it]} → ${after[it]}" })
-                                    OutlinedButton({ act(VaultAction.Wear(id)) },Modifier.fillMaxWidth(),enabled=!busy) { Text(if(id in v.worn) "Rimuovi" else "Indossa") }
+                                    OutlinedButton({ if(item.slot in stars.slots && id !in v.worn) simulate(action) else act(action) },Modifier.fillMaxWidth(),enabled=!busy) { Text(if(id in v.worn) "Rimuovi" else "Indossa") }
                                 }
                             }
                         }
@@ -176,7 +182,7 @@ private fun LazyGridScope.band(content:@Composable ColumnScope.()->Unit) {
         TreasureShowcase(item,v,e,p.crystals,busy,onUpgrade={ askUpgrade(item,it) },onDismiss={ details=-1 })
     }
     confirm?.let { (a,label) ->
-        AlertDialog(onDismissRequest={ confirm=null },title={ Text("Confermi la scelta?") },text={ Text(label) },
+        ManuscriptDialog(onDismissRequest={ confirm=null },title={ Text("Confermi la scelta?") },text={ Text(label,Modifier.verticalScroll(rememberScrollState())) },
             confirmButton={ TextButton({ confirm=null;act(a) },enabled=!busy) { Text("Conferma") } },
             dismissButton={ TextButton({ confirm=null }) { Text("Annulla") } })
     }

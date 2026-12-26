@@ -30,10 +30,10 @@ import it.lumina.app.data.*
         MetalButton(onClick={ factory=true },enabled=!busy) { Text("Ripristina tutta l’app") }
     }
     guardian?.let { p -> GuardianPicker(p,{ g -> vm.action { vm.repository.changeGuardian(p.id,g); guardian=null } },{ guardian=null }) }
-    confirmation?.let { (message,operation) -> AlertDialog(onDismissRequest={ confirmation=null },title={ Text("Conferma eliminazione") },text={ Text(message) },confirmButton={ TextButton(onClick={ operation(); confirmation=null },enabled=!busy) { Text("Confermo") } },dismissButton={ TextButton(onClick={ confirmation=null }) { Text("Annulla") } }) }
+    confirmation?.let { (message,operation) -> ManuscriptDialog(onDismissRequest={ confirmation=null },title={ Text("Conferma eliminazione") },text={ Text(message) },confirmButton={ TextButton(onClick={ operation(); confirmation=null },enabled=!busy) { Text("Confermo") } },dismissButton={ TextButton(onClick={ confirmation=null }) { Text("Annulla") } }) }
     if(factory) {
         var pin by remember { mutableStateOf("") }; var acknowledged by remember { mutableStateOf(false) }
-        AlertDialog(onDismissRequest={ factory=false },title={ Text("Ripristino completo") },text={ Column {
+        ManuscriptDialog(onDismissRequest={ factory=false },title={ Text("Ripristino completo") },text={ Column {
             Text("Tutti i dati locali, i contenuti, i profili e il PIN saranno cancellati. Android chiuderà Lumina: riaprila per configurarla da zero. I backup già esportati restano nella destinazione scelta.")
             TextButton(onClick={ factory=false; onBackup() }) { Text("Prima voglio un backup") }
             SettingToggle("Confermo la cancellazione di tutti i dati",acknowledged) { acknowledged=it }

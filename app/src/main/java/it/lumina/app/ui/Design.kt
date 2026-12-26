@@ -67,25 +67,19 @@ val Inscription=FontFamily(Font(R.font.cinzel))
         }
     }
 }
-@Composable private fun panelBrush():Brush {
-    val base=MaterialTheme.colorScheme.surface
-    val prefs=LocalLuminaPreferences.current
-    return Brush.verticalGradient(if(prefs.highContrast || prefs.focus) listOf(base,base) else listOf(base,lerp(base,if(prefs.dark) Color.Black else Brass,.065f)))
-}
 @Composable fun LuminaCard(modifier:Modifier=Modifier,content:@Composable ColumnScope.()->Unit) {
-    val brush=panelBrush()
-    Surface(modifier,shape=MaterialTheme.shapes.large,color=MaterialTheme.colorScheme.surface,border=BorderStroke(1.dp,MaterialTheme.colorScheme.outlineVariant),shadowElevation=if(LocalLuminaPreferences.current.highContrast) 0.dp else 3.dp) {
-        Column(Modifier.background(brush).bookGrain().padding(22.dp),verticalArrangement=Arrangement.spacedBy(12.dp),content=content)
+    Surface(modifier,shape=PaperShape,color=MaterialTheme.colorScheme.surface,border=BorderStroke(1.dp,MaterialTheme.colorScheme.outlineVariant),shadowElevation=if(LocalLuminaPreferences.current.highContrast) 0.dp else 3.dp) {
+        Column(Modifier.manuscript().padding(22.dp),verticalArrangement=Arrangement.spacedBy(12.dp),content=content)
     }
 }
 @Composable fun FramedCard(onClick:()->Unit,modifier:Modifier=Modifier,enabled:Boolean=true,content:@Composable ColumnScope.()->Unit) {
-    val brush=panelBrush(); val sound=LocalLuminaAudio.current
-    Surface(onClick={ sound?.event(it.lumina.domain.SoundEvent.SELECT); onClick() },modifier=modifier,enabled=enabled,shape=MaterialTheme.shapes.medium,color=MaterialTheme.colorScheme.surface,border=BorderStroke(1.dp,MaterialTheme.colorScheme.outlineVariant),shadowElevation=2.dp) {
-        Column(Modifier.background(brush).bookGrain(),content=content)
+    val sound=LocalLuminaAudio.current
+    Surface(onClick={ sound?.event(it.lumina.domain.SoundEvent.SELECT); onClick() },modifier=modifier,enabled=enabled,shape=PaperShape,color=MaterialTheme.colorScheme.surface,border=BorderStroke(1.dp,MaterialTheme.colorScheme.outlineVariant),shadowElevation=2.dp) {
+        Column(Modifier.manuscript(),content=content)
     }
 }
 @Composable fun FramedCard(modifier:Modifier=Modifier,content:@Composable ColumnScope.()->Unit) {
-    Surface(modifier,shape=MaterialTheme.shapes.medium,color=MaterialTheme.colorScheme.surface,border=BorderStroke(1.dp,MaterialTheme.colorScheme.outlineVariant)) { Column(Modifier.background(panelBrush()).bookGrain(),content=content) }
+    Surface(modifier,shape=PaperShape,color=MaterialTheme.colorScheme.surface,border=BorderStroke(1.dp,MaterialTheme.colorScheme.outlineVariant)) { Column(Modifier.manuscript(),content=content) }
 }
 /** Brass edge and light falloff are visual only: native button focus, ripple and semantics remain. */
 @Composable fun MetalButton(onClick:()->Unit,modifier:Modifier=Modifier,enabled:Boolean=true,content:@Composable RowScope.()->Unit) {

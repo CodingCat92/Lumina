@@ -37,63 +37,93 @@ import it.lumina.domain.*
 }
 @Composable fun GameScreen(row:GameRow,data:AppData,profile:ProfileRow,vm:LuminaViewModel,busy:Boolean) {
     val state=remember(row.state) { LuminaJson.decodeFromString<GameState>(row.state) }
-    val course=data.versions.find { it.id==state.versionId }?.let { LuminaJson.decodeFromString<Adventure>(it.content) } ?: return
-    val session by remember(state.sessionIds,state.unitIndex) { vm.repository.dao.observeSession(state.sessionIds[state.unitIndex]) }.collectAsStateWithLifecycle(null)
-    val s=session ?: return
+    val version=data.versions.find { it.id==state.versionId } ?: return
+    val course=remember(version.id) { LuminaJson.decodeFromString<Adventure>(version.content) }
+    val sessionId=state.sessionIds[state.unitIndex]
+    val session by remember(sessionId) { vm.repository.dao.observeSession(sessionId) }.collectAsStateWithLifecycle(null)
+    // Room may deliver a new game row before the session for the new unit.
+    val s=session?.takeIf { it.id==sessionId } ?: return
     val unit=course.units().first { it.id==state.unitIds[state.unitIndex] }
     val prefs=LuminaJson.decodeFromString<Preferences>(profile.settings)
     LaunchedEffect(unit.id) { val chapter=course.chapters.first { c -> c.units.any { it.id==unit.id } }; vm.audio.scene(SoundScene(route="multiplayer",chapterId=chapter.id,unitId=unit.id,setting=chapter.setting,guardian=Guardian.valueOf(profile.guardian),studying=true)) }
     val own=data.attempts.filter { it.sessionId==s.id && it.correct!=null }
-    val guestTurn=own.size>state.guestCursor && state.guestCursor<state.guestQuizIds[state.unitIndex].size
-    val finished=s.done && state.guestCursor==state.guestQuizIds[state.unitIndex].size
-    val ids=LuminaJson.decodeFromString<List<String>>(s.activityIds)
-    val activity=course.activities().first { it.id==if(guestTurn) state.guestQuizIds[state.unitIndex][state.guestCursor] else ids[s.cursor] }
+    val ids=remember(s.id) { LuminaJson.decodeFromString<List<String>>(s.activityIds) }
+    // Use the committed cursor rather than a second, asynchronously collected list of attempts.
+    // Readings are shared and do not consume a player turn.
+    val playerAnswers=ids.take(s.cursor+if(s.submitted) 1 else 0).count { id ->
+        unit.activities.any { it.id==id && it.type.graded }
+    }
+    val guestQuizzes=state.guestQuizIds[state.unitIndex]
+    val guestTurn=playerAnswers>state.guestCursor && state.guestCursor<guestQuizzes.size
+    val finished=s.done && state.guestCursor==guestQuizzes.size
+    val activityId=if(guestTurn) guestQuizzes[state.guestCursor] else ids.getOrNull(s.cursor)
+    val activity=unit.activities.find { it.id==activityId } ?: run {
+        LuminaCard(Modifier.fillMaxWidth().safeDrawingPadding()) {
+            Text("Questa prova non è disponibile nella versione salvata. Avvisa il docente.")
+            PrimaryButton("Sospendi multiplayer",{ vm.gameOpen.value=false })
+        }
+        return
+    }
     val draftKey="${state.unitIndex}:${s.cursor}:${state.guestCursor}:$guestTurn"
     var response by rememberSaveable(row.id,draftKey) { mutableStateOf(if(state.draftKey==draftKey) state.draft else emptyList<String>()) }
-    LaunchedEffect(response,draftKey) { vm.repository.gameCheckpoint(row.id,profile.id,draftKey,response) }
+    LaunchedEffect(row.id,response,draftKey,finished) {
+        if(!finished) {
+            try { vm.repository.gameCheckpoint(row.id,profile.id,draftKey,response) }
+            catch(cancel:kotlinx.coroutines.CancellationException) { throw cancel }
+            catch(error:Exception) { vm.error.value="Impossibile salvare il turno. Riprova." }
+        }
+    }
     fun suspendGame() { vm.action { vm.repository.gameCheckpoint(row.id,profile.id,draftKey,response); vm.gameOpen.value=false } }
     var help by rememberSaveable(row.id,state.unitIndex,s.cursor,state.guestCursor,guestTurn) { mutableIntStateOf(0) }
     var reread by remember { mutableStateOf(false) }; var abandoning by remember { mutableStateOf(false) }
     BackHandler { suspendGame() }
-    if(reread) AlertDialog(onDismissRequest={ reread=false },title={ Text("Letture condivise") },text={ Column(Modifier.verticalScroll(rememberScrollState())) { unit.activities.filter { it.type==ActivityType.TEXT }.forEach { Text(it.prompt); Text(it.body) } } },confirmButton={ TextButton(onClick={ reread=false }) { Text("Torna al turno") } })
-    Column(Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(14.dp)) {
-        SceneHeader("Multiplayer · ${unit.title}",art=ArtLibrary.setting(course.chapters.first { chapter -> chapter.units.any { it.id==unit.id } }.setting))
-        if(!prefs.focus) PageEntrance(draftKey) {
-            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceEvenly) {
-                listOf(Guardian.valueOf(profile.guardian),state.guardian).forEachIndexed { i,g ->
-                    Box(Modifier.size(100.dp),contentAlignment=Alignment.Center) {
-                        GuardianArt(g,Modifier.size(78.dp),if(i==0) guardianStage(data,profile) else 1)
-                        if(finished || guestTurn==(i==1)) Magic(if(i==0) Gold else Emerald,2,Modifier.matchParentSize())
+    if(reread) ManuscriptDialog(onDismissRequest={ reread=false },title={ Text("Letture condivise") },text={ Column(Modifier.verticalScroll(rememberScrollState())) { unit.activities.filter { it.type==ActivityType.TEXT }.forEach { Text(it.prompt); Text(it.body) } } },confirmButton={ TextButton(onClick={ reread=false }) { Text("Torna al turno") } })
+    Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal=24.dp,vertical=12.dp),
+        verticalArrangement=Arrangement.spacedBy(10.dp)) {
+        key(row.id,draftKey,finished) {
+            Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()),
+                verticalArrangement=Arrangement.spacedBy(14.dp)) {
+                SceneHeader("Multiplayer · ${unit.title}",art=ArtLibrary.setting(course.chapters.first { chapter -> chapter.units.any { it.id==unit.id } }.setting))
+                if(!prefs.focus) PageEntrance(draftKey) {
+                    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceEvenly) {
+                        listOf(Guardian.valueOf(profile.guardian),state.guardian).forEachIndexed { i,g ->
+                            Box(Modifier.size(100.dp),contentAlignment=Alignment.Center) {
+                                GuardianArt(g,Modifier.size(78.dp),if(i==0) guardianStage(data,profile) else 1)
+                                if(finished || guestTurn==(i==1)) Magic(if(i==0) Gold else Emerald,2,Modifier.matchParentSize())
+                            }
+                        }
                     }
+                }
+                AudioQuickControl(vm,profile.id,prefs)
+                TextButton(onClick={ suspendGame() }) { Text("Salva e sospendi multiplayer") }
+                TextButton(onClick={ abandoning=true }) { Text("Abbandona e cancella i dati dell’ospite") }
+                if(finished) {
+                    Text("Tappa completata da entrambi")
+                    val gifts=s.feedback.substringAfter('\n',"")
+                    if(gifts.isNotBlank()) Text("Tesori di ${profile.name}\n$gifts")
+                    Text("${profile.name}: ${own.count { it.correct==true }}/${own.size} risposte corrette. Progressi e ricompense salvati.")
+                    Text("Ospite (${state.guardian.title}): ${state.answers.count { it.correct }*10} punti temporanei nella sessione.")
+                    Text("Rivedi le risposte",style=MaterialTheme.typography.titleLarge)
+                    (own.map { Triple(it.activityId,LuminaJson.decodeFromString<List<String>>(it.response),profile.name) }+state.answers.filter { it.activityId in state.guestQuizIds[state.unitIndex] }.map { Triple(it.activityId,it.response,"Ospite") }).forEach { (id,values,name) ->
+                        val a=course.activities().first { it.id==id }
+                        LuminaCard { Text("$name · ${a.prompt}"); Text("Risposta: ${AnswerReview.response(a,values)}"); Text("Soluzione: ${AnswerReview.solution(a)}"); Text(a.explanation) }
+                    }
+                    if(state.unitIndex+1<state.unitIds.size) PrimaryButton("Prossima tappa",{ vm.action { vm.repository.nextGameUnit(row.id,profile.id) } },enabled=!busy)
+                    else PrimaryButton("Termina e cancella i dati dell’ospite",{ vm.action { vm.repository.endGame(row.id,profile.id); vm.gameOpen.value=false } },enabled=!busy)
+                } else {
+                    Text(if(activity.type==ActivityType.TEXT) "Lettura condivisa" else if(guestTurn) "Turno dell’ospite · ${state.guardian.title}" else "Turno di ${profile.name}",style=MaterialTheme.typography.titleLarge)
+                    LuminaCard(Modifier.fillMaxWidth()) {
+                        Text(activity.prompt,style=MaterialTheme.typography.titleLarge)
+                        if(activity.body.isNotBlank()) Text(activity.body,style=MaterialTheme.typography.bodyLarge)
+                        ActivityInput(activity,response,{ response=it },busy || !guestTurn && s.submitted)
+                    }
+                    TextButton(onClick={ reread=true }) { Text("Rileggi") }
+                    // Solution-bearing hints are deferred until both participants finish their block.
+                    if(activity.type.graded) Text("Puoi rileggere i testi. Soluzioni e spiegazioni saranno visibili dopo i quiz di entrambi.")
                 }
             }
         }
-        AudioQuickControl(vm,profile.id,prefs)
-        TextButton(onClick={ suspendGame() }) { Text("Salva e sospendi multiplayer") }
-        TextButton(onClick={ abandoning=true }) { Text("Abbandona e cancella i dati dell’ospite") }
-        if(finished) {
-            Text("Tappa completata da entrambi")
-            val gifts=s.feedback.substringAfter('\n',"")
-            if(gifts.isNotBlank()) Text("Tesori di ${profile.name}\n$gifts")
-            Text("${profile.name}: ${own.count { it.correct==true }}/${own.size} risposte corrette. Progressi e ricompense salvati.")
-            Text("Ospite (${state.guardian.title}): ${state.answers.count { it.correct }*10} punti temporanei nella sessione.")
-            Text("Rivedi le risposte",style=MaterialTheme.typography.titleLarge)
-            (own.map { Triple(it.activityId,LuminaJson.decodeFromString<List<String>>(it.response),profile.name) }+state.answers.filter { it.activityId in state.guestQuizIds[state.unitIndex] }.map { Triple(it.activityId,it.response,"Ospite") }).forEach { (id,values,name) ->
-                val a=course.activities().first { it.id==id }
-                LuminaCard { Text("$name · ${a.prompt}"); Text("Risposta: ${AnswerReview.response(a,values)}"); Text("Soluzione: ${AnswerReview.solution(a)}"); Text(a.explanation) }
-            }
-            if(state.unitIndex+1<state.unitIds.size) PrimaryButton("Prossima tappa",{ vm.action { vm.repository.nextGameUnit(row.id,profile.id) } },enabled=!busy)
-            else PrimaryButton("Termina e cancella i dati dell’ospite",{ vm.action { vm.repository.endGame(row.id,profile.id); vm.gameOpen.value=false } },enabled=!busy)
-        } else {
-            Text(if(activity.type==ActivityType.TEXT) "Lettura condivisa" else if(guestTurn) "Turno dell’ospite · ${state.guardian.title}" else "Turno di ${profile.name}",style=MaterialTheme.typography.titleLarge)
-            LuminaCard(Modifier.fillMaxWidth()) {
-                Text(activity.prompt,style=MaterialTheme.typography.titleLarge)
-                if(activity.body.isNotBlank()) Text(activity.body,style=MaterialTheme.typography.bodyLarge)
-                ActivityInput(activity,response,{ response=it },busy || !guestTurn && s.submitted)
-            }
-            TextButton(onClick={ reread=true }) { Text("Rileggi") }
-            // Solution-bearing hints are deferred until both participants finish their block.
-            if(activity.type.graded) Text("Puoi rileggere i testi. Soluzioni e spiegazioni saranno visibili dopo i quiz di entrambi.")
+        if(!finished) {
             PrimaryButton(if(activity.type==ActivityType.TEXT) "Abbiamo letto" else "Conferma e passa il tablet",{ vm.action {
                 vm.audio.event(SoundEvent.PAGE,2)
                 if(guestTurn) vm.repository.guestAnswer(row.id,profile.id,response)
@@ -104,5 +134,5 @@ import it.lumina.domain.*
             } },enabled=!busy && (activity.type==ActivityType.TEXT || s.submitted && !guestTurn || response.isNotEmpty() && response.all { it.isNotBlank() }))
         }
     }
-    if(abandoning) AlertDialog(onDismissRequest={ abandoning=false },title={ Text("Abbandonare la sessione?") },text={ Text("I dati dell’ospite saranno eliminati. Le risposte e i premi già registrati per ${profile.name} restano salvati.") },confirmButton={ TextButton(onClick={ vm.action { vm.repository.endGame(row.id,profile.id); vm.gameOpen.value=false } }) { Text("Abbandona") } },dismissButton={ TextButton(onClick={ abandoning=false }) { Text("Continua a giocare") } })
+    if(abandoning) ManuscriptDialog(onDismissRequest={ abandoning=false },title={ Text("Abbandonare la sessione?") },text={ Text("I dati dell’ospite saranno eliminati. Le risposte e i premi già registrati per ${profile.name} restano salvati.") },confirmButton={ TextButton(onClick={ vm.action { vm.repository.endGame(row.id,profile.id); vm.gameOpen.value=false } }) { Text("Abbandona") } },dismissButton={ TextButton(onClick={ abandoning=false }) { Text("Continua a giocare") } })
 }

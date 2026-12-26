@@ -71,7 +71,6 @@ internal fun DrawScope.radiance(position:Offset,color:Color,radius:Float,strengt
     val prefs=LocalLuminaPreferences.current
     val sound=LocalLuminaAudio.current
     var forge by rememberSaveable(item.id) { mutableStateOf(false) }
-    val shape=RoundedCornerShape(18.dp)
     val level=v.owned[item.id]
     Dialog(onDismissRequest=onDismiss,properties=DialogProperties(usePlatformDefaultWidth=false)) {
         Box(Modifier.fillMaxSize().testTag("treasure-detail").background(Night)) {
@@ -96,8 +95,8 @@ internal fun DrawScope.radiance(position:Offset,color:Color,radius:Float,strengt
                     val panel:@Composable (Modifier)->Unit={ mod ->
                         Column(mod.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(14.dp)) {
                             if(!wide) ZoomExhibit(item,Modifier.fillMaxWidth().height(exhibitHeight))
-                            Surface(shape=shape,color=MaterialTheme.colorScheme.surface,border=BorderStroke(1.dp,Brass)) {
-                                Column(Modifier.fillMaxWidth().padding(20.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+                            Surface(shape=PaperShape,color=MaterialTheme.colorScheme.surface,border=BorderStroke(1.dp,Brass)) {
+                                Column(Modifier.fillMaxWidth().manuscript().padding(20.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
                                     Text(item.name,style=MaterialTheme.typography.headlineMedium)
                                     Text("${Treasury.rarity[item.rank]} · ${Treasury.slots[item.slot]} · ${if(level==null) "Da trovare" else "Livello $level su 5"}",
                                         color=MaterialTheme.colorScheme.secondary)

@@ -17,8 +17,8 @@ import it.lumina.domain.*
 @Composable fun MissionEditorDialog(missions:List<MissionDefinition>,onChange:(List<MissionDefinition>)->Unit,onClose:()->Unit) {
     var deleting by remember { mutableStateOf<String?>(null) }
     Dialog(onDismissRequest=onClose,properties=DialogProperties(usePlatformDefaultWidth=false)) {
-        Surface(Modifier.fillMaxWidth(.94f).fillMaxHeight(.9f).widthIn(max=760.dp),shape=MaterialTheme.shapes.large) {
-            Column(Modifier.padding(24.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
+        Surface(Modifier.fillMaxWidth(.94f).fillMaxHeight(.9f).widthIn(max=760.dp),shape=PaperShape) {
+            Column(Modifier.manuscript().padding(24.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
                 SectionTitle("Missioni dell’avventura","Titoli, obiettivi e premi sono definiti da te e compariranno in Allenamento dopo la pubblicazione.")
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(16.dp)) {
                     if(missions.isEmpty()) Text("Nessuna missione preimpostata. Aggiungi gli obiettivi utili al tuo percorso.")
@@ -42,7 +42,7 @@ import it.lumina.domain.*
             }
         }
     }
-    deleting?.let { id -> AlertDialog(onDismissRequest={ deleting=null },title={ Text("Rimuovere la missione dalla bozza?") },text={ Text("I premi già ottenuti restano conservati.") },confirmButton={ TextButton(onClick={ onChange(missions.filterNot { it.id==id }); deleting=null }) { Text("Rimuovi") } },dismissButton={ TextButton(onClick={ deleting=null }) { Text("Conserva") } }) }
+    deleting?.let { id -> ManuscriptDialog(onDismissRequest={ deleting=null },title={ Text("Rimuovere la missione dalla bozza?") },text={ Text("I premi già ottenuti restano conservati.") },confirmButton={ TextButton(onClick={ onChange(missions.filterNot { it.id==id }); deleting=null }) { Text("Rimuovi") } },dismissButton={ TextButton(onClick={ deleting=null }) { Text("Conserva") } }) }
 }
 @Composable private fun MissionNumberField(label:String,value:Int,tag:String,onChange:(Int)->Unit) {
     var text by remember(value) { mutableStateOf(value.toString()) }

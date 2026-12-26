@@ -7,14 +7,14 @@ save_screens() {
 }
 trap 'save_screens || true' EXIT
 # UI scenario uses a fresh installation. UTP removes this installation when done.
-./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=it.lumina.app.OnboardingTest,it.lumina.app.CinematicDesignTest,it.lumina.app.GuardianRenderTest,it.lumina.app.SoundIntegrationTest,it.lumina.app.KnowledgeTreeTest
+./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=it.lumina.app.OnboardingTest,it.lumina.app.CinematicDesignTest,it.lumina.app.GuardianRenderTest,it.lumina.app.SoundIntegrationTest,it.lumina.app.KnowledgeTreeTest,it.lumina.app.TrailGuardianTest,it.lumina.app.GrimorioTest,it.lumina.app.ConstellationTest,it.lumina.app.AnswerFlowTest
 trap - EXIT
 save_screens
 # Exercise a real package replacement without uninstalling or clearing data.
 ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest
 mkdir -p app/build/upgrade-test
 trap 'rm -f app/build/upgrade-test/*.apk' EXIT
-curl -fLsS https://github.com/CodingCat92/Lumina/releases/download/v0.8.0-alpha/Lumina-0.8.0-alpha-debug.apk -o app/build/upgrade-test/before.apk
+curl -fLsS https://github.com/CodingCat92/Lumina/releases/download/v0.9.0-alpha/Lumina-0.9.0-alpha-debug.apk -o app/build/upgrade-test/before.apk
 cp app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk app/build/upgrade-test/tests.apk
 adb install -r app/build/upgrade-test/before.apk
 adb install -r app/build/upgrade-test/tests.apk

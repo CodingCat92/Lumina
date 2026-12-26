@@ -128,33 +128,23 @@ import java.time.format.DateTimeFormatter
         }
     }
 }
-@Composable fun GuardianOverview(data:AppData,profile:ProfileRow,controls:@Composable ()->Unit) {
+@Composable fun GuardianOverview(data:AppData,profile:ProfileRow,vm:LuminaViewModel,latest:Long?,controls:@Composable ()->Unit) {
     val prefs=LocalLuminaPreferences.current
-    val bonus=prefs.vault.stats(prefs.economy)
+    val busy by vm.busy.collectAsState()
     val stage=guardianStage(data,profile)
     val points=data.points(profile.id)
     val level=Progression.level(points.xp)
     val guardian=Guardian.valueOf(profile.guardian)
-    val stats=listOf("Potere arcano" to points.intelligence,"Forza interiore" to points.effort,"Precisione magica" to points.concentration,"Energia vitale" to points.growth)
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),verticalArrangement=Arrangement.spacedBy(18.dp),horizontalAlignment=Alignment.CenterHorizontally) {
+        Observatory(profile,points,data.rewards,latest,busy) { action ->
+            vm.action { vm.repository.treasure(profile.id,action) }
+        }
         val aura=prefs.vault.worn.any { Treasury.items[it].slot==7 } ||
             prefs.vault.worn.groupBy { Treasury.items[it].collection }.values.any { it.size>=4 }
         JourneyPortrait(profile.guardianName,guardian.motto,"${guardian.creature} · Forma $stage · Livello ${level.number}",
             SoundRouting.settings[listOf(0,6,8,9,5)[guardian.ordinal]],guardian,stage,companion=true,aura=aura)
         controls()
         Text("Il docente può cambiare il Custode dall’Officina.",style=MaterialTheme.typography.bodyMedium)
-        LuminaCard(Modifier.fillMaxWidth()) {
-            Text("${points.xp} XP complessivi · ${points.crystals.crystalCount()}",style=MaterialTheme.typography.titleLarge)
-            LinearProgressIndicator(progress={ level.current.toFloat()/level.next },modifier=Modifier.fillMaxWidth())
-            Text("${level.current} / ${level.next} XP verso il prossimo livello")
-        }
-        LuminaCard(Modifier.fillMaxWidth()) {
-            Text("Le qualità del tuo Custode",style=MaterialTheme.typography.titleLarge)
-            Text("Ogni totale somma i punti base del Custode e i bonus dell’equipaggiamento.")
-            GuardianCompass(stats,bonus)
-            Text("Le barre mostrano i punti base verso il prossimo traguardo di 100.",style=MaterialTheme.typography.bodySmall)
-            Text("Questi valori descrivono il personaggio. Le tue capacità personali non vengono valutate da questo grafico.",style=MaterialTheme.typography.bodyMedium)
-        }
     }
 }
 @Composable fun ReviewScreen(data:AppData,profile:ProfileRow,vm:LuminaViewModel) {
@@ -223,49 +213,7 @@ import java.time.format.DateTimeFormatter
 fun conceptsFor(data:AppData,profile:ProfileRow):List<Concept> = data.assigned(profile.id).flatMap { LuminaJson.decodeFromString<Adventure>(it.content).chapters }.flatMap { it.concepts }.distinctBy { it.id }
 fun evidenceFor(data:AppData,profile:ProfileRow,id:String)=data.attempts.filter { it.profileId==profile.id && it.correct!=null && id in LuminaJson.decodeFromString<List<String>>(it.concepts) }.map { Evidence(it.activityId,it.correct==true,it.help,it.at) }
 @Composable fun GrimoireScreen(data:AppData,profile:ProfileRow) {
-    var query by rememberSaveable(profile.id) { mutableStateOf("") }
-    val encountered=remember(data.attempts,profile.id) {
-        data.attempts.filter { it.profileId==profile.id }.flatMap { LuminaJson.decodeFromString<List<String>>(it.concepts) }.toSet()
-    }
-    val chapters=remember(data.versions,data.assignments,profile.id) { data.catalog(profile.id).flatMap { it.content.chapters } }
-    val pages=remember(chapters,encountered) {
-        chapters.flatMap { chapter -> chapter.concepts.filter { it.id in encountered }.map { chapter to it } }.distinctBy { it.second.id }
-    }
-    val visible=pages.filter { (chapter,c) ->
-        c.title.contains(query,true) || c.definition.contains(query,true) || chapter.title.contains(query,true)
-    }
-    val scale=LocalDensity.current.fontScale
-    LazyVerticalGrid(columns=GridCells.Adaptive(352.dp*scale),modifier=Modifier.fillMaxSize(),
-        contentPadding=PaddingValues(22.dp),verticalArrangement=Arrangement.spacedBy(16.dp),horizontalArrangement=Arrangement.spacedBy(14.dp)) {
-        item(span={ GridItemSpan(maxLineSpan) }) {
-            SceneHeader("Il Grimorio della conoscenza","Le pagine si aprono con le tue scoperte.",ArtLibrary.setting("Biblioteca arcana"))
-        }
-        item(span={ GridItemSpan(maxLineSpan) }) {
-            OutlinedTextField(query,{ query=it },Modifier.fillMaxWidth(),label={ Text("Cerca una conoscenza") },
-                singleLine=true,leadingIcon={ CinematicIcon(Icons.Default.Search,null) },
-                supportingText={ Text("${visible.size} di ${pages.size.quantity("pagina", "pagine")} · Cerca anche per capitolo") })
-        }
-        if(visible.isEmpty()) item(span={ GridItemSpan(maxLineSpan) }) {
-            BoundPage {
-                Text(if(pages.isEmpty()) "Non ci sono ancora pagine da mostrare. Esplora una tappa per scoprire nuovi concetti."
-                    else "Nessuna pagina corrisponde alla ricerca.")
-                if(query.isNotBlank()) OutlinedButton({ query="" }) { Text("Mostra tutte le pagine") }
-            }
-        }
-        items(count=visible.size,key={ visible[it].second.id }) { index ->
-            val (chapter,c)=visible[index]
-            val mastery=remember(data.attempts,c.id,profile.id) { MemoryEngine.estimate(evidenceFor(data,profile,c.id)) }
-            PageEntrance(c.id) {
-                BoundPage(bookmark=if(mastery.state=="Consolidato") Emerald else Brass) {
-                    Text(chapter.title,style=MaterialTheme.typography.labelLarge,color=MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(c.title,style=MaterialTheme.typography.headlineMedium)
-                    HorizontalDivider(Modifier.width(58.dp),color=MaterialTheme.colorScheme.outline)
-                    Text(c.definition.ifBlank { "Il docente può aggiungere una definizione a questa pagina." },style=MaterialTheme.typography.bodyLarge)
-                    Text(mastery.state,color=MaterialTheme.colorScheme.secondary,style=MaterialTheme.typography.titleMedium)
-                }
-            }
-        }
-    }
+    ManuscriptBook(data,profile.id)
 }
 val achievementRules=linkedMapOf("La prima scintilla" to "Completa una tappa.","Apprendista arcano" to "Completa un capitolo.","Mente brillante" to "Raggiungi dieci risposte autonome corrette.","Il coraggio di riprovare" to "Supera una difficoltà incontrata in precedenza.","Custode della memoria" to "Completa cinque ripassi programmati.")
 @Composable fun AchievementScreen(data:AppData,profile:ProfileRow) {
@@ -381,7 +329,7 @@ val achievementRules=linkedMapOf("La prima scintilla" to "Completa una tappa.","
         PrimaryButton("Salva e torna",{ save(title,text,true) })
         TextButton(onClick={ delete=true }) { Text("Elimina") }
     }
-    if(delete) AlertDialog(onDismissRequest={ delete=false },title={ Text("Eliminare questa annotazione?") },
+    if(delete) ManuscriptDialog(onDismissRequest={ delete=false },title={ Text("Eliminare questa annotazione?") },
         text={ Text("Questa operazione non può essere annullata.") },
         confirmButton={ TextButton(onClick={ vm.action { vm.repository.deleteNote(profile.id,noteId); selected=null }; delete=false }) { Text("Elimina") } },
         dismissButton={ TextButton(onClick={ delete=false }) { Text("Conserva") } })
@@ -410,130 +358,22 @@ fun guardianStage(data:AppData,profile:ProfileRow):Int {
     val p=LuminaJson.decodeFromString<Preferences>(profile.settings)
     return p.vault.visible(p.economy,Progression.level(data.points(profile.id).xp).number)
 }
+
 @Composable fun WorldMapScreen(data:AppData,profile:ProfileRow,prefs:Preferences,vm:LuminaViewModel) {
     val catalog = remember(data.assignments, data.versions, profile.id) { data.catalog(profile.id) }
     val trip=remember(profile.id) { vm.journey }
     LaunchedEffect(trip) { vm.journey=null }
-    MapTrail(catalog, prefs, journey=trip, completedFor = { versionId ->
-        data.progress.filter { it.profileId == profile.id && it.versionId == versionId && it.completed }
-            .map { it.unitId }.toSet()
-    }) { versionId, unitId -> vm.begin(versionId, unitId) }
-}
-
-@Composable
-internal fun MapTrail(
-    catalog: List<CatalogEntry>,
-    prefs: Preferences,
-    completedFor: (String) -> Set<String>,
-    journey:Journey?=null,
-    onOpen: (String, String) -> Unit
-) {
-    val state = rememberLazyListState()
-    val illustrated = catalog.isNotEmpty() && !prefs.focus && !prefs.highContrast
-    Box(Modifier.fillMaxSize()) {
-        if (illustrated) MapPanorama(state, prefs.reducedMotion)
-        LazyColumn(Modifier.fillMaxSize(), state = state, contentPadding = PaddingValues(24.dp)) {
-            val opening = catalog.firstOrNull()?.let { entry ->
-                entry.content.chapters.firstOrNull()?.let { MapScene("${entry.version.id}-${it.id}", ArtLibrary.setting(it.setting)) }
-            }
-            item(contentType = opening) {
-                MapHeading("L’atlante di Lumina", "Segui il sentiero: le conoscenze acquisite illuminano il mondo.", illustrated)
-            }
-            if (catalog.isEmpty()) item {
-                LuminaCard {
-                    Text("La mappa prenderà forma con i Regni e le Avventure creati nell’Officina.")
-                    Text("Non ci sono percorsi pubblicati per questo profilo.")
-                }
-            }
-            var previousScene = opening
-            catalog.forEach { (version, adventure) ->
-                val allUnits = adventure.units()
-                val completed = completedFor(version.id)
-                var unitOffset = 0
-                adventure.chapters.forEachIndexed { chapterIndex, chapter ->
-                    val chapterKey = "${version.id}-${chapter.id}"
-                    val art = ArtLibrary.setting(chapter.setting)
-                    val scene = previousScene?.takeIf { it.art == art } ?: MapScene(chapterKey, art)
-                    previousScene = scene
-                    if (chapterIndex == 0) item(key = version.id, contentType = scene) {
-                        MapHeading(adventure.subject, adventure.title, illustrated)
-                    }
-                    item(key = "map-$chapterKey", contentType = scene) {
-                        MapHeading(chapter.title, chapter.setting, illustrated)
-                    }
-                    val startIndex = unitOffset
-                    itemsIndexed(chapter.units, key = { _, unit -> "node-${version.id}-${unit.id}" },
-                        contentType = { _, _ -> scene }) { i, unit ->
-                        val index = startIndex + i
-                        val available = index == 0 || unit.id in completed || allUnits[index - 1].id in completed
-                        WorldMapNode(unit, index, available, unit.id in completed, prefs) {
-                            onOpen(version.id, unit.id)
-                        }
-                    }
-                    unitOffset += chapter.units.size
-                }
-            }
-        }
-        if(journey!=null) Travel(state,catalog,journey,prefs)
+    val attempts=remember(profile.id, data.attempts) {
+        data.attempts.filter { it.profileId == profile.id }.groupBy { it.versionId to it.unitId }
     }
-}
-
-@Composable
-private fun MapHeading(title: String, subtitle: String, illustrated: Boolean) {
-    if (illustrated) {
-        Surface(Modifier.fillMaxWidth().padding(vertical = 8.dp), color = Night.copy(alpha = .82f),
-            contentColor = Parchment, shape = MaterialTheme.shapes.medium) {
-            Column(Modifier.padding(16.dp)) { SectionTitle(title, subtitle, subtitleColor = Gold) }
-        }
-    } else {
-        SectionTitle(title, subtitle)
-        Spacer(Modifier.height(16.dp))
+    val completed=remember(profile.id, data.progress) {
+        data.progress.filter { it.profileId == profile.id && it.completed }.groupBy { it.versionId }
+            .mapValues { (_, rows) -> rows.mapTo(mutableSetOf()) { it.unitId } }
     }
-}
-@Composable fun WorldMapNode(unit:UnitContent,index:Int,available:Boolean,completed:Boolean,prefs:Preferences,onOpen:()->Unit) {
-    val state=if(completed) "Completata" else if(available) "Disponibile" else "Bloccata"
-    if(prefs.focus || prefs.highContrast) {
-        FramedCard(onClick=onOpen,enabled=available,modifier=Modifier.fillMaxWidth().padding(bottom=12.dp)) {
-            Row(Modifier.padding(20.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(16.dp)) {
-                CinematicIcon(if(available) Icons.Default.Route else Icons.Default.Lock,null)
-                Column { Text("TAPPA ${index+1} · $state"); Text(unit.title,style=MaterialTheme.typography.titleLarge) }
-            }
-        }
-    } else BoxWithConstraints(Modifier.fillMaxWidth().heightIn(min=180.dp)) {
-        val compact=maxWidth<520.dp
-        val left=index%2==0
-        val fraction=if(compact) .5f else if(left) .25f else .75f
-        val pulse=phase(4400,available && prefs.effects)
-        Canvas(Modifier.matchParentSize()) {
-            val nodeY=52.dp.toPx()
-            val path=Path().apply {
-                moveTo(size.width*.5f,0f)
-                cubicTo(size.width*.5f,nodeY*.4f,size.width*fraction,nodeY*.6f,size.width*fraction,nodeY)
-                cubicTo(size.width*fraction,size.height*.8f,size.width*.5f,size.height*.8f,size.width*.5f,size.height)
-            }
-            if(available && prefs.effects) {
-                val m=androidx.compose.ui.graphics.PathMeasure()
-                m.setPath(path,false)
-                val point=m.getPosition(pulse.value*m.length)
-                drawCircle(Gold.copy(alpha=.25f),13.dp.toPx(),point)
-                drawCircle(Parchment,6.dp.toPx(),point)
-            }
-            drawPath(path,Night.copy(alpha=.8f),style=Stroke(9.dp.toPx(),cap=StrokeCap.Round))
-            drawPath(path,if(completed) Color(0xFFA0D5B6) else Gold,style=Stroke(3.dp.toPx(),cap=StrokeCap.Round))
-        }
-        Column(Modifier.align(if(compact) Alignment.TopCenter else if(left) Alignment.TopStart else Alignment.TopEnd)
-            .fillMaxWidth(if(compact) 1f else .5f).padding(horizontal=14.dp,vertical=20.dp),
-            horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(8.dp)) {
-            FilledIconButton(onClick=onOpen,enabled=available,modifier=Modifier.size(64.dp).border(2.dp,if(completed) Color(0xFFA0D5B6) else Gold,CircleShape),
-                colors=IconButtonDefaults.filledIconButtonColors(containerColor=Night,contentColor=Parchment,disabledContainerColor=Night,disabledContentColor=Parchment)) {
-                Artifact(if(!available) 11 else if(completed) 15 else 0,Modifier.size(52.dp),"${unit.title}: ${if(available) "apri tappa" else "bloccata"}")
-            }
-            Surface(color=Night.copy(alpha=.95f),shape=MaterialTheme.shapes.small,border=BorderStroke(1.dp,Brass)) {
-                Column(Modifier.padding(12.dp),horizontalAlignment=Alignment.CenterHorizontally) {
-                    Text("TAPPA ${index+1} · $state",color=Gold,style=MaterialTheme.typography.labelLarge)
-                    Text(unit.title,color=Parchment,style=MaterialTheme.typography.titleLarge)
-                }
-            }
-        }
+    val stage=guardianStage(data,profile)
+    key(profile.id) {
+        MapTrail(catalog, prefs, journey=trip, completedFor = { completed[it].orEmpty() },
+            guardian=Guardian.valueOf(profile.guardian), stage=stage, attempts=attempts
+        ) { versionId, unitId -> vm.begin(versionId, unitId) }
     }
 }

@@ -68,13 +68,13 @@ private val LocalGrains = staticCompositionLocalOf { emptyList<ImageBitmap>() }
 
 @Composable internal fun Modifier.bookGrain(action: Boolean = false): Modifier {
     val prefs = LocalLuminaPreferences.current
-    val which = if (action) (if(prefs.dark) 3 else 2) else (if(prefs.dark) 1 else 0)
+    val which = if (action) (if(prefs.dark) 3 else 2) else 0
     val grain = LocalGrains.current.getOrNull(which) ?: return this
     return drawWithCache {
         val surface = ShaderBrush(ImageShader(grain, TileMode.Mirror, TileMode.Mirror))
         val light = Brush.horizontalGradient(listOf(Color.Transparent,Gold.copy(alpha=.68f),Color.Transparent))
         onDrawBehind {
-            drawRect(surface,alpha=if(action) .38f else if(prefs.dark) .33f else .31f)
+            drawRect(surface,alpha=if(action) .38f else if(prefs.dark) .085f else .46f)
             drawLine(light,Offset.Zero,Offset(size.width,0f),2.dp.toPx())
         }
     }

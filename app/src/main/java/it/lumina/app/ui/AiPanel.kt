@@ -179,7 +179,7 @@ fun AiPanel(data:AppData,vm:LuminaViewModel,busy:Boolean) {
     if(showResult) {
         val ok=report!=null && !report.structural && report.invalidIds.isEmpty()
         val first=valid.firstOrNull()?.activities().orEmpty()
-        AlertDialog(onDismissRequest={ showResult=false },title={ Text(if(ok) "Documento pronto per l’anteprima" else "Importazione da correggere") },
+        ManuscriptDialog(onDismissRequest={ showResult=false },title={ Text(if(ok) "Documento pronto per l’anteprima" else "Importazione da correggere") },
             text={ Text(state.message+"\nNessun dato ancora salvato.",Modifier.heightIn(max=400.dp).verticalScroll(rememberScrollState())) },
             confirmButton={ TextButton(onClick={
                 showResult=false
@@ -196,14 +196,14 @@ fun AiPanel(data:AppData,vm:LuminaViewModel,busy:Boolean) {
         } else if(center) ReviewCenter(report,{ center=false }) { state.edit=it; center=false }
     }
     state.pendingFile?.let { text ->
-        AlertDialog(onDismissRequest={ state.pendingFile=null },title={ Text("Sostituire il testo in lavorazione?") },
+        ManuscriptDialog(onDismissRequest={ state.pendingFile=null },title={ Text("Sostituire il testo in lavorazione?") },
             text={ Text("L’importazione precedente e le correzioni non salvate verranno sostituite.") },
             confirmButton={ TextButton(onClick={ state.update(text); state.pendingFile=null }) { Text("Carica file") } },
             dismissButton={ TextButton(onClick={ state.pendingFile=null }) { Text("Annulla") } })
     }
     if(confirming && canSave && report!=null) {
         val operation=if(state.replace) "Sostituzione integrale nella bozza" else "Aggiunta"
-        AlertDialog(onDismissRequest={ confirming=false },title={ Text("Conferma inserimento") },
+        ManuscriptDialog(onDismissRequest={ confirming=false },title={ Text("Conferma inserimento") },
             text={ Text("$operation · ${spec.scope}\n"+listOfNotNull(dest?.title,chapter?.title,unit?.title).joinToString(" / ")+
                 "\n${report.invalidIds.size} attività escluse. Le versioni pubblicate e lo storico restano conservati. Solo il docente può pubblicare la bozza.") },
             confirmButton={ TextButton(onClick={

@@ -133,6 +133,8 @@ class CinematicDesignTest {
             compose.waitUntil(15000) { compose.onAllNodes(image, useUnmergedTree = true).fetchSemanticsNodes().size == 1 }
         }
         waitForScene("Foresta incantata")
+        val road=hasTestTag("art-${R.drawable.pilgrim_road}-0") and hasAnyAncestor(hasTestTag("map-panorama"))
+        compose.waitUntil(15000) { compose.onAllNodes(road, useUnmergedTree = true).fetchSemanticsNodes().size == 1 }
         list.performScrollToNode(hasContentDescription("Scoperta 3: bloccata"))
         compose.onNodeWithContentDescription("Scoperta 3: bloccata").assertIsNotEnabled()
         list.performScrollToIndex(3)

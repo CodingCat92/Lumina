@@ -37,6 +37,7 @@ import javax.inject.Inject
     val realm=MutableStateFlow<String?>(null)
     val adventure=MutableStateFlow<String?>(null)
     val currentSession=MutableStateFlow<SessionRow?>(null)
+    internal var skyRequest by mutableStateOf<Pair<String,Long>?>(null)
     internal var journey by mutableStateOf<Journey?>(null)
     var showIntro by androidx.compose.runtime.mutableStateOf(false)
     val ready=MutableStateFlow(false)
@@ -60,7 +61,7 @@ import javax.inject.Inject
         }
     }
     override fun onCleared() { audio.release(); super.onCleared() }
-    fun choose(id:String) { gate.close(); currentSession.value=null; selected.value=id; realm.value=null; adventure.value=null }
+    fun choose(id:String) { gate.close(); skyRequest=null; journey=null; currentSession.value=null; selected.value=id; realm.value=null; adventure.value=null }
     fun begin(version:String,unit:String,review:Boolean=false) { val profile=selected.value ?: return; action { val id=repository.begin(profile,version,unit,review); currentSession.value=repository.dao.session(id) } }
     fun resume(session:SessionRow) { require(session.profileId==selected.value); currentSession.value=session }
     private suspend fun totalXp(profile:String)=dao.rewards().filter { it.profileId==profile }.sumOf { it.intelligence+it.effort+it.concentration+it.growth }
@@ -91,6 +92,7 @@ import javax.inject.Inject
     fun factoryReset(pin:String) { action { factoryReset.execute(pin) } }
     fun resetProfile(id:String) { action {
         repository.resetProfile(id)
+        skyRequest=null; journey=null
         currentSession.value=null; realm.value=null; adventure.value=null
         selected.value=id
     } }

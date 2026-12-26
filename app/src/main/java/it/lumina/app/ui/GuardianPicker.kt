@@ -11,7 +11,7 @@ import it.lumina.app.data.ProfileRow
 import it.lumina.domain.Guardian
 
 @Composable fun GuardianPicker(profile:ProfileRow,onChoose:(Guardian)->Unit,onClose:()->Unit) {
-    AlertDialog(onDismissRequest=onClose,title={ Text("Scegli il tuo Custode") },text={
+    ManuscriptDialog(onDismissRequest=onClose,title={ Text("Scegli il tuo Custode") },text={
         Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)) {
             Text("Livello, XP, cristalli, progressi e risposte rimangono tuoi. Tutti i Custodi hanno le stesse opportunità. Il nome personalizzato viene conservato.")
             Guardian.entries.forEach { guardian -> OutlinedButton(onClick={ onChoose(guardian) },modifier=Modifier.fillMaxWidth(),enabled=profile.guardian!=guardian.name) {
