@@ -162,13 +162,10 @@ import kotlin.random.Random
                 // option must not keep the feedback off-screen when the layout changes.
                 key(session.id,session.cursor,session.submitted,help) {
                     Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(14.dp)) {
-                        Encounter(data,profile,session,chapter,ids,prefs,
-                            "PROVA ${session.cursor+1} DI ${ids.size} · ${activity.type.title.uppercase()}")
-                        if(!prefs.timerDisabled && activity.timer!=TimerMode.FREE) {
-                            val remaining=(activity.seconds-elapsed/1000).coerceAtLeast(0)
-                            Text(if(activity.timer==TimerMode.STOPWATCH) "Tempo dedicato: ${elapsed/1000} s" else "Tempo della sfida: $remaining s")
-                            if(remaining==0L && activity.timer!=TimerMode.STOPWATCH) Text("Il tempo della sfida è terminato. Puoi rispondere: la correttezza non dipende dalla velocità.")
-                        }
+                        // Show the requested solution or the result immediately, even when
+                        // the chapter illustration alone could fill the entire viewport.
+                        if(help==4 && activity.type.graded) ActivityNotice("Soluzione",AnswerReview.solution(activity),
+                            ArtLibrary.artifact(4),activity.explanation)
                         if(session.submitted) {
                             val feedbackTitle=when(session.correct) {
                                 true -> if(help==4) "Corretta dopo aver visto la soluzione" else "Risposta corretta"
@@ -183,14 +180,19 @@ import kotlin.random.Random
                                 }
                             }
                         }
+                        Encounter(data,profile,session,chapter,ids,prefs,
+                            "PROVA ${session.cursor+1} DI ${ids.size} · ${activity.type.title.uppercase()}")
+                        if(!prefs.timerDisabled && activity.timer!=TimerMode.FREE) {
+                            val remaining=(activity.seconds-elapsed/1000).coerceAtLeast(0)
+                            Text(if(activity.timer==TimerMode.STOPWATCH) "Tempo dedicato: ${elapsed/1000} s" else "Tempo della sfida: $remaining s")
+                            if(remaining==0L && activity.timer!=TimerMode.STOPWATCH) Text("Il tempo della sfida è terminato. Puoi rispondere: la correttezza non dipende dalla velocità.")
+                        }
                         if(help>0) {
                             val hint=activity.hints.getOrNull(help-1).orEmpty()
                             val note=if(help==4) "Hai esplorato la soluzione. Potrai provare in autonomia in un secondo momento." else ""
                             ActivityNotice("Un aiuto dal tuo Custode · livello $help",hint.ifBlank { note },
                                 ArtLibrary.artifact(12),if(hint.isBlank()) "" else note)
                         }
-                        if(help==4 && activity.type.graded) ActivityNotice("Soluzione",AnswerReview.solution(activity),
-                            ArtLibrary.artifact(4),activity.explanation)
                         if(activity.type.graded || !session.submitted && (!activity.required || activity.hints.isNotEmpty())) {
                             FlowRow(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(12.dp)) {
                                 if(activity.type.graded) TextButton(onClick={ rereading=true }) { Text("Rileggi") }
