@@ -262,13 +262,19 @@ import kotlin.random.Random
             }
         }
         ActivityType.ORDER -> {
-            val initial=remember(a.id) { a.options.map { it.id }.shuffled(Random(a.id.hashCode())) }
-            val order=if(response.size==a.options.size) response else initial
-            LaunchedEffect(a.id) { if(response.isEmpty()) onChange(initial) }
+            val options=remember(a.options) { a.options.associateBy { it.id } }
+            val initial=remember(a.id,options) { options.keys.shuffled(Random(a.id.hashCode())) }
+            val valid=response.size==options.size && response.toSet()==options.keys
+            if(!valid && readOnly) {
+                Text("L’ordine salvato contiene opzioni non disponibili. Puoi proseguire o riprovare la prova.")
+                return
+            }
+            val order=if(valid) response else initial
+            LaunchedEffect(a.id,valid) { if(!valid && !readOnly) onChange(initial) }
             order.forEachIndexed { index,id -> Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-                Text("${index+1}. ${a.options.first { it.id==id }.text}",Modifier.weight(1f))
-                IconButton(onClick={ val updated=order.toMutableList(); java.util.Collections.swap(updated,index,index-1); onChange(updated) },enabled=index>0 && !readOnly) { CinematicIcon(Icons.Default.ArrowUpward,"Sposta ${a.options.first { it.id==id }.text} in alto") }
-                IconButton(onClick={ val updated=order.toMutableList(); java.util.Collections.swap(updated,index,index+1); onChange(updated) },enabled=index<order.lastIndex && !readOnly) { CinematicIcon(Icons.Default.ArrowDownward,"Sposta ${a.options.first { it.id==id }.text} in basso") }
+                Text("${index+1}. ${options.getValue(id).text}",Modifier.weight(1f))
+                IconButton(onClick={ val updated=order.toMutableList(); java.util.Collections.swap(updated,index,index-1); onChange(updated) },enabled=index>0 && !readOnly) { CinematicIcon(Icons.Default.ArrowUpward,"Sposta ${options.getValue(id).text} in alto") }
+                IconButton(onClick={ val updated=order.toMutableList(); java.util.Collections.swap(updated,index,index+1); onChange(updated) },enabled=index<order.lastIndex && !readOnly) { CinematicIcon(Icons.Default.ArrowDownward,"Sposta ${options.getValue(id).text} in basso") }
             } }
         }
     }

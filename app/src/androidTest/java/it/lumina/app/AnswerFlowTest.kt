@@ -35,7 +35,7 @@ class AnswerFlowTest {
         override fun after() { if(this@AnswerFlowTest::repo.isInitialized) repo.db.close() }
     }).around(compose)
 
-    private fun launch(multiplayer:Boolean=false) {
+    private fun launch(multiplayer:Boolean=false, multiple:Boolean=false) {
         val context=InstrumentationRegistry.getInstrumentation().targetContext.applicationContext
         val teacher=object:TeacherAuthorization {
             override fun authorize()=1L
@@ -50,8 +50,10 @@ class AnswerFlowTest {
             corrective="Rileggi il primo paragrafo.",explanation="La città natale è in Lombardia. ".repeat(15))
         val second=Activity(type=ActivityType.TRUE_FALSE,prompt="Manzoni nacque in Lombardia?",
             options=listOf(Option("v","Vero"),Option("f","Falso")),answers=listOf("v"),concepts=listOf(concept.id))
+        val cities=quiz.copy(type=ActivityType.MULTIPLE,prompt="Quali città si trovano in Lombardia?",
+            options=quiz.options+Option("b","Bergamo"),answers=listOf("m","b"))
         val unit=UnitContent(title="Alle origini del mondo manzoniano e della letteratura italiana ".repeat(6),
-            activities=listOf(reading,quiz,second))
+            activities=listOf(reading,if(multiple) cities else quiz,second))
         val course=Adventure(title="Manzoni",subject="Italiano",
             chapters=listOf(Chapter(title="Le origini",concepts=listOf(concept),units=listOf(unit))))
         val prefs=Preferences(textScale=1.5f)
@@ -122,6 +124,12 @@ class AnswerFlowTest {
         choose("Falso")
         press("Conferma la risposta")
         ready("Riprova questa risposta")
+        runBlocking {
+            val saved=repo.dao.sessions().single()
+            assertTrue(saved.submitted)
+            assertEquals(false,saved.correct)
+            assertFalse(saved.done)
+        }
         choose("Mostra soluzione")
         compose.waitUntil(20000) { compose.onAllNodesWithText("Soluzione").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Soluzione").performScrollTo().assertIsDisplayed()
@@ -133,6 +141,41 @@ class AnswerFlowTest {
             assertTrue(repo.dao.progress().single().completed)
             assertTrue(repo.dao.sessions().single().done)
         }
+    }
+
+    @Test fun partialSelectionAfterHintIsRecordedAndCanBeRetried() {
+        launch(multiple=true)
+        press("Ho esplorato questa scoperta")
+        press("Continua")
+        choose("Chiedi un aiuto")
+        choose("Bergamo")
+        compose.captureVisual("app-conferma")
+        press("Conferma la risposta")
+        ready("Riprova questa risposta")
+        compose.onNodeWithText("Da approfondire").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Continua").assertIsDisplayed()
+        compose.captureVisual("app-risposta")
+        choose("Riprova questa risposta")
+        choose("Milano")
+        choose("Bergamo")
+        press("Conferma la risposta")
+        ready("Continua")
+        runBlocking {
+            val attempts=repo.dao.attempts().filter { it.correct!=null }
+            assertEquals(listOf(false,true),attempts.map { it.correct })
+            assertEquals(listOf(1,1),attempts.map { it.help })
+            assertEquals(1,repo.dao.rewards().count { it.eventKey.startsWith("recovered:") })
+        }
+    }
+
+    @Test fun staleOrderingInLegacyFeedbackDoesNotOverwriteTheAnswer() {
+        val old=Activity(type=ActivityType.ORDER,options=listOf(Option("1","Primo"),Option("2","Secondo")))
+        compose.setContent {
+            LuminaTheme(Preferences()) {
+                ActivityInput(old,listOf("1","removed"),{ fail("Historical answer changed") },true)
+            }
+        }
+        compose.onNodeWithText("L’ordine salvato",substring=true).assertIsDisplayed()
     }
 
     @Test fun multiplayerKeepsConfirmationVisibleForBothTurns() {

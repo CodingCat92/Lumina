@@ -26,7 +26,7 @@ class UpgradePersistenceTest {
         repo.submit(session,profile,emptyList(),0,1); repo.advance(session,profile)
         repo.submit(session,profile,course.units().first().activities[1].answers,0,500); repo.advance(session,profile)
         repo.checkpoint(session,profile,listOf("Risposta da riprendere"),2,7000)
-        // The signed 0.8 installs an item through the same teacher and pupil operations as the UI.
+        // The signed 0.9 installs an item through the same teacher and pupil operations as the UI.
         repo.economy(profile,Economy(prices=listOf(0,50,100,200,400,750)))
         repo.treasure(profile,VaultAction.Pick(0,0))
         repo.treasure(profile,VaultAction.Wear(0))
@@ -39,7 +39,7 @@ class UpgradePersistenceTest {
     @Test fun verifyAfterUpdate()=runBlocking {
         val context=InstrumentationRegistry.getInstrumentation().targetContext
         @Suppress("DEPRECATION") val version=context.packageManager.getPackageInfo(context.packageName,0).versionCode
-        assertEquals(11,version)
+        assertEquals(12,version)
         val access=access(); val gate=access.gate(); val repo=access.repository()
         assertTrue(gate.configured.first()); assertFalse(gate.unlocked.value)
         assertFalse(gate.unlock("584194")); assertTrue(gate.unlock("584193"))
