@@ -1,4 +1,4 @@
-# Direzione artistica di Lumina · Versione 0.9
+# Direzione artistica di Lumina · Versione 0.10.0-alpha
 
 I quindici ritratti dei Custodi danno il tono alle altre illustrazioni. La luce attraversa i rami dell’Albero della conoscenza, il metallo dei forzieri riflette il colore del tesoro e le braci illuminano l’incudine della Forgia. Il gioco usa immagini locali, con effetti di luce e movimenti animati da Jetpack Compose.
 
@@ -39,20 +39,32 @@ Il modello in `KnowledgeModel.kt` ricostruisce i rami dalle assegnazioni del pro
 - Ogni Custode ha tre ritratti con corporatura, postura e tratti magici distinti. Nel [Santuario](TESORI.md) si possono confrontare le forme sbloccate. Gli abiti dipinti appartengono alla forma scelta. L’equipaggiamento attivo appare in un elenco separato.
 - Le Grandi Sfide mostrano il Custode, l’avversario e la magia selezionata. L’effetto dell’incantesimo accompagna la risposta corretta. La valutazione resta affidata alle regole della prova.
 
-## Continuità della mappa
+## Il sentiero e il Custode
 
-Il paesaggio riempie la porzione visibile dell’atlante. Ogni tappa disegna solo il proprio tratto di sentiero. I capitoli consecutivi con la stessa illustrazione condividono la scena. Durante lo scorrimento il paesaggio si sposta lentamente in base alla posizione delle righe, comprese quelle con titoli su più righe. Un margine di ingrandimento del 18% consente il movimento verticale. L’immagine del capitolo successivo si sovrappone gradualmente alla precedente. La transizione segue il dito in entrambe le direzioni.
+La Mappa del mondo affianca al sentiero dipinto le schede delle tappe. In verticale le schede scorrono dall’alto in basso. Nella vista panoramica orizzontale scorrono da sinistra a destra. Il capitolo selezionato determina il paesaggio intorno alla strada. Per i capitoli con più di tre tappe, o quando lo spazio è ridotto, la scena mostra solo l’etichetta della tappa corrente. L’elenco mantiene tutte le tappe e i loro stati.
 
-**Riduci animazioni** mantiene fermo lo sfondo e cambia il panorama al passaggio del capitolo al centro dello schermo. Focus e contrasto elevato presentano le tappe su schede senza panorama.
+`MapRoad.kt` segue il selciato dell’illustrazione con curve di Bézier. La distanza percorsa sulla curva determina la posizione e la cadenza. La direzione locale determina l’angolazione del Custode e la profondità modifica la sua dimensione. `MapPanorama.kt` applica la stessa inquadratura alla strada e alla creatura, così l’ombra resta sul selciato anche durante lo zoom.
+
+`MapTrail.kt` permette il viaggio fra tappe consecutive accessibili della stessa versione. Al cambio di capitolo una dissolvenza raccorda l’uscita alla nuova entrata. **Salta** porta alla scheda di destinazione. Con **Riduci animazioni** il passaggio è immediato. Focus, contrasto elevato, testo molto grande o poca altezza disponibile lasciano spazio alle sole schede.
+
+## Il cielo del Custode
+
+Il centro della costellazione mostra il potere. I quattro punti cardinali ospitano gli elementi e otto posizioni sono riservate all’equipaggiamento. Quando si seleziona un elemento, `ConstellationSky.kt` illumina i collegamenti con gli oggetti che forniscono bonus diretti o condivisi. Il pannello di dettaglio compare accanto alla scena sugli schermi larghi e sotto di essa quando lo spazio si restringe.
+
+**Figura celeste** apre il disegno della specie e della forma visibile. `AstralAtlas.kt` fornisce i vertici comuni alle stelle e ai segmenti. `AstralFigure.kt` li proietta insieme durante la rotazione. Con le animazioni ridotte o il risparmio energetico, il disegno appare completo e fermo.
+
+**Vista testuale** presenta gli stessi valori, collegamenti, eventi e simulazioni. Si attiva anche automaticamente con Focus, contrasto elevato, caratteri ingranditi oltre il 122% o una larghezza disponibile inferiore a 360 dp. La [guida ai Tesori](TESORI.md#leggi-la-costellazione) descrive i comandi.
 
 ## Lettura e accessibilità
 
-I titoli usano Cinzel, i testi Nunito. Chi sceglie Atkinson Hyperlegible lo ritrova anche nei titoli. Le superfici richiamano pergamena, cuoio e metallo. Le letture, il Grimorio e il Diario seguono la composizione di una pagina rilegata. Il testo rimane separato dalle immagini e segue la dimensione scelta dal profilo.
+Cinzel e Nunito sono i caratteri principali. Il Grimorio usa un carattere con grazie per i titoli dei concetti. Chi sceglie Atkinson Hyperlegible lo ritrova anche nei titoli. Le schede e le finestre di dialogo usano una trama di pergamena con bordi e ombre adattati al tema. Focus e contrasto elevato sostituiscono la pergamena con una superficie uniforme e aprono direttamente l’elenco dei progressi.
 
-Le medaglie delle missioni e le carte dell’album affiancano quantità, condizioni e date. **Modalità Focus** e **Contrasto elevato** rimuovono i paesaggi decorativi, usano icone funzionali per i menu e aprono direttamente l’elenco dei progressi. **Riduci animazioni** permette di conservare le illustrazioni senza gli spostamenti automatici dell’albero. I controlli per selezionare un ramo e ingrandire la scena sono disponibili anche senza gesti a due dita.
+Il Grimorio mostra una pagina alla volta o due pagine affiancate in orizzontale se la larghezza e la dimensione del testo lo consentono. Le vignette e il sigillo accompagnano la pagina quando gira. Lo stato di padronanza è scritto accanto al sigillo. La ricerca considera capitolo, titolo e definizione. **Indietro** e **Sfoglia** consentono di voltare pagina senza trascinarla. Il contatore segnala il cambio di pagina ai servizi di accessibilità.
+
+Durante i quiz il pulsante principale rimane fuori dall’area scorrevole. Dopo una conferma, il contenuto riparte dall’alto con l’esito prima della domanda. Gli aiuti e i comandi secondari possono andare a capo. Nel multiplayer anche il pulsante per passare il tablet resta in basso.
 
 ## Risorse locali e limiti
 
 `CinematicArt.kt` carica gli atlanti PNG e WebP da `drawable-nodpi`. `BitmapRegionDecoder` decodifica su `Dispatchers.IO` la porzione richiesta, campionata in base alla dimensione di visualizzazione. La cache delle immagini decodificate ha un limite di 24 MiB. `Illuminations.kt` associa gli oggetti alle illustrazioni e condivide le texture fra i pannelli. `Design.kt` applica le preferenze di colore e leggibilità.
 
-Le scene sono illustrazioni bidimensionali con movimenti della visuale, particelle e luci. Il gesto di ingrandimento esplora i dettagli disponibili nella risorsa locale. I personaggi non hanno articolazioni tridimensionali. Il gioco non genera immagini sul dispositivo e non modifica il testo delle lezioni. Per provenienza e licenze consulta [Asset e licenze](ASSETS.md).
+Il sentiero usa una cache separata. `TrailGuardian.kt` carica su `Dispatchers.IO` un atlante per la forma visibile e conserva in cache un solo atlante. Il rig tridimensionale produce i fotogrammi prima della distribuzione. Sul tablet Compose seleziona il fotogramma e lo orienta secondo il senso di marcia. Lo zoom conserva i limiti di dettaglio delle immagini locali. Per provenienza e licenze consulta [Asset e licenze](ASSETS.md).

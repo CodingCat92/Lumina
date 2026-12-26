@@ -23,7 +23,18 @@ Ogni premio si ottiene una volta per chiave. Le ripetizioni libere restano dispo
 
 ## Livelli e potere
 
-Gli XP sono la somma dei punti base di Intelligenza, Impegno, Concentrazione e Crescita. Il livello successivo richiede `100 + 50 × (livello − 1)` XP aggiuntivi. Con 125 XP totali si è al livello 2, con 25 su 150 verso il livello 3. Radar e barre mostrano il progresso entro ciascuna fascia di 100 punti. I totali restano visibili.
+Gli XP sono la somma dei punti base di Intelligenza, Impegno, Concentrazione e Crescita. Il livello successivo richiede `100 + 50 × (livello − 1)` XP aggiuntivi. Con 125 XP totali si è al livello 2, con 25 su 150 verso il livello 3. Nella costellazione, la barra di ciascun elemento indica quanto manca al prossimo traguardo di 100 punti base della singola caratteristica. Il livello del Custode segue invece gli XP complessivi.
+
+| Direzione | Elemento | Qualità nella costellazione | Caratteristica di base |
+| --- | --- | --- | --- |
+| Nord | Etere | Potere arcano | Intelligenza |
+| Est | Fuoco | Forza interiore | Impegno |
+| Sud | Acqua | Precisione magica | Concentrazione |
+| Ovest | Terra | Energia vitale | Crescita |
+
+Le **Stelle della crescita** elencano per ciascun elemento gli incrementi positivi del profilo, dal più recente, con data, motivo, punti assegnati e totale progressivo. Per esempio, un ripasso programmato da 15 Impegno e 15 Concentrazione compare sia in Fuoco sia in Acqua. I 10 cristalli del ripasso vanno nel saldo. Gli acquisti e i bonus degli oggetti lasciano invariati i traguardi.
+
+Nel riepilogo di una sessione individuale, **Guarda nel cielo** compare quando i tentativi o il completamento hanno generato nuovi XP. Ripetere una prova già premiata non ripropone gli XP precedenti come nuova crescita.
 
 Le tre forme si sbloccano di base ai livelli 1, 10 e 25. Il potere è la somma di XP e bonus attivi degli oggetti, dei set e della reliquia. Determina gli incantesimi utilizzabili nelle sfide. Cambiare equipaggiamento lascia invariati XP, livello e risposte registrate.
 

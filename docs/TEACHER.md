@@ -16,7 +16,7 @@ Per un corso lungo, prepara prima **Indice** e sviluppa i capitoli separatamente
 
 1. In **Percorsi**, premere **Crea un’avventura da zero**.
 2. In **Struttura**, dare un nome al Regno (materia) e all’avventura. Verificare che sia selezionato **Attività obbligatorie completate**. Gli errori lasciano aperta la possibilità di avanzare e rivedere le soluzioni.
-3. Aggiungere un capitolo, il suo titolo, l’ambientazione nominale e il testo narrativo. La mappa usa l’ambientazione del capitolo per il panorama del sentiero.
+3. Aggiungere un capitolo, il suo titolo, l’ambientazione nominale e il testo narrativo. L’ambientazione scelta fa da sfondo al sentiero illustrato. La mappa distribuisce le tappe lungo la strada nell’ordine del capitolo.
 4. Aggiungere i nuclei concettuali con definizione. Queste definizioni formeranno le prime pagine del Grimorio dopo l’esposizione.
 5. Aggiungere una tappa e le prove. Nei tablet larghi i pannelli sono affiancati. Negli altri layout usare Struttura, Prove e Proprietà.
 6. In Proprietà compilare consegna, contenuti, opzioni, soluzioni, feedback, aiuti, nuclei, obbligatorietà, disponibilità nel ripasso e timer.
@@ -30,6 +30,8 @@ Le modifiche alla bozza vengono salvate con ogni cambiamento. Rinominare o riord
 ## Visibilità, aggiornamenti e missioni
 
 Avventura, Mappa, Allenamento, Grimorio e Progressi condividono i menu Regno/Avventura. Solo contenuti pubblicati e assegnati compaiono all’alunno. Il Grimorio mostra inoltre soltanto i concetti già incontrati. Modificare la loro definizione e ripubblicare aggiorna le schede. Le statistiche restano basate sulle risposte registrate.
+
+Per arricchire una pagina del Grimorio, associa il nucleo a una lettura con un testo diverso dalla definizione. La nota a margine può citarne fino a 420 caratteri quando l’alunno ha completato la lettura nella versione assegnata. Altrimenti la nota suggerisce di rileggere il capitolo o riassume i successi autonomi. Se ripubblichi mantenendo gli ID, le evidenze dello stesso concetto nella stessa avventura restano disponibili anche quando la nuova lettura deve ancora essere svolta.
 
 La pubblicazione propone i destinatari attuali. Per una nuova avventura propone il profilo attivo. In **Profili** puoi assegnare anche una versione precedente o **Nascondere** un percorso senza eliminarne lo storico. Le nuove installazioni non hanno discipline predefinite. Gli aggiornamenti non cancellano l’esempio già presente.
 
@@ -52,6 +54,14 @@ Per consentire il ripasso dall’albero, associa al concetto prove valutabili di
 Inserire uno o più microtesti, poi un gruppo di quiz a scelta singola, a scelta multipla con insieme esatto delle soluzioni o vero/falso. Aggiungere lo Specchio della conoscenza dove serve una riflessione. Per i tipi di prova precedenti, usare **Converti in** e verificare opzioni e soluzioni prima di ripubblicare.
 
 Gli aiuti procedono da un indizio a un suggerimento, poi a un esempio e infine alla soluzione completa. Il livello 4 esclude l’evidenza di padronanza autonoma. Le informazioni e le riflessioni non entrano nella percentuale delle risposte corrette.
+
+Dopo la conferma, il quiz mostra l’esito sopra la domanda. **Riprova questa risposta** cancella la selezione dopo un errore e conserva il tentativo nel registro. Mostrare la soluzione dopo la conferma lascia invariato il tentativo già registrato. Il tentativo successivo sulla stessa prova nella sessione mantiene l’aiuto di livello 4.
+
+### Organizzare un multiplayer
+
+In **Officina → Multiplayer** seleziona il profilo, un’avventura assegnata e tappe consecutive. Per tre quiz a testa servono almeno sei quiz distinti per ogni tappa. Verifica che le domande siano diverse anche nel significato e di difficoltà simile. Scegli il Custode dell’ospite e premi **Avvia sessione multiplayer**.
+
+Le letture sono condivise e non consumano turni. Durante i quiz si possono rileggere i testi. Le soluzioni e le spiegazioni diventano visibili nel riepilogo dopo i quiz di entrambi. Solo il profilo conserva progressi e premi al termine della partita.
 
 ## Tesori e Custodi
 

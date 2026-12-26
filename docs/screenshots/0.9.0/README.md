@@ -44,4 +44,4 @@ Ogni set è disposto su tre file. La prima contiene corona, veste, mantello e am
 
 [Incantesimi](../../../app/src/main/res/drawable-nodpi/incantations.webp) · [Medaglioni](../../../app/src/main/res/drawable-nodpi/medallions.webp) · [Forzieri aperti](../../../app/src/main/res/drawable-nodpi/open_vault.webp) · [Le 15 forme dei Custodi](../0.8.0/README.md)
 
-[Guida dell’esploratore](../../STUDENT.md) · [Tesori e Custodi](../../TESORI.md) · [Verifiche](../../testing/RESULTS.md)
+[Guida dell’esploratore](../../STUDENT.md) · [Tesori e Custodi](../../TESORI.md) · [Verifiche](../../testing/RESULTS-0.9.md)

@@ -1,10 +1,18 @@
+## 0.10.0-alpha — Il sentiero e le stelle
+
+- Quiz singoli e multiplayer con azione principale fissa, messaggi scorrevoli e ripresa della risposta registrata. Controlli sulle vecchie sessioni e sulle opzioni di ordinamento.
+- Quindici forme animate sul sentiero, con movimento della visuale, pulsante per saltare la sequenza e accesso diretto alle tappe disponibili.
+- Costellazioni figurative, quattro elementi, storico degli XP e confronto dei bonus dell’equipaggiamento. Il riepilogo della tappa si collega alla crescita del Custode.
+- Pergamene, Grimorio sfogliabile con ricerca e note, preferenze per ridurre movimento e stimoli.
+- [Galleria](docs/screenshots/0.10.0/README.md) e [controlli sulla build](docs/testing/RESULTS.md).
+
 ## 0.9.0-alpha — Le Radici dell’Eternità
 
 - Albero della conoscenza esplorabile per profilo, con ingrandimento, movimento fra i rami, nuovi germogli, date dei ripassi e vista a elenco.
 - Dieci collezioni da dodici illustrazioni, anteprima dei bonus, Forgia e aperture animate. Le scelte, i prezzi e gli identificativi dell’inventario restano quelli della versione precedente.
 - Sigillo trasparente da 80 dp nella barra laterale. Paesaggi e materiali condivisi fra esplorazione, letture, quiz, allenamento, diario, multiplayer e Officina.
 - Nuove immagini per gli incantesimi, le carte dei traguardi, la bussola del Custode e le missioni.
-- [Guida illustrata](docs/screenshots/0.9.0/README.md) e [controlli sulla build](docs/testing/RESULTS.md).
+- [Guida illustrata](docs/screenshots/0.9.0/README.md) e [controlli sulla build](docs/testing/RESULTS-0.9.md).
 
 ## 0.8.0-alpha — I Regni viventi
 

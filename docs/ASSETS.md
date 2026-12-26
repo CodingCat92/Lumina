@@ -1,5 +1,27 @@
 # Asset e licenze
 
+## Sentiero e costellazioni · 0.10.0-alpha
+
+I due sfondi sono illustrazioni originali create per Lumina con Image Generation di OpenAI. Il gioco li legge offline da `app/src/main/res/drawable-nodpi/`, dove si trovano anche gli atlanti di movimento dei Custodi.
+
+| File | Dimensioni in pixel | Uso |
+| --- | --- | --- |
+| `pilgrim_road.webp` | 1586 × 992 | Strada dipinta nella Mappa del mondo. Le curve e le porte di riferimento sono definite in `MapRoad.kt`. |
+| `observatory.webp` | 1672 × 941 | Sfondo del cielo interattivo e della Figura celeste. |
+| `walk_<specie>_<forma>.webp` | 1920 × 1920 ciascuno | 15 atlanti trasparenti, uno per ciascuna combinazione di specie e forma. |
+
+### Come sono animati i Custodi
+
+`scripts/motion/guardians.cpp` definisce i modelli tridimensionali originali e il rig di movimento, cioè le articolazioni che coordinano corpo, zampe, coda e ali. Il programma calcola le pose e l’illuminazione prima della distribuzione. I ritratti del Santuario restano risorse indipendenti.
+
+I nomi dei file combinano `fenn`, `drako`, `nyx`, `milo` o `nami` con il numero di forma da 1 a 3. Ogni atlante ha una griglia di 10 × 10 celle da 192 × 192 pixel. Si legge per righe, da sinistra a destra. Le quattro angolazioni occupano 25 celle ciascuna, con 20 fotogrammi in movimento e 5 a riposo. In totale sono 1.500 fotogrammi.
+
+Per rigenerare i 15 atlanti su Linux, dalla radice del progetto esegui `bash scripts/motion/rebuild.sh`. Servono Bash, g++ con C++17 e `libwebp.so.7`. Lo script compila il programma in una cartella temporanea e riscrive i file `walk_*.webp` nelle risorse Android. Gli sfondi e i ritratti restano invariati. L’app usa direttamente i WebP già inclusi.
+
+### Disegni realizzati in codice
+
+`AstralAtlas.kt` definisce le stelle e i tracciati originali di volpe, drago, gufo, cervo e lontra nelle tre forme. `AstralFigure.kt` disegna queste figure sul cielo dell’osservatorio. Gli elementi della costellazione riusano le immagini degli incantesimi, dei Tesori e delle reliquie. `ManuscriptBook.kt` disegna le vignette del libro e della penna con calamaio. `ManuscriptPaper.kt` aggiunge bordi, ombre e ornamenti alla trama della pergamena.
+
 ## Risorse illustrate della versione 0.9
 
 Le nuove illustrazioni sono state generate appositamente per Lumina con Image Generation di OpenAI. Le risorse Android in `app/src/main/res/drawable-nodpi/` sono state codificate in WebP con ImageMagick. Un atlante riunisce più illustrazioni in una singola immagine. Nella tabella, le dimensioni indicano colonne × righe.

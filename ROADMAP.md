@@ -10,6 +10,8 @@ Restano: CRUD completo e riordino drag and drop a ogni livello, modelli di fasi 
 
 ## Fase II — Adventure
 
+La [versione 0.10](docs/RELEASE-0.10.0-alpha.md) aggiunge il sentiero percorso dal Custode, le costellazioni delle quindici forme, i quattro elementi, i collegamenti con l’equipaggiamento e le pergamene del Grimorio. I cicli animati sono precalcolati. Restano da verificare la fluidità sui tablet meno potenti e la leggibilità con TalkBack.
+
 La [versione 0.9](docs/CINEMATIC-DESIGN.md) aggiunge illustrazioni individuali, dettagli ingrandibili, animazioni di apertura e potenziamento e superfici ispirate alla pergamena e al cuoio. La regia degli incantesimi riprende i dieci soggetti visibili nella sezione Custode.
 
 La [versione 0.8](docs/TESORI.md) include quindici ritratti evolutivi, Santuario interattivo, rituali, premi, inventario, Forgia, sei forzieri, dieci set, reliquie, dieci incantesimi, effetti sonori e atmosfera animata. Il docente configura economia ed evoluzioni per profilo. La mappa accompagna il passaggio fra le tappe.

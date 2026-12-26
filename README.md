@@ -1,4 +1,4 @@
-> Versione 0.9.0-alpha · [APK e release](https://github.com/CodingCat92/Lumina/releases/tag/v0.9.0-alpha) · [restyling cinematografico](docs/CINEMATIC-DESIGN.md) · [funzioni e modalità d’uso](docs/UPDATE-0.4.md) · [verifiche eseguite](docs/testing/RESULTS.md).
+> Versione 0.10.0-alpha · [APK e release](https://github.com/CodingCat92/Lumina/releases/tag/v0.10.0-alpha) · [restyling cinematografico](docs/CINEMATIC-DESIGN.md) · [funzioni e modalità d’uso](docs/UPDATE-0.4.md) · [verifiche eseguite](docs/testing/RESULTS.md).
 
 # Lumina
 
@@ -6,11 +6,19 @@
 
 Applicazione Android nativa, offline, per costruire ed esplorare percorsi didattici con un Custode fantasy. Progetto in italiano, pensato per tablet e per l’uso sullo stesso dispositivo da parte di docente e alunni.
 
-## Versione 0.9.0-alpha
+## Versione 0.10.0-alpha
 
 Questo repository contiene un incremento funzionante del progetto, **non la versione finale delle specifiche 1.0**. Il ciclo essenziale collega editor, pubblicazione, assegnazione, prove, progressi persistenti e ricompense. [ROADMAP.md](ROADMAP.md) e [matrice dei requisiti](docs/REQUIREMENTS.md) distinguono implementazione attuale, parti parziali e lavoro restante. Non usare l’alpha come unica copia di dati scolastici importanti.
 
 [Direzione grafica cinematografica](docs/CINEMATIC-DESIGN.md) · [Conservazione dei dati, PIN e firma degli aggiornamenti](docs/UPDATES.md)
+
+### Il sentiero e le stelle
+
+Scorri la domanda senza perdere di vista **Conferma la risposta**. Dopo un errore puoi riprovare, vedere la soluzione o proseguire. In multiplayer ogni giocatore ha la sua domanda dopo la lettura condivisa.
+
+In **Mappa del mondo** segui il Custode da una tappa alla successiva. In **Custode** scopri la figura celeste della sua evoluzione, seleziona i quattro elementi e confronta i bonus dell’equipaggiamento. Nel **Grimorio** ritrovi i concetti già incontrati e i brani da cui provengono.
+
+[Le 15 costellazioni](docs/screenshots/0.10.0/atlante.svg) · [Schermate della 0.10](docs/screenshots/0.10.0/README.md) · [Guida dell’esploratore](docs/STUDENT.md) · [Come funzionano le animazioni](docs/ASSETS.md)
 
 ### Le Radici dell’Eternità
 
@@ -30,7 +38,7 @@ In **Custode → Apri il Santuario** osserva da vicino le forme sbloccate. Ogni 
 
 Da **Officina → Testo AI** puoi preparare un indice, sviluppare una tappa alla volta o importare un’avventura completa. Il prompt chiede testo strutturato. Il centro di validazione permette di correggere un singolo quiz prima di salvare la bozza.
 
-[Guida e formati](docs/SCRIPT.md) · [Scarica Manzoni.txt](https://github.com/CodingCat92/Lumina/releases/download/v0.9.0-alpha/Manzoni.txt) · [Leggi l’esempio](domain/src/test/resources/Manzoni.txt)
+[Guida e formati](docs/SCRIPT.md) · [Scarica Manzoni.txt](https://github.com/CodingCat92/Lumina/releases/download/v0.10.0-alpha/Manzoni.txt) · [Leggi l’esempio](domain/src/test/resources/Manzoni.txt)
 
 ### Musica e suoni
 
@@ -91,7 +99,7 @@ Usare sempre lo stesso applicationId e la stessa chiave di firma per aggiornare 
 
 ## GitHub Actions e APK
 
-[Scarica la prerelease 0.9.0-alpha con firma stabile](https://github.com/CodingCat92/Lumina/releases/tag/v0.9.0-alpha).
+[Scarica la prerelease 0.10.0-alpha con firma stabile](https://github.com/CodingCat92/Lumina/releases/tag/v0.10.0-alpha).
 
 La workflow `Android` compila, esegue test JVM/Room, Android Lint, compila i test Compose e avvia un job emulator. Aprire **Actions → Android → esecuzione completata → Artifacts → Lumina-debug-…**. L’artefatto resta disponibile 14 giorni. Il report dei test effettivamente eseguiti in questo incremento è in [docs/testing/RESULTS.md](docs/testing/RESULTS.md); una workflow configurata non equivale a un’esecuzione riuscita.
 

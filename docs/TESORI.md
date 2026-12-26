@@ -1,4 +1,4 @@
-# Guida ai Tesori e ai Custodi · Versione 0.9
+# Guida ai Tesori e ai Custodi · Versione 0.10.0-alpha
 
 ## Primo acquisto
 
@@ -30,6 +30,8 @@ Se hai 55 cristalli, apri **Mostra premi** sotto il Forziere dell’Avventuriero
 
 In **Inventario** confronta i bonus e premi **Indossa**. Gli otto spazi sono testa, corpo, dorso, collo, zampe, reliquia, cristallo e aura. Puoi sostituire un oggetto alla volta e conservare gli altri. **Equipaggiamento** offre una selezione automatica che cerca una buona combinazione per il potere totale o per la caratteristica preferita. Usa una ricerca per set e miglioramenti successivi. Il massimo matematico globale non è garantito.
 
+Se lo spazio è già occupato, **Indossa** apre il confronto tra l’oggetto attuale e quello nuovo. Anche **Equipaggia automaticamente** e i comandi per usare o rimuovere una reliquia mostrano un’anteprima. Controlla gli spazi che cambiano, le qualità interessate e il potere finale. Premi **Conferma** per applicare la modifica oppure **Annulla** per conservare la combinazione attuale.
+
 Apri **Collezione** e scegli un’ambientazione per sfogliare i suoi dodici oggetti. I dieci set comprendono in tutto 120 illustrazioni. Per i pezzi che ancora ti mancano, la scheda indica il forziere in cui cercarli o la loro indisponibilità.
 
 Due pezzi indossati dello stesso set aggiungono 15 Intelligenza, tre aggiungono anche 25 Concentrazione e quattro aggiungono anche 50 Crescita e un’aura. Il bonus finale è configurabile. La schermata mostra i punti base e quelli forniti dall’equipaggiamento. Gli XP, le regole didattiche e le risposte corrette restano indipendenti dall’equipaggiamento.
@@ -39,6 +41,17 @@ Due pezzi indossati dello stesso set aggiungono 15 Intelligenza, tre aggiungono 
 Apri **Tesori → Forgia**, oppure scegli **Esamina → Apri la Forgia** su un oggetto che possiedi e che può ancora crescere. Tocca **Potenzia** dopo aver controllato il nuovo bonus. Prima di confermare puoi verificare quanti frammenti e cristalli ti rimarranno. Il pulsante è disponibile quando la Forgia è attiva per il tuo profilo e hai entrambe le risorse. Se cambi idea, scegli **Annulla**.
 
 La Forgia porta un oggetto fino al quinto livello. Ogni nuova tappa dona due frammenti e ogni ripasso programmato ne dona uno. I passaggi richiedono 1, 2, 3 e 4 frammenti e inizialmente 10, 20, 30 e 40 cristalli. La riuscita è garantita. Le maggiorazioni di riferimento sono 0%, 10%, 20%, 35% e 50% del valore base, arrotondate per difetto. Ogni passaggio garantisce almeno un punto aggiuntivo. Per esempio, un oggetto comune passa da 5 a 6, 7, 8 e 9 punti. Verifica il valore indicato prima di spendere.
+
+## Leggi la costellazione
+
+Apri **Custode** o **Tesori → Equipaggiamento**. Tocca il ritratto centrale per vedere il potere totale, gli XP del profilo e il contributo dell’equipaggiamento. I quattro elementi corrispondono alle [caratteristiche del Custode](REWARDS.md#livelli-e-potere). Ogni elemento mostra i punti base, il bonus e la loro somma.
+
+1. Tocca **Etere** a nord, **Fuoco** a est, **Acqua** a sud o **Terra** a ovest. Le linee illuminano gli oggetti che contribuiscono alla qualità scelta, inclusi i pezzi che attivano un bonus di set.
+2. Scorri fino a **Stelle della crescita** per leggere quando e come hai guadagnato i punti base. Usa **Precedenti** e **Più recenti** per cambiare gruppo di eventi.
+3. Tocca un oggetto indossato o la reliquia attiva. **Simula rimozione** mostra come cambierebbe il potere, compresi gli eventuali bonus di set persi. Con **Annulla** puoi esplorare il confronto senza togliere il pezzo. Con **Conferma** lo togli e lo conservi nell’inventario.
+4. **Vista completa** chiude il dettaglio. Con **Vista testuale** trovi gli elementi e gli otto spazi in elenco, compresi quelli liberi. **Torna al cielo** riapre la vista illustrata.
+
+Quando è disponibile la vista illustrata, **Figura celeste** mostra la forma attuale del Custode disegnata dalle stelle. Usa **Ingrandisci figura** o allarga due dita, poi trascina per esplorare il disegno. **Vista intera** ripristina l’inquadratura. Premi **Torna agli astri** per chiudere.
 
 ## Custodi e sfide
 
@@ -60,7 +73,7 @@ Ogni specie ha un richiamo. Per Fenn cerca **Braci solari**, per Drako **Fioritu
 
 **Incantesimi** mostra dieci effetti e la potenza richiesta. Il potere è la somma degli XP base e dei bonus attivi. Nell’ultima tappa di ciascun capitolo con quiz, una delle tre creature della Grande Sfida accompagna le domande. Le risposte corrette attivano la magia equipaggiata. Gli errori lasciano disponibili ripasso, spiegazione e avanzamento. Il passaggio si apre al completamento. Non ci sono vite, danni subiti o bonus sui risultati. La sfida è una rappresentazione narrativa del quiz.
 
-**Torna al sentiero** apre la mappa del corso assegnato dopo una tappa ordinaria. Un medaglione del Custode segue il passaggio fra i nodi. Per rivedere le conoscenze e avviare un ripasso in scadenza, esplora l’[Albero della conoscenza](STUDENT.md#esplora-lalbero-della-conoscenza) in **Progressi**.
+**Torna al sentiero** apre la mappa del corso assegnato dopo una tappa ordinaria. Il Custode nella forma scelta percorre il [sentiero](STUDENT.md#segui-il-sentiero) tra tappe consecutive accessibili della stessa avventura. Per rivedere le conoscenze e avviare un ripasso in scadenza, esplora l’[Albero della conoscenza](STUDENT.md#esplora-lalbero-della-conoscenza) in **Progressi**.
 
 ## Configurazione del docente
 
