@@ -82,6 +82,7 @@ fun AiPanel(data:AppData,vm:LuminaViewModel,busy:Boolean) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)) {
         Text("Lumina Script 2",style=MaterialTheme.typography.headlineMedium)
         Text("Copia il prompt in un assistente esterno. Incolla la risposta qui. Nessuna chiave API. Controlla contenuti e soluzioni prima di pubblicare.")
+        OutlinedButton(onClick={ state.openStudio=true }) { Text("Avventure lunghe con ChatGPT") }
         Text("Che cosa vuoi creare?",style=MaterialTheme.typography.titleMedium)
         listOf(listOf("Regno","Avventura","Indice"),listOf("Capitolo","Tappa","Letture","Quiz")).forEach { group ->
             Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) {

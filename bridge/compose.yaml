@@ -1,0 +1,30 @@
+services:
+  bridge:
+    build: .
+    env_file: ./secrets/bridge.env
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+    mem_limit: 512m
+    pids_limit: 32
+
+  https:
+    image: caddy:2-alpine
+    environment:
+      BRIDGE_HOST: ${BRIDGE_HOST:?Indica il file secrets/bridge.env}
+    depends_on: [bridge]
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+      - caddy_config:/config
+    restart: unless-stopped
+    logging:
+      driver: "none"
+
+volumes:
+  certificates:
+  caddy_config:

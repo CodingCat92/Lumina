@@ -1,0 +1,230 @@
+package it.lumina.app.ui
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
+import it.lumina.app.data.AdventureWork
+import it.lumina.domain.*
+
+@Composable
+internal fun AdventureStudio(vm: LuminaViewModel, onImport: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val studio = remember(vm) { StudioController(context, vm, scope) }
+    val scroll = rememberScrollState()
+    val focus = LocalFocusManager.current
+    val w = studio.work
+    LaunchedEffect(studio) { studio.open() }
+    DisposableEffect(studio) {
+        onDispose {
+            studio.token = ""
+            if (!vm.gate.unlocked.value) vm.authoring.openStudio = true
+        }
+    }
+    LaunchedEffect(w?.requestId, studio.message) {
+        if (studio.message.isNotBlank() || studio.running) {
+            focus.clearFocus()
+            scroll.scrollTo(0)
+        }
+    }
+    Column(Modifier.fillMaxSize().verticalScroll(scroll).testTag("adventure-studio"),
+        verticalArrangement=Arrangement.spacedBy(14.dp)) {
+        SceneHeader("Avventure con ChatGPT", "Dall’indice all’ultima tappa", ArtLibrary.workshop)
+        if (studio.message.isNotBlank()) Text(studio.message,
+            Modifier.semantics { liveRegion=LiveRegionMode.Polite },
+            color=if(studio.failure) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
+        if (!studio.loaded) {
+            if (studio.running) LinearProgressIndicator(Modifier.fillMaxWidth())
+            else OutlinedButton(onClick=studio::open) { Text("Riprova ad aprire il progetto") }
+        } else if (w == null) {
+            StudioSetup(studio, onImport)
+        } else {
+            val plan = w.plan
+            LuminaCard(Modifier.fillMaxWidth()) {
+                Text(plan.draft?.title ?: plan.spec.topic, style=MaterialTheme.typography.titleLarge)
+                Text(plan.label, style=MaterialTheme.typography.titleMedium)
+                LinearProgressIndicator(progress={ plan.completed.toFloat()/plan.total },modifier=Modifier.fillMaxWidth())
+                Text("${plan.completed} di ${plan.total} tappe verificate · ${plan.spec.chapters} capitoli · ${plan.spec.total} quiz per tappa")
+                if (studio.running) {
+                    LinearProgressIndicator(Modifier.fillMaxWidth())
+                    if (studio.generating) {
+                        Text("Richiesta o controllo in corso. Resta in questa scheda. Dopo 5 minuti senza interazioni l’Officina si blocca. Puoi riprendere dall’ultimo passaggio salvato.")
+                        OutlinedButton(onClick=studio::cancel) { Text("Sospendi") }
+                    }
+                }
+                if (plan.done && !studio.running) PrimaryButton("Salva come bozza", { studio.confirm = StudioAction.SAVE })
+                plan.draft?.let { course ->
+                    OutlinedButton(onClick={ studio.showIndex = !studio.showIndex }) {
+                        Text(if (studio.showIndex) "Chiudi indice" else "Indice e anteprima")
+                    }
+                    if (studio.showIndex) CourseIndex(course)
+                }
+            }
+            if (!studio.running && !plan.done) {
+                val prompt = remember(w) { runCatching { w.prompt() } }
+                if (prompt.isSuccess) {
+                    val text = prompt.getOrThrow()
+                    Text("Controlla i contenuti da inviare. Evita nomi e dati degli alunni.")
+                    OutlinedButton(onClick={ studio.showRequest = !studio.showRequest }) {
+                        Text(if (studio.showRequest) "Nascondi richiesta" else "Leggi richiesta")
+                    }
+                    if (studio.showRequest) Text(text,Modifier.fillMaxWidth().heightIn(max=260.dp).verticalScroll(rememberScrollState()))
+                    if (studio.origin.isNotBlank()) RemoteActions(studio,w)
+                    LuminaCard(Modifier.fillMaxWidth()) {
+                        Text("Con ChatGPT · Senza chiave API",style=MaterialTheme.typography.titleLarge)
+                        Text("Condividi la richiesta o copiala in ChatGPT. Invia il messaggio. Condividi il testo della risposta con Lumina oppure incollalo qui.")
+                        PrimaryButton("Condividi richiesta", { studio.share(context,text) })
+                        OutlinedButton(onClick={ studio.copy(context,text) }) { Text("Copia richiesta") }
+                        OutlinedTextField(studio.state.studioInput,{ studio.state.studioInput=it },
+                            label={ Text("Risposta di ChatGPT") },minLines=3,maxLines=8,
+                            modifier=Modifier.fillMaxWidth().testTag("studio-input"))
+                        OutlinedButton(onClick={
+                            vm.action { vm.gate.authorize(); vm.transfer.value=TransferPlan("studio") }
+                        }) { Text("Apri risposta da file") }
+                        PrimaryButton("Verifica e aggiungi al progetto", studio::acceptInput,
+                            enabled=studio.state.studioInput.isNotBlank())
+                    }
+                } else Text(prompt.exceptionOrNull()?.message ?: "Controlla il progetto.")
+            }
+            if (!studio.running) TextButton(onClick={ studio.confirm=StudioAction.REMOVE }) {
+                Text("Elimina progetto in corso")
+            }
+        }
+        if (studio.loaded && !studio.running && w?.plan?.done != true) ConnectionSettings(studio)
+    }
+
+    studio.state.sharedText?.let { text ->
+        val active = w != null && !w.plan.done
+        if (studio.loaded && !studio.running) ManuscriptDialog(
+            onDismissRequest={ studio.state.sharedText=null },
+            title={ Text("Testo ricevuto · ${text.length} caratteri") },
+            text={ Text((if (active) "Usalo per ${w?.plan?.label}. Sostituirà il testo non ancora verificato."
+                else "Aprilo in Testo AI per verificarlo prima di salvarlo.")+"\n\n"+text.take(420),
+                Modifier.verticalScroll(rememberScrollState())) },
+            confirmButton={ TextButton(onClick={
+                vm.action {
+                    vm.gate.authorize()
+                    studio.state.sharedText=null
+                    if (active) studio.state.studioInput=text
+                    else { studio.state.receive(text); onImport() }
+                }
+            }) { Text(if (active) "Usa per questo passaggio" else "Apri in Testo AI") } },
+            dismissButton={ TextButton(onClick={ studio.state.sharedText=null }) { Text("Scarta") } })
+    }
+    studio.confirm?.let { StudioConfirmation(studio,it) }
+}
+
+@Composable
+private fun StudioSetup(studio: StudioController, onImport: () -> Unit) {
+    val s = studio.spec
+    LuminaCard(Modifier.fillMaxWidth()) {
+        Text("Progetta un’avventura",style=MaterialTheme.typography.titleLarge)
+        Text("Prepara l’indice, poi sviluppa ogni tappa con le sue letture e i quiz. Lumina conserva il lavoro sul tablet, anche se chiudi l’app.")
+        OutlinedTextField(s.topic,{ studio.spec=s.copy(topic=it) }, label={ Text("Argomento dell’avventura") },
+            modifier=Modifier.fillMaxWidth().testTag("studio-topic"),maxLines=5)
+        Text("${s.school} · ${s.chapters} capitoli × ${s.units} tappe · ${s.readings} letture e ${s.total} quiz per tappa")
+        OutlinedButton(onClick={ studio.showSettings=!studio.showSettings }) {
+            Text(if (studio.showSettings) "Chiudi impostazioni" else "Struttura e obiettivi")
+        }
+        if (studio.showSettings) ScriptSettings(s) { studio.spec=it }
+        PrimaryButton("Prepara il progetto",studio::start,enabled=s.topic.isNotBlank() && !studio.running)
+        Text("Puoi usare la condivisione senza chiave API o il tuo servizio privato per la generazione automatica. Preparare il progetto non invia dati.")
+    }
+    TextButton(onClick=onImport) { Text("Hai già un testo completo? Apri Testo AI") }
+}
+
+@Composable
+private fun CourseIndex(course: Adventure) {
+    var preview by remember { mutableStateOf<UnitContent?>(null) }
+    var selected by remember { mutableIntStateOf(-1) }
+    Text(course.subject)
+    course.chapters.forEachIndexed { i,c ->
+        TextButton(onClick={ selected=if (selected==i) -1 else i }) { Text("${i+1} · ${c.title}") }
+        if (selected==i) {
+            Text(c.narrative)
+            c.units.forEach { u ->
+                if(u.activities.isEmpty()) Text("Da preparare · ${u.title}")
+                else OutlinedButton(onClick={ preview=u }) { Text("Anteprima · ${u.title}") }
+            }
+        }
+    }
+    preview?.let { PreviewDialog(it.activities) { preview=null } }
+}
+
+@Composable
+private fun RemoteActions(studio: StudioController, w: AdventureWork) {
+    val context = LocalContext.current
+    LuminaCard(Modifier.fillMaxWidth()) {
+        Text("Servizio privato",style=MaterialTheme.typography.titleLarge)
+        Text(studio.origin)
+        if (w.ticket) {
+            Text("Richiesta ${w.requestId}\nConsegna il messaggio al GPT configurato e recupera qui la sua risposta entro 30 minuti.")
+            OutlinedButton(onClick={ studio.copy(context,"Leggi la richiesta Lumina ${w.requestId} e prepara il passaggio richiesto.") }) {
+                Text("Copia messaggio per il GPT")
+            }
+            PrimaryButton("Recupera risposta del GPT",studio::poll)
+        } else {
+            Text("Con API OpenAI · ${w.remaining} passaggi rimasti")
+            PrimaryButton("Genera tutto il percorso", { studio.confirm=StudioAction.GENERATE_ALL })
+            OutlinedButton(onClick={ studio.confirm=StudioAction.GENERATE_ONE }) { Text("Genera solo questo passaggio") }
+            Text("Con GPT privato e Actions")
+            OutlinedButton(onClick={ studio.confirm=StudioAction.SEND_GPT }) { Text("Prepara richiesta per il GPT") }
+        }
+        TextButton(onClick={ studio.confirm=StudioAction.RENEW }) { Text("Richiedi un nuovo identificativo") }
+    }
+}
+
+@Composable
+private fun ConnectionSettings(studio: StudioController) {
+    val context=LocalContext.current
+    OutlinedButton(onClick={ studio.showConnection=!studio.showConnection; studio.token="" }) {
+        Text(if(studio.showConnection) "Chiudi collegamento" else "Collegamento automatico e GPT privato")
+    }
+    if (!studio.showConnection) return
+    LuminaCard(Modifier.fillMaxWidth()) {
+        Text("Configura il servizio HTTPS",style=MaterialTheme.typography.titleLarge)
+        Text("Usa un server gestito da te o dalla scuola. Per generare in automatico il server deve avere una chiave API OpenAI. Il consumo API è fatturato separatamente da ChatGPT.")
+        Text("https://github.com/CodingCat92/Lumina/tree/main/bridge")
+        TextButton(onClick={ studio.copy(context,"https://github.com/CodingCat92/Lumina/tree/main/bridge") }) { Text("Copia link alla guida") }
+        OutlinedTextField(studio.address,{ studio.address=it }, label={ Text("Indirizzo HTTPS del servizio") },
+            singleLine=true,modifier=Modifier.fillMaxWidth(),keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Uri))
+        OutlinedTextField(studio.token,{ studio.token=it }, label={ Text("Token dispositivo") },
+            visualTransformation=PasswordVisualTransformation(),singleLine=true,modifier=Modifier.fillMaxWidth(),
+            keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Password))
+        Text("Usa il token del dispositivo. Non inserire qui il PIN docente, la password ChatGPT o la chiave API.")
+        PrimaryButton("Salva collegamento",studio::configure,enabled=studio.address.isNotBlank() && studio.token.isNotBlank())
+        TextButton(onClick={ studio.confirm=StudioAction.DISCONNECT }) { Text("Rimuovi collegamento") }
+    }
+}
+
+@Composable
+private fun StudioConfirmation(studio: StudioController, action: StudioAction) {
+    val auto = action == StudioAction.GENERATE_ALL
+    val w = studio.work
+    val (label,info) = when (action) {
+        StudioAction.SAVE -> "Salva come bozza" to "L’avventura sarà modificabile in Percorsi. Per renderla disponibile agli alunni dovrai pubblicarla e assegnarla."
+        StudioAction.REMOVE -> "Elimina progetto" to "Verranno cancellati l’indice e le tappe in lavorazione. Questa operazione è irreversibile."
+        StudioAction.DISCONNECT -> "Rimuovi collegamento" to "Cancella l’indirizzo e il token da questo dispositivo. Il progetto rimane sul tablet."
+        StudioAction.RENEW -> "Nuovo identificativo" to "Il progetto resta al passaggio attuale. Se la vecchia richiesta è ancora in corso, ripetere la generazione può costare di nuovo."
+        StudioAction.SEND_GPT -> "Invia al servizio" to "Il servizio ${studio.origin} conserverà la richiesta per il tuo GPT privato per 30 minuti. Per procedere dovrai passargli il messaggio."
+        StudioAction.GENERATE_ONE, StudioAction.GENERATE_ALL -> "Avvia generazione" to
+            "Fino a ${if (auto) w?.remaining else 1} richieste API a pagamento tramite ${studio.origin}. Lumina invierà le istruzioni e, per ogni tappa, i titoli vicini e brevi estratti dalle tappe già create. I dati dei profili restano sul tablet.\n\nLa generazione si ferma se la risposta è incompleta o esci dall’Officina. La richiesta già inviata può essere addebitata. Verifica i contenuti prima di pubblicare."
+    }
+    ManuscriptDialog(onDismissRequest={studio.confirm=null},title={Text(label)},
+        text={ Text(info,Modifier.verticalScroll(rememberScrollState())) },
+        confirmButton={TextButton(onClick={studio.action(action)}){Text("Conferma")}},
+        dismissButton={TextButton(onClick={studio.confirm=null}){Text("Annulla")}})
+}

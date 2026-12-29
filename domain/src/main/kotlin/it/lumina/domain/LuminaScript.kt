@@ -26,7 +26,7 @@ object LuminaScript {
     private val marker = Regex("""^@([A-Za-z_]+)(?:\s*[:：]\s*|\s+)?(.*)$""")
     private val option = Regex("""^(?:[-*]\s+)?([a-zA-Z]|\d+)\s*[).:\-–—]\s*(.+)$""")
     private val number = Regex("""^(\d+)(?:\s*[:.)\-–—]\s*|\s+|$)(.*)$""")
-    private val fence = Regex("^```(?:text|txt|lumina|luminascript)?$",RegexOption.IGNORE_CASE)
+    private val fence = Regex("^``` *(?:text|txt|plaintext|markdown|lumina|lumina ?script)?$",RegexOption.IGNORE_CASE)
     private val types = mapOf("QUIZ" to ActivityType.SINGLE, "QUIZ_MULTIPLO" to ActivityType.MULTIPLE,
         "VERO_FALSO" to ActivityType.TRUE_FALSE, "LETTURA" to ActivityType.TEXT)
     private val levels = listOf("REGNO","AVVENTURA","CAPITOLO","TAPPA")
@@ -35,12 +35,12 @@ object LuminaScript {
         val text get() = body.joinToString("\n").trim()
     }
 
-    fun read(source: String, spec: ScriptSpec = ScriptSpec()): ScriptDocument {
+    fun read(source: String, spec: ScriptSpec = ScriptSpec(), strictStep:Boolean=false): ScriptDocument {
         require(source.length <= LIMIT) { "Testo troppo lungo. Importa un capitolo alla volta." }
         val text = source.trim().removePrefix("\uFEFF").trim()
         require(text.isNotBlank()) { "Incolla prima il testo o scegli un file." }
-        if (text.startsWith("{") || text.startsWith("```json",true) ||
-            text.removePrefix("```").trimStart().startsWith("{")) {
+        if (!strictStep && (text.startsWith("{") || text.startsWith("```json",true) ||
+            text.removePrefix("```").trimStart().startsWith("{"))) {
             val result = AiAuthoring.inspect(text)
             return ScriptDocument(result.adventures,result.warnings,true)
         }
@@ -71,6 +71,17 @@ object LuminaScript {
             }
         }
         require(blocks.isNotEmpty()) { "Nessun marcatore Lumina Script." }
+        if(strictStep) {
+            require(blocks.first().tag=="LUMINA") { "Inizia la risposta con @LUMINA 2." }
+            require(blocks.last().tag=="FINE_LUMINA") { "Risposta incompleta. Manca @FINE_LUMINA." }
+            if(spec.index) {
+                require(blocks.count { it.tag=="REGNO" }==1) { "L’indice richiede un solo @REGNO." }
+            } else {
+                require(blocks.none { it.tag in levels && it.tag!="TAPPA" }) {
+                    "Invia solo la @TAPPA richiesta, senza regno, avventura o capitolo."
+                }
+            }
+        }
         var inferred = 0
         val open = mutableListOf<String>()
         val results = mutableListOf<Adventure>()
@@ -203,6 +214,9 @@ object LuminaScript {
                 tag=="LUMINA" -> require(i==0 && b.text=="2") { "$where · intestazione prevista @LUMINA 2." }
                 tag in levels -> {
                     val depth=levels.indexOf(tag)
+                    if(strictStep && spec.index && depth>0) require(open.lastOrNull()==levels[depth-1]) {
+                        "$where · @$tag deve trovarsi dentro @${levels[depth-1]}. Controlla le chiusure."
+                    }
                     while(open.isNotEmpty() && levels.indexOf(open.last()).let { it<0 || it>=depth }) {
                         open.removeAt(open.lastIndex); inferred++
                     }
@@ -212,7 +226,7 @@ object LuminaScript {
                     when(tag) {
                         "REGNO" -> { finishCourse(); realm=b.text }
                         "AVVENTURA" -> { finishCourse(); course=Adventure(title=b.text,subject=realm) }
-                        "CAPITOLO" -> { finishChapter(); chapter=Chapter(title=b.text) }
+                        "CAPITOLO" -> { finishChapter(); chapter=if(strictStep) Chapter(title=b.text,setting="") else Chapter(title=b.text) }
                         "TAPPA" -> { finishUnit(); unit=UnitContent(title=b.text) }
                     }
                 }
@@ -236,6 +250,9 @@ object LuminaScript {
                 }
                 tag=="AMBIENTE" || tag=="NARRAZIONE" -> {
                     val c=requireNotNull(chapter) { "$where · manca @CAPITOLO." }
+                    if(strictStep) require(units.isEmpty() && (if(tag=="AMBIENTE") c.setting else c.narrative).isBlank()) {
+                        "$where · inserisci un solo @$tag prima delle tappe."
+                    }
                     require(unit==null && b.text.isNotBlank()) { "$where · inserisci @$tag con un valore prima delle tappe." }
                     chapter=if(tag=="AMBIENTE") c.copy(setting=b.text) else c.copy(narrative=b.text)
                 }
@@ -255,10 +272,13 @@ object LuminaScript {
                         else -> finishActivity()
                     }
                 }
-                else -> error("$where · marcatore @$tag sconosciuto. Controlla l’ortografia.")
+                else -> throw IllegalArgumentException("$where · marcatore @$tag sconosciuto. Controlla l’ortografia.")
             }
         }
         finishCourse()
+        if(strictStep) require(inferred==0 && open.isEmpty()) {
+            "Risposta incompleta. Chiudi ogni elemento con il relativo marcatore @FINE_ prima di @FINE_LUMINA."
+        }
         require(results.isNotEmpty()) { "Non ho trovato contenuti da importare." }
         if(!closed) notes.add("Manca @FINE_LUMINA. Verifica che la risposta non sia troncata.")
         if(normalized>0) notes.add("$normalized correzioni di formattazione.")

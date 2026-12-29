@@ -1,5 +1,8 @@
 package it.lumina.domain
 
+import kotlinx.serialization.Serializable
+
+@Serializable
 data class ScriptSpec(
     val scope: String = "Avventura",
     val subject: String = "",
@@ -47,7 +50,8 @@ data class ScriptSpec(
         if(!fragment) {
             if(scope=="Tappa") appendLine("Una sola @TAPPA. Nessun regno, avventura o capitolo.")
             if(scope=="Capitolo") appendLine("Inizia direttamente con @CAPITOLO dopo l’intestazione.")
-            appendLine("Usa @TAPPA titolo. Tappa e blocco coincidono. Chiudi ogni livello aperto con @FINE_TAPPA, @FINE_CAPITOLO, @FINE_AVVENTURA, @FINE_REGNO in ordine inverso, prima del fratello successivo.")
+            if(scope=="Tappa") appendLine("Usa @TAPPA titolo. Dopo l’ultimo @FINE_QUIZ chiudi con @FINE_TAPPA e poi @FINE_LUMINA.")
+            else appendLine("Usa @TAPPA titolo. Tappa e blocco coincidono. Chiudi ogni livello aperto con @FINE_TAPPA, @FINE_CAPITOLO, @FINE_AVVENTURA, @FINE_REGNO in ordine inverso, prima del fratello successivo.")
             if(reviewEvery>0) appendLine("Ogni $reviewEvery tappe prevedi un ripasso incluso nel totale, solo su argomenti già incontrati.")
             else appendLine("Tra capitoli riprendi solo conoscenze già introdotte.")
         } else appendLine("Invia soltanto $scope per la tappa selezionata, senza @REGNO, @AVVENTURA, @CAPITOLO o @TAPPA.")

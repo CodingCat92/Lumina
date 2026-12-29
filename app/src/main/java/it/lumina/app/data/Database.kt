@@ -1,7 +1,10 @@
 package it.lumina.app.data
 
 import androidx.room.*
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.serialization.Serializable
 
 @Serializable @Entity(tableName="profiles")
@@ -31,6 +34,15 @@ data class UnlockRow(val profileId: String,val key: String,val at: Long)
 data class GameRow(@PrimaryKey val id:String,val profileId:String,val state:String)
 
 @Dao interface LuminaDao {
+    // All callers, including backup and export, see the original JSON. Compression stays in Room.
+    fun adventuresFlow() = storedAdventuresFlow().map { rows -> rows.map { it.unpacked() } }.flowOn(Dispatchers.Default)
+    fun versionsFlow() = storedVersionsFlow().map { rows -> rows.map { it.unpacked() } }.flowOn(Dispatchers.Default)
+    suspend fun adventures() = storedAdventures().map { it.unpacked() }
+    suspend fun versions() = storedVersions().map { it.unpacked() }
+    suspend fun adventure(id: String) = storedAdventure(id)?.unpacked()
+    suspend fun version(id: String) = storedVersion(id)?.unpacked()
+    suspend fun adventure(row: AdventureRow) = storedAdventure(row.copy(draft = packCourse(row.draft, row.title)))
+    suspend fun version(row: VersionRow) = storedVersion(row.copy(content = packCourse(row.content)))
     @Query("SELECT * FROM games") fun gamesFlow():Flow<List<GameRow>>
     @Query("SELECT * FROM games WHERE id=:id") suspend fun game(id:String):GameRow?
     @Query("SELECT * FROM games WHERE profileId=:profileId") suspend fun gameForProfile(profileId:String):GameRow?
@@ -38,19 +50,19 @@ data class GameRow(@PrimaryKey val id:String,val profileId:String,val state:Stri
     @Query("DELETE FROM games WHERE id=:id") suspend fun deleteGame(id:String)
 
     @Query("SELECT * FROM profiles ORDER BY name") fun profilesFlow(): Flow<List<ProfileRow>>
-    @Query("SELECT * FROM adventures ORDER BY title") fun adventuresFlow(): Flow<List<AdventureRow>>
+    @Query("SELECT * FROM adventures ORDER BY title") fun storedAdventuresFlow(): Flow<List<AdventureRow>>
     @Query("SELECT * FROM attempts ORDER BY at") fun attemptsFlow(): Flow<List<AttemptRow>>
     @Query("SELECT * FROM rewards") fun rewardsFlow(): Flow<List<RewardRow>>
     @Query("SELECT * FROM progress") fun progressFlow(): Flow<List<ProgressRow>>
     @Query("SELECT * FROM assignments") fun assignmentsFlow(): Flow<List<AssignmentRow>>
-    @Query("SELECT * FROM versions") fun versionsFlow(): Flow<List<VersionRow>>
+    @Query("SELECT * FROM versions") fun storedVersionsFlow(): Flow<List<VersionRow>>
     @Query("SELECT * FROM sessions WHERE done=0 AND (reviewKey IS NULL OR reviewKey NOT LIKE 'game:%')") fun sessionsFlow(): Flow<List<SessionRow>>
     @Query("SELECT * FROM reviews") fun reviewsFlow(): Flow<List<ReviewRow>>
     @Query("SELECT * FROM journal ORDER BY at DESC") fun journalFlow(): Flow<List<JournalRow>>
     @Query("SELECT * FROM unlocks") fun unlocksFlow(): Flow<List<UnlockRow>>
     @Query("SELECT * FROM profiles") suspend fun profiles(): List<ProfileRow>
-    @Query("SELECT * FROM adventures") suspend fun adventures(): List<AdventureRow>
-    @Query("SELECT * FROM versions") suspend fun versions(): List<VersionRow>
+    @Query("SELECT * FROM adventures") suspend fun storedAdventures(): List<AdventureRow>
+    @Query("SELECT * FROM versions") suspend fun storedVersions(): List<VersionRow>
     @Query("SELECT * FROM assignments") suspend fun assignments(): List<AssignmentRow>
     @Query("SELECT * FROM attempts ORDER BY at") suspend fun attempts(): List<AttemptRow>
     @Query("SELECT * FROM rewards") suspend fun rewards(): List<RewardRow>
@@ -61,11 +73,11 @@ data class GameRow(@PrimaryKey val id:String,val profileId:String,val state:Stri
     @Query("SELECT * FROM unlocks") suspend fun unlocks(): List<UnlockRow>
     @Query("SELECT * FROM sessions WHERE id=:id") fun observeSession(id:String):Flow<SessionRow?>
     @Query("SELECT * FROM sessions WHERE id=:id") suspend fun session(id:String): SessionRow?
-    @Query("SELECT * FROM versions WHERE id=:id") suspend fun version(id:String): VersionRow?
-    @Query("SELECT * FROM adventures WHERE id=:id") suspend fun adventure(id:String): AdventureRow?
+    @Query("SELECT * FROM versions WHERE id=:id") suspend fun storedVersion(id:String): VersionRow?
+    @Query("SELECT * FROM adventures WHERE id=:id") suspend fun storedAdventure(id:String): AdventureRow?
     @Upsert suspend fun profile(row:ProfileRow)
-    @Upsert suspend fun adventure(row:AdventureRow)
-    @Insert suspend fun version(row:VersionRow)
+    @Upsert suspend fun storedAdventure(row:AdventureRow)
+    @Insert suspend fun storedVersion(row:VersionRow)
     @Upsert suspend fun assignment(row:AssignmentRow)
     @Upsert suspend fun session(row:SessionRow)
     @Insert(onConflict=OnConflictStrategy.IGNORE) suspend fun attempt(row:AttemptRow): Long

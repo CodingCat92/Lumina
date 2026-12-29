@@ -190,8 +190,87 @@ B) Roma
         panel.performScrollToNode(hasText("Ripristina selezione automatica") and isEnabled())
         compose.onNodeWithText("Ripristina selezione automatica").performScrollTo().performClick()
         compose.waitUntil(10000) { compose.onAllNodesWithText("Selezione automatica").fetchSemanticsNodes().isNotEmpty() }
+        createAdventureWithChatGpt()
+    }
 
-
+    /** Exercise manual responses with the default chapter, three stops and five quizzes per stop. */
+    private fun createAdventureWithChatGpt() {
+        fun awaitNode(matcher:SemanticsMatcher):SemanticsNodeInteraction {
+            compose.waitUntil(30000) { compose.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty() }
+            return compose.onNode(matcher)
+        }
+        fun submit(button:String) {
+            // The keyboard may resize the studio between scrolling and pressing the button.
+            awaitNode(hasText(button) and hasClickAction() and isEnabled()).performScrollTo()
+                .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+        }
+        fun paste(step:String,reply:String) {
+            // Wait for this specific checkpoint, as each response reuses the same text field.
+            awaitNode(hasText(step))
+            awaitNode(hasTestTag("studio-input")).performScrollTo().performTextReplacement(reply)
+            submit("Verifica e aggiungi al progetto")
+        }
+        val title="Il giardino delle tabelline"
+        val numbers=2..4
+        navigate("ChatGPT")
+        compose.onNodeWithText("ChatGPT").assertIsSelected()
+        awaitNode(hasTestTag("studio-topic")).performScrollTo().performTextReplacement("Le tabelline del 2, 3 e 4")
+        submit("Prepara il progetto")
+        paste("Indice dell’avventura",buildString {
+            appendLine("@LUMINA 2\n@REGNO Matematica\n@AVVENTURA $title")
+            appendLine("@CAPITOLO I semi magici\n@AMBIENTE Giardini della conoscenza")
+            appendLine("@NARRAZIONE Ogni vaso custodisce un piccolo gruppo di semi.")
+            for(n in numbers) appendLine("@TAPPA La tabellina del $n\n@FINE_TAPPA")
+            append("@FINE_CAPITOLO\n@FINE_AVVENTURA\n@FINE_REGNO\n@FINE_LUMINA")
+        })
+        for((i,n) in numbers.withIndex()) {
+            val step="Capitolo 1 · Tappa ${i+1} · La tabellina del $n"
+            if(i==1) {
+                awaitNode(hasText(step))
+                awaitNode(hasTestTag("studio-input"))
+                // Leaving the tab disposes its controller. Reopening must resume the saved step.
+                navigate("Percorsi")
+                compose.onNodeWithText("Percorsi").assertIsSelected()
+                navigate("ChatGPT")
+                awaitNode(hasText(step))
+                awaitNode(hasTestTag("studio-input"))
+                compose.onNodeWithText("Avventure con ChatGPT").performScrollTo().assertIsDisplayed()
+                val art=it.lumina.app.ui.ArtLibrary.workshop
+                val image=hasTestTag("art-${art.resource}-${art.index}") and hasAnyAncestor(hasTestTag("adventure-studio"))
+                compose.waitUntil(15000) { compose.onAllNodes(image,useUnmergedTree=true).fetchSemanticsNodes().isNotEmpty() }
+                compose.captureVisual("app-chatgpt")
+            }
+            paste(step,buildString {
+                appendLine("@LUMINA 2\n@TAPPA La tabellina del $n")
+                appendLine("@LETTURA Nei vasi\nOgni vaso contiene $n semi. Per trovare il totale moltiplica $n per il numero dei vasi.")
+                appendLine("@CONCETTO Prodotto | Risultato della moltiplicazione\n@FINE_LETTURA")
+                appendLine("@LETTURA Conta i semi\nCon uno, due, tre, quattro e cinque vasi ottieni ${(1..5).joinToString { (it*n).toString() }} semi.")
+                appendLine("@CONCETTO Prodotto\n@FINE_LETTURA")
+                for(k in 1..5) {
+                    val product=n*k
+                    appendLine("@QUIZ Quanto fa $n × $k?\nA) ${product-1}\nB) $product\nC) ${product+1}\nD) ${product+2}")
+                    appendLine("@SOLUZIONE B\n@SPIEGAZIONE Il prodotto di $n e $k è $product.")
+                    appendLine("@AIUTO 1 Pensa ai vasi.\n@AIUTO 2 Ogni vaso contiene $n semi.")
+                    appendLine("@AIUTO 3 Somma $n per $k volte.\n@AIUTO 4 Ottieni $product semi.")
+                    appendLine("@CONCETTO Prodotto\n@DIFFICOLTA 1\n@FINE_QUIZ")
+                }
+                append("@FINE_TAPPA\n@FINE_LUMINA")
+            })
+        }
+        awaitNode(hasText("Avventura completa"))
+        awaitNode(hasText("Salva come bozza") and isEnabled())
+        navigate("Indice e anteprima")
+        navigate("1 · I semi magici")
+        navigate("Anteprima · La tabellina del 4")
+        compose.onNodeWithText("Anteprima · 1/7").assertExists()
+        compose.onNodeWithText("Esci").performClick()
+        submit("Salva come bozza")
+        compose.onNodeWithText("Conferma").performClick()
+        awaitNode(hasText("Bozza salvata in Percorsi.",substring=true))
+        awaitNode(hasTestTag("studio-topic"))
+        navigate("Percorsi")
+        compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(title))
+        compose.onNodeWithText(title).performScrollTo().assertIsDisplayed()
     }
     private fun collectAndEquipTreasure() {
         fun ready(label:String):SemanticsNodeInteraction {

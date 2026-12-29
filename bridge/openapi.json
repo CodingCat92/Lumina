@@ -1,0 +1,107 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Lumina · Officina del docente",
+    "description": "Scambio di una richiesta didattica e di un singolo Lumina Script 2 tramite l’ID dato dal docente.",
+    "version": "1.0.0"
+  },
+  "servers": [{ "url": "https://bridge.example.invalid" }],
+  "security": [{ "gptBearer": [] }],
+  "components": {
+    "securitySchemes": {
+      "gptBearer": { "type": "http", "scheme": "bearer" }
+    },
+    "schemas": {
+      "Ricevuta": {
+        "type": "object",
+        "properties": { "id": { "type": "string", "format": "uuid" } },
+        "required": ["id"]
+      },
+      "Richiesta": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "prompt": { "type": "string", "description": "Richiesta Lumina del docente, fino a 64 000 byte UTF-8." }
+        },
+        "required": ["id", "prompt"]
+      },
+      "Errore": {
+        "type": "object",
+        "properties": { "error": { "type": "string" } },
+        "required": ["error"]
+      }
+    }
+  },
+  "paths": {
+    "/v1/actions/{id}": {
+      "get": {
+        "operationId": "leggiRichiesta",
+        "summary": "Leggi la richiesta indicata dal docente",
+        "description": "Usa solo l’UUID che il docente ha comunicato esplicitamente in questa chat. La richiesta scade dopo trenta minuti.",
+        "x-openai-isConsequential": false,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "description": "Identificativo in minuscolo copiato da Lumina.",
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Testo didattico da elaborare",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Richiesta" } } }
+          },
+          "default": {
+            "description": "Errore. La richiesta è scaduta o assente con 404, già evasa con 409.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Errore" } } }
+          }
+        }
+      },
+      "post": {
+        "operationId": "consegnaScript",
+        "summary": "Consegna uno script da verificare in Lumina",
+        "description": "Attendi la conferma del docente. Usa l’UUID della lettura. Il servizio accetta una sola risposta per richiesta.",
+        "x-openai-isConsequential": true,
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "description": "Identificativo della richiesta appena letta.",
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "description": "Solo Lumina Script 2 completo. Prima riga @LUMINA 2, ultima @FINE_LUMINA. Massimo 512 000 byte UTF-8."
+                  }
+                },
+                "required": ["text"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Script disponibile al docente",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Ricevuta" } } }
+          },
+          "default": {
+            "description": "Errore. Con 400 controlla il formato, con 404 richiedi una nuova condivisione, con 409 esiste già una risposta diversa, con 413 riduci la dimensione.",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Errore" } } }
+          }
+        }
+      }
+    }
+  }
+}

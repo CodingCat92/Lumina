@@ -27,6 +27,14 @@ import kotlinx.serialization.encodeToString
 
 @Composable fun WorkshopScreen(data:AppData,vm:LuminaViewModel,busy:Boolean) {
     var tab by rememberSaveable { mutableStateOf("Percorsi") }; var editing by rememberSaveable { mutableStateOf<String?>(null) }; var addingProfile by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(vm.authoring.openStudio) {
+        if(vm.authoring.openStudio) {
+            editing=null
+            addingProfile=false
+            tab="ChatGPT"
+            vm.authoring.openStudio=false
+        }
+    }
     LaunchedEffect(vm.authoring.fileReady) {
         if(vm.authoring.fileReady) {
             tab="Testo AI"
@@ -38,7 +46,7 @@ import kotlinx.serialization.encodeToString
     if(addingProfile) { Column { TextButton(onClick={ addingProfile=false }) { Text("Torna ai profili") }; ProfileForm("Un nuovo esploratore",busy) { name,g,gn -> vm.action { vm.repository.createProfile(name,g,gn); addingProfile=false } } }; return }
     Column(Modifier.fillMaxSize().padding(20.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) { CinematicIcon(Icons.Default.Handyman,null,Modifier.size(42.dp)); Text("Officina del docente",style=MaterialTheme.typography.headlineMedium,modifier=Modifier.weight(1f)); TextButton(onClick={ vm.gate.close() }) { CinematicIcon(Icons.Default.Lock,null); Text("Blocca") } }
-        Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) { listOf("Percorsi","Profili","Report","Testo AI","Multiplayer","Suoni e musica","Trasferimenti","Economia e Custodi","Azzeramenti","PIN").forEach { label -> FilterChip(tab==label,{ tab=label },label={ Text(label) }) } }
+        Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) { listOf("Percorsi","Profili","Report","Testo AI","ChatGPT","Multiplayer","Suoni e musica","Trasferimenti","Economia e Custodi","Azzeramenti","PIN").forEach { label -> FilterChip(tab==label,{ tab=label },label={ Text(label) }) } }
         when(tab) {
             "Economia e Custodi" -> EconomyPanel(data,vm,busy)
             "Percorsi" -> LazyColumn(verticalArrangement=Arrangement.spacedBy(14.dp)) {
@@ -61,6 +69,7 @@ import kotlinx.serialization.encodeToString
             "Suoni e musica" -> SoundPanel(data,vm,busy)
             "Multiplayer" -> GameSetup(data,vm,busy)
             "Testo AI" -> AiPanel(data,vm,busy)
+            "ChatGPT" -> AdventureStudio(vm) { tab = "Testo AI" }
             "Trasferimenti" -> TransfersPanel(data,vm)
             "Azzeramenti" -> ResetPanel(data,vm,busy) { tab="Trasferimenti" }
             "PIN" -> PinChangePanel(vm,busy)

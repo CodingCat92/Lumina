@@ -15,6 +15,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - name: Test optional ChatGPT bridge offline
+        run: python3 -B -W error -m unittest discover -s bridge -v
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

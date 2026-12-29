@@ -24,7 +24,7 @@ object ScriptReviewEngine {
         if(a.type in AiAuthoring.quizTypes && a.options.distinctBy { it.text.trim().lowercase() }.size!=a.options.size)
             add("Opzioni duplicate.")
     }
-    fun check(doc:ScriptDocument,s:ScriptSpec):ScriptReview {
+    fun check(doc:ScriptDocument,s:ScriptSpec,includeReadingLength:Boolean=true):ScriptReview {
         val issues=mutableListOf<ScriptIssue>()
         val counts=mutableListOf<String>()
         val paths=doc.adventures
@@ -95,8 +95,10 @@ object ScriptReviewEngine {
                             if(act.explanation.isBlank()) problem("Manca la spiegazione.")
                         } else if(act.type==ActivityType.TEXT) {
                             if(quiz>0) problem("Lettura dopo i quiz. Riordina prima di pubblicare.")
-                            val length=if(s.lines) act.body.lines().size else AiAuthoring.words(act.body)
-                            if(length!=s.length) problem("$length ${if(s.lines) "righe" else "parole"} su circa ${s.length}. Testo conservato.")
+                            if(includeReadingLength) {
+                                val length=if(s.lines) act.body.lines().size else AiAuthoring.words(act.body)
+                                if(length!=s.length) problem("$length ${if(s.lines) "righe" else "parole"} su circa ${s.length}. Testo conservato.")
+                            }
                         }
                     }
                     if(s.multiplayer && !s.index && s.scope!="Letture" && seen.size<s.total)

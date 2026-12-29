@@ -1,0 +1,142 @@
+package it.lumina.domain
+
+import kotlinx.serialization.encodeToString
+import org.junit.Assert.*
+import org.junit.Test
+
+class AdventurePlanTest {
+    private val spec = ScriptSpec(subject = "Scienze", topic = "Acqua", units = 1, readings = 1,
+        quizzes = 1, alternatives = 2, length = 100)
+
+    private fun index(s: ScriptSpec = spec) = buildString {
+        appendLine("@LUMINA 2\n@REGNO Scienze\n@AVVENTURA Acqua")
+        if (s.relic) appendLine("@RELIQUIA Goccia | Nel cielo | Crescita")
+        for (c in 1..s.chapters) {
+            appendLine("@CAPITOLO Ciclo $c\n@AMBIENTE Ghiacciaio\n@NARRAZIONE Saliamo verso la vetta.")
+            for (u in 1..s.units) appendLine("@TAPPA Pioggia $c.$u\n@FINE_TAPPA")
+            appendLine("@FINE_CAPITOLO")
+        }
+        append("@FINE_AVVENTURA\n@FINE_REGNO\n@FINE_LUMINA")
+    }
+
+    private val quiz = """@QUIZ Come cade la pioggia?
+A) Liquida
+B) Solida
+@SOLUZIONE A
+@SPIEGAZIONE Cadono gocce liquide.
+@AIUTO 1 Acqua
+@AIUTO 2 Gocce
+@AIUTO 3 Scorre
+@AIUTO 4 È liquida
+@CONCETTO Pioggia
+@DIFFICOLTA 1
+@FINE_QUIZ"""
+
+    private fun unit(title: String = "Pioggia 1.1", questions: String = quiz) = """@LUMINA 2
+@TAPPA $title
+@LETTURA Le gocce
+La pioggia è acqua liquida.
+@CONCETTO Pioggia | Acqua liquida
+@FINE_LETTURA
+$questions
+@FINE_TAPPA
+@FINE_LUMINA"""
+
+    private fun rejected(plan: AdventurePlan, input: String) {
+        val before = LuminaJson.encodeToString(plan)
+        val exception = assertThrows(IllegalArgumentException::class.java) { plan.accept(input) }
+        assertFalse(exception.message.isNullOrBlank())
+        assertEquals(before, LuminaJson.encodeToString(plan))
+    }
+
+    @Test fun indexThenUnitsResumeAndPublish() {
+        val s = spec.copy(chapters = 2, units = 2, reviewEvery = 2, relic = true, lines = true, adventures = 5)
+        val start = AdventurePlan.start(s)
+        assertNull(start.draft)
+        assertTrue(start.prompt().contains("SOLO INDICE"))
+        assertTrue(start.prompt().contains("esattamente 1 @AVVENTURA"))
+        var plan = start.accept("```text\n${index(s)}\n```")
+        assertEquals(4, plan.total)
+        val outline = requireNotNull(plan.draft)
+        for ((i, target) in outline.units().withIndex()) {
+            assertEquals(i, plan.completed)
+            assertTrue(plan.label.contains(target.title))
+            assertTrue(plan.prompt().contains("@TAPPA ${target.title}"))
+            assertTrue(plan.prompt().contains("Tappa di ripasso") == (i % 2 == 1))
+            if (i > 0) {
+                assertTrue(plan.prompt().contains("La pioggia è acqua liquida."))
+                assertFalse(plan.prompt().contains("Come cade la pioggia?"))
+                rejected(plan, unit(outline.units()[i-1].title))
+            }
+            val response = unit(target.title.uppercase().replace(" ", "   "))
+            plan = plan.accept("```lumina\n$response\n```")
+            plan = LuminaJson.decodeFromString<AdventurePlan>(LuminaJson.encodeToString(plan))
+            assertEquals(start.id, plan.id)
+        }
+        assertTrue(plan.done)
+        rejected(plan, unit())
+        assertThrows(IllegalArgumentException::class.java) { plan.prompt() }
+        val finished = requireNotNull(plan.draft)
+        assertEquals(outline.units(), finished.units().map { it.copy(activities = emptyList()) })
+        assertEquals(outline.relic, finished.relic)
+        assertTrue(finished.chapters.all { it.concepts.size == 1 })
+        assertTrue(finished.units().all { it.activities.first().readingTargetLines })
+        assertTrue(Validator.adventure(finished).isEmpty())
+        assertEquals(finished, ContentPackage.read(ContentPackage.write(finished)))
+    }
+
+    @Test fun rejectsBrokenOrMiscountedOutline() {
+        val start = AdventurePlan.start(spec)
+        listOf(index(spec.copy(chapters = 2)), index(spec.copy(units = 2)), index(spec.copy(relic = true)),
+            index().replace("@FINE_TAPPA", ""), index().replace("@LUMINA 2", ""),
+            index().replace("@FINE_LUMINA", ""), index().replace("@FINE_CAPITOLO", "@SCONOSCIUTO"),
+            index().replace("@FINE_TAPPA", "@LETTURA Uno\nDue\n@FINE_LETTURA\n@FINE_TAPPA"),
+            index().replace("@REGNO Scienze", ""), unit(), "{}").forEach { rejected(start, it) }
+        rejected(AdventurePlan.start(spec.copy(relic = true)), index())
+        val s = spec.copy(chapters = 2, units = 2)
+        val unequal = index(s).replace("@TAPPA Pioggia 1.2\n@FINE_TAPPA", "")
+            .replace("@TAPPA Pioggia 2.2", "@TAPPA Extra\n@FINE_TAPPA\n@TAPPA Pioggia 2.2")
+        rejected(AdventurePlan.start(s), unequal)
+    }
+
+    @Test fun rejectsIncompleteQuizWithoutAdvancing() {
+        val plan = AdventurePlan.start(spec).accept(index())
+        listOf(unit("Altra"), unit(questions = "$quiz\n$quiz"), unit(questions = ""),
+            unit().replace("@SOLUZIONE A", "@SOLUZIONE Z"), unit().replace("@FINE_QUIZ", ""),
+            unit().replace("@AIUTO 2 Gocce", ""), unit().replace("@SPIEGAZIONE Cadono gocce liquide.", ""),
+            unit().replace("B) Solida", "B) Solida\nC) Gassosa"), unit().replace("B) Solida", "B) Liquida"),
+            unit().replace("@QUIZ ", "@QUIZ_MULTIPLO "), unit().replace("@FINE_LETTURA", "@FINE_LETTURA\n@LETTURA Altro\nTesto\n@FINE_LETTURA"),
+            unit().replace("@FINE_LUMINA", ""), index()).forEach { rejected(plan, it) }
+        assertTrue(plan.accept(unit()).done)
+    }
+
+    @Test fun exactMultiplayerMixAndPairDifficulty() {
+        val s = spec.copy(multiplayer = true, mix = true, single = 1, multiple = 1, binary = 1)
+        val plan = AdventurePlan.start(s).accept(index(s))
+        val multiple = quiz.replace("@QUIZ ", "@QUIZ_MULTIPLO ").replace("Come", "Dove").replace("SOLUZIONE A", "SOLUZIONE A,B")
+        val binary = "@VERO_FALSO Piove.\n@SOLUZIONE VERO\n@SPIEGAZIONE" + quiz.substringAfter("@SPIEGAZIONE")
+        val paired = listOf(quiz, multiple, binary).joinToString("\n") { "$it\n" + it.replace("pioggia", "neve").replace("Piove.", "Nevica.") }
+        rejected(plan, unit(questions = paired.replaceFirst("DIFFICOLTA 1", "DIFFICOLTA 2")))
+        rejected(plan, unit(questions = paired.replaceFirst("SOLUZIONE A,B", "SOLUZIONE A,Z")))
+        rejected(plan, unit(questions = paired.replaceFirst("SOLUZIONE A,B", "SOLUZIONE A,A")))
+        rejected(plan, unit(questions = paired.replace("QUIZ_MULTIPLO", "QUIZ").replace("SOLUZIONE A,B", "SOLUZIONE A")))
+        rejected(plan, unit(questions = paired.replace("neve", "pioggia")))
+        val finished = requireNotNull(plan.accept(unit(questions = paired)).draft)
+        val (first, second) = Multiplayer.split(finished.units().single(), 3)
+        assertEquals(3, first.map { it.type }.distinct().size)
+        assertEquals(first.map { it.type }, second.map { it.type })
+    }
+
+    @Test fun longReadingsStayInDraftButPromptAndCountsAreBounded() {
+        val s = spec.copy(units = 2)
+        val longReading = "è".repeat(90_000) + " FINE TESTO"
+        val plan = AdventurePlan.start(s).accept(index(s)).accept(unit().replace("La pioggia è acqua liquida.", longReading))
+        assertEquals(longReading, plan.draft!!.activities().first().body)
+        assertTrue(plan.prompt().toByteArray().size < 64_000)
+        assertFalse(plan.prompt().contains("FINE TESTO"))
+        listOf(spec.copy(scope = "Regno"), spec.copy(units = 0), spec.copy(quizzes = 0),
+            spec.copy(chapters = 100_000, units = 100_000), spec.copy(topic = "è".repeat(33_000))).forEach {
+            assertThrows(IllegalArgumentException::class.java) { AdventurePlan.start(it) }
+        }
+    }
+}

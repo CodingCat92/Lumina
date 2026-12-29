@@ -117,7 +117,11 @@ val destinations=listOf(
                         if(route=="workshop" && path!=route) vm.gate.close()
                         nav.navigate(path) { launchSingleTop=true; popUpTo("adventure") { saveState=true }; restoreState=true }
                     }
+                    LaunchedEffect(vm.authoring.sharedText) {
+                        if (vm.authoring.sharedText != null && route != "workshop") navigate("workshop")
+                    }
                     LaunchedEffect(nav) {
+                        if (vm.authoring.sharedText != null) return@LaunchedEffect
                         if(vm.skyRequest?.first==profile.id) navigate("guardian")
                         else if(vm.journey!=null) navigate("world",SoundEvent.OPEN)
                     }
