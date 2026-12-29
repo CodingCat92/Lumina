@@ -34,3 +34,9 @@ Aumentare `@Database(version=...)`, aggiungere una `Migration`, mantenere gli sc
 ## Aggiornamento 0.1 → 0.2
 
 Lo schema SQL resta 1: missioni e nuove impostazioni sono nel documento serializzato dell’avventura, con lista vuota come default per i dati precedenti. Nessuna tabella viene azzerata. Pubblicazione e assegnazioni sono atomiche; i completamenti compatibili sono copiati sulla nuova versione mantenendo la data originale. Nascondere un percorso elimina solo la relativa assegnazione. Il formato di esportazione dei contenuti passa invece allo schema JSON 2, distinto dalla versione SQL.
+
+## Progetti lunghi dalla 0.11
+
+Lo schema Room rimane alla versione 2. Il DAO restituisce JSON ordinario al resto dell’app. Per le righe grandi, da 800.000 byte o se il titolo riduce lo spazio disponibile, `CourseText.kt` memorizza il contenuto di `adventures.draft` e `versions.content` in GZIP e Base64 con prefisso `lumina-gzip-1:`. La lettura accetta anche il JSON delle versioni precedenti. Il limite di sicurezza della riga è 1.800.000 byte e l’espansione è limitata a 16 MiB. Il formato di scambio dei contenuti rimane invariato con limite di 8 MiB per il manifest del pacchetto. Evita di tornare a una versione precedente dopo aver salvato un corso compresso.
+
+Il progetto ChatGPT non ancora salvato come bozza risiede nel file interno `noBackupFilesDir/authoring-v1.json`. Include le istruzioni, il piano, il numero di tappe completate e l’ID di richiesta per la ripresa. Ogni aggiornamento usa `AtomicFile`. La configurazione del collegamento rimane separata. Il backup dell’Officina include le bozze salvate, escludendo questo progetto di lavoro e la configurazione del servizio.

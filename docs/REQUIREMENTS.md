@@ -40,12 +40,12 @@ Stati: **presente** = comportamento implementato nell’incremento, con evidenze
 | 34 Tecnologia | Presente per le feature attuali | Kotlin/Compose/Room/StateFlow/DataStore/Hilt/SAF/Keystore; media/Lottie da integrare quando usati |
 | 35 Architettura | Presente con espansione pianificata | Domain puro + app per responsabilità; moduli feature successivi |
 | 36 Database | Parziale | 12 tabelle relazionali, versioni salvate della gerarchia e schema Room. Manca la normalizzazione di tutte le entità finali. |
-| 37 Offline | Presente | Nessun permesso INTERNET; font, contenuti e logica locali |
+| 37 Offline | Presente | Font, lezioni, editor, controlli e progressi locali. INTERNET per il solo servizio opzionale del docente |
 | 38 Pacchetti/backup | Parziale | Pacchetto testuale validato, copia indipendente, backup cifrato senza PIN; media/conflitti avanzati mancanti |
 | 39 Tablet UX | Parziale | Pannelli e navigazione adattivi, touch e bottoni accessibili; collaudo tablet ampio necessario |
 | 40 Asset | Parziale | Ritratti, 15 atlanti di movimento, ambientazioni, forzieri e avversari illustrati. I 120 oggetti hanno illustrazioni dedicate. Gli effetti sono animati in Compose. |
 | 41 Sicurezza/privacy | Parziale | Misure locali e documentazione; audit indipendente e collaudo release necessari |
-| 42 Esclusioni | Aggiornate | Le richieste successive ammettono il multiplayer locale con ospite, i bonus ludici degli oggetti e il trasferimento manuale di testi da un assistente esterno. Nessun acquisto in denaro o generazione AI interna. |
+| 42 Esclusioni | Aggiornate | Le richieste successive ammettono il multiplayer locale con ospite, i bonus ludici degli oggetti e la creazione di avventure con ChatGPT. Il docente può attivare il servizio esterno. Nessun acquisto in gioco. |
 | 43 Roadmap | Presente | Cinque fasi conservate, nessuna fase finale dichiarata completa |
 | 44 Demo | Parziale | Sette tappe, microtesti/quiz/TF/completamento/match/ordine/aiuti/riflessione; media, hotspot e puzzle avanzati mancanti |
 | 45 QA | In corso | Test domain, Room e sorgenti Compose; report separa eseguiti e non eseguiti |

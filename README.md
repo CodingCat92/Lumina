@@ -1,16 +1,27 @@
-> Versione 0.10.0-alpha · [APK e release](https://github.com/CodingCat92/Lumina/releases/tag/v0.10.0-alpha) · [restyling cinematografico](docs/CINEMATIC-DESIGN.md) · [funzioni e modalità d’uso](docs/UPDATE-0.4.md) · [verifiche eseguite](docs/testing/RESULTS.md).
+> Versione 0.11.0-alpha · [APK e release](https://github.com/CodingCat92/Lumina/releases/tag/v0.11.0-alpha) · [restyling cinematografico](docs/CINEMATIC-DESIGN.md) · [funzioni e modalità d’uso](docs/UPDATE-0.4.md) · [verifiche eseguite](docs/testing/RESULTS.md).
 
 # Lumina
 
 **Il sapere è un mondo da esplorare.**
 
-Applicazione Android nativa, offline, per costruire ed esplorare percorsi didattici con un Custode fantasy. Progetto in italiano, pensato per tablet e per l’uso sullo stesso dispositivo da parte di docente e alunni.
+Applicazione Android nativa con attività offline per costruire ed esplorare percorsi didattici con un Custode fantasy. Progetto in italiano, pensato per tablet e per l’uso sullo stesso dispositivo da parte di docente e alunni.
 
-## Versione 0.10.0-alpha
+## Versione 0.11.0-alpha
 
 Questo repository contiene un incremento funzionante del progetto, **non la versione finale delle specifiche 1.0**. Il ciclo essenziale collega editor, pubblicazione, assegnazione, prove, progressi persistenti e ricompense. [ROADMAP.md](ROADMAP.md) e [matrice dei requisiti](docs/REQUIREMENTS.md) distinguono implementazione attuale, parti parziali e lavoro restante. Non usare l’alpha come unica copia di dati scolastici importanti.
 
 [Direzione grafica cinematografica](docs/CINEMATIC-DESIGN.md) · [Conservazione dei dati, PIN e firma degli aggiornamenti](docs/UPDATES.md)
+
+### Avventure con ChatGPT
+
+In **Officina del docente → ChatGPT** scegli classe, obiettivi, capitoli, tappe, letture e quiz. Lumina prepara prima l’indice e poi ogni singola tappa, salva i passaggi convalidati e ti fa riprendere da dove eri rimasto. La pubblicazione richiede la tua conferma in Percorsi.
+
+- **Subito, senza chiave API** · Scambia le richieste e le risposte con ChatGPT tramite copia, condivisione Android o file.
+- **Automazione** · Con il [servizio privato](bridge/README.md) e una chiave OpenAI configurata sul server, scegli **Genera tutto il percorso**. L’API ha una fatturazione separata da ChatGPT. Per un GPT privato con Actions puoi invece condividere un passaggio alla volta tramite il suo identificativo.
+
+[Guida alla prima avventura e alla ripresa](docs/CHATGPT.md) · [Pacchetto del servizio privato](https://github.com/CodingCat92/Lumina/releases/download/v0.11.0-alpha/Lumina-ponte-0.11.0-alpha.zip)
+
+![Un progetto ripreso alla seconda tappa durante il test Android](docs/screenshots/0.11.0/app-chatgpt.webp)
 
 ### Il sentiero e le stelle
 
@@ -38,7 +49,7 @@ In **Custode → Apri il Santuario** osserva da vicino le forme sbloccate. Ogni 
 
 Da **Officina → Testo AI** puoi preparare un indice, sviluppare una tappa alla volta o importare un’avventura completa. Il prompt chiede testo strutturato. Il centro di validazione permette di correggere un singolo quiz prima di salvare la bozza.
 
-[Guida e formati](docs/SCRIPT.md) · [Scarica Manzoni.txt](https://github.com/CodingCat92/Lumina/releases/download/v0.10.0-alpha/Manzoni.txt) · [Leggi l’esempio](domain/src/test/resources/Manzoni.txt)
+[Guida e formati](docs/SCRIPT.md) · [Scarica Manzoni.txt](https://github.com/CodingCat92/Lumina/releases/download/v0.11.0-alpha/Manzoni.txt) · [Leggi l’esempio](domain/src/test/resources/Manzoni.txt)
 
 ### Musica e suoni
 
@@ -85,7 +96,7 @@ sdkmanager 'platforms;android-36' 'build-tools;35.0.0' 'platform-tools'
 
 APK: `app/build/outputs/apk/debug/app-debug.apk`. Minimo Android 8.0 / API 26; compileSdk e targetSdk 36. Gradle Wrapper 8.13, AGP 8.13.2, Kotlin 2.2.21. Android Studio: aprire questa cartella, selezionare JDK 17 per Gradle, attendere la sincronizzazione, scegliere un tablet e avviare `app`.
 
-Il primo build richiede Internet per scaricare gli strumenti. **L’app non richiede Internet e non dichiara il permesso INTERNET.**
+Il primo build richiede Internet per scaricare gli strumenti. Gioco, editor, importazione e verifica funzionano offline. Dalla 0.11 il permesso INTERNET permette al docente di usare il servizio HTTPS facoltativo.
 
 ## Installare e aggiornare
 
@@ -99,7 +110,7 @@ Usare sempre lo stesso applicationId e la stessa chiave di firma per aggiornare 
 
 ## GitHub Actions e APK
 
-[Scarica la prerelease 0.10.0-alpha con firma stabile](https://github.com/CodingCat92/Lumina/releases/tag/v0.10.0-alpha).
+[Scarica la prerelease 0.11.0-alpha con firma stabile](https://github.com/CodingCat92/Lumina/releases/tag/v0.11.0-alpha).
 
 La workflow `Android` compila, esegue test JVM/Room, Android Lint, compila i test Compose e avvia un job emulator. Aprire **Actions → Android → esecuzione completata → Artifacts → Lumina-debug-…**. L’artefatto resta disponibile 14 giorni. Il report dei test effettivamente eseguiti in questo incremento è in [docs/testing/RESULTS.md](docs/testing/RESULTS.md); una workflow configurata non equivale a un’esecuzione riuscita.
 
@@ -112,4 +123,4 @@ La workflow `Android` compila, esegue test JVM/Room, Android Lint, compila i tes
 - [Roadmap](ROADMAP.md), [requisiti](docs/REQUIREMENTS.md), [changelog](CHANGELOG.md), [test](docs/testing/RESULTS.md).
 - [Asset e licenze](docs/ASSETS.md).
 
-Nessun PIN universale, account cloud, generazione AI di lezioni, pubblicità, telemetria, classifica pubblica, acquisto reale o penalità per l’assenza. Nessuna modalità cooperativa, CAA o dimora della mascotte.
+Nessun PIN universale, account cloud obbligatorio, pubblicità, telemetria, classifica pubblica, acquisto reale o penalità per l’assenza. Nessuna modalità cooperativa, CAA o dimora della mascotte.

@@ -2,6 +2,10 @@
 
 La specifica funzionale 1.0 resta l’obiettivo finale. Questa roadmap non elimina requisiti e non dichiara conclusa alcuna fase completa.
 
+## Officina e ChatGPT · 0.11
+
+La creazione guidata e la generazione dal servizio privato sono disponibili. Resta da verificare la qualità di corsi completi con modelli reali e su tablet fisici, in particolare la continuità didattica e la frequenza dei tentativi da correggere. Sono possibili miglioramenti alla gestione di più progetti contemporanei e alla suddivisione di indici molto lunghi.
+
 ## Fase I — Core: implementazione iniziale, da consolidare
 
 Presente: build nativa, Room, PIN, profili, navigazione adattiva, editor manuale, gerarchia in documenti versionati, prove essenziali, feedback, aiuti, timer, riflessione, salvataggio, recupero mirato.

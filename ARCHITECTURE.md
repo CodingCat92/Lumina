@@ -32,7 +32,7 @@ Invio risposta: verificare proprietario e cursore → valutare → inserire tent
 
 ## Scelte di piattaforma
 
-API minima 26, JDK 17, compile/target 36. Nessuna rete nell’app. Font inclusi localmente. Arte vettoriale originale disegnata in Canvas. Il database v1 esporta lo schema Room; non esiste ancora una migrazione v1→v2 e non è attivo `fallbackToDestructiveMigration`.
+API minima 26, JDK 17, compile/target 36. Font e asset inclusi localmente. Il database esporta lo schema Room v2 con migrazione 1→2. La rete è facoltativa e riservata al servizio ChatGPT del docente.
 
 Il riordino drag and drop, i media e i dialoghi a grafo verranno introdotti con test specifici e migrazioni additive, mantenendo i documenti pubblicati. Non esistono endpoint remoti o servizi generativi.
 
@@ -43,3 +43,10 @@ Il riordino drag and drop, i media e i dialoghi a grafo verranno introdotti con 
 `publish` valida e crea una versione, poi aggiorna i destinatari nella stessa transazione Room. `VersionPolicy.compatibleUnits` confronta gli ID e le prove (ignorando i titoli interni) e trasferisce soltanto completamenti compatibili; non modifica tentativi, premi o snapshot esistenti. Cambiare il contenuto o l’ordine delle prove invalida il trasferimento della tappa. Cambiare il nome o l’ordine delle tappe no. Le operazioni UI sono serializzate: una pubblicazione non sorpassa i salvataggi della bozza in coda.
 
 `MissionDefinition` è parte dello snapshot dell’avventura. `missionEvents` è una proiezione condivisa da UI e repository per evitare conteggi diversi; `MissionEngine` applica giorno locale e deduplicazione. I premi hanno chiave avventura/missione/giorno e sono registrati nella stessa transazione della risposta o del completamento. Nessun contenuto è inizializzato automaticamente.
+
+## Creazione delle avventure con ChatGPT
+
+- `AdventureStudio` espone l’indice, il passo corrente, l’anteprima e le conferme. `StudioController` vive quanto la scheda. L’uscita cancella il lavoro. `MainActivity` può ricevere testo semplice ma blocca la sessione docente prima di consegnarlo all’Officina.
+- `AdventurePlan` costruisce una richiesta per l’indice e una per ciascuna tappa. `LuminaScript` controlla il formato, `ScriptReviewEngine` i vincoli didattici della richiesta e `Validator` l’avventura assemblata. Il contesto riprende brani limitati degli ultimi tre passaggi.
+- `AdventureRunner` connette il piano al canale selezionato. Dopo ogni avanzamento `AdventureStore` sostituisce il file di lavoro in modo atomico. La sessione docente e l’identificativo del passaggio proteggono da scritture obsolete. Alla conferma finale `LuminaRepository.saveAuthoring` inserisce una nuova bozza in Room. I profili non ricevono assegnazioni automatiche.
+- `AuthorBridge` usa il token dispositivo e una sola origine HTTPS configurata esplicitamente. Il [servizio privato](bridge/README.md) separa l’accesso del dispositivo da quello del GPT e mantiene le richieste in memoria per 30 minuti. Il protocollo trasporta testo e identificativi. La chiave OpenAI rimane sul servizio.

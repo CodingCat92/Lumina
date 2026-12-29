@@ -32,3 +32,7 @@ Lo script dispositivo esegue un test in due processi: configura un PIN, salva ri
 ## Audio dalla 0.6.0-alpha
 
 L'aggiornamento mantiene il PIN e i progressi. Per evitare suoni inattesi in classe, sui profili precedenti l'audio parte spento. Dal pulsante dell'altoparlante si sceglie Cinematico o Discreto. I volumi sono inclusi nel backup cifrato di ciascun profilo. L'Officina esporta i file importati e le associazioni in un secondo archivio `.luminasound`. Conservare entrambi per il passaggio a un altro dispositivo e ripristinare per primo il backup didattico. [Manuale audio](audio/README.md).
+
+## Dalla 0.10 alla 0.11
+
+La 0.11 conserva lo schema Room 2, l’ID dell’app e la firma di distribuzione. Prima di aggiornare esporta un backup cifrato nell’Officina e salva separatamente i suoni personalizzati. Dalla 0.11, prima di trasferire i dati su un altro tablet, completa il progetto ChatGPT e salvalo come bozza in Percorsi. Le credenziali del servizio e il lavoro ancora in corso rimangono sul dispositivo di origine. Dopo il trasferimento riconfigura il servizio se necessario.

@@ -6,6 +6,10 @@ Creare un PIN numerico di sei cifre e confermarlo. Non è recuperabile dall’ap
 
 La barra laterale compare nei layout ampi. In verticale le sezioni secondarie sono nel pulsante **Altro**. Aprire **Officina del docente** e inserire il PIN. Uscire dalla sezione, portare l’app in background o restare inattivi per cinque minuti blocca nuovamente l’accesso. Il PIN si cambia soltanto conoscendo quello precedente.
 
+## Progettare un’avventura con ChatGPT
+
+In **ChatGPT** inserisci l’argomento, apri **Struttura e obiettivi** e tocca **Prepara il progetto**. Puoi riportare le risposte una alla volta senza chiavi API. Per automatizzare la sequenza, configura il servizio privato e scegli **Genera tutto il percorso**. L’app conserva i passaggi verificati. Controlla il risultato in **Indice e anteprima**, salva la bozza e correggila in **Percorsi**. La [guida a ChatGPT](CHATGPT.md) spiega come riprendere dopo un’interruzione, quali testi vengono inviati e quando l’uso delle API può comportare costi.
+
 ## Usare un testo preparato con un assistente esterno
 
 Scegli **Testo AI**, imposta l’ambito e gli obiettivi e premi **Copia prompt**. Incolla la risposta oppure apri il file di testo. Premi **Controlla e mostra anteprima** e verifica i contenuti. Il centro di validazione consente di correggere le singole attività. Salva la bozza e completa la pubblicazione in **Percorsi**.

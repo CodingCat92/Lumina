@@ -1,10 +1,17 @@
+## 0.11.0-alpha — Avventure con ChatGPT
+
+- L’Officina riceve testo condiviso tramite Android, chiede il PIN e lascia al docente la decisione di verificarlo e salvarlo.
+- Progetto persistente con indice, tappe in sequenza, ripresa, anteprima e salvataggio in bozza. Compressione trasparente delle avventure grandi in Room.
+- [Servizio HTTPS facoltativo](bridge/README.md) per GPT Actions e per la generazione automatica con OpenAI Responses. Token del dispositivo protetto da Android Keystore.
+- [Guida ChatGPT](docs/CHATGPT.md) e [verifiche della 0.11](docs/testing/RESULTS.md).
+
 ## 0.10.0-alpha — Il sentiero e le stelle
 
 - Quiz singoli e multiplayer con azione principale fissa, messaggi scorrevoli e ripresa della risposta registrata. Controlli sulle vecchie sessioni e sulle opzioni di ordinamento.
 - Quindici forme animate sul sentiero, con movimento della visuale, pulsante per saltare la sequenza e accesso diretto alle tappe disponibili.
 - Costellazioni figurative, quattro elementi, storico degli XP e confronto dei bonus dell’equipaggiamento. Il riepilogo della tappa si collega alla crescita del Custode.
 - Pergamene, Grimorio sfogliabile con ricerca e note, preferenze per ridurre movimento e stimoli.
-- [Galleria](docs/screenshots/0.10.0/README.md) e [controlli sulla build](docs/testing/RESULTS.md).
+- [Galleria](docs/screenshots/0.10.0/README.md) e [controlli sulla build](docs/testing/RESULTS-0.10.md).
 
 ## 0.9.0-alpha — Le Radici dell’Eternità
 

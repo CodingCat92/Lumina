@@ -25,7 +25,7 @@ Il file è un breve esempio sul romanzo storico e le edizioni dei *Promessi spos
 
 Indica l’argomento e apri le impostazioni. Puoi specificare classe, obiettivi, prerequisiti, difficoltà, linguaggio, operazioni cognitive, contenuti da includere o escludere, frequenza del ripasso e quantità. Ogni tappa ha un gruppo di letture seguito dal gruppo di domande. Le righe sono interruzioni esplicite nel testo. L’andata a capo automatica del tablet dipende dalla dimensione dei caratteri.
 
-Tocca **Copia prompt** e incollalo nell’assistente scelto. Riporta in Lumina soltanto la risposta. Il controllo funziona offline. L’app non invia dati all’assistente e non chiede chiavi API. Prima di incollare il prompt all’esterno, controlla il contesto didattico incluso, soprattutto le letture e le domande già presenti. Evita dati identificativi degli alunni.
+Tocca **Copia prompt** e incollalo nell’assistente scelto. Riporta in Lumina soltanto la risposta. Il controllo funziona offline. Il flusso manuale in **Testo AI** non usa la rete. Per la generazione in sequenza usa [Officina → ChatGPT](CHATGPT.md). Prima di incollare il prompt all’esterno, controlla il contesto didattico incluso, soprattutto le letture e le domande già presenti. Evita dati identificativi degli alunni.
 
 ### Un capitolo alla volta
 
