@@ -8,13 +8,35 @@ import androidx.compose.ui.unit.dp
 import it.lumina.app.data.*
 import it.lumina.domain.*
 
+/** Room emits tables independently. Only expose versions whose parent is present and outside the trash. */
+internal fun AppData.visible():AppData {
+    val (active,bin)=adventures.partition { it.trashedAt==null }
+    val parents=active.mapTo(hashSetOf()) { it.id }
+    val available=versions.filter { it.adventureId in parents }
+    val ids=available.mapTo(hashSetOf()) { it.id }
+    val visibleAttempts=attempts.filter { it.versionId in ids }
+    val visibleReviews=if (visibleAttempts.size==attempts.size || reviews.isEmpty()) reviews else {
+        val encountered=visibleAttempts.groupBy { it.profileId }.mapValues { (_, rows) ->
+            rows.flatMapTo(hashSetOf()) { LuminaJson.decodeFromString<List<String>>(it.concepts) }
+        }
+        reviews.filter { it.conceptId in encountered[it.profileId].orEmpty() }
+    }
+    return copy(
+        adventures=active, trashed=bin, versions=available,
+        assignments=assignments.filter { it.adventureId in parents && it.versionId in ids },
+        sessions=sessions.filter { it.versionId in ids },
+        progress=progress.filter { it.versionId in ids },
+        attempts=visibleAttempts, reviews=visibleReviews
+    )
+}
+
 data class CatalogEntry(val version:VersionRow,val content:Adventure)
 fun AppData.catalog(profileId:String)=assigned(profileId).map { CatalogEntry(it,LuminaJson.decodeFromString<Adventure>(it.content)) }
 fun AppData.scoped(profileId:String,adventureIds:Set<String>):AppData {
     val scopedVersions=versions.filter { it.adventureId in adventureIds }
     val ids=scopedVersions.map { it.id }.toSet()
     return copy(
-        adventures=adventures.filter { it.id in adventureIds }, versions=scopedVersions,
+        adventures=adventures.filter { it.id in adventureIds }, versions=scopedVersions, trashed=emptyList(),
         assignments=assignments.filter { it.profileId==profileId && it.adventureId in adventureIds },
         attempts=attempts.filter { it.profileId==profileId && it.versionId in ids },
         progress=progress.filter { it.profileId==profileId && it.versionId in ids },

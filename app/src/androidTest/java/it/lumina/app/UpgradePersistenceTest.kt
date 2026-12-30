@@ -26,7 +26,7 @@ class UpgradePersistenceTest {
         repo.submit(session,profile,emptyList(),0,1); repo.advance(session,profile)
         repo.submit(session,profile,course.units().first().activities[1].answers,0,500); repo.advance(session,profile)
         repo.checkpoint(session,profile,listOf("Risposta da riprendere"),2,7000)
-        // The signed 0.10 installs an item through the same teacher and pupil operations as the UI.
+        // The signed 0.11 installs an item through the same teacher and pupil operations as the UI.
         repo.economy(profile,Economy(prices=listOf(0,50,100,200,400,750)))
         repo.treasure(profile,VaultAction.Pick(0,0))
         repo.treasure(profile,VaultAction.Wear(0))
@@ -39,11 +39,22 @@ class UpgradePersistenceTest {
     @Test fun verifyAfterUpdate()=runBlocking {
         val context=InstrumentationRegistry.getInstrumentation().targetContext
         @Suppress("DEPRECATION") val version=context.packageManager.getPackageInfo(context.packageName,0).versionCode
-        assertEquals(13,version)
+        assertEquals(14,version)
         val access=access(); val gate=access.gate(); val repo=access.repository()
         assertTrue(gate.configured.first()); assertFalse(gate.unlocked.value)
         assertFalse(gate.unlock("584194")); assertTrue(gate.unlock("584193"))
         val profile=repo.dao.profiles().single()
+        // The signed 0.11 created this active course in a v2 database without a trash column.
+        val course=repo.dao.adventures().single()
+        assertNull(course.trashedAt)
+        val assigned=repo.dao.assignments()
+        val pending=repo.dao.sessions()
+        repo.moveToTrash(course.id)
+        assertNotNull(repo.dao.adventure(course.id)?.trashedAt)
+        repo.restoreFromTrash(course.id)
+        assertEquals(course,repo.dao.adventure(course.id))
+        assertEquals(assigned,repo.dao.assignments())
+        assertEquals(pending,repo.dao.sessions())
         val prefs=LuminaJson.decodeFromString<Preferences>(profile.settings)
         assertTrue(prefs.audio.muted)
         assertEquals(0,prefs.economy.prices.first())

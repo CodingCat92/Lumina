@@ -271,6 +271,34 @@ B) Roma
         navigate("Percorsi")
         compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(title))
         compose.onNodeWithText(title).performScrollTo().assertIsDisplayed()
+
+        // Target only the newly created course, even when other drafts share the same actions.
+        val card=hasTestTag("workshop-course") and hasAnyDescendant(hasText(title))
+        fun moveToTrash() {
+            compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(title))
+            awaitNode(hasText("Sposta nel cestino") and hasAnyAncestor(card) and isEnabled())
+                .performScrollTo().performClick()
+            awaitNode(hasTestTag("trash-confirm-move")).performClick()
+            compose.waitUntil(15000) { compose.onAllNodes(card).fetchSemanticsNodes().isEmpty() }
+            navigate("Cestino")
+            awaitNode(hasTestTag("trash-list")).performScrollToNode(hasText(title))
+            awaitNode(hasText(title)).performScrollTo().assertIsDisplayed()
+        }
+        moveToTrash()
+        awaitNode(hasText("Elimina definitivamente") and isEnabled()).performScrollTo().performClick()
+        awaitNode(hasTestTag("trash-confirm-delete")).assertExists()
+        compose.onNodeWithText("Annulla").performClick()
+        awaitNode(hasText("Ripristina") and isEnabled()).performScrollTo().performClick()
+        awaitNode(hasTestTag("trash-confirm-restore")).performClick()
+        awaitNode(hasText("Il cestino è vuoto")).performScrollTo().assertIsDisplayed()
+        navigate("Torna ai percorsi")
+        moveToTrash()
+        awaitNode(hasText("Elimina definitivamente") and isEnabled()).performScrollTo().assertIsDisplayed()
+        compose.captureVisual("app-cestino")
+        compose.onNodeWithText("Elimina definitivamente").performClick()
+        awaitNode(hasTestTag("trash-confirm-delete")).performClick()
+        awaitNode(hasText("Il cestino è vuoto")).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(title).assertDoesNotExist()
     }
     private fun collectAndEquipTreasure() {
         fun ready(label:String):SemanticsNodeInteraction {

@@ -74,26 +74,90 @@ import javax.inject.Singleton
         val a=LuminaJson.decodeFromString<Adventure>(requireNotNull(dao.adventure(id)).draft)
         return publish(a.copy(rules=a.rules.copy(unlock=UnlockMode.COMPLETION)))
     }
-    private suspend fun clearCourse(profileId:String,adventureId:String) {
-        val concepts=dao.versions().filter { it.adventureId==adventureId }.flatMap { LuminaJson.decodeFromString<Adventure>(it.content).chapters.flatMap { c -> c.concepts.map { it.id } } }.distinct()
-        dao.gameForProfile(profileId)?.let { game ->
-            val state=LuminaJson.decodeFromString<GameState>(game.state)
-            if(dao.version(state.versionId)?.adventureId==adventureId) dao.deleteGame(game.id)
-        }
-        dao.clearCourseSessions(profileId,adventureId)
-        dao.clearCourseProgress(profileId,adventureId)
-        dao.clearReviews(profileId,concepts)
+    /** Check the parent inside the same transaction as the write, even for an old editor or session. */
+    private suspend fun requireOutsideTrash(id:String) {
+        check(!dao.inTrash(id)) { "L’avventura è nel Cestino. Ripristinala prima di continuare." }
     }
-    suspend fun resetCourse(profileId:String,adventureId:String) = sessionMutex.withLock {
+
+    private suspend fun requireAvailableVersion(id:String) {
+        check(dao.versionAvailable(id)) { "Questa avventura non è disponibile." }
+    }
+
+    private suspend fun activeSession(id:String):SessionRow {
+        val session=requireNotNull(dao.session(id)) { "Sessione non disponibile." }
+        requireAvailableVersion(session.versionId)
+        return session
+    }
+
+    private suspend fun activeGame(row:GameRow):GameState {
+        val state=LuminaJson.decodeFromString<GameState>(row.state)
+        requireAvailableVersion(state.versionId)
+        return state
+    }
+
+    // Archiving and trashing are independent. Retain the previous state and all assignments.
+    suspend fun moveToTrash(id:String) = changeTrashState(id, restore=false)
+    suspend fun restoreFromTrash(id:String) = changeTrashState(id, restore=true)
+
+    private suspend fun changeTrashState(id:String, restore:Boolean) {
         val cap=gate.authorize()
-        db.withTransaction { gate.check(cap); clearCourse(profileId,adventureId) }
+        sessionMutex.withLock {
+            db.withTransaction {
+                gate.check(cap)
+                val updated=if (restore) dao.restoreFromTrash(id) else dao.moveToTrash(id,System.currentTimeMillis())
+                check(updated==1) { "L’avventura è già stata spostata o eliminata." }
+                gate.check(cap)
+            }
+        }
     }
-    suspend fun deleteCourse(adventureId:String) = sessionMutex.withLock {
+
+    private suspend fun clearCourse(profiles:List<String>,adventureId:String) {
+        val versions=dao.versions()
+        val target=versions.filter { it.adventureId==adventureId }
+        if (target.isEmpty()) return
+        val ids=target.map { it.id }.toSet()
+        fun concepts(version:VersionRow) = LuminaJson.decodeFromString<Adventure>(version.content)
+            .chapters.flatMap { c -> c.concepts.map { it.id } }
+        // A legacy copy can share concept identifiers. Never delete another course’s schedule.
+        val removed=target.flatMap(::concepts).toMutableSet()
+        for (version in versions) {
+            if (removed.isEmpty()) break
+            if (version.id !in ids) removed.removeAll(concepts(version).toSet())
+        }
+        val chunks=removed.chunked(900) // Older SQLite builds allow 999 bound parameters.
+        profiles.forEach { profileId ->
+            dao.gameForProfile(profileId)?.let { game ->
+                if (LuminaJson.decodeFromString<GameState>(game.state).versionId in ids) dao.deleteGame(game.id)
+            }
+            dao.clearCourseSessions(profileId,adventureId)
+            dao.clearCourseProgress(profileId,adventureId)
+            chunks.forEach { dao.clearReviews(profileId,it) }
+        }
+    }
+
+    suspend fun resetCourse(profileId:String,adventureId:String) = sessionMutex.withLock {
         val cap=gate.authorize()
         db.withTransaction {
             gate.check(cap)
-            dao.profiles().forEach { clearCourse(it.id,adventureId) }
-            dao.deleteAssignments(adventureId); dao.deleteVersions(adventureId); dao.deleteAdventure(adventureId)
+            requireOutsideTrash(adventureId)
+            clearCourse(listOf(profileId),adventureId)
+            gate.check(cap)
+        }
+    }
+
+    /** Irreversible, and only valid after a separate trip to the trash. Keep rewards and journals. */
+    suspend fun deleteCourse(adventureId:String) {
+        val cap=gate.authorize()
+        sessionMutex.withLock {
+            db.withTransaction {
+                gate.check(cap)
+                check(dao.inTrash(adventureId)) { "Puoi eliminare definitivamente solo dal Cestino." }
+                clearCourse(dao.profiles().map { it.id },adventureId)
+                dao.deleteAssignments(adventureId)
+                dao.deleteVersions(adventureId)
+                check(dao.deleteAdventure(adventureId)==1) { "L’avventura non è più nel Cestino." }
+                gate.check(cap)
+            }
         }
     }
     suspend fun createProfile(name:String,guardian:Guardian,guardianName:String):String {
@@ -142,7 +206,7 @@ import javax.inject.Singleton
             reward(profile,"badge:"+title,Points(crystals=settings.economy.award),now)
         }
     }
-    suspend fun saveDraft(a:Adventure) { val cap=gate.authorize(); db.withTransaction { gate.check(cap); dao.adventure(AdventureRow(a.id,a.title,LuminaJson.encodeToString(a),dao.adventure(a.id)?.archived ?: false)) } }
+    suspend fun saveDraft(a:Adventure) { val cap=gate.authorize(); db.withTransaction { gate.check(cap); requireOutsideTrash(a.id); dao.adventure(AdventureRow(a.id,a.title,LuminaJson.encodeToString(a),dao.adventure(a.id)?.archived ?: false)) } }
     /** One PIN-protected transaction for the whole import. Never overwrite a changed target. */
     suspend fun saveAuthoring(drafts:List<Adventure>, expected:AdventureRow?=null) {
         val cap=gate.authorize()
@@ -151,6 +215,7 @@ import javax.inject.Singleton
         db.withTransaction {
             drafts.forEach { a ->
                 gate.check(cap)
+                requireOutsideTrash(a.id)
                 require(dao.adventure(a.id)==expected) { "La bozza è cambiata. Controlla la destinazione e ripeti l’anteprima." }
                 val row=AdventureRow(a.id,a.title,LuminaJson.encodeToString(a),expected?.archived ?: false)
                 dao.adventure(row)
@@ -158,12 +223,13 @@ import javax.inject.Singleton
             gate.check(cap)
         }
     }
-    suspend fun archive(id:String) { val cap=gate.authorize(); db.withTransaction { gate.check(cap); val row=requireNotNull(dao.adventure(id)); dao.adventure(row.copy(archived=!row.archived)) } }
+    suspend fun archive(id:String) { val cap=gate.authorize(); db.withTransaction { gate.check(cap); requireOutsideTrash(id); val row=requireNotNull(dao.adventure(id)); dao.adventure(row.copy(archived=!row.archived)) } }
     /** Publication and distribution are a single transaction; drafts never leak to students. */
     suspend fun publish(a:Adventure,profileIds:Set<String>?=null):String {
         val cap=gate.authorize(); require(Validator.adventure(a).isEmpty()) { Validator.adventure(a).joinToString("\n") }
         return db.withTransaction {
             gate.check(cap)
+            requireOutsideTrash(a.id)
             val recipients=profileIds ?: dao.assignments().filter { it.adventureId==a.id }.map { it.profileId }.toSet()
             require(recipients.all { id -> dao.profiles().any { it.id==id } }) { "Profilo non disponibile." }
             dao.adventure(AdventureRow(a.id,a.title,LuminaJson.encodeToString(a)))
@@ -184,11 +250,12 @@ import javax.inject.Singleton
         old?.let { assignment -> dao.version(assignment.versionId)?.let { carryProgress(profileId,it,version) } }
         dao.assignment(AssignmentRow(profileId,version.adventureId,version.id))
     }
-    suspend fun assign(profileId:String,versionId:String) { val cap=gate.authorize(); db.withTransaction { gate.check(cap); assignInTransaction(profileId,requireNotNull(dao.version(versionId))) } }
-    suspend fun unassign(profileId:String,adventureId:String) { val cap=gate.authorize(); db.withTransaction { gate.check(cap); dao.unassign(profileId,adventureId) } }
-    suspend fun unlockUnit(profileId:String,versionId:String,unitId:String) { val cap=gate.authorize(); db.withTransaction { gate.check(cap); dao.progress(ProgressRow(profileId,versionId,unitId,true,System.currentTimeMillis())) } }
+    suspend fun assign(profileId:String,versionId:String) { val cap=gate.authorize(); db.withTransaction { gate.check(cap); requireAvailableVersion(versionId); assignInTransaction(profileId,requireNotNull(dao.version(versionId))) } }
+    suspend fun unassign(profileId:String,adventureId:String) { val cap=gate.authorize(); db.withTransaction { gate.check(cap); requireOutsideTrash(adventureId); dao.unassign(profileId,adventureId) } }
+    suspend fun unlockUnit(profileId:String,versionId:String,unitId:String) { val cap=gate.authorize(); db.withTransaction { gate.check(cap); requireAvailableVersion(versionId); dao.progress(ProgressRow(profileId,versionId,unitId,true,System.currentTimeMillis())) } }
     suspend fun begin(profileId:String,versionId:String,unitId:String,review:Boolean=false):String = sessionMutex.withLock {
         db.withTransaction {
+            requireAvailableVersion(versionId)
             require(dao.assignments().any { it.profileId==profileId && it.versionId==versionId }) { "Percorso non assegnato." }
             val version=requireNotNull(dao.version(versionId)); val a=LuminaJson.decodeFromString<Adventure>(version.content)
             val unit=a.units().first { it.id==unitId }; val now=System.currentTimeMillis()
@@ -199,7 +266,7 @@ import javax.inject.Singleton
             if(previous!=null) return@withTransaction previous.id
             var reviewKey:String?=null
             val activities=if(review) {
-                val attempts=dao.attempts().filter { it.profileId==profileId }
+                val attempts=dao.visibleAttempts(profileId)
                 val encountered=attempts.flatMap { LuminaJson.decodeFromString<List<String>>(it.concepts) }.toSet()
                 val due=dao.reviews().filter { it.profileId==profileId && it.due<=now }
                 val candidates=MemoryEngine.candidates(unit.activities,encountered,due.map { it.conceptId }.toSet(),attempts.lastOrNull()?.activityId)
@@ -220,14 +287,14 @@ import javax.inject.Singleton
     }
     suspend fun checkpoint(id:String,profileId:String,response:List<String>,help:Int,elapsed:Long,expectedCursor:Int?=null) = sessionMutex.withLock {
         db.withTransaction {
-            val s=requireNotNull(dao.session(id)); require(s.profileId==profileId)
+            val s=activeSession(id); require(s.profileId==profileId)
             if(expectedCursor!=null && s.cursor!=expectedCursor) return@withTransaction
             if(!s.submitted && !s.done) dao.session(s.copy(response=LuminaJson.encodeToString(response),help=maxOf(s.help,help.coerceIn(0,4)),elapsedMs=maxOf(s.elapsedMs,elapsed)))
         }
     }
     suspend fun submit(id:String,profileId:String,response:List<String>,help:Int,elapsed:Long,expectedCursor:Int?=null):SessionRow=sessionMutex.withLock {
         db.withTransaction {
-            val s=requireNotNull(dao.session(id)); require(s.profileId==profileId)
+            val s=activeSession(id); require(s.profileId==profileId)
             if(s.submitted || s.done || (expectedCursor!=null && s.cursor!=expectedCursor)) return@withTransaction s
             val a=LuminaJson.decodeFromString<Adventure>(requireNotNull(dao.version(s.versionId)).content)
             val ids=LuminaJson.decodeFromString<List<String>>(s.activityIds)
@@ -265,7 +332,7 @@ import javax.inject.Singleton
     }
     suspend fun revealSolution(id:String,profileId:String,expectedCursor:Int):SessionRow = sessionMutex.withLock {
         db.withTransaction {
-            val s=requireNotNull(dao.session(id)); require(s.profileId==profileId && !s.done && s.cursor==expectedCursor)
+            val s=activeSession(id); require(s.profileId==profileId && !s.done && s.cursor==expectedCursor)
             val a=LuminaJson.decodeFromString<Adventure>(requireNotNull(dao.version(s.versionId)).content)
             val ids=LuminaJson.decodeFromString<List<String>>(s.activityIds)
             require(a.activities().first { it.id==ids[s.cursor] }.type.graded)
@@ -275,14 +342,14 @@ import javax.inject.Singleton
     }
     suspend fun retry(id:String,profileId:String,expectedCursor:Int):SessionRow = sessionMutex.withLock {
         db.withTransaction {
-            val s=requireNotNull(dao.session(id)); require(s.profileId==profileId && !s.done && s.cursor==expectedCursor)
+            val s=activeSession(id); require(s.profileId==profileId && !s.done && s.cursor==expectedCursor)
             require(s.submitted && s.correct==false) { "Puoi riprovare dopo una risposta errata." }
             s.copy(submitted=false,response="[]",correct=null,feedback="").also { dao.session(it) }
         }
     }
     suspend fun advance(id:String,profileId:String,expectedCursor:Int?=null):SessionRow=sessionMutex.withLock {
         db.withTransaction {
-            val s=requireNotNull(dao.session(id)); require(s.profileId==profileId)
+            val s=activeSession(id); require(s.profileId==profileId)
             if(expectedCursor!=null && s.cursor!=expectedCursor) return@withTransaction s
             require(s.submitted)
             if(s.done) return@withTransaction s
@@ -341,7 +408,7 @@ import javax.inject.Singleton
     }
     suspend fun skipOptional(id:String,profileId:String):SessionRow=sessionMutex.withLock {
         db.withTransaction {
-            val s=requireNotNull(dao.session(id)); require(s.profileId==profileId && !s.submitted && !s.done)
+            val s=activeSession(id); require(s.profileId==profileId && !s.submitted && !s.done)
             val a=LuminaJson.decodeFromString<Adventure>(requireNotNull(dao.version(s.versionId)).content)
             val ids=LuminaJson.decodeFromString<List<String>>(s.activityIds)
             require(!a.activities().first { it.id==ids[s.cursor] }.required) { "Questa prova è obbligatoria." }
@@ -351,7 +418,15 @@ import javax.inject.Singleton
     suspend fun startGame(profileId:String,versionId:String,unitIds:List<String>,guardian:Guardian,count:Int):String = sessionMutex.withLock {
         val cap=gate.authorize()
         db.withTransaction {
-            gate.check(cap); require(dao.gameForProfile(profileId)==null) { "Termina prima la sessione multiplayer esistente." }
+            gate.check(cap)
+            dao.gameForProfile(profileId)?.let { existing ->
+                val game=LuminaJson.decodeFromString<GameState>(existing.state)
+                check(dao.versionAvailable(game.versionId)) {
+                    "Il profilo ha una partita sospesa nel Cestino. Ripristina la relativa avventura per riprenderla o concluderla."
+                }
+                throw IllegalArgumentException("Termina prima la sessione multiplayer esistente.")
+            }
+            requireAvailableVersion(versionId)
             require(dao.assignments().any { it.profileId==profileId && it.versionId==versionId })
             val a=LuminaJson.decodeFromString<Adventure>(requireNotNull(dao.version(versionId)).content)
             val units=unitIds.map { id -> a.units().first { it.id==id } }; require(units.isNotEmpty())
@@ -376,14 +451,14 @@ import javax.inject.Singleton
         db.withTransaction {
             val row=dao.game(gameId) ?: return@withTransaction
             require(row.profileId==profileId)
-            val state=LuminaJson.decodeFromString<GameState>(row.state)
+            val state=activeGame(row)
             dao.game(row.copy(state=LuminaJson.encodeToString(state.copy(draftKey=key,draft=response))))
         }
     }
     suspend fun guestAnswer(gameId:String,profileId:String,response:List<String>) = sessionMutex.withLock {
         db.withTransaction {
             val row=requireNotNull(dao.game(gameId)); require(row.profileId==profileId)
-            val state=LuminaJson.decodeFromString<GameState>(row.state); require(dao.attempts().count { it.sessionId==state.sessionIds[state.unitIndex] && it.correct!=null }>state.guestCursor)
+            val state=activeGame(row); require(dao.attempts().count { it.sessionId==state.sessionIds[state.unitIndex] && it.correct!=null }>state.guestCursor)
             val quizId=state.guestQuizIds[state.unitIndex][state.guestCursor]
             val a=LuminaJson.decodeFromString<Adventure>(requireNotNull(dao.version(state.versionId)).content).activities().first { it.id==quizId }
             require(response.isNotEmpty())
@@ -394,7 +469,7 @@ import javax.inject.Singleton
     suspend fun gameTurn(gameId:String,profileId:String) = sessionMutex.withLock {
         db.withTransaction {
             val row=requireNotNull(dao.game(gameId)); require(row.profileId==profileId)
-            val state=LuminaJson.decodeFromString<GameState>(row.state)
+            val state=activeGame(row)
             require(state.guestCursor<state.guestQuizIds[state.unitIndex].size)
             dao.game(row.copy(state=LuminaJson.encodeToString(state.copy(guestTurn=true))))
         }
@@ -402,14 +477,14 @@ import javax.inject.Singleton
     suspend fun nextGameUnit(gameId:String,profileId:String) = sessionMutex.withLock {
         db.withTransaction {
             val row=requireNotNull(dao.game(gameId)); require(row.profileId==profileId)
-            val state=LuminaJson.decodeFromString<GameState>(row.state)
+            val state=activeGame(row)
             require(requireNotNull(dao.session(state.sessionIds[state.unitIndex])).done && state.guestCursor==state.guestQuizIds[state.unitIndex].size)
             require(state.unitIndex+1<state.unitIds.size)
             dao.game(row.copy(state=LuminaJson.encodeToString(state.copy(unitIndex=state.unitIndex+1,guestCursor=0,guestTurn=false))))
         }
     }
     suspend fun endGame(gameId:String,profileId:String) {
-        db.withTransaction { val row=requireNotNull(dao.game(gameId)); require(row.profileId==profileId); dao.deleteGame(gameId) }
+        db.withTransaction { val row=requireNotNull(dao.game(gameId)); require(row.profileId==profileId); activeGame(row); dao.deleteGame(gameId) }
     }
     private suspend fun updateMissions(profileId:String,adventureId:String,now:Long) {
         val assignment=dao.assignments().firstOrNull { it.profileId==profileId && it.adventureId==adventureId } ?: return
@@ -425,7 +500,7 @@ import javax.inject.Singleton
     private suspend fun reward(profile:String,key:String,points:Points,now:Long) = dao.reward(RewardRow(profile,key,points.intelligence,points.effort,points.concentration,points.growth,points.crystals,now))!=-1L
     suspend fun saveNote(profileId:String,id:String,title:String,text:String) { require(dao.profiles().any { it.id==profileId }); dao.journal(JournalRow(id,profileId,title,text,System.currentTimeMillis())) }
     suspend fun deleteNote(profileId:String,id:String) = dao.deleteNote(id,profileId)
-    suspend fun exportContent(id:String):ByteArray { val cap=gate.authorize(); val a=LuminaJson.decodeFromString<Adventure>(requireNotNull(dao.adventure(id)).draft); gate.check(cap); return ContentPackage.write(a) }
+    suspend fun exportContent(id:String):ByteArray { val cap=gate.authorize(); val row=requireNotNull(dao.adventure(id)); require(row.trashedAt==null); val a=LuminaJson.decodeFromString<Adventure>(row.draft); gate.check(cap); return ContentPackage.write(a) }
     suspend fun importContent(bytes:ByteArray):String { val cap=gate.authorize(); val a=withContext(Dispatchers.Default) { ContentPackage.read(bytes).independentCopy() }; gate.check(cap); saveDraft(a); return a.id }
     suspend fun backup(password:CharArray):ByteArray {
         val cap=gate.authorize()
@@ -447,7 +522,7 @@ import javax.inject.Singleton
         db.withTransaction {
             gate.check(cap)
             // Merge only disjoint profiles and adventures: no silent overwrite of local history.
-            require(data.profiles.none { p -> dao.profiles().any { it.id==p.id } } && data.adventures.none { a -> dao.adventures().any { it.id==a.id && it.id!="demo-earth" } }) { "Conflitto con dati locali. Ripristina su una nuova installazione configurata." }
+            require(data.profiles.none { p -> dao.profiles().any { it.id==p.id } } && data.adventures.none { a -> dao.adventures().any { it.id==a.id && (it.id!="demo-earth" || it.trashedAt!=null || a.trashedAt!=null) } }) { "Conflitto con dati locali. Ripristina su una nuova installazione configurata." }
             data.profiles.forEach { dao.profile(it) }; data.adventures.forEach { dao.adventure(it) }
             val knownVersions=dao.versions().map { it.id }.toSet()
             data.versions.filterNot { it.id in knownVersions }.forEach { dao.version(it) }
@@ -457,7 +532,7 @@ import javax.inject.Singleton
         }
     }
     suspend fun reportCsv(profileId:String):String {
-        val cap=gate.authorize(); val rows=dao.attempts().filter { it.profileId==profileId }; gate.check(cap)
+        val cap=gate.authorize(); val rows=dao.visibleAttempts(profileId); gate.check(cap)
         fun cell(s:String)="\""+s.replace("\"","\"\"").let { if(it.startsWith("=") || it.startsWith("+") || it.startsWith("-") || it.startsWith("@")) "'"+it else it }+"\""
         return "attivita;versione;data;corretta;aiuto;millisecondi;risposta\n"+rows.joinToString("\n") { listOf(it.activityId,it.versionId,java.time.Instant.ofEpochMilli(it.at).toString(),it.correct?.toString() ?: "revisione manuale / non valutabile",it.help.toString(),it.elapsedMs.toString(),it.response).joinToString(";",transform=::cell) }
     }

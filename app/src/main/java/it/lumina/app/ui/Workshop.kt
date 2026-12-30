@@ -25,6 +25,7 @@ import it.lumina.app.data.*
 import it.lumina.domain.*
 import kotlinx.serialization.encodeToString
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable fun WorkshopScreen(data:AppData,vm:LuminaViewModel,busy:Boolean) {
     var tab by rememberSaveable { mutableStateOf("Percorsi") }; var editing by rememberSaveable { mutableStateOf<String?>(null) }; var addingProfile by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(vm.authoring.openStudio) {
@@ -46,24 +47,26 @@ import kotlinx.serialization.encodeToString
     if(addingProfile) { Column { TextButton(onClick={ addingProfile=false }) { Text("Torna ai profili") }; ProfileForm("Un nuovo esploratore",busy) { name,g,gn -> vm.action { vm.repository.createProfile(name,g,gn); addingProfile=false } } }; return }
     Column(Modifier.fillMaxSize().padding(20.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) { CinematicIcon(Icons.Default.Handyman,null,Modifier.size(42.dp)); Text("Officina del docente",style=MaterialTheme.typography.headlineMedium,modifier=Modifier.weight(1f)); TextButton(onClick={ vm.gate.close() }) { CinematicIcon(Icons.Default.Lock,null); Text("Blocca") } }
-        Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) { listOf("Percorsi","Profili","Report","Testo AI","ChatGPT","Multiplayer","Suoni e musica","Trasferimenti","Economia e Custodi","Azzeramenti","PIN").forEach { label -> FilterChip(tab==label,{ tab=label },label={ Text(label) }) } }
+        Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) { listOf("Percorsi","Cestino","Profili","Report","Testo AI","ChatGPT","Multiplayer","Suoni e musica","Trasferimenti","Economia e Custodi","Azzeramenti","PIN").forEach { label -> FilterChip(tab==label,{ tab=label },label={ Text(label) }) } }
         when(tab) {
             "Economia e Custodi" -> EconomyPanel(data,vm,busy)
             "Percorsi" -> LazyColumn(verticalArrangement=Arrangement.spacedBy(14.dp)) {
                 item { SceneHeader("La tua Officina","Dai forma ai mondi della conoscenza.",ArtLibrary.workshop) }
                 item { PrimaryButton("Crea un’avventura da zero",{ val a=Adventure(); vm.action { vm.repository.saveDraft(a); editing=a.id } }) }
                 item { OutlinedButton(onClick={ vm.action { editing=vm.repository.addExample() } },modifier=Modifier.fillMaxWidth()) { Text("Aggiungi l’esempio facoltativo sui vulcani") }; Text("Gli esempi sono copie modificabili: nessuna disciplina è obbligatoria.",style=MaterialTheme.typography.bodySmall) }
-                items(data.adventures,key={ it.id }) { a -> LuminaCard(Modifier.fillMaxWidth()) {
+                items(data.adventures,key={ it.id }) { a -> LuminaCard(Modifier.fillMaxWidth().testTag("workshop-course")) {
                     Text(a.title.ifBlank { "Avventura da nominare" },style=MaterialTheme.typography.titleLarge)
                     val versions=data.versions.filter { it.adventureId==a.id }
                     Text(if(a.archived) "Archiviato · le assegnazioni restano consultabili" else if(versions.isEmpty()) "Bozza" else "${versions.size} versioni pubblicate · visibile a ${data.assignments.count { it.adventureId==a.id }} profili")
-                    Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                        MetalButton(onClick={ editing=a.id }) { Text("Modifica") }
-                        OutlinedButton(onClick={ vm.action { vm.repository.saveDraft(LuminaJson.decodeFromString<Adventure>(a.draft).independentCopy()) } }) { Text("Duplica") }
-                        TextButton(onClick={ vm.action { vm.repository.archive(a.id) } }) { Text(if(a.archived) "Ripristina" else "Archivia") }
+                    FlowRow(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                        MetalButton(onClick={ editing=a.id },enabled=!busy) { Text("Modifica") }
+                        OutlinedButton(onClick={ vm.action { vm.repository.saveDraft(LuminaJson.decodeFromString<Adventure>(a.draft).independentCopy()) } },enabled=!busy) { Text("Duplica") }
+                        TextButton(onClick={ vm.action { vm.repository.archive(a.id) } },enabled=!busy) { Text(if(a.archived) "Ripristina" else "Archivia") }
+                        TrashButton(TrashOperation.MOVE,a,vm,busy)
                     }
                 } }
             }
+            "Cestino" -> TrashPanel(data.trashed,vm,busy) { tab="Percorsi" }
             "Profili" -> ProfilesPanel(data,vm,busy) { addingProfile=true }
             "Report" -> ReportsPanel(data,vm)
             "Suoni e musica" -> SoundPanel(data,vm,busy)
@@ -71,7 +74,7 @@ import kotlinx.serialization.encodeToString
             "Testo AI" -> AiPanel(data,vm,busy)
             "ChatGPT" -> AdventureStudio(vm) { tab = "Testo AI" }
             "Trasferimenti" -> TransfersPanel(data,vm)
-            "Azzeramenti" -> ResetPanel(data,vm,busy) { tab="Trasferimenti" }
+            "Azzeramenti" -> ResetPanel(data,vm,busy,onBackup={ tab="Trasferimenti" },onTrash={ tab="Cestino" })
             "PIN" -> PinChangePanel(vm,busy)
         }
     }

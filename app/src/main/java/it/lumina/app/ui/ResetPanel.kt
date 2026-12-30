@@ -9,24 +9,28 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import it.lumina.app.data.*
 
-@Composable fun ResetPanel(data:AppData,vm:LuminaViewModel,busy:Boolean,onBackup:()->Unit) {
+@Composable fun ResetPanel(data:AppData,vm:LuminaViewModel,busy:Boolean,onBackup:()->Unit,onTrash:()->Unit) {
     var confirmation by remember { mutableStateOf<Pair<String,()->Unit>?>(null) }
     var factory by remember { mutableStateOf(false) }
     var guardian by remember { mutableStateOf<ProfileRow?>(null) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(14.dp)) {
         Text("Ricomincia o elimina dati",style=MaterialTheme.typography.headlineMedium)
         OutlinedButton(onClick=onBackup) { Text("Esporta prima un backup") }
-        Text("Ricominciare un percorso conserva i premi già guadagnati e impedisce di riceverli due volte. Azzera profilo elimina anche premi e diario. Le eliminazioni sono definitive.")
+        Text("Ricominciare un percorso conserva i premi già guadagnati e impedisce di riceverli due volte. Azzera profilo elimina anche premi e diario. Gli azzeramenti sono definitivi.")
         data.profiles.forEach { p -> LuminaCard(Modifier.fillMaxWidth()) {
             Text(p.name,style=MaterialTheme.typography.titleLarge)
             OutlinedButton(onClick={ guardian=p },enabled=!busy) { Text("Cambia Custode di ${p.name}") }
             OutlinedButton(onClick={ confirmation="Azzerare ${p.name}? Tutti i progressi, le risposte, i premi e il diario saranno eliminati. Restano percorsi, assegnazioni, accessibilità e PIN." to { vm.resetProfile(p.id) } },enabled=!busy) { Text("Azzera il profilo") }
-            data.assignments.filter { it.profileId==p.id }.forEach { assignment ->
-                val title=data.adventures.find { it.id==assignment.adventureId }?.title.orEmpty()
+            data.assignments.filter { it.profileId==p.id }.forEach assigned@{ assignment ->
+                val title=data.adventures.find { it.id==assignment.adventureId }?.title ?: return@assigned
                 TextButton(onClick={ confirmation="Ricominciare $title per ${p.name}? Saranno eliminate risposte, sessioni e avanzamento di questo percorso. I premi restano e non saranno duplicati." to { vm.action { vm.repository.resetCourse(p.id,assignment.adventureId) } } },enabled=!busy) { Text("Ricomincia: $title") }
             }
         } }
-        data.adventures.forEach { a -> OutlinedButton(onClick={ confirmation="Eliminare definitivamente ${a.title}? Verranno eliminati contenuti, versioni, assegnazioni, risposte e progressi collegati di tutti i profili. I premi già ottenuti restano. Esporta prima un backup." to { vm.action { vm.repository.deleteCourse(a.id) } } },enabled=!busy) { Text("Elimina percorso: ${a.title}") } }
+        LuminaCard(Modifier.fillMaxWidth()) {
+            Text("Eliminare un’avventura",style=MaterialTheme.typography.titleLarge)
+            Text("In Percorsi scegli Sposta nel cestino. Dal Cestino puoi ripristinarla o eliminarla definitivamente.")
+            OutlinedButton(onClick=onTrash,enabled=!busy) { Text("Apri il cestino") }
+        }
         MetalButton(onClick={ factory=true },enabled=!busy) { Text("Ripristina tutta l’app") }
     }
     guardian?.let { p -> GuardianPicker(p,{ g -> vm.action { vm.repository.changeGuardian(p.id,g); guardian=null } },{ guardian=null }) }

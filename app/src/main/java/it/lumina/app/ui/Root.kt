@@ -27,7 +27,7 @@ import it.lumina.app.data.*
 import it.lumina.domain.*
 
 // UI receives immutable snapshots. No direct SQL calls from composables.
-data class AppData(val profiles:List<ProfileRow>,val adventures:List<AdventureRow>,val versions:List<VersionRow>,val assignments:List<AssignmentRow>,val attempts:List<AttemptRow>,val rewards:List<RewardRow>,val progress:List<ProgressRow>,val sessions:List<SessionRow>,val reviews:List<ReviewRow>,val journal:List<JournalRow>,val unlocks:List<UnlockRow>) {
+data class AppData(val profiles:List<ProfileRow>,val adventures:List<AdventureRow>,val versions:List<VersionRow>,val assignments:List<AssignmentRow>,val attempts:List<AttemptRow>,val rewards:List<RewardRow>,val progress:List<ProgressRow>,val sessions:List<SessionRow>,val reviews:List<ReviewRow>,val journal:List<JournalRow>,val unlocks:List<UnlockRow>,val trashed:List<AdventureRow> = emptyList()) {
     fun assigned(profile:String)=assignments.filter { it.profileId==profile }.mapNotNull { assignment -> versions.find { it.id==assignment.versionId } }
     fun points(profile:String)=rewards.filter { it.profileId==profile }.fold(Points()) { p,r -> p+Points(r.intelligence,r.effort,r.concentration,r.growth,r.crystals) }
 }
@@ -37,7 +37,8 @@ data class AppData(val profiles:List<ProfileRow>,val adventures:List<AdventureRo
     val attempts by vm.attempts.collectAsStateWithLifecycle(); val rewards by vm.rewards.collectAsStateWithLifecycle()
     val progress by vm.progress.collectAsStateWithLifecycle(); val sessions by vm.sessions.collectAsStateWithLifecycle()
     val reviews by vm.reviews.collectAsStateWithLifecycle(); val journal by vm.journal.collectAsStateWithLifecycle(); val unlocks by vm.unlocks.collectAsStateWithLifecycle()
-    return AppData(profiles,adventures,versions,assignments,attempts,rewards,progress,sessions,reviews,journal,unlocks)
+    val rows=AppData(profiles,adventures,versions,assignments,attempts,rewards,progress,sessions,reviews,journal,unlocks)
+    return remember(rows) { rows.visible() }
 }
 data class Destination(val route:String,val title:String,val icon:ImageVector)
 val destinations=listOf(
@@ -48,8 +49,14 @@ val destinations=listOf(
     Destination("settings","Accessibilità",Icons.Default.AccessibilityNew),Destination("workshop","Officina del docente",Icons.Default.Handyman)
 )
 @Composable fun LuminaRoot(vm:LuminaViewModel=hiltViewModel()) {
-    val games by vm.games.collectAsStateWithLifecycle(); val gameOpen by vm.gameOpen.collectAsStateWithLifecycle()
+    val allGames by vm.games.collectAsStateWithLifecycle(); val gameOpen by vm.gameOpen.collectAsStateWithLifecycle()
     val data=snapshot(vm); val selected by vm.selected.collectAsStateWithLifecycle(); val configured by vm.configured.collectAsStateWithLifecycle()
+    val games=remember(allGames,data.versions) {
+        allGames.filter { game ->
+            val id=LuminaJson.decodeFromString<GameState>(game.state).versionId
+            data.versions.any { it.id==id }
+        }
+    }
     val ready by vm.ready.collectAsStateWithLifecycle(); val unlocked by vm.gate.unlocked.collectAsStateWithLifecycle()
     val error by vm.error.collectAsStateWithLifecycle(); val busy by vm.busy.collectAsStateWithLifecycle(); val session by vm.currentSession.collectAsStateWithLifecycle()
     val realmChoice by vm.realm.collectAsStateWithLifecycle(); val adventureChoice by vm.adventure.collectAsStateWithLifecycle()
@@ -97,7 +104,7 @@ val destinations=listOf(
                     RealmBackdrop(RealmScene.SKY)
                     GameScreen(games.first { it.profileId==profile.id },data,profile,vm,busy)
                 }
-                session!=null -> ActivityScreen(vm,session!!,data,profile,prefs,busy)
+                session!=null && data.versions.any { it.id==session?.versionId } -> ActivityScreen(vm,session!!,data,profile,prefs,busy)
                 else -> {
                     val catalog=data.catalog(profile.id)
                     val activeAdventure=adventureChoice?.takeIf { id -> catalog.any { it.content.id==id } }

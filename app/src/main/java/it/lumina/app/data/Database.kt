@@ -10,7 +10,7 @@ import kotlinx.serialization.Serializable
 @Serializable @Entity(tableName="profiles")
 data class ProfileRow(@PrimaryKey val id: String, val name: String, val guardian: String, val guardianName: String, val settings: String)
 @Serializable @Entity(tableName="adventures")
-data class AdventureRow(@PrimaryKey val id: String, val title: String, val draft: String, val archived: Boolean = false)
+data class AdventureRow(@PrimaryKey val id: String, val title: String, val draft: String, val archived: Boolean = false, val trashedAt: Long? = null)
 @Serializable @Entity(tableName="versions", foreignKeys=[ForeignKey(entity=AdventureRow::class,parentColumns=["id"],childColumns=["adventureId"],onDelete=ForeignKey.RESTRICT)],indices=[Index("adventureId"),Index(value=["adventureId","number"],unique=true)])
 data class VersionRow(@PrimaryKey val id: String, val adventureId: String, val number: Int, val content: String, val publishedAt: Long)
 @Serializable @Entity(tableName="assignments",primaryKeys=["profileId","adventureId"],foreignKeys=[ForeignKey(entity=ProfileRow::class,parentColumns=["id"],childColumns=["profileId"],onDelete=ForeignKey.CASCADE),ForeignKey(entity=VersionRow::class,parentColumns=["id"],childColumns=["versionId"],onDelete=ForeignKey.RESTRICT)],indices=[Index("versionId"),Index("adventureId")])
@@ -65,6 +65,10 @@ data class GameRow(@PrimaryKey val id:String,val profileId:String,val state:Stri
     @Query("SELECT * FROM versions") suspend fun storedVersions(): List<VersionRow>
     @Query("SELECT * FROM assignments") suspend fun assignments(): List<AssignmentRow>
     @Query("SELECT * FROM attempts ORDER BY at") suspend fun attempts(): List<AttemptRow>
+    @Query("""SELECT t.* FROM attempts t JOIN versions v ON v.id=t.versionId
+              JOIN adventures a ON a.id=v.adventureId
+              WHERE t.profileId=:profileId AND a.trashedAt IS NULL ORDER BY t.at""")
+    suspend fun visibleAttempts(profileId:String):List<AttemptRow>
     @Query("SELECT * FROM rewards") suspend fun rewards(): List<RewardRow>
     @Query("SELECT * FROM progress") suspend fun progress(): List<ProgressRow>
     @Query("SELECT * FROM reviews") suspend fun reviews(): List<ReviewRow>
@@ -91,12 +95,20 @@ data class GameRow(@PrimaryKey val id:String,val profileId:String,val state:Stri
     @Query("DELETE FROM reviews WHERE profileId=:profileId AND conceptId IN (:conceptIds)") suspend fun clearReviews(profileId:String,conceptIds:List<String>)
     @Query("DELETE FROM assignments WHERE adventureId=:id") suspend fun deleteAssignments(id:String)
     @Query("DELETE FROM versions WHERE adventureId=:id") suspend fun deleteVersions(id:String)
-    @Query("DELETE FROM adventures WHERE id=:id") suspend fun deleteAdventure(id:String)
+    @Query("UPDATE adventures SET trashedAt=:at WHERE id=:id AND trashedAt IS NULL")
+    suspend fun moveToTrash(id:String,at:Long):Int
+    @Query("UPDATE adventures SET trashedAt=NULL WHERE id=:id AND trashedAt IS NOT NULL")
+    suspend fun restoreFromTrash(id:String):Int
+    @Query("SELECT EXISTS(SELECT 1 FROM versions v JOIN adventures a ON a.id=v.adventureId WHERE v.id=:id AND a.trashedAt IS NULL)")
+    suspend fun versionAvailable(id:String):Boolean
+    @Query("SELECT EXISTS(SELECT 1 FROM adventures WHERE id=:id AND trashedAt IS NOT NULL)")
+    suspend fun inTrash(id:String):Boolean
+    @Query("DELETE FROM adventures WHERE id=:id AND trashedAt IS NOT NULL") suspend fun deleteAdventure(id:String):Int
     @Query("DELETE FROM assignments WHERE profileId=:profileId AND adventureId=:adventureId") suspend fun unassign(profileId:String,adventureId:String)
     @Query("DELETE FROM profiles WHERE id=:id") suspend fun deleteProfile(id:String)
     @Query("DELETE FROM journal WHERE id=:id AND profileId=:profileId") suspend fun deleteNote(id:String,profileId:String)
 }
-@Database(entities=[ProfileRow::class,AdventureRow::class,VersionRow::class,AssignmentRow::class,SessionRow::class,AttemptRow::class,RewardRow::class,ProgressRow::class,ReviewRow::class,JournalRow::class,UnlockRow::class,GameRow::class],version=2,exportSchema=true)
+@Database(entities=[ProfileRow::class,AdventureRow::class,VersionRow::class,AssignmentRow::class,SessionRow::class,AttemptRow::class,RewardRow::class,ProgressRow::class,ReviewRow::class,JournalRow::class,UnlockRow::class,GameRow::class],version=3,exportSchema=true)
 abstract class LuminaDatabase : RoomDatabase() { abstract fun dao(): LuminaDao }
 
 /** Retain every retry; submission remains serialized and idempotent while submitted=true. */
@@ -106,5 +118,12 @@ val MIGRATION_1_2 = object : androidx.room.migration.Migration(1,2) {
         db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_games_profileId ON games(profileId)")
         db.execSQL("DROP INDEX IF EXISTS index_attempts_sessionId_cursor")
         db.execSQL("CREATE INDEX IF NOT EXISTS index_attempts_sessionId_cursor ON attempts(sessionId,cursor)")
+    }
+}
+
+/** A nullable deletion date leaves all existing drafts, published and archived courses intact. */
+val MIGRATION_2_3 = object : androidx.room.migration.Migration(2,3) {
+    override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE adventures ADD COLUMN trashedAt INTEGER")
     }
 }

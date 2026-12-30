@@ -275,6 +275,7 @@ class RepositoryTest {
         db.dao().reward(RewardRow("a","kept",intelligence=10,at=1))
         auth.allowed=true; repo.resetCourse("a",v.adventureId)
         assertTrue(db.dao().attempts().isEmpty()); assertEquals(1,db.dao().rewards().size)
+        repo.moveToTrash(v.adventureId)
         repo.deleteCourse(v.adventureId)
         assertTrue(db.dao().versions().isEmpty()); assertTrue(db.dao().assignments().isEmpty()); assertEquals(2,db.dao().profiles().size)
     }
