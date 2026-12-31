@@ -15,6 +15,13 @@ import it.lumina.domain.*
  * No document, reading or PIN is placed in the Android saved-instance-state bundle. */
 internal class AuthoringState {
     var spec by mutableStateOf(ScriptSpec())
+    var strictJson by mutableStateOf(true)
+        private set
+    var matchCounts by mutableStateOf(true)
+        private set
+    var validationError by mutableStateOf<String?>(null)
+    var fileInput by mutableStateOf(false)
+        private set
     var target by mutableStateOf<String?>(null)
     var chapter by mutableStateOf<String?>(null)
     var unit by mutableStateOf<String?>(null)
@@ -34,7 +41,24 @@ internal class AuthoringState {
     var savedIds by mutableStateOf<Set<String>>(emptySet())
     var pendingFile by mutableStateOf<String?>(null)
 
-    fun invalidate() { edit=null; report=null; message=""; revision++ }
+    fun invalidate() {
+        edit=null
+        report=null
+        checkedTarget=null
+        validationError=null
+        message=""
+        revision++
+    }
+    fun format(json:Boolean) {
+        if(strictJson==json) return
+        strictJson=json
+        corrected=null
+        invalidate()
+    }
+    fun compareQuantities(enabled:Boolean) {
+        matchCounts=enabled
+        invalidate()
+    }
     fun configure(next:ScriptSpec) {
         if(spec.scope!=next.scope) {
             corrected=null
@@ -48,11 +72,16 @@ internal class AuthoringState {
     fun select(path:String?,c:String?=null,u:String?=null) {
         target=path; chapter=c; unit=u; invalidate()
     }
-    fun update(value:String) { input=value; corrected=null; invalidate() }
+    fun update(value:String) { input=value; fileInput=false; corrected=null; invalidate() }
+    fun loadFile(value:String) {
+        update(value)
+        fileInput=true
+        pendingFile=null
+        message="File caricato. Controlla il contenuto prima di salvare."
+    }
     fun receive(value:String) {
-        if(input.isNotBlank()) pendingFile=value else update(value)
+        if(input.isNotBlank()) pendingFile=value else loadFile(value)
         fileReady=true
-        message="File caricato. Controlla il testo prima di salvare."
     }
 }
 

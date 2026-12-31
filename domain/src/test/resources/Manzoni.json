@@ -1,0 +1,404 @@
+{
+  "formato": "lumina-didattica-1",
+  "ambito": "Avventura",
+  "materia": "Italiano",
+  "avventure": [
+    {
+      "titolo": "Manzoni e il mistero delle pagine mescolate",
+      "capitoli": [
+        {
+          "titolo": "Sei indizi per leggere I promessi sposi",
+          "ambiente": "Biblioteca arcana",
+          "narrazione": "Nella biblioteca si è aperto un libro dalle pagine mescolate. Il tuo Custode ha recuperato tre coppie di fogli. Riconosci le tracce lasciate dallo scrittore, segui le scelte dei personaggi e ricostruisci il significato del finale.",
+          "tappe": [
+            {
+              "titolo": "Il manoscritto e la città",
+              "letture": [
+                {
+                  "titolo": "Tre nomi per un romanzo",
+                  "testo": "Alessandro Manzoni nacque a Milano nel 1785. Nel 1821 cominciò a scrivere un romanzo su due giovani innamorati che vogliono sposarsi. Nella prima stesura, chiamata Fermo e Lucia, il protagonista maschile si chiamava Fermo. Dopo molte revisioni diventò Renzo. Nel 1827 si concluse la pubblicazione della prima edizione dei Promessi sposi, detta Ventisettana.\n\nManzoni cercava una lingua che i lettori di regioni diverse potessero capire. Prese a modello il fiorentino parlato dalle persone colte del suo tempo. Tra il 1840 e il 1842 uscì la nuova edizione illustrata, chiamata Quarantana. I soprannomi delle due edizioni ricordano gli anni di pubblicazione.",
+                  "concetto": "Edizioni del romanzo",
+                  "definizione": "La Ventisettana e la Quarantana sono due edizioni dei Promessi sposi. Manzoni rivide soprattutto la lingua per la seconda."
+                },
+                {
+                  "titolo": "Due orologi nella stessa storia",
+                  "testo": "Immagina due orologi. Il primo segna il tempo dello scrittore, l’Ottocento. Il secondo segna il tempo dei personaggi. Per Renzo e Lucia la vicenda comincia nel novembre del 1628, quando il Ducato di Milano è sotto il dominio spagnolo.\n\nManzoni consultò cronache e documenti per ricostruire le strade e le abitudini di quel mondo. La rivolta per il pane a Milano avvenne davvero nel 1628. Renzo, il giovane che nel libro si trova in mezzo alla folla, è invece un personaggio inventato. Attraverso i suoi occhi possiamo immaginare come un evento collettivo cambi profondamente la giornata di una persona comune.",
+                  "concetto": "Romanzo storico",
+                  "definizione": "Genere narrativo che intreccia fatti e ambienti storici documentati con vicende inventate ma credibili."
+                }
+              ],
+              "quiz": [
+                {
+                  "tipo": "SINGOLA",
+                  "domanda": "In quale anno si concluse la pubblicazione della Ventisettana?",
+                  "opzioni": [
+                    "1785",
+                    "1821",
+                    "1827",
+                    "1842"
+                  ],
+                  "soluzioni": [
+                    3
+                  ],
+                  "spiegazione": "Il soprannome Ventisettana richiama il 1827. Nel 1821 Manzoni aveva appena iniziato a scrivere il romanzo.",
+                  "aiuti": [
+                    "Guarda il nome dell’edizione.",
+                    "Il numero nascosto nel nome indica le ultime due cifre dell’anno.",
+                    "Quarantana richiama il 1840. Applica la stessa idea a Ventisettana.",
+                    "La Ventisettana prende il nome dal 1827."
+                  ],
+                  "concetto": "Edizioni del romanzo",
+                  "difficolta": 1
+                },
+                {
+                  "tipo": "SINGOLA",
+                  "domanda": "Quale modello scelse Manzoni per rivedere la lingua del romanzo?",
+                  "opzioni": [
+                    "Il latino dei documenti",
+                    "Il fiorentino colto del suo tempo",
+                    "Lo spagnolo dei governanti",
+                    "Il dialetto milanese del Seicento"
+                  ],
+                  "soluzioni": [
+                    2
+                  ],
+                  "spiegazione": "Manzoni guardò al fiorentino parlato dalle persone colte del suo tempo per avvicinare lettori di regioni diverse.",
+                  "aiuti": [
+                    "Rileggi il secondo paragrafo della prima lettura.",
+                    "Cerca una lingua parlata al tempo dello scrittore.",
+                    "Il nome della varietà linguistica deriva dalla città di Firenze.",
+                    "Manzoni scelse il fiorentino colto contemporaneo."
+                  ],
+                  "concetto": "Edizioni del romanzo",
+                  "difficolta": 1
+                },
+                {
+                  "tipo": "VERO_FALSO",
+                  "domanda": "La vicenda di Renzo e Lucia ha inizio nello stesso secolo in cui Manzoni scrive il romanzo.",
+                  "opzioni": [
+                    "Vero",
+                    "Falso"
+                  ],
+                  "soluzioni": [
+                    2
+                  ],
+                  "spiegazione": "La storia comincia nel Seicento, mentre Manzoni scrive nell’Ottocento. I due orologi segnano epoche differenti.",
+                  "aiuti": [
+                    "Confronta le date dei due orologi.",
+                    "La storia inizia nel 1628. Cerca la data della prima stesura.",
+                    "1628 appartiene al Seicento e 1821 all’Ottocento.",
+                    "Falso. Le due date appartengono a secoli diversi."
+                  ],
+                  "concetto": "Romanzo storico",
+                  "difficolta": 1
+                },
+                {
+                  "tipo": "MULTIPLA",
+                  "domanda": "Quali due elementi del racconto hanno un riscontro nella storia del Seicento?",
+                  "opzioni": [
+                    "Il dominio spagnolo sul Ducato di Milano",
+                    "La presenza di Renzo nella folla",
+                    "Il progetto di nozze di Renzo e Lucia",
+                    "La rivolta milanese per il pane"
+                  ],
+                  "soluzioni": [
+                    1,
+                    4
+                  ],
+                  "spiegazione": "Il dominio spagnolo e la rivolta sono documentati. Le esperienze dei due protagonisti appartengono alla vicenda inventata.",
+                  "aiuti": [
+                    "Separa gli eventi collettivi dai fatti privati dei protagonisti.",
+                    "Cerca una situazione politica e una protesta.",
+                    "Il governo del territorio è un dato storico. Quale evento cittadino avvenne davvero?",
+                    "Le risposte sono il dominio spagnolo e la rivolta per il pane."
+                  ],
+                  "concetto": "Romanzo storico",
+                  "difficolta": 2
+                },
+                {
+                  "tipo": "SINGOLA",
+                  "domanda": "Una scrittrice vuole seguire il metodo del romanzo storico. Quale scelta è coerente con questo progetto?",
+                  "opzioni": [
+                    "Copiare soltanto le cifre di un registro",
+                    "Inserire un tram elettrico nella Milano del 1628",
+                    "Rinunciare a verificare quando avvenne la rivolta",
+                    "Inventare un apprendista che assiste alla rivolta documentata"
+                  ],
+                  "soluzioni": [
+                    4
+                  ],
+                  "spiegazione": "L’apprendista inventato offre un punto di vista credibile su un evento storico, come fa Renzo nel romanzo.",
+                  "aiuti": [
+                    "Cerca una scelta che unisca documenti e immaginazione.",
+                    "Il personaggio può essere inventato se il contesto è credibile.",
+                    "Renzo è inventato e la rivolta è documentata. Quale esempio segue questa struttura?",
+                    "L’apprendista immaginario che assiste alla rivolta unisce le due componenti."
+                  ],
+                  "concetto": "Romanzo storico",
+                  "difficolta": 2
+                }
+              ]
+            },
+            {
+              "titolo": "Le scelte al bivio",
+              "letture": [
+                {
+                  "titolo": "Un ordine sulla strada",
+                  "testo": "Il 7 novembre 1628 don Abbondio, il curato del paese, sta tornando a casa. Al bivio lo aspettano due bravi, uomini armati al servizio di un potente. Gli ordinano di non celebrare le nozze tra Renzo e Lucia. Pronunciano il nome di don Rodrigo, il signorotto che li ha mandati. Il curato ha paura e cede alla minaccia.\n\nLa mattina dopo Renzo si presenta per il matrimonio. Don Abbondio inventa degli impedimenti e usa parole latine che confondono il giovane. L’ordine di don Rodrigo ha avuto un effetto concreto. Chi avrebbe dovuto aiutare i due giovani ora ostacola le nozze.",
+                  "concetto": "Abuso di potere",
+                  "definizione": "Uso della propria posizione di forza per imporre la propria volontà e limitare la libertà altrui."
+                },
+                {
+                  "titolo": "Una porta chiusa e una visita rischiosa",
+                  "testo": "Agnese, la madre di Lucia, suggerisce a Renzo di rivolgersi a un avvocato. Renzo porta con sé quattro capponi come dono. L’avvocato, soprannominato Azzecca-garbugli, ascolta il racconto del giovane. Appena capisce che dovrebbe agire contro don Rodrigo, manda via Renzo. Teme di mettersi contro un potente.\n\nAnche fra Cristoforo, un frate cappuccino, conosce il pericolo. Eppure sceglie di andare al palazzo di don Rodrigo per chiedergli di lasciare in pace Lucia. Il signorotto respinge la richiesta. Pur senza ottenere subito il risultato sperato, il frate ha mostrato che si può scegliere di difendere una persona anche quando farlo è rischioso.",
+                  "concetto": "Coraggio morale",
+                  "definizione": "Disponibilità ad agire per ciò che si ritiene giusto anche di fronte a un rischio personale."
+                }
+              ],
+              "quiz": [
+                {
+                  "tipo": "SINGOLA",
+                  "domanda": "Chi manda i due bravi a minacciare il curato?",
+                  "opzioni": [
+                    "Don Rodrigo",
+                    "Fra Cristoforo",
+                    "Renzo",
+                    "Azzecca-garbugli"
+                  ],
+                  "soluzioni": [
+                    1
+                  ],
+                  "spiegazione": "I bravi pronunciano il nome di don Rodrigo per far capire al curato da chi arriva l’ordine.",
+                  "aiuti": [
+                    "Cerca il mandante della minaccia.",
+                    "Il mandante è un signorotto del paese.",
+                    "I bravi usano il suo nome per spaventare don Abbondio.",
+                    "Il signorotto che li manda è don Rodrigo."
+                  ],
+                  "concetto": "Abuso di potere",
+                  "difficolta": 1
+                },
+                {
+                  "tipo": "SINGOLA",
+                  "domanda": "Perché don Abbondio parla in latino a Renzo la mattina delle nozze?",
+                  "opzioni": [
+                    "Per insegnargli la lingua",
+                    "Per confessare le minacce ricevute",
+                    "Per confonderlo e rinviare la celebrazione",
+                    "Per leggere la richiesta di fra Cristoforo"
+                  ],
+                  "soluzioni": [
+                    3
+                  ],
+                  "spiegazione": "Don Abbondio vuole evitare le nozze senza rivelare la minaccia. Il latino rende più difficile per Renzo capire e contestare le scuse.",
+                  "aiuti": [
+                    "Ripensa a ciò che è accaduto la sera prima.",
+                    "Il curato ha promesso ai bravi di obbedire.",
+                    "Una spiegazione incomprensibile può ostacolare le domande di Renzo.",
+                    "Don Abbondio usa il latino per confondere Renzo e rinviare le nozze."
+                  ],
+                  "concetto": "Abuso di potere",
+                  "difficolta": 2
+                },
+                {
+                  "tipo": "MULTIPLA",
+                  "domanda": "Quali azioni compiono davvero i personaggi della seconda lettura?",
+                  "opzioni": [
+                    "Agnese suggerisce di cercare un avvocato.",
+                    "L’avvocato decide di agire contro don Rodrigo.",
+                    "Fra Cristoforo si reca al palazzo del signorotto.",
+                    "Don Rodrigo accetta la richiesta del frate."
+                  ],
+                  "soluzioni": [
+                    1,
+                    3
+                  ],
+                  "spiegazione": "Agnese consiglia a Renzo la via legale. Fra Cristoforo affronta don Rodrigo. Sia l’avvocato sia il signorotto rifiutano le richieste ricevute.",
+                  "aiuti": [
+                    "Segui separatamente il viaggio di Renzo e quello del frate.",
+                    "Individua chi dà il consiglio e chi va al palazzo.",
+                    "Agnese propone la visita all’avvocato. Chi parla di persona a don Rodrigo?",
+                    "Agnese consiglia l’avvocato e fra Cristoforo si reca al palazzo."
+                  ],
+                  "concetto": "Coraggio morale",
+                  "difficolta": 2
+                },
+                {
+                  "tipo": "VERO_FALSO",
+                  "domanda": "Fra Cristoforo ottiene subito da don Rodrigo la promessa di lasciare in pace Lucia.",
+                  "opzioni": [
+                    "Vero",
+                    "Falso"
+                  ],
+                  "soluzioni": [
+                    2
+                  ],
+                  "spiegazione": "Don Rodrigo respinge la richiesta. La decisione del frate di intervenire resta coraggiosa anche se il primo tentativo fallisce.",
+                  "aiuti": [
+                    "Distingui la richiesta dal suo risultato.",
+                    "Rileggi le ultime righe della visita.",
+                    "Il verbo «respingere» significa rifiutare.",
+                    "Falso. Don Rodrigo rifiuta la richiesta di fra Cristoforo."
+                  ],
+                  "concetto": "Coraggio morale",
+                  "difficolta": 2
+                },
+                {
+                  "tipo": "SINGOLA",
+                  "domanda": "Che cosa emerge confrontando le scelte di Azzecca-garbugli e fra Cristoforo?",
+                  "opzioni": [
+                    "Il rischio impedisce a chiunque di agire.",
+                    "Chi ha paura ottiene sempre ciò che vuole.",
+                    "Solo chi ottiene un risultato è coraggioso.",
+                    "Di fronte allo stesso potente si possono fare scelte diverse."
+                  ],
+                  "soluzioni": [
+                    4
+                  ],
+                  "spiegazione": "L’avvocato evita di esporsi, mentre il frate decide di intervenire pur conoscendo il rischio. La differenza è nella loro scelta.",
+                  "aiuti": [
+                    "Individua il rischio che i due personaggi hanno in comune.",
+                    "Entrambi sanno quanto potere abbia don Rodrigo.",
+                    "L’avvocato allontana Renzo e il frate va al palazzo. Le loro reazioni coincidono?",
+                    "Davanti allo stesso potente i due compiono scelte diverse."
+                  ],
+                  "concetto": "Coraggio morale",
+                  "difficolta": 3
+                }
+              ]
+            },
+            {
+              "titolo": "Le ultime pagine ritrovate",
+              "letture": [
+                {
+                  "titolo": "Nel lazzaretto di Milano",
+                  "testo": "Nel 1630 la peste colpisce duramente Milano. Renzo, guarito dalla malattia, torna a cercare Lucia. Raggiunge il lazzaretto, un luogo in cui i malati vengono isolati e assistiti. Qui incontra fra Cristoforo, che si prende cura degli appestati. I due si conoscono da molto tempo.\n\nRenzo prova ancora rabbia verso don Rodrigo. Il frate lo invita a perdonare e gli mostra il signorotto ormai gravemente malato. Renzo rinuncia alla vendetta. Questo gesto lascia intatta la sua capacità di riconoscere il male subito. Cambia invece ciò che il giovane sceglie di fare di fronte a chi gli ha fatto del male.",
+                  "concetto": "Perdono",
+                  "definizione": "Scelta di rinunciare alla vendetta pur riconoscendo il torto subito."
+                },
+                {
+                  "titolo": "La lezione di due voci",
+                  "testo": "Dopo tante difficoltà, Renzo e Lucia riescono a sposarsi e si trasferiscono nel territorio di Bergamo. Riflettono insieme sul passato. Renzo ripensa ai propri errori. Ha imparato che essere prudenti e riflettere prima di parlare può evitare molti guai. Lucia osserva che lei aveva soltanto desiderato sposarsi eppure era stata perseguitata. Anche chi agisce bene può incontrare ingiustizie.\n\nI due mettono insieme le loro esperienze. La prudenza aiuta, ma nessuno può prevedere tutte le difficoltà. Per i protagonisti, la fiducia in Dio le rende più sopportabili. Il narratore chiama questa conclusione il «sugo» della storia, cioè il suo insegnamento essenziale.",
+                  "concetto": "Sugo della storia",
+                  "definizione": "Riflessione finale di Renzo e Lucia sui limiti della prudenza e sul sostegno offerto dalla fede nelle difficoltà."
+                }
+              ],
+              "quiz": [
+                {
+                  "tipo": "SINGOLA",
+                  "domanda": "A che cosa serviva il lazzaretto durante la peste?",
+                  "opzioni": [
+                    "A ospitare chi cercava lavoro",
+                    "A isolare e assistere i malati",
+                    "A celebrare i matrimoni",
+                    "A discutere i processi"
+                  ],
+                  "soluzioni": [
+                    2
+                  ],
+                  "spiegazione": "Il lazzaretto accoglieva le persone contagiate. Lì fra Cristoforo prestava assistenza ai malati.",
+                  "aiuti": [
+                    "Ripensa a ciò che stava succedendo a Milano.",
+                    "La peste era una malattia contagiosa.",
+                    "Cerca il compito svolto da fra Cristoforo in quel luogo.",
+                    "Il lazzaretto serviva a isolare e assistere i malati."
+                  ],
+                  "concetto": "Perdono",
+                  "difficolta": 1
+                },
+                {
+                  "tipo": "SINGOLA",
+                  "domanda": "Quale pensiero esprime meglio la scelta di Renzo al lazzaretto?",
+                  "opzioni": [
+                    "«Ho subito un torto e scelgo di non vendicarmi».",
+                    "«Ora devo far soffrire don Rodrigo».",
+                    "«Le minacce ricevute erano giuste».",
+                    "«Ho dimenticato tutto quello che è accaduto»."
+                  ],
+                  "soluzioni": [
+                    1
+                  ],
+                  "spiegazione": "Renzo riconosce ancora il torto subito, ma smette di voler ricambiare il male con altro male.",
+                  "aiuti": [
+                    "Osserva come cambia la rabbia di Renzo.",
+                    "Perdonare e dimenticare hanno significati diversi.",
+                    "Renzo sa di aver subito un torto. Che cosa decide riguardo alla vendetta?",
+                    "Il pensiero corretto riconosce il torto e rinuncia alla vendetta."
+                  ],
+                  "concetto": "Perdono",
+                  "difficolta": 2
+                },
+                {
+                  "tipo": "VERO_FALSO",
+                  "domanda": "Lucia ricorda che anche chi si comporta bene può subire un’ingiustizia.",
+                  "opzioni": [
+                    "Vero",
+                    "Falso"
+                  ],
+                  "soluzioni": [
+                    1
+                  ],
+                  "spiegazione": "Lucia aveva soltanto desiderato sposarsi. Il suo esempio mostra che le difficoltà possono arrivare anche senza un errore personale.",
+                  "aiuti": [
+                    "Rileggi il ricordo di Lucia.",
+                    "Lucia si domanda se abbia provocato ciò che le è accaduto.",
+                    "Desiderare di sposarsi era forse un errore che giustificava la persecuzione?",
+                    "Vero. L’esperienza di Lucia mostra che anche gli innocenti possono soffrire."
+                  ],
+                  "concetto": "Sugo della storia",
+                  "difficolta": 2
+                },
+                {
+                  "tipo": "MULTIPLA",
+                  "domanda": "Quali idee fanno parte della conclusione raggiunta insieme dai protagonisti?",
+                  "opzioni": [
+                    "Ogni ingiustizia nasce da un errore della vittima.",
+                    "La prudenza può evitare alcuni guai.",
+                    "Nessuno può prevedere ogni difficoltà.",
+                    "Per Renzo e Lucia la fiducia in Dio aiuta a sopportare le prove."
+                  ],
+                  "soluzioni": [
+                    2,
+                    3,
+                    4
+                  ],
+                  "spiegazione": "La conclusione unisce la prudenza imparata da Renzo, il limite indicato da Lucia e il sostegno che entrambi trovano nella fede.",
+                  "aiuti": [
+                    "Recupera un’idea di Renzo e una di Lucia.",
+                    "Aggiungi il sostegno che i protagonisti condividono.",
+                    "Una delle frasi attribuisce alla vittima la colpa di ogni ingiustizia. È compatibile con le parole di Lucia?",
+                    "Scegli il valore della prudenza, i suoi limiti e il sostegno della fede."
+                  ],
+                  "concetto": "Sugo della storia",
+                  "difficolta": 3
+                },
+                {
+                  "tipo": "SINGOLA",
+                  "domanda": "Quale titolo alternativo restituisce meglio il significato del «sugo» della storia?",
+                  "opzioni": [
+                    "La ricetta dei due sposi",
+                    "La prudenza risolve ogni problema",
+                    "Quello che due esperienze insegnano insieme",
+                    "Il lungo viaggio da Milano a Bergamo"
+                  ],
+                  "soluzioni": [
+                    3
+                  ],
+                  "spiegazione": "Il narratore usa «sugo» in senso figurato. L’insegnamento nasce dal confronto fra le esperienze dei due sposi.",
+                  "aiuti": [
+                    "Cerca il significato figurato della parola «sugo».",
+                    "Il finale contiene una riflessione condivisa.",
+                    "La sola prudenza riassume il pensiero iniziale di Renzo. Che cosa aggiunge Lucia?",
+                    "Il titolo più adatto è «Quello che due esperienze insegnano insieme»."
+                  ],
+                  "concetto": "Sugo della storia",
+                  "difficolta": 3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

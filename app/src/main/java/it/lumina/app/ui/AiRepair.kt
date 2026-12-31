@@ -66,7 +66,7 @@ internal fun RepairDialog(
 }
 
 @Composable
-internal fun ReviewCenter(report:ScriptReview,onClose:()->Unit,onEdit:(RepairTarget)->Unit) {
+internal fun ReviewCenter(report:ScriptReview,onClose:()->Unit,onEdit:((RepairTarget)->Unit)?) {
     var onlyIssues by remember { mutableStateOf(report.invalidIds.isNotEmpty()) }
     val activityIssues=remember(report) { report.issues.groupBy { it.activityId } }
     Dialog(onDismissRequest=onClose,properties=DialogProperties(usePlatformDefaultWidth=false)) {
@@ -91,7 +91,7 @@ internal fun ReviewCenter(report:ScriptReview,onClose:()->Unit,onEdit:(RepairTar
                                             activityIssues[act.id].orEmpty().forEach { issue ->
                                                 Text("${issue.place} · ${issue.reason}",color=if(issue.error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
                                             }
-                                            OutlinedButton(onClick={ onEdit(RepairTarget(c,u,act)) }) {
+                                            if(onEdit!=null) OutlinedButton(onClick={ onEdit(RepairTarget(c,u,act)) }) {
                                                 Text(if(act.type in AiAuthoring.quizTypes) "Modifica o ripara quiz" else "Modifica attività")
                                             }
                                         }

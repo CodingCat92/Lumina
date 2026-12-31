@@ -132,6 +132,33 @@ class OnboardingTest {
         compose.onNodeWithText("Controlla e mostra anteprima").performScrollTo().performClick()
         compose.waitUntil(30000) { compose.onAllNodesWithText("Importazione da correggere").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Torna al testo").performClick()
+        compose.onNodeWithText("Salva come bozza").assertDoesNotExist()
+        compose.onNodeWithText("Apri file .json").assertExists()
+        compose.onNodeWithText("Salva schema JSON").performScrollTo().assertIsEnabled()
+        compose.captureVisual("app-testo-json")
+        // A valid external document with a different number of questions must not be
+        // accepted until the teacher changes the requested quantities or disables comparison.
+        val json="""{"formato":"lumina-didattica-1","ambito":"Avventura","materia":"Storia","avventure":[
+            {"titolo":"I segni del passato","capitoli":[{"titolo":"Le fonti","ambiente":"Biblioteca arcana",
+            "narrazione":"Entra nella biblioteca delle fonti.","tappe":[{"titolo":"La pergamena",
+            "letture":[{"titolo":"Le lettere","testo":"Una lettera è una fonte scritta.","concetto":"Fonti","definizione":"Tracce del passato."}],
+            "quiz":[{"tipo":"VERO_FALSO","domanda":"Una lettera è una fonte scritta?","opzioni":["Vero","Falso"],"soluzioni":[1],
+            "spiegazione":"Contiene un testo.","aiuti":["Pensa a una lettera.","Che cosa leggi?","Guarda la firma.","È un testo scritto."],
+            "concetto":"Fonti","difficolta":1}]}]}]}]}"""
+        compose.onNodeWithText("Incolla il risultato strutturato dell’AI").performScrollTo().performTextReplacement(json)
+        compose.onNodeWithText("Controlla e mostra anteprima").performScrollTo().performClick()
+        compose.waitUntil(30000) { compose.onAllNodesWithText("Torna al testo").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Torna al testo").performClick()
+        compose.onNodeWithText("Copia richiesta di correzione").assertExists()
+        compose.onNodeWithTag("json-match-counts").performScrollTo().performClick()
+        compose.onNodeWithText("Controlla e mostra anteprima").performScrollTo().performClick()
+        compose.waitUntil(30000) { compose.onAllNodesWithText("Apri anteprima").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Apri anteprima").performClick()
+        compose.onNodeWithText("Esci").performClick()
+        compose.onNodeWithText("Salva come bozza").performScrollTo().performClick()
+        compose.onNodeWithText("Conferma").performClick()
+        compose.waitUntil(30000) { compose.onAllNodesWithText("Bozza salvata.",substring=true).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Formati precedenti").performScrollTo().performClick()
         val document="""{"format":"lumina-authoring-1","adventures":[{"title":"Manzoni importato","subject":"Italiano","chapters":[{"title":"La vita","concepts":["Manzoni"],"units":[{"title":"Le origini","activities":[{"type":"TEXT","prompt":"Leggi","body":"Manzoni nacque a Milano.","concepts":["Biografia"]},{"type":"SINGLE","prompt":"Dove nacque?","options":[{"id":"m","text":"Milano"},{"id":"r","text":"Roma"}],"answers":["m"],"concepts":["Biografia"]}]}]}]}]}"""
         compose.onNodeWithText("Incolla il risultato strutturato dell’AI").performScrollTo().performTextReplacement(document.replace("Manzoni nacque a Milano.","Manzoni nacque a Milano. ".repeat(600)))
         compose.onNodeWithText("Controlla e mostra anteprima").performScrollTo().performClick()

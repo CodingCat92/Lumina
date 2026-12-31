@@ -21,49 +21,96 @@ import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
 
-class TransferPlan(val kind:String,val entityId:String="",val password:CharArray=charArrayOf(),val requestId:String=newId(),val audioTitle:String="",val audioLicense:String="",val audioChannel:SoundChannel=SoundChannel.MUSIC) { fun clear() { password.fill('\u0000') } }
+class TransferPlan(
+    val kind:String,
+    val entityId:String="",
+    val password:CharArray=charArrayOf(),
+    val requestId:String=newId(),
+    val audioTitle:String="",
+    val audioLicense:String="",
+    val audioChannel:SoundChannel=SoundChannel.MUSIC,
+    val schema:String?=null
+) {
+    // The ViewModel keeps the pending choice across rotation, including the second PIN screen.
+    // Neither the document nor its private URI is written to saved instance state.
+    internal var launched=false
+    internal var selection by mutableStateOf<Uri?>(null)
+    internal val inAuthoring get()=kind=="didactic-json" || kind=="didactic-schema" || kind=="script"
+    fun clear() { password.fill('\u0000'); selection=null }
+}
 fun InputStream.boundedBytes(max:Int):ByteArray { val out=ByteArrayOutputStream(); val buffer=ByteArray(8192); var total=0; while(true) { val n=read(buffer); if(n<0) break; total+=n; require(total<=max) { "Il file supera il limite consentito." }; out.write(buffer,0,n) }; return out.toByteArray() }
+
+/** Reject malformed bytes before they can be silently replaced in a title or a solution. */
+internal fun InputStream.readAuthoringText():String {
+    val bytes=boundedBytes(LuminaScript.LIMIT*4)
+    val text=try { bytes.decodeToString(throwOnInvalidSequence=true) }
+        catch (_:java.nio.charset.CharacterCodingException) { error("Salva il file di testo in UTF-8.") }
+    require(text.length<=LuminaScript.LIMIT && text.isNotBlank() && '\u0000' !in text) {
+        "Seleziona un testo UTF-8 non vuoto di massimo due milioni di caratteri."
+    }
+    return text
+}
 
 /** Registered outside the protected route: picker callbacks survive workshop auto-lock. */
 @Composable fun TransferHost(vm:LuminaViewModel) {
     val plan by vm.transfer.collectAsStateWithLifecycle(); val unlocked by vm.gate.unlocked.collectAsStateWithLifecycle()
     val context=LocalContext.current
-    var uri by remember { mutableStateOf<Uri?>(null) }; var launched by remember { mutableStateOf<String?>(null) }
-    fun receive(result:Uri?) { if(result==null) { vm.transfer.value?.clear(); vm.transfer.value=null } else uri=result }
+    fun receive(result:Uri?) {
+        val current=vm.transfer.value ?: return
+        if(result==null) {
+            if(current.inAuthoring) vm.authoring.fileReady=true
+            current.clear()
+            vm.transfer.value=null
+        } else current.selection=result
+    }
     val create=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream"),::receive)
+    val createSchema=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json"),::receive)
     val open=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument(),::receive)
     LaunchedEffect(plan?.requestId) {
         val p=plan ?: return@LaunchedEffect
-        if(launched==p.requestId) return@LaunchedEffect
-        vm.gate.authorize(); launched=p.requestId; vm.gate.close()
-        when(p.kind) {
-            "script","studio" -> open.launch(arrayOf("text/plain","application/json","text/*"))
-            "audio" -> open.launch(arrayOf("audio/*"))
-            "sound-import" -> open.launch(arrayOf("*/*"))
-            "sound-export" -> create.launch("lumina-suoni.luminasound")
-            "import","restore" -> open.launch(arrayOf("application/octet-stream","application/zip","application/json","*/*"))
-            "content" -> create.launch("percorso.lumina")
-            "backup" -> create.launch("lumina-backup.luminab")
-            "csv" -> create.launch("lumina-report.csv")
-            "pdf" -> create.launch("lumina-report.pdf")
+        if(p.launched) return@LaunchedEffect
+        if(!vm.gate.unlocked.value) {
+            receive(null)
+            return@LaunchedEffect
+        }
+        try {
+            vm.gate.authorize()
+            p.launched=true
+            vm.gate.close()
+            when(p.kind) {
+                "didactic-schema" -> createSchema.launch("lumina-didattica-1.schema.json")
+                "didactic-json" -> open.launch(arrayOf("application/json","text/json","text/plain","application/octet-stream"))
+                "script","studio" -> open.launch(arrayOf("text/plain","application/json","text/*"))
+                "audio" -> open.launch(arrayOf("audio/*"))
+                "sound-import" -> open.launch(arrayOf("*/*"))
+                "sound-export" -> create.launch("lumina-suoni.luminasound")
+                "import","restore" -> open.launch(arrayOf("application/octet-stream","application/zip","application/json","*/*"))
+                "content" -> create.launch("percorso.lumina")
+                "backup" -> create.launch("lumina-backup.luminab")
+                "csv" -> create.launch("lumina-report.csv")
+                "pdf" -> create.launch("lumina-report.pdf")
+                else -> error("Operazione non supportata.")
+            }
+        } catch(e:android.content.ActivityNotFoundException) {
+            receive(null)
+            vm.error.value="Selettore di file non disponibile su questo dispositivo."
+        } catch(e:IllegalStateException) {
+            receive(null)
+            vm.error.value=e.message ?: "Riapri l’Officina e riprova."
         }
     }
-    LaunchedEffect(uri,unlocked) {
-        val target=uri ?: return@LaunchedEffect; val p=plan ?: return@LaunchedEffect
+    LaunchedEffect(plan?.selection,unlocked) {
+        val p=plan ?: return@LaunchedEffect
+        val target=p.selection ?: return@LaunchedEffect
         if(!unlocked) return@LaunchedEffect
-        uri=null
+        p.selection=null
         vm.action {
             try {
                 val cap=vm.gate.authorize()
-                if(p.kind=="script" || p.kind=="studio") {
+                if(p.kind=="didactic-json" || p.kind=="script" || p.kind=="studio") {
                     val text=withContext(Dispatchers.IO) {
-                        val bytes=requireNotNull(context.contentResolver.openInputStream(target)).use {
-                            it.boundedBytes(LuminaScript.LIMIT*4)
-                        }
-                        val value=try { bytes.decodeToString(throwOnInvalidSequence=true) }
-                        catch (_:java.nio.charset.CharacterCodingException) { error("Salva il file di testo in UTF-8.") }
-                        require(value.length<=LuminaScript.LIMIT && value.isNotBlank() && '\u0000' !in value) { "Seleziona un testo UTF-8 non vuoto di massimo due milioni di caratteri." }
-                        value
+                        requireNotNull(context.contentResolver.openInputStream(target)) { "File non leggibile." }
+                            .use { it.readAuthoringText() }
                     }
                     vm.gate.check(cap)
                     if (p.kind == "studio") {
@@ -81,6 +128,7 @@ fun InputStream.boundedBytes(max:Int):ByteArray { val out=ByteArrayOutputStream(
                     if(p.kind=="import") vm.repository.importContent(bytes) else vm.repository.restore(bytes,p.password)
                 } else {
                     val bytes=when(p.kind) {
+                        "didactic-schema" -> requireNotNull(p.schema).encodeToByteArray()
                         "content" -> vm.repository.exportContent(p.entityId)
                         "backup" -> vm.repository.backup(p.password)
                         "csv" -> vm.repository.reportCsv(p.entityId).toByteArray()
@@ -91,8 +139,13 @@ fun InputStream.boundedBytes(max:Int):ByteArray { val out=ByteArrayOutputStream(
                     withContext(Dispatchers.IO) { requireNotNull(context.contentResolver.openOutputStream(target,"wt")).use { it.write(bytes) } }
                 }
                 vm.audio.event(SoundEvent.SAVE,2)
-                vm.error.value="Operazione completata. Il PIN di questa installazione non è stato modificato."
-            } finally { p.clear(); vm.transfer.value=null }
+                if(p.kind=="didactic-schema") vm.authoring.message="Schema JSON salvato. Ora puoi allegarlo al prompt."
+                else vm.error.value="Operazione completata. Il PIN di questa installazione non è stato modificato."
+            } finally {
+                if(p.inAuthoring) vm.authoring.fileReady=true
+                p.clear()
+                vm.transfer.value=null
+            }
         }
     }
 }
