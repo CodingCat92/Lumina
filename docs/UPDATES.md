@@ -42,3 +42,9 @@ La 0.11 conserva lo schema Room 2, l’ID dell’app e la firma di distribuzione
 Prima dell’aggiornamento salva il backup cifrato nell’Officina e conserva separatamente i suoni personalizzati. Installa la 0.12 sopra la versione esistente. La migrazione Room 2→3 aggiunge la data di rimozione. Il Cestino è inizialmente vuoto e le avventure esistenti conservano la disponibilità e lo stato di archiviazione. Le avventure già eliminate definitivamente nelle versioni precedenti non possono essere ricostruite dall’aggiornamento.
 
 I backup cifrati della 0.12 includono il Cestino e vanno ripristinati sulla 0.12 o su una versione compatibile successiva. Gli eventuali file esportati prima di una cancellazione definitiva restano separati.
+
+## Dalla 0.12 alla 0.13
+
+La 0.13 conserva il pacchetto Android `it.lumina.app`, lo schema Room 3 e il formato `lumina-didattica-1`. Prima di aggiornare, esporta un backup cifrato da **Officina → Trasferimenti**, salva a parte l’archivio dei suoni personalizzati e conserva una copia degli eventuali testi da importare ancora negli appunti. Installa l’APK firmato sopra la versione precedente. Se Android segnala una firma incompatibile, conserva l’installazione e verifica l’origine dell’APK.
+
+Dopo l’aggiornamento controlla l’accesso con il PIN esistente e la ripresa della tappa. Per proseguire un progetto iniziato in **ChatGPT**, riaprilo e copia il prompt del passaggio corrente. Se hai ricevuto solo i titoli, segui la [procedura di recupero dell’indice](TESTO-AI-JSON.md#recuperare-un-indice). La nuova versione non invia automaticamente il contenuto all’esterno.

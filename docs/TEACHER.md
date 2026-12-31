@@ -12,9 +12,9 @@ In **ChatGPT** inserisci l’argomento, apri **Struttura e obiettivi** e tocca *
 
 ## Usare un testo preparato con un assistente esterno
 
-Scegli **Testo AI → JSON rigoroso**, imposta l’ambito e gli obiettivi e premi **Copia prompt**. Il prompt include già lo schema per quella struttura. Puoi allegarlo all’assistente anche come file con **Salva schema JSON**. Chiedi all’assistente di restituire il materiale completo in un file JSON UTF-8. Scegli **Apri file .json** e reinserisci il PIN oppure incolla l’intera risposta.
+Scegli **Testo AI → JSON rigoroso → Avventura completa**, specifica argomenti e quantità e premi **Copia prompt** o **Salva prompt .txt**. Il prompt include già lo schema per quella struttura. Puoi allegarlo all’assistente anche come file con **Salva schema JSON**. Chiedi all’assistente di restituire il materiale completo in un file JSON UTF-8. Scegli **Apri file .json** e reinserisci il PIN oppure incolla l’intera risposta.
 
-Premi **Controlla e mostra anteprima**. Se appare un errore, tocca **Copia richiesta per l’AI** e incollala nella stessa conversazione. Controlla il documento corretto. Dopo l’anteprima scegli **Salva come bozza → Conferma**, quindi apri **Percorsi** per la pubblicazione. Per un corso lungo puoi iniziare da **Indice**.
+Premi **Controlla e mostra anteprima**. Se appare un errore, tocca **Copia richiesta per l’AI** e incollala nella stessa conversazione. Controlla il documento corretto. Dopo l’anteprima scegli **Salva come bozza → Conferma**, quindi apri **Percorsi** per la pubblicazione. Per un corso lungo puoi iniziare da **Solo indice**. Se hai ricevuto una struttura priva di lezioni, [recupera l’indice](TESTO-AI-JSON.md#recuperare-un-indice) oppure seleziona **Completa avventura** per una bozza già presente in Percorsi. Per nuove domande sui testi di una tappa usa **Genera ripasso**.
 
 La [guida al JSON didattico](TESTO-AI-JSON.md) include un’avventura pronta per la prova. Per materiali precedenti scegli **Formati precedenti**, che conserva [Lumina Script 2](SCRIPT.md) e il JSON storico.
 

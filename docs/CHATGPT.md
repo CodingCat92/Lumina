@@ -1,6 +1,8 @@
 # Creare un’avventura con ChatGPT
 
-Entra in **Officina del docente → ChatGPT** con il PIN. Puoi provare subito il flusso con il tuo ChatGPT. Per far lavorare il tablet su tutte le tappe in sequenza serve un servizio privato configurato una volta.
+Entra in **Officina del docente → ChatGPT** con il PIN. Qui costruisci l’avventura in sequenza, prima l’indice e poi una tappa per risposta, usando Lumina Script 2. Puoi provare subito con il tuo ChatGPT. Per far lavorare il tablet su tutte le tappe in automatico serve un servizio privato configurato una volta.
+
+Se vuoi ottenere tutto in un solo file, scegli invece **Officina del docente → Testo AI → JSON rigoroso → Avventura completa** e segui la [guida al JSON didattico](TESTO-AI-JSON.md).
 
 | Obiettivo | Come arriva il testo | Cosa preparare |
 |---|---|---|
@@ -19,14 +21,31 @@ Entra in **Officina del docente → ChatGPT** con il PIN. Puoi provare subito il
 
 ### Prova immediata con ChatGPT
 
-- Tocca **Condividi richiesta**, scegli ChatGPT se compare fra le destinazioni Android e invia il messaggio. In alternativa usa **Copia richiesta** e incollala nella chat.
+- Tocca **Copia prompt per l’indice** e invia il testo nella chat. In alternativa tocca **Condividi richiesta**, scegli ChatGPT se compare fra le destinazioni Android e invia il messaggio.
 - Riporta la risposta testuale completa da `@LUMINA 2` a `@FINE_LUMINA`. Se il comando Condividi di ChatGPT crea un link alla conversazione, usa **Copia** sul singolo messaggio e incolla il testo in **Risposta di ChatGPT**. Puoi anche aprire un file di testo UTF-8.
 - Al rientro sblocca l’Officina. Se hai condiviso direttamente del testo, seleziona **Usa per questo passaggio**. Controllalo e premi **Verifica e aggiungi al progetto**.
-- Ripeti con la nuova richiesta proposta da Lumina. Se hai già un’avventura completa usa [Testo AI](SCRIPT.md) per importarla in una volta sola.
+- Quando compare **Indice verificato**, usa **Copia prompt per la tappa 1 di …**. Il nuovo testo include il titolo esatto e le istruzioni per creare le letture e i quiz. Invia la richiesta, riporta la risposta e premi **Verifica e aggiungi al progetto**. Ripeti con il prompt successivo fino a **Avventura completa**.
+
+### Se ChatGPT ha restituito solo titoli
+
+Se hai conservato solo il testo dell’indice e vuoi chiedere un file JSON con le attività, usa [il recupero dell’indice in Testo AI](TESTO-AI-JSON.md#recuperare-un-indice). La scheda ChatGPT è invece pensata per i progetti a più passaggi.
+
+Per esempio, per *Giovanni Verga e il Verismo* con due capitoli e tre tappe ciascuno, la prima risposta può contenere questa coppia di righe.
+
+```text
+@TAPPA La vita di Giovanni Verga
+@FINE_TAPPA
+```
+
+In **Primo passaggio · Solo indice** è il risultato atteso. Incolla l’intero indice in Lumina e verificalo. Se è già stato accettato, continua direttamente con il prompt della tappa indicata. Non occorre chiedere nuovamente l’indice.
+
+Con due letture e cinque quiz per tappa vedrai inizialmente **Tappe 0/6 · Letture 0/12 · Quiz 0/30 · Aiuti 0/120**. Dopo la prima tappa verificata i conteggi saranno **1/6, 2/12, 5/30 e 20/120**. Ogni quiz richiede anche soluzione e spiegazione. In tutto sono previste sette richieste, salvo eventuali correzioni. **Salva come bozza** diventa disponibile dopo la sesta tappa.
+
+Se ricevi solo titoli mentre è già indicato il nome della tappa da preparare, controlla il messaggio di errore e usa il prompt di quella tappa. Le tappe convalidate rimangono salvate. Per rivederle usa **Indice e anteprima**.
 
 ### Generazione automatica
 
-Il [pacchetto del servizio privato](https://github.com/CodingCat92/Lumina/releases/download/v0.11.0-alpha/Lumina-ponte-0.11.0-alpha.zip) comprende lo stesso codice di [bridge](../bridge/README.md). Occorrono un server HTTPS gestito da te o dalla scuola e un progetto API OpenAI. Il pacchetto contiene le istruzioni per attivare il servizio. Nessun server è preimpostato in Lumina.
+Il [pacchetto del servizio privato](https://github.com/CodingCat92/Lumina/releases/download/v0.13.0-alpha/Lumina-ponte-0.13.0-alpha.zip) comprende lo stesso codice di [bridge](../bridge/README.md). Occorrono un server HTTPS gestito da te o dalla scuola e un progetto API OpenAI. Il pacchetto contiene le istruzioni per attivare il servizio. Nessun server è preimpostato in Lumina.
 
 1. Dopo l’installazione del servizio apri **Collegamento automatico e GPT privato**. Inserisci l’indirizzo HTTPS senza percorso e il solo valore di `DEVICE_TOKEN`. Scegli **Salva collegamento**. Questo registra la configurazione sul dispositivo. Per verificare la connessione prova il passaggio successivo.
 2. Avvia **Genera solo questo passaggio** per l’indice. Controlla l’elenco, poi scegli **Genera tutto il percorso**. Puoi anche partire direttamente con l’intero percorso. Prima di ogni avvio controlla il destinatario e il numero massimo di richieste. Ogni richiesta può essere addebitata in base al modello e alla lunghezza.

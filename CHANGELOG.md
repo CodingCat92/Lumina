@@ -1,3 +1,11 @@
+## 0.13.0-alpha — Completamento delle avventure
+
+- I prompt di Testo AI distinguono il materiale completo dall’indice, includono un riepilogo delle quantità e si possono salvare in formato testo.
+- Il docente può recuperare un indice, generare il materiale mancante, verificare la risposta e riempire solo le tappe vuote. Disponibile anche una richiesta di ripasso sulle letture della tappa.
+- La scheda ChatGPT mostra il passaggio corrente, il prossimo prompt e i conteggi cumulativi. Il protocollo del servizio rimane Lumina Script 2.
+- Aggiunti [indice](domain/src/test/resources/Verga-indice.txt), [prompt](docs/schema/Verga.prompt.txt) e [avventura completa su Giovanni Verga](domain/src/test/resources/Verga.json) per la terza media.
+- Codice versione del pacchetto 15, schema Room invariato. [Verifiche della 0.13](docs/testing/RESULTS.md).
+
 ## 0.12.0-alpha — Testo AI in JSON e Cestino delle avventure
 
 - Nuovo formato [lumina-didattica-1](docs/TESTO-AI-JSON.md) con prompt, schema esportabile e importazione da file o appunti senza correzioni implicite. Disponibili sette ambiti, controlli per tappa e conferma della bozza completa.
@@ -6,7 +14,7 @@
 
 - In Percorsi il docente può spostare nel Cestino bozze e avventure pubblicate o archiviate. Il Cestino permette di ripristinare ogni avventura o confermarne l’eliminazione definitiva.
 - Il comando di cancellazione diretta in Azzeramenti è stato sostituito da un collegamento al Cestino. Sessioni e assegnazioni dei percorsi rimossi restano sospese fino al ripristino.
-- Migrazione Room 2→3 e salvataggio dello stato del Cestino nel backup cifrato. [Guida per il docente](docs/TEACHER.md#cestino-delle-avventure) e [verifiche della 0.12](docs/testing/RESULTS.md).
+- Migrazione Room 2→3 e salvataggio dello stato del Cestino nel backup cifrato. [Guida per il docente](docs/TEACHER.md#cestino-delle-avventure) e [verifiche della 0.12](docs/testing/RESULTS-0.12.md).
 
 ## 0.11.0-alpha — Avventure con ChatGPT
 

@@ -1,68 +1,47 @@
-# Verifica di Lumina 0.12.0-alpha
+# Verifica di Lumina 0.13.0-alpha
 
-[Codice verificato 1b75148](https://github.com/CodingCat92/Lumina/commit/1b751480520088b1c738cff2284a8a10cd951837) · [Controlli Android](https://github.com/CodingCat92/Lumina/actions/runs/52972313199) · [Risultati della 0.11](RESULTS-0.11.md)
+[Codice Android e088cea](https://github.com/CodingCat92/Lumina/commit/e088cea1360402e3bf8efcd2e2ee491f1137114c) · [GitHub Actions](https://github.com/CodingCat92/Lumina/actions/runs/53019148162) · [Verifiche della 0.12](RESULTS-0.12.md)
 
 ## Compilazione e verifiche
 
 | Controllo | Esito |
 |---|---|
-| Dominio Kotlin | 106 test superati, nessuno saltato |
-| App, JVM e Robolectric | 66 test superati, nessuno saltato |
-| Emulatore Pixel C, Android 10 API 29, x86_64 | 15 test superati, nessuno saltato |
-| Aggiornamento dalla 0.11.0-alpha pubblicata | Preparazione, controllo dei dati aggiornati e verifica dopo azzeramento superati |
-| Servizio Python | 17 test superati senza rete esterna |
-| Schemi Room e SQLite | Migrazioni 1 → 2 → 3 e 2 → 3 verificate su database sintetici |
-| Android Lint | 0 errori e 24 avvisi riguardanti versioni, API target e uso di KTX |
-| APK di debug | Firma di distribuzione verificata, versione 14, Android 8 o successivo, target 36 |
+| Dominio Kotlin | 119 test superati, nessuno saltato |
+| App, JVM e Robolectric | 67 test superati, nessuno saltato |
+| Servizio Python | 17 test superati senza contattare servizi esterni |
+| Android Lint | 0 errori e 24 avvisi relativi a dipendenze, API target e uso di KTX |
+| APK di debug | Firma di distribuzione verificata, codice versione 15, SDK minimo 26 e target 36 |
+| Emulatore Pixel C con Android 10, API 29, x86_64 | 15 test superati, nessuno saltato |
+| Aggiornamento dalla 0.12.0-alpha | Superate le verifiche di preparazione, persistenza dopo aggiornamento e stato dopo azzeramento |
 
-I risultati della tabella provengono dai report di GitHub Actions e dal controllo SQLite locale. Durante il lavoro sul Cestino il primo tentativo locale con Robolectric si è interrotto per spazio temporaneo insufficiente. Dopo lo spostamento dei file temporanei anche il computer di sviluppo ha completato i 106 test del dominio, i 66 test dell’app, i 17 test Python e la compilazione dell’APK per i test Android.
+I report di Gradle su GitHub Actions e sul computer di sviluppo confermano gli stessi risultati per i 119 test del dominio e i 67 test dell’app, con compilazione dell’APK per i test Android. Il comando `python3 -B -W error -m unittest discover -s bridge` è stato eseguito anche sul computer di sviluppo.
 
-Confrontati i digest degli artefatti di compilazione con quelli di GitHub. `apksigner` ha verificato il [certificato di distribuzione](../SIGNING-CERTIFICATE.txt), `aapt` il pacchetto `it.lumina.app` e la versione. Verificati 37 WebP, 88 Ogg e il catalogo nell’APK. SHA-256 dell’APK `5459c9a28d4579606aa6323f27a72e1bf629e5c3835a005e8a46341064177f15`.
+## Dall’indice alle attività
 
-## JSON rigoroso
+- [OutlineRecoveryTest](../../domain/src/test/kotlin/it/lumina/domain/OutlineRecoveryTest.kt) verifica l’[indice di Verga](../../domain/src/test/resources/Verga-indice.txt) scritto su una riga e con gli a capo. I casi negativi includono indici troncati e attività danneggiate che il recupero non deve nascondere.
+- [AuthoringGoalsTest](../../domain/src/test/kotlin/it/lumina/domain/AuthoringGoalsTest.kt) controlla consegne, conteggi, multiplayer e distinzione fra indice e sviluppo delle tappe. Il lettore Kotlin accetta [Verga.json](../../domain/src/test/resources/Verga.json) sia come nuova avventura sia come risposta alla richiesta di completamento. Sono presenti 2 capitoli, 6 tappe, 12 letture di 100 parole, 18 domande singole, 6 multiple, 6 vero/falso e 120 aiuti.
+- [CourseCompletionTest](../../domain/src/test/kotlin/it/lumina/domain/CourseCompletionTest.kt) verifica lo sviluppo in un solo file e per singola tappa, la conservazione di identificativi, attività e concetti locali e il rifiuto dell’intero completamento se un titolo cambia o l’ultima tappa è incompleta.
+- [DidacticFileTest](../../app/src/test/java/it/lumina/app/DidacticFileTest.kt) verifica l’accesso dall’Officina, il passaggio da file a bozza, la conservazione dell’indice durante il cambio di testo e l’annullamento delle anteprime obsolete.
+- Una verifica locale indipendente con `Draft202012Validator` ha convalidato i due schemi inclusi nei prompt di [Verga](../schema/Verga.prompt.txt) e [Manzoni](../schema/Manzoni.prompt.txt) e i rispettivi esempi. Per ciascun documento sono state respinte quattro varianti, una con l’elenco delle letture vuoto nell’ultima tappa e tre senza soluzioni, spiegazione o aiuti nell’ultimo quiz.
 
-- [DidacticFileTest](../../app/src/test/java/it/lumina/app/DidacticFileTest.kt) ha letto un file JSON UTF-8 con BOM, verificato che il salvataggio richieda l’Officina aperta, riletto la bozza da Room e pubblicato la prima versione in un passaggio separato. Ha controllato l’invalidazione dell’anteprima al cambio di testo o opzioni e il rifiuto di byte UTF-8 errati, testi vuoti, caratteri NUL e file oltre il limite.
-- Il [documento su Manzoni](../../domain/src/test/resources/Manzoni.json) è stato letto dal codice Kotlin. Sono stati riconosciuti un capitolo, tre tappe, sei letture, quindici quiz con soluzioni e sessanta aiuti. Nessun errore o avviso.
-- Un controllo separato con il validatore Python `Draft202012Validator` ha verificato gli schemi per Regno, Avventura, Capitolo, Tappa, Letture, Quiz e Indice. Per ogni ambito abbiamo confrontato lo schema generato con quello nel prompt, accettato un esempio conforme e rifiutato proprietà estranee, ambito errato e formato nullo o sconosciuto. Il [file di riferimento](../schema/lumina-didattica-1.schema.json) coincide con lo schema predefinito.
-- Un documento sintetico da 639.027 caratteri, costruito replicando il capitolo su Manzoni, ha prodotto sul computer una sola avventura di 40 capitoli, 120 tappe, 240 letture, 600 quiz e 2.400 aiuti. Dopo la rimozione dell’ultima soluzione, la verifica si è fermata con l’indicazione `$.avventure[0].capitoli[39].tappe[2].quiz[4].soluzioni`. Questa è una prova del lettore Kotlin. Non misura il tempo di risposta di un modello esterno né le prestazioni del tablet.
-- La prima esecuzione GitHub del nuovo protocollo si è fermata durante la compilazione di una classe di test. Abbiamo esplicitato i tipi Kotlin e ripetuto i controlli sul codice aggiornato.
+## Pacchetto
 
-## Prove su Android
+Confrontati i digest degli artefatti di compilazione con quelli di GitHub. `apksigner` ha verificato il [certificato di distribuzione](../SIGNING-CERTIFICATE.txt), `aapt` l’identificativo `it.lumina.app` e la versione. Controllati anche 37 WebP, 88 Ogg e il catalogo nell’APK. SHA-256 dell’APK `0669840f9c01f4608afc4b505938900bfea4d2a83c81d76df46cdfcf4b28c28b`.
 
-Sul [codice iniziale del controllo dei frammenti](https://github.com/CodingCat92/Lumina/actions/runs/52927477293) il test dell’Officina si è fermato due volte. Al primo tentativo Compose ha segnalato una modifica concorrente prima della schermata Testo AI. Al secondo la nuova bozza JSON è stata salvata, poi è scaduta l’attesa dell’anteprima del vecchio JSON. Il controllo separato dello stesso documento storico di 2.400 parole ha dato sette avvisi e nessun errore. Il test ora attende che il comando sia abilitato, lo attiva tramite le azioni accessibili e verifica esplicitamente la selezione di **Formati precedenti** prima di sostituire il testo.
+## Avventura lunga
 
-Nella [build verificata](https://github.com/CodingCat92/Lumina/actions/runs/52972313199/job/164011035500) tutti i 15 test sono passati. [OnboardingTest](../../app/src/androidTest/java/it/lumina/app/OnboardingTest.kt) ha esercitato i seguenti passaggi.
+Sul computer di sviluppo abbiamo replicato venti volte i due capitoli di Verga in un documento di prova, numerando titoli e domande. Per l’indice di 40 capitoli il prompt richiedeva 120 tappe, 240 letture, 600 quiz e 2.400 aiuti. Il codice Kotlin ha accettato il documento da 661.035 caratteri e convalidato l’avventura risultante. Eliminando le soluzioni dell’ultimo quiz ha segnalato `$.avventure[0].capitoli[39].tappe[2].quiz[4].soluzioni`. L’indice di partenza è rimasto a 0/120 tappe complete. La prova misura la capacità di elaborare una risposta esistente. Per ottenere materiale lungo da un assistente esterno è disponibile lo sviluppo progressivo.
 
-- [Testo AI](../screenshots/0.12.0/app-testo-json.webp) ha respinto un testo errato. Un documento valido di Storia con quantità diverse è stato accettato dopo aver disattivato il solo confronto numerico. Sono stati controllati anteprima, conferma, salvataggio, lettura del vecchio JSON e correzione di uno Script 2. Il testo è stato inserito nel campo con Compose.
-- Dopo il salvataggio di un’avventura di Matematica, il test ha spostato la bozza nel [Cestino](../screenshots/0.12.0/app-cestino.webp), annullato la cancellazione definitiva, ripristinato la bozza e verificato la sua ricomparsa nei percorsi. Un secondo spostamento ha permesso di confermare l’eliminazione definitiva e verificare che il Cestino fosse vuoto.
+## Verifiche su Android
 
-[UpgradePersistenceTest](../../app/src/androidTest/java/it/lumina/app/UpgradePersistenceTest.kt) ha preparato i dati sulla 0.11 pubblicata e installato la 0.12 con sostituzione del pacchetto. Il PIN errato è stato rifiutato, quello precedente accettato. Profilo, Custode, equipaggiamento, diario, progressi, aiuti, tempo e risposta in sospeso erano ancora presenti. Dopo spostamento nel Cestino e ripristino sono state confrontate anche le assegnazioni e le sessioni. In una fase separata il comando di azzeramento ha terminato il processo di prova come previsto da Android (`Process crashed` nel log della richiesta). Il test successivo ha verificato il database vuoto, l’assenza del PIN e dei suoni locali e la possibilità di impostare un nuovo PIN.
+[OnboardingTest](../../app/src/androidTest/java/it/lumina/app/OnboardingTest.kt) ha verificato l’importazione di un JSON didattico, il passaggio ai formati precedenti, lo sviluppo progressivo in ChatGPT e il recupero di un indice sintetico di Verga su una riga. Ha controllato i conteggi iniziali di 0/6 tappe e 0/120 aiuti, attivato la copia del prompt, salvato l’indice con conferma e verificato la selezione della bozza salvata in Completa avventura. Per il documento integrale di Verga e la sua unione con l’indice sono stati eseguiti i test Kotlin descritti sopra.
 
-## Cestino e protezione dei dati
+[Schermata ChatGPT durante la seconda tappa](../screenshots/0.13.0/app-chatgpt.webp) · [Controllo di un JSON di storia](../screenshots/0.13.0/app-testo-json.webp) · [Esecuzione su emulatore](https://github.com/CodingCat92/Lumina/actions/runs/53019148162/job/164167737283)
 
-Le quattro prove di [TrashTest](../../app/src/test/java/it/lumina/app/TrashTest.kt) usano Room con dati sintetici.
+[UpgradePersistenceTest](../../app/src/androidTest/java/it/lumina/app/UpgradePersistenceTest.kt) e [lo script di prova](../../scripts/device-test.sh) hanno installato la versione 0.12 pubblicata, preparato dati locali e aggiornato il pacchetto con `adb install -r`. Sono stati verificati il PIN impostato in precedenza, il rifiuto di un PIN errato, profilo, Custode, diario, progressi, sessione sospesa, assegnazioni, forziere, equipaggiamento e ripristino dal Cestino.
 
-- Un’Officina bloccata rifiuta spostamento, ripristino ed eliminazione definitiva. Il repository rifiuta anche l’eliminazione definitiva di una bozza fuori dal Cestino.
-- Una versione archiviata torna archiviata. Un editor aperto prima dello spostamento non può modificare o ripubblicare la bozza nel Cestino.
-- Con due profili assegnati a versioni diverse, i contenuti spariscono dal catalogo e dai report. Dopo backup cifrato, ripristino del database e recupero dal Cestino, tornano assegnazioni, versioni, tentativi, progressi e una risposta in sospeso.
-- L’eliminazione definitiva rimuove i dati didattici della sola avventura selezionata e la partita collegata. Sono stati controllati separatamente i premi acquisiti, il diario e l’altra avventura.
+Durante la successiva richiesta esplicita di azzeramento dei dati, Android termina l’app e l’instrumentation riporta `Process crashed`. Questa chiamata non viene conteggiata fra i test superati. Una nuova esecuzione indipendente ha controllato la rimozione dei dati e del vecchio PIN, poi la creazione e la verifica di un PIN diverso.
 
-Il confronto SQLite ha applicato le istruzioni delle [migrazioni](../../app/src/main/java/it/lumina/app/data/Database.kt) agli schemi esportati, poi confrontato colonne, indici e chiavi esterne con una nuova installazione dello schema 3. I dati esistenti di prova conservano l’assegnazione e lo stato di archiviazione. La nuova data di rimozione è nulla.
+## Limiti
 
-## Limiti e prova manuale sul tablet
-
-I test usano risposte preparate e dati di prova. Restano da verificare su un tablet fisico il selettore di documenti del produttore e la generazione con un assistente esterno. Per controllare l’importazione senza inviare dati a un servizio esterno si può usare [Manzoni.json](../../domain/src/test/resources/Manzoni.json).
-
-1. In Testo AI scegli JSON rigoroso e Avventura con le quantità iniziali. Salva lo schema e rientra con il PIN.
-2. Scegli il file dello schema come se fosse il materiale. Controlla che la verifica indichi un errore e che manchi il comando per salvare la bozza.
-3. Apri il file su Manzoni, reinserisci il PIN e conferma la sostituzione del testo. Controlla i conteggi indicati sopra, apri l’anteprima, salva come bozza e verifica che la nuova avventura sia presente solo nell’Officina.
-4. Sposta solo la bozza di prova nel Cestino e ripristinala. Controlla che tornino tutte e tre le tappe.
-
-## Ripetere i controlli
-
-```sh
-./gradlew :domain:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest
-python3 -B -W error -m unittest discover -s bridge -v
-```
-
-Per la prova su emulatore, [device-test.sh](../../scripts/device-test.sh) richiede un dispositivo di prova dedicato. La procedura include un azzeramento dei dati dell’app.
+Le risposte dell’assistente nei test sono documenti predisposti. Nessuna chiamata a un modello esterno. Il controllo automatico riguarda struttura e coerenza dei dati. La correttezza storica e didattica delle risposte richiede la revisione del docente. Non sono stati verificati un tablet fisico, l’interazione manuale con il selettore di file per il salvataggio del prompt, tutti i fornitori di documenti Android o la generazione autonoma di un corso lungo mediante un servizio esterno.
