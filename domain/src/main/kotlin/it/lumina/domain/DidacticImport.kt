@@ -70,7 +70,7 @@ internal class DidacticImport(
             require(name in available) { "$where.concetto · copia il nome esatto di un concetto delle letture di questa tappa." }
             val concept = concepts.getOrPut(name.trim().lowercase()) { Concept(title = name) }
             val prompt = q.text("domanda")
-            require(seen.add(Evaluator.normalize(prompt, Normalization(ignorePunctuation = true)))) {
+            require(seen.add(questionKey(prompt))) {
                 "$where.domanda · la domanda è già presente nella tappa."
             }
             quiz(q, where, prompt, concept.id)

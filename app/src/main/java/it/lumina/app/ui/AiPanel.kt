@@ -103,12 +103,15 @@ fun AiPanel(data:AppData,vm:LuminaViewModel,busy:Boolean) {
     fun inspect(doc:ScriptDocument?=null) {
         val text=state.input
         val revision=state.revision
+        val replace=state.replace
         keyboard?.hide()
         checking=true
         scope.launch {
             try {
                 val result=withContext(Dispatchers.Default) {
-                    if(strict) DidacticJson.check(text,request,compare,readingConcepts)
+                    if(strict) DidacticJson.check(text,request,compare,readingConcepts).also { checked ->
+                        if(spec.partial) mergeDidactic(requireNotNull(dest),checked.document.adventures.single(),spec.scope,chapter?.id,unit?.id,replace)
+                    }
                     else ScriptReviewEngine.check(doc ?: LuminaScript.read(text,request),request)
                 }
                 if(revision!=state.revision) return@launch
@@ -163,8 +166,13 @@ fun AiPanel(data:AppData,vm:LuminaViewModel,busy:Boolean) {
             if(!spec.index && spec.scope!="Letture") append(" · ${spec.total} quiz per tappa")
         })
         MetalButton(onClick={
-            val outline=if(develop) "\nMantieni esattamente titoli e ordine di queste tappe: "+
-                requireNotNull(chapter).units.joinToString(" / ") { it.title } else ""
+            val outline=when {
+                develop -> "\nMantieni il titolo del capitolo e questi titoli di tappa nello stesso ordine · "+
+                    requireNotNull(chapter).units.joinToString(" / ") { it.title }
+                strict && spec.scope=="Tappa" && state.replace && unit!=null && unit.activities.isEmpty() ->
+                    "\nMantieni esattamente questo titolo della tappa · "+unit.title
+                else -> ""
+            }
             val reference=dest?.scriptContext(chapter,unit,spec.scope).orEmpty()+outline+
                 if(allowedConcepts!=null) "\nUsa solo questi nomi esatti dei concetti delle letture selezionate · $allowedConcepts" else ""
             promptStatus=try {
@@ -319,7 +327,11 @@ fun AiPanel(data:AppData,vm:LuminaViewModel,busy:Boolean) {
                 val original=state.input
                 confirming=false
                 vm.action {
-                    val drafts=if(spec.partial) listOf(mergeScript(requireNotNull(dest),valid.single(),spec.scope,chapter?.id,unit?.id,replace)) else valid
+                    val drafts=when {
+                        !spec.partial -> valid
+                        strict -> listOf(mergeDidactic(requireNotNull(dest),valid.single(),spec.scope,chapter?.id,unit?.id,replace))
+                        else -> listOf(mergeScript(requireNotNull(dest),valid.single(),spec.scope,chapter?.id,unit?.id,replace))
+                    }
                     vm.repository.saveAuthoring(drafts,row)
                     state.savedIds=drafts.map { it.id }.toSet()
                     if(!strict && report.invalidIds.isNotEmpty()) state.excludedSource=original

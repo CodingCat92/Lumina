@@ -4,17 +4,17 @@ import kotlinx.serialization.json.*
 import kotlin.test.*
 
 class DidacticJsonTest {
-    private val source = requireNotNull(javaClass.getResourceAsStream("/Manzoni.json"))
+    private val source: String = requireNotNull(javaClass.getResourceAsStream("/Manzoni.json"))
         .bufferedReader().use { it.readText() }
     private val spec = ScriptSpec()
-    private val root = Json.parseToJsonElement(source).jsonObject
-    private val chapter = root.getValue("avventure").jsonArray.single().jsonObject
+    private val root: JsonObject = Json.parseToJsonElement(source).jsonObject
+    private val chapter: JsonObject = root.getValue("avventure").jsonArray.single().jsonObject
         .getValue("capitoli").jsonArray.single().jsonObject
-    private val units = chapter.getValue("tappe").jsonArray
-    private val questions = units.first().jsonObject.getValue("quiz").jsonArray.map { it.jsonObject }
-    private val single = questions.first()
-    private val multiple = questions.single { it.getValue("tipo").jsonPrimitive.content == "MULTIPLA" }
-    private val binary = questions.single { it.getValue("tipo").jsonPrimitive.content == "VERO_FALSO" }
+    private val units: JsonArray = chapter.getValue("tappe").jsonArray
+    private val questions: List<JsonObject> = units.first().jsonObject.getValue("quiz").jsonArray.map { it.jsonObject }
+    private val single: JsonObject = questions.first()
+    private val multiple: JsonObject = questions.single { it.getValue("tipo").jsonPrimitive.content == "MULTIPLA" }
+    private val binary: JsonObject = questions.single { it.getValue("tipo").jsonPrimitive.content == "VERO_FALSO" }
 
     // Change a single JSON object, keeping every sibling and the surrounding syntax intact.
     private fun change(target: JsonObject, edit: MutableMap<String, JsonElement>.() -> Unit): String {

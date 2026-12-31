@@ -39,7 +39,8 @@ class DidacticScopesTest {
         assertFailsWith<IllegalArgumentException> { DidacticJson.check(input, spec, readingConcepts = setOf("Nuovo")) }
         val allowed = dest.concepts.take(2).map { it.title }.toSet()
         val incoming = DidacticJson.check(input, spec, readingConcepts = allowed).validDrafts().single()
-        val updated = mergeScript(original, incoming, "Quiz", dest.id, target.id, true)
+        assertFailsWith<IllegalArgumentException> { mergeDidactic(original, incoming, "Quiz", dest.id, target.id, false) }
+        val updated = mergeDidactic(original, incoming, "Quiz", dest.id, target.id, true)
         assertEquals(dest.concepts, updated.chapters.first().concepts)
         assertEquals(target.activities.take(2), updated.units().first().activities.take(2))
         assertEquals(target.activities.map { it.concepts }, updated.units().first().activities.map { it.concepts })
@@ -76,5 +77,27 @@ class DidacticScopesTest {
         assertFailsWith<IllegalArgumentException> { DidacticJson.check(input(first), spec, false) }
         val different = JsonObject(next + ("difficolta" to JsonPrimitive(1 + first.getValue("difficolta").jsonPrimitive.int % 3)))
         assertFailsWith<IllegalArgumentException> { DidacticJson.check(input(different), spec, false) }
+    }
+
+    @Test fun changingReadingsCannotOrphanQuizzesOrReplaceAnUnrelatedIndex() {
+        val original = DidacticJson.check(source, ScriptSpec()).validDrafts().single()
+        val chapter = original.chapters.single()
+        val target = chapter.units.first()
+        val other = original.copy(chapters = listOf(chapter.copy(units = listOf(chapter.units.last()))))
+        assertFailsWith<IllegalArgumentException> {
+            mergeDidactic(original, other, "Letture", chapter.id, target.id, true)
+        }
+        val outline = original.copy(chapters = listOf(chapter.copy(units = listOf(target.copy(activities = emptyList())))))
+        for (scope in listOf("Capitolo", "Tappa")) {
+            assertFailsWith<IllegalArgumentException> {
+                mergeDidactic(outline, other, scope, chapter.id, target.id, true)
+            }
+        }
+    }
+
+    @Test fun operatorsArePartOfTheQuestion() {
+        assertNotEquals(questionKey("Quanto fa 8 + 2?"), questionKey("Quanto fa 8 − 2?"))
+        assertEquals(questionKey("Quanto fa 8 + 2?"), questionKey("quanto   fa 8 + 2 !"))
+        assertNotEquals(questionKey("È maggiore di 1,5?"), questionKey("È maggiore di 15?"))
     }
 }

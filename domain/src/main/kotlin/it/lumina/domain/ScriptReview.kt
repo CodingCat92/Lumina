@@ -89,7 +89,7 @@ object ScriptReviewEngine {
                         fun problem(message:String,fatal:Boolean=false) { issues+=ScriptIssue(at,message,act.id,fatal) }
                         problems(act).forEach { problem(it,true) }
                         if(q) {
-                            if(!seen.add(Evaluator.normalize(act.prompt,Normalization(ignorePunctuation=true)))) problem("Domanda duplicata nella tappa.",true)
+                            if(!seen.add(questionKey(act.prompt))) problem("Domanda duplicata nella tappa.",true)
                             if(act.type!=ActivityType.TRUE_FALSE && act.options.size!=s.alternatives) problem("Alternative attese ${s.alternatives}, trovate ${act.options.size}.")
                             if(act.hints.count(String::isNotBlank)<4) problem("Aiuti incompleti.")
                             if(act.explanation.isBlank()) problem("Manca la spiegazione.")

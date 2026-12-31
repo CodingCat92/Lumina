@@ -7,12 +7,15 @@ import kotlinx.serialization.Serializable
     val guardian:Guardian,val unitIndex:Int=0,val guestCursor:Int=0,val guestTurn:Boolean=false,
     val answers:List<GuestAnswer> = emptyList(),val draftKey:String="",val draft:List<String> = emptyList()
 )
+/** Ignore punctuation at the end of a question, preserving operators and decimal separators. */
+fun questionKey(prompt: String): String = Evaluator.normalize(prompt, Normalization()).trimEnd { it.isWhitespace() || it in "?!.,;:…" }
+
 object Multiplayer {
     /** A textual duplicate is never distributed as a second question. Semantic review is the teacher's responsibility. */
     fun split(unit:UnitContent,perPlayer:Int):Pair<List<Activity>,List<Activity>> {
         require(perPlayer>0)
         val quizzes=unit.activities.filter { it.type in AiAuthoring.quizTypes }
-            .distinctBy { Evaluator.normalize(it.prompt,Normalization(ignorePunctuation=true)) }
+            .distinctBy { questionKey(it.prompt) }
         require(quizzes.size>=perPlayer*2) { "${unit.title}: servono ${perPlayer*2} domande diverse per $perPlayer quiz a giocatore." }
         val balanced=quizzes.sortedWith(compareBy<Activity> { it.difficulty }.thenBy { it.type.ordinal })
         val selected=balanced.take(perPlayer*2)
