@@ -137,6 +137,7 @@ class DidacticJsonTest {
         val request = spec.copy(subject = "Italiano", topic = "Manzoni e il romanzo storico")
         val prompt = DidacticJson.prompt(request)
         val schema = Json.parseToJsonElement(DidacticJson.schema(request)).jsonObject
+        assertEquals(schema, Json.parseToJsonElement(prompt.lineSequence().last()))
         assertTrue(prompt.contains(request.topic))
         assertTrue(prompt.contains("lumina-didattica-1"))
         assertTrue(schema.toString().contains("lumina-didattica-1"))

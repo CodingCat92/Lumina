@@ -129,13 +129,12 @@ class OnboardingTest {
         compose.captureVisual("app-officina")
         compose.onNodeWithText("Testo AI").performScrollTo().performClick()
         compose.onNodeWithText("Incolla il risultato strutturato dell’AI").performScrollTo().performTextReplacement("{non valido}")
-        compose.onNodeWithText("Controlla e mostra anteprima").performScrollTo().performClick()
+        submit("Controlla e mostra anteprima")
         compose.waitUntil(30000) { compose.onAllNodesWithText("Importazione da correggere").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Torna al testo").performClick()
         compose.onNodeWithText("Salva come bozza").assertDoesNotExist()
         compose.onNodeWithText("Apri file .json").assertExists()
         compose.onNodeWithText("Salva schema JSON").performScrollTo().assertIsEnabled()
-        compose.captureVisual("app-testo-json")
         // A valid external document with a different number of questions must not be
         // accepted until the teacher changes the requested quantities or disables comparison.
         val json="""{"formato":"lumina-didattica-1","ambito":"Avventura","materia":"Storia","avventure":[
@@ -146,26 +145,31 @@ class OnboardingTest {
             "spiegazione":"Contiene un testo.","aiuti":["Pensa a una lettera.","Che cosa leggi?","Guarda la firma.","È un testo scritto."],
             "concetto":"Fonti","difficolta":1}]}]}]}]}"""
         compose.onNodeWithText("Incolla il risultato strutturato dell’AI").performScrollTo().performTextReplacement(json)
-        compose.onNodeWithText("Controlla e mostra anteprima").performScrollTo().performClick()
+        submit("Controlla e mostra anteprima")
         compose.waitUntil(30000) { compose.onAllNodesWithText("Torna al testo").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Torna al testo").performClick()
         compose.onNodeWithText("Copia richiesta di correzione").assertExists()
         compose.onNodeWithTag("json-match-counts").performScrollTo().performClick()
-        compose.onNodeWithText("Controlla e mostra anteprima").performScrollTo().performClick()
+        compose.onNodeWithTag("json-match-counts").assertIsOff()
+        submit("Controlla e mostra anteprima")
         compose.waitUntil(30000) { compose.onAllNodesWithText("Apri anteprima").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Apri anteprima").performClick()
         compose.onNodeWithText("Esci").performClick()
-        compose.onNodeWithText("Salva come bozza").performScrollTo().performClick()
+        compose.onNodeWithText("JSON verificato · lumina-didattica-1").performScrollTo().assertIsDisplayed()
+        compose.captureVisual("app-testo-json")
+        submit("Salva come bozza")
         compose.onNodeWithText("Conferma").performClick()
         compose.waitUntil(30000) { compose.onAllNodesWithText("Bozza salvata.",substring=true).fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithText("Formati precedenti").performScrollTo().performClick()
+        submit("Formati precedenti")
+        compose.onNodeWithText("Formati precedenti").assertIsSelected()
+        compose.onNodeWithText("Apri file .txt o .json").assertExists()
         val document="""{"format":"lumina-authoring-1","adventures":[{"title":"Manzoni importato","subject":"Italiano","chapters":[{"title":"La vita","concepts":["Manzoni"],"units":[{"title":"Le origini","activities":[{"type":"TEXT","prompt":"Leggi","body":"Manzoni nacque a Milano.","concepts":["Biografia"]},{"type":"SINGLE","prompt":"Dove nacque?","options":[{"id":"m","text":"Milano"},{"id":"r","text":"Roma"}],"answers":["m"],"concepts":["Biografia"]}]}]}]}]}"""
         compose.onNodeWithText("Incolla il risultato strutturato dell’AI").performScrollTo().performTextReplacement(document.replace("Manzoni nacque a Milano.","Manzoni nacque a Milano. ".repeat(600)))
-        compose.onNodeWithText("Controlla e mostra anteprima").performScrollTo().performClick()
+        submit("Controlla e mostra anteprima")
         compose.waitUntil(30000) { compose.onAllNodesWithText("Documento pronto per l’anteprima").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Apri anteprima").performClick()
         compose.onNodeWithText("Esci").performClick()
-        compose.onNodeWithText("Salva come bozza").performScrollTo().performClick()
+        submit("Salva come bozza")
         compose.onNodeWithText("Conferma").performClick()
         compose.waitUntil(30000) { compose.onAllNodesWithText("Bozza salvata.",substring=true).fetchSemanticsNodes().isNotEmpty() }
         val script="""@LUMINA 2
@@ -187,17 +191,17 @@ B) Roma
 @FINE_REGNO
 @FINE_LUMINA"""
         compose.onNodeWithText("Incolla il risultato strutturato dell’AI").performScrollTo().performTextReplacement(script)
-        compose.onNodeWithText("Controlla e mostra anteprima").performScrollTo().performClick()
+        submit("Controlla e mostra anteprima")
         compose.waitUntil(30000) { compose.onAllNodesWithText("Apri controlli").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Apri controlli").performClick()
         compose.onNodeWithText("Centro di validazione").assertIsDisplayed()
         compose.onNodeWithText("Torna all’importazione").performClick()
         compose.onNodeWithText("Incolla il risultato strutturato dell’AI").performScrollTo().performTextReplacement(script.replace("@SOLUZIONE E","@SOLUZIONE A"))
-        compose.onNodeWithText("Controlla e mostra anteprima").performScrollTo().performClick()
+        submit("Controlla e mostra anteprima")
         compose.waitUntil(30000) { compose.onAllNodesWithText("Documento pronto per l’anteprima").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Apri anteprima").performClick()
         compose.onNodeWithText("Esci").performClick()
-        compose.onNodeWithText("Salva come bozza").performScrollTo().performClick()
+        submit("Salva come bozza")
         compose.onNodeWithText("Conferma").performClick()
         compose.waitUntil(30000) { compose.onAllNodesWithText("Bozza salvata.",substring=true).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Suoni e musica").performScrollTo().performClick()
@@ -220,17 +224,18 @@ B) Roma
         createAdventureWithChatGpt()
     }
 
+    private fun awaitNode(matcher:SemanticsMatcher):SemanticsNodeInteraction {
+        compose.waitUntil(30000) { compose.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty() }
+        return compose.onNode(matcher)
+    }
+    private fun submit(button:String) {
+        // The keyboard may resize the editor between scrolling and pressing the button.
+        awaitNode(hasText(button) and hasClickAction() and isEnabled()).performScrollTo()
+            .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+    }
+
     /** Exercise manual responses with the default chapter, three stops and five quizzes per stop. */
     private fun createAdventureWithChatGpt() {
-        fun awaitNode(matcher:SemanticsMatcher):SemanticsNodeInteraction {
-            compose.waitUntil(30000) { compose.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty() }
-            return compose.onNode(matcher)
-        }
-        fun submit(button:String) {
-            // The keyboard may resize the studio between scrolling and pressing the button.
-            awaitNode(hasText(button) and hasClickAction() and isEnabled()).performScrollTo()
-                .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
-        }
         fun paste(step:String,reply:String) {
             // Wait for this specific checkpoint, as each response reuses the same text field.
             awaitNode(hasText(step))
