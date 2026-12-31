@@ -32,7 +32,7 @@ Invio risposta: verificare proprietario e cursore → valutare → inserire tent
 
 ## Scelte di piattaforma
 
-API minima 26, JDK 17, compile/target 36. Font e asset inclusi localmente. Il database esporta lo schema Room v2 con migrazione 1→2. La rete è facoltativa e riservata al servizio ChatGPT del docente.
+API minima 26, JDK 17, compile/target 36. Font e asset inclusi localmente. Il database esporta lo schema Room v3 con migrazioni 1→2→3. La rete è facoltativa e riservata al servizio ChatGPT del docente.
 
 Il riordino drag and drop, i media e i dialoghi a grafo verranno introdotti con test specifici e migrazioni additive, mantenendo i documenti pubblicati. Non esistono endpoint remoti o servizi generativi.
 
@@ -50,3 +50,11 @@ Il riordino drag and drop, i media e i dialoghi a grafo verranno introdotti con 
 - `AdventurePlan` costruisce una richiesta per l’indice e una per ciascuna tappa. `LuminaScript` controlla il formato, `ScriptReviewEngine` i vincoli didattici della richiesta e `Validator` l’avventura assemblata. Il contesto riprende brani limitati degli ultimi tre passaggi.
 - `AdventureRunner` connette il piano al canale selezionato. Dopo ogni avanzamento `AdventureStore` sostituisce il file di lavoro in modo atomico. La sessione docente e l’identificativo del passaggio proteggono da scritture obsolete. Alla conferma finale `LuminaRepository.saveAuthoring` inserisce una nuova bozza in Room. I profili non ricevono assegnazioni automatiche.
 - `AuthorBridge` usa il token dispositivo e una sola origine HTTPS configurata esplicitamente. Il [servizio privato](bridge/README.md) separa l’accesso del dispositivo da quello del GPT e mantiene le richieste in memoria per 30 minuti. Il protocollo trasporta testo e identificativi. La chiave OpenAI rimane sul servizio.
+
+## Testo AI dalla versione 0.12
+
+1. `DidacticJson.prompt` serializza il contesto didattico come dati e allega un JSON Schema 2020-12. `DidacticSchema` descrive in Kotlin sia la verifica strutturale sia lo schema esportato. [Lo schema di riferimento](docs/schema/lumina-didattica-1.schema.json) usa i valori iniziali di Avventura. L’app genera quello richiesto a partire da `ScriptSpec`.
+2. `TransferHost` usa il selettore Android per l’apertura di un documento o per il salvataggio dello schema. Alla ripresa verifica di nuovo l’autorizzazione del docente. La selezione in memoria sopravvive alla rotazione. `readAuthoringText` decodifica l’input UTF-8 senza sostituzione di byte malformati.
+3. `StrictJsonReader` legge un solo oggetto controllando i nomi duplicati prima della costruzione della mappa di proprietà. `DidacticImport` collega le posizioni delle risposte a ID locali e controlla i riferimenti tra letture e quiz. `mergeDidactic` verifica il risultato dell’inserimento in una bozza esistente. `ScriptReviewEngine` fornisce i conteggi e gli avvisi didattici.
+4. Qualsiasi modifica a testo, ambito, modalità, destinazione o parametri invalida il risultato precedente. `saveAuthoring` verifica il PIN attraverso la sessione autorizzata, controlla il documento di destinazione e salva l’intero insieme in una transazione. La pubblicazione è separata.
+5. Il flusso JSON rigoroso non richiama l’adattatore di compatibilità. I file precedenti passano da **Formati precedenti**. La generazione a tappe nel servizio privato di ChatGPT mantiene il contratto già in uso.

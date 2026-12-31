@@ -36,3 +36,9 @@ L'aggiornamento mantiene il PIN e i progressi. Per evitare suoni inattesi in cla
 ## Dalla 0.10 alla 0.11
 
 La 0.11 conserva lo schema Room 2, l’ID dell’app e la firma di distribuzione. Prima di aggiornare esporta un backup cifrato nell’Officina e salva separatamente i suoni personalizzati. Dalla 0.11, prima di trasferire i dati su un altro tablet, completa il progetto ChatGPT e salvalo come bozza in Percorsi. Le credenziali del servizio e il lavoro ancora in corso rimangono sul dispositivo di origine. Dopo il trasferimento riconfigura il servizio se necessario.
+
+## Dalla 0.11 alla 0.12
+
+Prima dell’aggiornamento salva il backup cifrato nell’Officina e conserva separatamente i suoni personalizzati. Installa la 0.12 sopra la versione esistente. La migrazione Room 2→3 aggiunge la data di rimozione. Il Cestino è inizialmente vuoto e le avventure esistenti conservano la disponibilità e lo stato di archiviazione. Le avventure già eliminate definitivamente nelle versioni precedenti non possono essere ricostruite dall’aggiornamento.
+
+I backup cifrati della 0.12 includono il Cestino e vanno ripristinati sulla 0.12 o su una versione compatibile successiva. Gli eventuali file esportati prima di una cancellazione definitiva restano separati.

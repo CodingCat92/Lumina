@@ -1,9 +1,19 @@
+## 0.12.0-alpha — Testo AI in JSON e Cestino delle avventure
+
+- Nuovo formato [lumina-didattica-1](docs/TESTO-AI-JSON.md) con prompt, schema esportabile e importazione da file o appunti senza correzioni implicite. Disponibili sette ambiti, controlli per tappa e conferma della bozza completa.
+- Aggiunta [avventura su Manzoni](domain/src/test/resources/Manzoni.json). I file Script 2 e lumina-authoring-1 si aprono con **Formati precedenti**.
+- Il confronto fra domande conserva operatori matematici e separatori decimali.
+
+- In Percorsi il docente può spostare nel Cestino bozze e avventure pubblicate o archiviate. Il Cestino permette di ripristinare ogni avventura o confermarne l’eliminazione definitiva.
+- Il comando di cancellazione diretta in Azzeramenti è stato sostituito da un collegamento al Cestino. Sessioni e assegnazioni dei percorsi rimossi restano sospese fino al ripristino.
+- Migrazione Room 2→3 e salvataggio dello stato del Cestino nel backup cifrato. [Guida per il docente](docs/TEACHER.md#cestino-delle-avventure) e [verifiche della 0.12](docs/testing/RESULTS.md).
+
 ## 0.11.0-alpha — Avventure con ChatGPT
 
 - L’Officina riceve testo condiviso tramite Android, chiede il PIN e lascia al docente la decisione di verificarlo e salvarlo.
 - Progetto persistente con indice, tappe in sequenza, ripresa, anteprima e salvataggio in bozza. Compressione trasparente delle avventure grandi in Room.
 - [Servizio HTTPS facoltativo](bridge/README.md) per GPT Actions e per la generazione automatica con OpenAI Responses. Token del dispositivo protetto da Android Keystore.
-- [Guida ChatGPT](docs/CHATGPT.md) e [verifiche della 0.11](docs/testing/RESULTS.md).
+- [Guida ChatGPT](docs/CHATGPT.md) e [verifiche della 0.11](docs/testing/RESULTS-0.11.md).
 
 ## 0.10.0-alpha — Il sentiero e le stelle
 

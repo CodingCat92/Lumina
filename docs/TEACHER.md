@@ -12,9 +12,11 @@ In **ChatGPT** inserisci l’argomento, apri **Struttura e obiettivi** e tocca *
 
 ## Usare un testo preparato con un assistente esterno
 
-Scegli **Testo AI**, imposta l’ambito e gli obiettivi e premi **Copia prompt**. Incolla la risposta oppure apri il file di testo. Premi **Controlla e mostra anteprima** e verifica i contenuti. Il centro di validazione consente di correggere le singole attività. Salva la bozza e completa la pubblicazione in **Percorsi**.
+Scegli **Testo AI → JSON rigoroso**, imposta l’ambito e gli obiettivi e premi **Copia prompt**. Il prompt include già lo schema per quella struttura. Puoi allegarlo all’assistente anche come file con **Salva schema JSON**. Chiedi all’assistente di restituire il materiale completo in un file JSON UTF-8. Scegli **Apri file .json** e reinserisci il PIN oppure incolla l’intera risposta.
 
-Per un corso lungo, prepara prima **Indice** e sviluppa i capitoli separatamente. La [guida a Lumina Script 2](SCRIPT.md) spiega come farlo e include un esempio pronto per il tablet.
+Premi **Controlla e mostra anteprima**. Se appare un errore, tocca **Copia richiesta per l’AI** e incollala nella stessa conversazione. Controlla il documento corretto. Dopo l’anteprima scegli **Salva come bozza → Conferma**, quindi apri **Percorsi** per la pubblicazione. Per un corso lungo puoi iniziare da **Indice**.
+
+La [guida al JSON didattico](TESTO-AI-JSON.md) include un’avventura pronta per la prova. Per materiali precedenti scegli **Formati precedenti**, che conserva [Lumina Script 2](SCRIPT.md) e il JSON storico.
 
 ## Costruire da zero
 
@@ -29,7 +31,25 @@ Per un corso lungo, prepara prima **Indice** e sviluppa i capitoli separatamente
 9. Usare **Missioni** per aggiungere, rinominare, duplicare, disattivare o rimuovere le missioni dell’avventura. Definire obiettivo, quantità e cristalli.
 10. Premere **Pubblica**, correggere eventuali errori, scegliere i profili destinatari e confermare **Pubblica e aggiorna**. La nuova versione aggiorna i loro menu e le sezioni didattiche. I profili non selezionati mantengono le precedenti assegnazioni. Nessun destinatario significa pubblicazione senza assegnazione. Le sessioni già aperte continuano con i contenuti precedenti.
 
-Le modifiche alla bozza vengono salvate con ogni cambiamento. Rinominare o riordinare non cambia gli ID. Archiviare un percorso lo nasconde dalle nuove assegnazioni, ma non sottrae i percorsi già assegnati agli alunni. Le versioni storiche restano disponibili finché non si elimina l’intero percorso in **Azzeramenti**.
+Le modifiche alla bozza vengono salvate con ogni cambiamento. Rinominare o riordinare non cambia gli ID.
+
+## Cestino delle avventure
+
+Apri **Officina del docente → Percorsi** con il PIN. Puoi spostare nel Cestino qualsiasi avventura salvata, comprese le bozze incomplete e le avventure archiviate.
+
+| Scelta | Effetto per la classe | Come tornare indietro |
+|---|---|---|
+| **Archivia** in Percorsi | Gli alunni già assegnati possono continuare. L’avventura è esclusa dalle nuove assegnazioni. | Scegli **Ripristina** in Percorsi |
+| **Sposta nel cestino** in Percorsi | Dopo la conferma il percorso scompare dai menu di tutti gli alunni. Le assegnazioni, le versioni e le sessioni rimangono salvate. | Apri **Cestino** e conferma **Ripristina** |
+| **Elimina definitivamente** nel Cestino | Cancella la bozza, tutte le versioni, le assegnazioni, le partite e lo storico didattico relativo a quel percorso per tutti i profili. | L’operazione è irreversibile nell’app |
+
+Il **Cestino** mostra le avventure dalla più recente alla meno recente, con materia, titolo, data e ora. Non si svuota automaticamente. Il pulsante **Apri il cestino** in **Azzeramenti** porta alla stessa schermata. Al ripristino, un’avventura archiviata torna archiviata e una bozza rimane una bozza. Una partita multiplayer sospesa resta associata al profilo. Se vuoi giocare un’altra partita con lo stesso profilo, ripristina prima l’avventura e termina la partita in sospeso.
+
+Prima della cancellazione definitiva controlla il titolo e le conseguenze nella finestra di conferma. Puoi scegliere **Annulla** ed esportare un backup cifrato da **Trasferimenti**. Il backup include anche le avventure nel Cestino. Le copie esportate in precedenza restano nelle destinazioni scelte. La cancellazione definitiva conserva i profili, il diario, i premi acquisiti, gli XP, i cristalli e l’inventario.
+
+Se vuoi soltanto ricominciare con un singolo alunno, usa **Azzeramenti → Ricomincia** per quel profilo e percorso. Per rimuovere soltanto un’assegnazione usa **Profili**.
+
+![Ripristino ed eliminazione definitiva di una bozza nel Cestino](screenshots/0.12.0/app-cestino.webp)
 
 ## Visibilità, aggiornamenti e missioni
 

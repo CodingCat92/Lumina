@@ -1,0 +1,346 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Lumina · Avventura",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "formato",
+    "ambito",
+    "materia",
+    "avventure"
+  ],
+  "properties": {
+    "formato": {
+      "type": "string",
+      "const": "lumina-didattica-1"
+    },
+    "ambito": {
+      "type": "string",
+      "const": "Avventura"
+    },
+    "materia": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "avventure": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "titolo",
+          "capitoli"
+        ],
+        "properties": {
+          "titolo": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "capitoli": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "titolo",
+                "ambiente",
+                "narrazione",
+                "tappe"
+              ],
+              "properties": {
+                "titolo": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "ambiente": {
+                  "type": "string",
+                  "enum": [
+                    "Foresta incantata",
+                    "Biblioteca arcana",
+                    "Rovine dimenticate",
+                    "Isole celesti",
+                    "Terre di fuoco",
+                    "Regno sommerso",
+                    "Montagne dei cristalli",
+                    "Deserto delle meraviglie",
+                    "Cittadella delle stelle",
+                    "Giardini della conoscenza"
+                  ]
+                },
+                "narrazione": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "tappe": {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "titolo",
+                      "letture",
+                      "quiz"
+                    ],
+                    "properties": {
+                      "titolo": {
+                        "type": "string",
+                        "pattern": "\\S"
+                      },
+                      "letture": {
+                        "type": "array",
+                        "minItems": 2,
+                        "maxItems": 2,
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "titolo",
+                            "testo",
+                            "concetto",
+                            "definizione"
+                          ],
+                          "properties": {
+                            "titolo": {
+                              "type": "string",
+                              "pattern": "\\S"
+                            },
+                            "testo": {
+                              "type": "string",
+                              "pattern": "\\S"
+                            },
+                            "concetto": {
+                              "type": "string",
+                              "pattern": "\\S"
+                            },
+                            "definizione": {
+                              "type": "string",
+                              "pattern": "\\S"
+                            }
+                          }
+                        }
+                      },
+                      "quiz": {
+                        "type": "array",
+                        "minItems": 5,
+                        "maxItems": 5,
+                        "items": {
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "tipo",
+                                "domanda",
+                                "opzioni",
+                                "soluzioni",
+                                "spiegazione",
+                                "aiuti",
+                                "concetto",
+                                "difficolta"
+                              ],
+                              "properties": {
+                                "tipo": {
+                                  "type": "string",
+                                  "const": "SINGOLA"
+                                },
+                                "domanda": {
+                                  "type": "string",
+                                  "pattern": "\\S"
+                                },
+                                "opzioni": {
+                                  "type": "array",
+                                  "minItems": 4,
+                                  "maxItems": 4,
+                                  "uniqueItems": true,
+                                  "items": {
+                                    "type": "string",
+                                    "pattern": "\\S"
+                                  }
+                                },
+                                "soluzioni": {
+                                  "type": "array",
+                                  "minItems": 1,
+                                  "maxItems": 1,
+                                  "items": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 4
+                                  }
+                                },
+                                "spiegazione": {
+                                  "type": "string",
+                                  "pattern": "\\S"
+                                },
+                                "aiuti": {
+                                  "type": "array",
+                                  "minItems": 4,
+                                  "maxItems": 4,
+                                  "uniqueItems": true,
+                                  "items": {
+                                    "type": "string",
+                                    "pattern": "\\S"
+                                  }
+                                },
+                                "concetto": {
+                                  "type": "string",
+                                  "pattern": "\\S"
+                                },
+                                "difficolta": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 3
+                                }
+                              }
+                            },
+                            {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "tipo",
+                                "domanda",
+                                "opzioni",
+                                "soluzioni",
+                                "spiegazione",
+                                "aiuti",
+                                "concetto",
+                                "difficolta"
+                              ],
+                              "properties": {
+                                "tipo": {
+                                  "type": "string",
+                                  "const": "MULTIPLA"
+                                },
+                                "domanda": {
+                                  "type": "string",
+                                  "pattern": "\\S"
+                                },
+                                "opzioni": {
+                                  "type": "array",
+                                  "minItems": 4,
+                                  "maxItems": 4,
+                                  "uniqueItems": true,
+                                  "items": {
+                                    "type": "string",
+                                    "pattern": "\\S"
+                                  }
+                                },
+                                "soluzioni": {
+                                  "type": "array",
+                                  "minItems": 2,
+                                  "maxItems": 3,
+                                  "uniqueItems": true,
+                                  "items": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 4
+                                  }
+                                },
+                                "spiegazione": {
+                                  "type": "string",
+                                  "pattern": "\\S"
+                                },
+                                "aiuti": {
+                                  "type": "array",
+                                  "minItems": 4,
+                                  "maxItems": 4,
+                                  "uniqueItems": true,
+                                  "items": {
+                                    "type": "string",
+                                    "pattern": "\\S"
+                                  }
+                                },
+                                "concetto": {
+                                  "type": "string",
+                                  "pattern": "\\S"
+                                },
+                                "difficolta": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 3
+                                }
+                              }
+                            },
+                            {
+                              "type": "object",
+                              "additionalProperties": false,
+                              "required": [
+                                "tipo",
+                                "domanda",
+                                "opzioni",
+                                "soluzioni",
+                                "spiegazione",
+                                "aiuti",
+                                "concetto",
+                                "difficolta"
+                              ],
+                              "properties": {
+                                "tipo": {
+                                  "type": "string",
+                                  "const": "VERO_FALSO"
+                                },
+                                "domanda": {
+                                  "type": "string",
+                                  "pattern": "\\S"
+                                },
+                                "opzioni": {
+                                  "type": "array",
+                                  "const": [
+                                    "Vero",
+                                    "Falso"
+                                  ]
+                                },
+                                "soluzioni": {
+                                  "type": "array",
+                                  "minItems": 1,
+                                  "maxItems": 1,
+                                  "items": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 2
+                                  }
+                                },
+                                "spiegazione": {
+                                  "type": "string",
+                                  "pattern": "\\S"
+                                },
+                                "aiuti": {
+                                  "type": "array",
+                                  "minItems": 4,
+                                  "maxItems": 4,
+                                  "uniqueItems": true,
+                                  "items": {
+                                    "type": "string",
+                                    "pattern": "\\S"
+                                  }
+                                },
+                                "concetto": {
+                                  "type": "string",
+                                  "pattern": "\\S"
+                                },
+                                "difficolta": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 3
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

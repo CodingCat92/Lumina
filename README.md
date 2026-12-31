@@ -1,4 +1,4 @@
-> Versione 0.11.0-alpha · [APK e release](https://github.com/CodingCat92/Lumina/releases/tag/v0.11.0-alpha) · [restyling cinematografico](docs/CINEMATIC-DESIGN.md) · [funzioni e modalità d’uso](docs/UPDATE-0.4.md) · [verifiche eseguite](docs/testing/RESULTS.md).
+> Versione 0.12.0-alpha · [APK e release](https://github.com/CodingCat92/Lumina/releases/tag/v0.12.0-alpha) · [restyling cinematografico](docs/CINEMATIC-DESIGN.md) · [funzioni e modalità d’uso](docs/UPDATE-0.4.md) · [verifiche eseguite](docs/testing/RESULTS.md).
 
 # Lumina
 
@@ -6,11 +6,23 @@
 
 Applicazione Android nativa con attività offline per costruire ed esplorare percorsi didattici con un Custode fantasy. Progetto in italiano, pensato per tablet e per l’uso sullo stesso dispositivo da parte di docente e alunni.
 
-## Versione 0.11.0-alpha
+## Versione 0.12.0-alpha
 
 Questo repository contiene un incremento funzionante del progetto, **non la versione finale delle specifiche 1.0**. Il ciclo essenziale collega editor, pubblicazione, assegnazione, prove, progressi persistenti e ricompense. [ROADMAP.md](ROADMAP.md) e [matrice dei requisiti](docs/REQUIREMENTS.md) distinguono implementazione attuale, parti parziali e lavoro restante. Non usare l’alpha come unica copia di dati scolastici importanti.
 
 [Direzione grafica cinematografica](docs/CINEMATIC-DESIGN.md) · [Conservazione dei dati, PIN e firma degli aggiornamenti](docs/UPDATES.md)
+
+### Testo AI e file JSON
+
+**Officina → Testo AI → JSON rigoroso** prepara il prompt e lo schema per l’ambito selezionato. Con **Apri file .json** scegli la risposta dell’assistente e premi **Controlla e mostra anteprima**. Solo dopo un controllo completo e una conferma, il materiale diventa una bozza modificabile in **Percorsi**. Gli errori indicano il campo da correggere o la posizione nel file.
+
+[Guida al JSON didattico](docs/TESTO-AI-JSON.md) · [Scarica Manzoni.json](https://github.com/CodingCat92/Lumina/releases/download/v0.12.0-alpha/Manzoni.json) · [Schema con le quantità iniziali](docs/schema/lumina-didattica-1.schema.json)
+
+### Cestino delle avventure
+
+Nell’**Officina del docente → Percorsi**, scegli **Sposta nel cestino** e conferma. L’avventura scompare dai menu degli alunni. Le versioni e i progressi restano sul tablet. In **Cestino** puoi scegliere **Ripristina** oppure **Elimina definitivamente** per la singola avventura. La seconda azione richiede una conferma e rimuove anche i dati didattici associati. Premi, inventario e diario restano ai profili.
+
+[Quando usare Archivia e quando usare il Cestino](docs/TEACHER.md#cestino-delle-avventure)
 
 ### Avventure con ChatGPT
 
@@ -19,7 +31,7 @@ In **Officina del docente → ChatGPT** scegli classe, obiettivi, capitoli, tapp
 - **Subito, senza chiave API** · Scambia le richieste e le risposte con ChatGPT tramite copia, condivisione Android o file.
 - **Automazione** · Con il [servizio privato](bridge/README.md) e una chiave OpenAI configurata sul server, scegli **Genera tutto il percorso**. L’API ha una fatturazione separata da ChatGPT. Per un GPT privato con Actions puoi invece condividere un passaggio alla volta tramite il suo identificativo.
 
-[Guida alla prima avventura e alla ripresa](docs/CHATGPT.md) · [Pacchetto del servizio privato](https://github.com/CodingCat92/Lumina/releases/download/v0.11.0-alpha/Lumina-ponte-0.11.0-alpha.zip)
+[Guida alla prima avventura e alla ripresa](docs/CHATGPT.md) · [Pacchetto del servizio privato](https://github.com/CodingCat92/Lumina/releases/download/v0.12.0-alpha/Lumina-ponte-0.12.0-alpha.zip)
 
 ![Un progetto ripreso alla seconda tappa durante il test Android](docs/screenshots/0.11.0/app-chatgpt.webp)
 
@@ -47,9 +59,9 @@ In **Custode → Apri il Santuario** osserva da vicino le forme sbloccate. Ogni 
 
 ### Lumina Script 2
 
-Da **Officina → Testo AI** puoi preparare un indice, sviluppare una tappa alla volta o importare un’avventura completa. Il prompt chiede testo strutturato. Il centro di validazione permette di correggere un singolo quiz prima di salvare la bozza.
+Da **Officina → Testo AI → Formati precedenti** puoi preparare un indice, sviluppare una tappa alla volta o importare un’avventura completa. Il prompt chiede testo strutturato. Il centro di validazione permette di correggere un singolo quiz prima di salvare la bozza.
 
-[Guida e formati](docs/SCRIPT.md) · [Scarica Manzoni.txt](https://github.com/CodingCat92/Lumina/releases/download/v0.11.0-alpha/Manzoni.txt) · [Leggi l’esempio](domain/src/test/resources/Manzoni.txt)
+[Guida e formati](docs/SCRIPT.md) · [Scarica Manzoni.txt](https://github.com/CodingCat92/Lumina/releases/download/v0.12.0-alpha/Manzoni.txt) · [Leggi l’esempio](domain/src/test/resources/Manzoni.txt)
 
 ### Musica e suoni
 
@@ -110,7 +122,7 @@ Usare sempre lo stesso applicationId e la stessa chiave di firma per aggiornare 
 
 ## GitHub Actions e APK
 
-[Scarica la prerelease 0.11.0-alpha con firma stabile](https://github.com/CodingCat92/Lumina/releases/tag/v0.11.0-alpha).
+[Scarica la prerelease 0.12.0-alpha con firma stabile](https://github.com/CodingCat92/Lumina/releases/tag/v0.12.0-alpha).
 
 La workflow `Android` compila, esegue test JVM/Room, Android Lint, compila i test Compose e avvia un job emulator. Aprire **Actions → Android → esecuzione completata → Artifacts → Lumina-debug-…**. L’artefatto resta disponibile 14 giorni. Il report dei test effettivamente eseguiti in questo incremento è in [docs/testing/RESULTS.md](docs/testing/RESULTS.md); una workflow configurata non equivale a un’esecuzione riuscita.
 
@@ -119,7 +131,7 @@ La workflow `Android` compila, esegue test JVM/Room, Android Lint, compila i tes
 - [Architettura](ARCHITECTURE.md), [database](docs/DATABASE.md), [privacy e sicurezza](docs/SECURITY.md).
 - [Manuale docente](docs/TEACHER.md), [guida alunno](docs/STUDENT.md).
 - [Punteggi](docs/REWARDS.md), [Memoria di Lumina](docs/LEARNING.md).
-- [Formato pacchetti e backup](docs/PACKAGES.md), [schema JSON](docs/schema/lumina-v2.schema.json).
+- [Formato pacchetti e backup](docs/PACKAGES.md), [schema dei pacchetti](docs/schema/lumina-v2.schema.json), [schema di Testo AI](docs/schema/lumina-didattica-1.schema.json).
 - [Roadmap](ROADMAP.md), [requisiti](docs/REQUIREMENTS.md), [changelog](CHANGELOG.md), [test](docs/testing/RESULTS.md).
 - [Asset e licenze](docs/ASSETS.md).
 

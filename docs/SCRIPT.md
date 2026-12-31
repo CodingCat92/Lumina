@@ -1,9 +1,11 @@
 # Lumina Script 2 · Preparare lezioni con un assistente esterno
 
+Questa guida riguarda **Formati precedenti**. Per creare materiali nel nuovo formato usa la [guida a JSON rigoroso](TESTO-AI-JSON.md).
+
 ## Prova in pochi minuti
 
 1. Scarica [Manzoni.txt](https://github.com/CodingCat92/Lumina/releases/download/v0.8.0-alpha/Manzoni.txt) sul tablet. Puoi anche [leggere il testo completo](../domain/src/test/resources/Manzoni.txt).
-2. Apri **Officina del docente → Testo AI** con il PIN e seleziona **Avventura**.
+2. Apri **Officina del docente → Testo AI → Formati precedenti** con il PIN e seleziona **Avventura**.
 3. In **Configura struttura e didattica** indica un capitolo, due tappe, una lettura e quattro quiz per tappa. Per due giocatori attiva **Multiplayer** e indica due quiz a testa. Lascia disattivato il conteggio per tipologia perché le due tappe hanno combinazioni diverse.
 4. Tocca **Apri file .txt o .json** e scegli il file. Se l’Officina si blocca dopo il passaggio al selettore Android, inserisci di nuovo il PIN. In alternativa incolla tutto il testo.
 5. Premi **Controlla e mostra anteprima**. Sono attesi un’avventura, un capitolo, due tappe, due letture, otto quiz, otto soluzioni e 32 aiuti. Eventuali avvisi sulla lunghezza delle letture lasciano il testo intatto.

@@ -7,7 +7,7 @@ Stati: **presente** = comportamento implementato nell’incremento, con evidenze
 | 1 Missione | Parziale | App nativa e Officina reali; ecosistema finale ancora in sviluppo |
 | 2 Filosofia | Presente nei flussi attuali | Nessuna perdita premi/pressione, scelta del ritmo |
 | 3 Fondamenti pedagogici | Parziale | Aiuti, retrieval, ripasso, soglia e riflessione; fading/interleaving automatici mancanti |
-| 4 Gerarchia | Parziale | Cinque livelli nel documento, UUID, copie, riordino per pulsanti e drag delle prove; CRUD/archivio e drag a ogni livello da completare |
+| 4 Gerarchia | Parziale | Cinque livelli nel documento, UUID, copie, riordino per pulsanti e drag delle prove; Cestino, ripristino ed eliminazione definitiva delle avventure. Archivio e trascinamento a ogni livello da completare |
 | 5 Grafica | Parziale | Paesaggi, carte, pergamene, figure celesti e 120 oggetti illustrati. Restano da verificare leggibilità e prestazioni su più tablet fisici. |
 | 6 Onboarding | Parziale | PIN confermato, avviso, profilo, Custode; wizard grafico e accessibilità prima del primo profilo da ampliare |
 | 7 Officina protetta | Presente | Gate interno, KDF, Keystore, cooldown, blocco; test lifecycle/Keystore reali da verificare nel report |
@@ -34,12 +34,12 @@ Stati: **presente** = comportamento implementato nell’incremento, con evidenze
 | 28 Missioni | Parziale | Editor missioni per avventura, sei obiettivi, premi idempotenti, calendario locale e isolamento; suggerimenti automatici di missioni e regole avanzate da completare |
 | 29 Diario | Parziale | Profilo, titolo/testo/data, ricerca, autosave e cancellazione; tag, immagini, formattazione e collegamenti mancanti |
 | 30 Multimedia | Pianificato | Media3/Coil e SAF allegati, hotspot normalizzati da implementare |
-| 31 Officina | Parziale | Editor, pannelli, anteprima, versioni, validazione, copie; modelli, attività condivise, drag, media e editor avanzati mancanti |
+| 31 Officina | Parziale | Editor, pannelli, anteprima, versioni, copie, Cestino e [JSON rigoroso](TESTO-AI-JSON.md). Restano da realizzare modelli, attività condivise, drag, media e editor avanzati. |
 | 32 Report | Parziale | Dati reali, aiuti, tempi, risposte, CSV/PDF; filtri e confronti completi mancanti |
 | 33 Accessibilità | Parziale | Font, testo, contrasto, tema, Focus, voce locale, timer, comandi di pagina e vista testuale della costellazione. Restano da verificare TalkBack e tastiera. |
 | 34 Tecnologia | Presente per le feature attuali | Kotlin/Compose/Room/StateFlow/DataStore/Hilt/SAF/Keystore; media/Lottie da integrare quando usati |
 | 35 Architettura | Presente con espansione pianificata | Domain puro + app per responsabilità; moduli feature successivi |
-| 36 Database | Parziale | 12 tabelle relazionali, versioni salvate della gerarchia e schema Room. Manca la normalizzazione di tutte le entità finali. |
+| 36 Database | Parziale | 12 tabelle relazionali, versioni salvate della gerarchia e schema Room 3 con migrazioni 1→2→3. Manca la normalizzazione di tutte le entità finali. |
 | 37 Offline | Presente | Font, lezioni, editor, controlli e progressi locali. INTERNET per il solo servizio opzionale del docente |
 | 38 Pacchetti/backup | Parziale | Pacchetto testuale validato, copia indipendente, backup cifrato senza PIN; media/conflitti avanzati mancanti |
 | 39 Tablet UX | Parziale | Pannelli e navigazione adattivi, touch e bottoni accessibili; collaudo tablet ampio necessario |

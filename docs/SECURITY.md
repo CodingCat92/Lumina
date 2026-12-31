@@ -35,3 +35,13 @@ Il collegamento facoltativo invia al servizio HTTPS scelto l’identificativo de
 Il tablet usa una chiave AES/GCM di Android Keystore con alias `lumina.author.bridge.v1` per proteggere origine e token in `noBackupFilesDir/author-bridge.v1`. Il PIN ha una chiave diversa. Il client blocca i reindirizzamenti. **Rimuovi collegamento** elimina i dati di connessione locali. Per la revoca effettiva ruota il token sul servizio. **Elimina progetto in corso** cancella il progetto di lavoro locale. Le copie già condivise restano soggette alle procedure dei rispettivi destinatari.
 
 Il [servizio](../bridge/README.md) è per un solo docente. Conserva fino a 256 richieste in RAM con scadenza a 30 minuti. Il riavvio azzera anche la protezione dai duplicati. Usa un GPT privato, limita le spese API lato fornitore e controlla i log dell’eventuale proxy aggiuntivo.
+
+## Cancellazione delle avventure
+
+Solo un docente autenticato può spostare un’avventura nel Cestino, ripristinarla o confermarne l’eliminazione definitiva. Il Cestino mantiene la bozza e i dati associati sul tablet e nel backup cifrato. Non è previsto un termine di conservazione automatico. Per rimuovere i dati didattici dal database locale occorre confermare **Elimina definitivamente**. I dati dei profili, il diario e i premi restano disponibili. Le copie e i report esportati sono gestiti dal docente nelle rispettive destinazioni.
+
+## Importazione JSON da Testo AI
+
+Il contenuto esterno viene trattato come dati. Il lettore rifiuta input oltre due milioni di caratteri UTF-16, più di 48 livelli di annidamento, stringhe Unicode malformate e proprietà duplicate, anche se codificate con escape differenti. Per i file si controlla anche la decodifica UTF-8. Il documento non può definire uno schema, riferimenti remoti, codice da eseguire, profili, punteggi o identificativi interni. I concetti didattici e le opzioni sono risolti localmente.
+
+La funzione di copia usa gli appunti di sistema. Nel caso di un frammento, il prompt può contenere titoli, concetti e letture del percorso selezionato. Rimuovi eventuali informazioni personali prima di condividerlo. La validazione controlla la forma e i collegamenti del materiale. L’autore resta responsabile della correttezza e dell’adeguatezza didattica.
