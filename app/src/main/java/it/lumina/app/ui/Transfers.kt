@@ -29,13 +29,13 @@ class TransferPlan(
     val audioTitle:String="",
     val audioLicense:String="",
     val audioChannel:SoundChannel=SoundChannel.MUSIC,
-    val schema:String?=null
+    val authoringText:String?=null
 ) {
     // The ViewModel keeps the pending choice across rotation, including the second PIN screen.
     // Neither the document nor its private URI is written to saved instance state.
     internal var launched=false
     internal var selection by mutableStateOf<Uri?>(null)
-    internal val inAuthoring get()=kind=="didactic-json" || kind=="didactic-schema" || kind=="script"
+    internal val inAuthoring get()=kind=="didactic-prompt" || kind=="didactic-json" || kind=="didactic-schema" || kind=="script"
     fun clear() { password.fill('\u0000'); selection=null }
 }
 fun InputStream.boundedBytes(max:Int):ByteArray { val out=ByteArrayOutputStream(); val buffer=ByteArray(8192); var total=0; while(true) { val n=read(buffer); if(n<0) break; total+=n; require(total<=max) { "Il file supera il limite consentito." }; out.write(buffer,0,n) }; return out.toByteArray() }
@@ -64,6 +64,7 @@ internal fun InputStream.readAuthoringText():String {
         } else current.selection=result
     }
     val create=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream"),::receive)
+    val createPrompt=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain"),::receive)
     val createSchema=rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json"),::receive)
     val open=rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument(),::receive)
     LaunchedEffect(plan?.requestId) {
@@ -78,6 +79,7 @@ internal fun InputStream.readAuthoringText():String {
             p.launched=true
             vm.gate.close()
             when(p.kind) {
+                "didactic-prompt" -> createPrompt.launch("Lumina-prompt.txt")
                 "didactic-schema" -> createSchema.launch("lumina-didattica-1.schema.json")
                 "didactic-json" -> open.launch(arrayOf("application/json","text/json","text/plain","application/octet-stream"))
                 "script","studio" -> open.launch(arrayOf("text/plain","application/json","text/*"))
@@ -128,7 +130,7 @@ internal fun InputStream.readAuthoringText():String {
                     if(p.kind=="import") vm.repository.importContent(bytes) else vm.repository.restore(bytes,p.password)
                 } else {
                     val bytes=when(p.kind) {
-                        "didactic-schema" -> requireNotNull(p.schema).encodeToByteArray()
+                        "didactic-schema","didactic-prompt" -> requireNotNull(p.authoringText).encodeToByteArray()
                         "content" -> vm.repository.exportContent(p.entityId)
                         "backup" -> vm.repository.backup(p.password)
                         "csv" -> vm.repository.reportCsv(p.entityId).toByteArray()
@@ -139,7 +141,8 @@ internal fun InputStream.readAuthoringText():String {
                     withContext(Dispatchers.IO) { requireNotNull(context.contentResolver.openOutputStream(target,"wt")).use { it.write(bytes) } }
                 }
                 vm.audio.event(SoundEvent.SAVE,2)
-                if(p.kind=="didactic-schema") vm.authoring.message="Schema JSON salvato. Ora puoi allegarlo al prompt."
+                if(p.kind=="didactic-prompt") vm.authoring.message="Prompt salvato. Invialo all’AI e importa qui la sua risposta."
+                else if(p.kind=="didactic-schema") vm.authoring.message="Schema JSON salvato. Ora puoi allegarlo al prompt."
                 else vm.error.value="Operazione completata. Il PIN di questa installazione non è stato modificato."
             } finally {
                 if(p.inAuthoring) vm.authoring.fileReady=true

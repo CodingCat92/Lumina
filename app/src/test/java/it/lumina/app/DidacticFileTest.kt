@@ -9,6 +9,8 @@ import it.lumina.app.ui.AuthoringState
 import it.lumina.app.ui.readAuthoringText
 import it.lumina.domain.*
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -76,6 +78,37 @@ class DidacticFileTest {
         state.report = report
         state.format(false)
         assertNull(state.report)
+    }
+
+    @Test fun recoveryKeepsItsOutlineAcrossFilesAndDropsStalePreviews() {
+        val state = AuthoringState()
+        state.configure(spec)
+        state.format(false)
+        state.compareQuantities(false)
+        val index = "@LUMINA 2 @REGNO Storia @AVVENTURA L’antichità @CAPITOLO Le fonti @AMBIENTE Rovine dimenticate @NARRAZIONE Leggi gli indizi. @TAPPA Le tracce @FINE_TAPPA @FINE_CAPITOLO @FINE_AVVENTURA @FINE_REGNO @FINE_LUMINA"
+        state.update(index)
+        state.detected = OutlineRecovery.detect(index, state.spec)
+        val base = requireNotNull(state.detected)
+        state.complete(outline = base)
+        assertTrue(state.matchCounts && state.strictJson && state.input.isEmpty())
+        val unit = kotlinx.serialization.json.Json.parseToJsonElement(source)
+            .jsonObject.getValue("avventure").jsonArray.single().jsonObject
+            .getValue("capitoli").jsonArray.single().jsonObject.getValue("tappe").jsonArray.single()
+        state.receive("""{"formato":"lumina-didattica-1","ambito":"Tappa","tappa":$unit}""")
+        val plan = CourseCompletion(requireNotNull(state.importedOutline),state.spec)
+        val (review,draft) = plan.check(state.input)
+        state.completedDraft=draft
+        state.report=review
+        assertEquals(base.units().single().id,draft.units().single().id)
+        state.stepByStep(true)
+        assertNull(state.report)
+        assertNull(state.completedDraft)
+        assertEquals(base,state.importedOutline)
+        state.complete(savedId=base.id)
+        assertNull(state.importedOutline)
+        assertEquals(base.id,state.target)
+        state.chooseScope("Avventura")
+        assertNull(state.target)
     }
 
     @Test fun invalidBytesCannotSilentlyChangeTheLesson() {

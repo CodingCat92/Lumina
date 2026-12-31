@@ -178,7 +178,8 @@ internal class StudioController(
         message = when {
             waiting -> "Il GPT deve ancora consegnare la risposta. Riprova tra poco."
             work?.plan?.done == true -> "Tutte le tappe sono valide. Controlla l’anteprima e salva la bozza."
-            else -> "Passaggio verificato e salvato. Puoi proseguire o tornare più tardi."
+            w.plan.draft == null -> "Indice salvato. Ora usa il nuovo prompt per creare le letture e i quiz della prima tappa."
+            else -> "Tappa salvata. Il prompt successivo è pronto. Puoi proseguire ora o tornare più tardi."
         }
     }
 

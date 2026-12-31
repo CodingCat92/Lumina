@@ -53,11 +53,19 @@ internal fun AdventureStudio(vm: LuminaViewModel, onImport: () -> Unit) {
             StudioSetup(studio, onImport)
         } else {
             val plan = w.plan
+            val prompt = if (!studio.running && !plan.done) remember(w) { runCatching { w.prompt() } } else null
             LuminaCard(Modifier.fillMaxWidth()) {
                 Text(plan.draft?.title ?: plan.spec.topic, style=MaterialTheme.typography.titleLarge)
-                Text(plan.label, style=MaterialTheme.typography.titleMedium)
-                LinearProgressIndicator(progress={ plan.completed.toFloat()/plan.total },modifier=Modifier.fillMaxWidth())
-                Text("${plan.completed} di ${plan.total} tappe verificate · ${plan.spec.chapters} capitoli · ${plan.spec.total} quiz per tappa")
+                StudioProgress(plan)
+                prompt?.getOrNull()?.let { text ->
+                    val target = if (plan.draft == null) "l’indice" else "la tappa ${plan.completed + 1} di ${plan.total}"
+                    Text("Prima dell’invio controlla il testo ed evita dati degli alunni.", style=MaterialTheme.typography.bodySmall)
+                    OutlinedButton(onClick={ studio.showRequest = !studio.showRequest }) {
+                        Text(if (studio.showRequest) "Nascondi richiesta" else "Leggi richiesta")
+                    }
+                    if (studio.showRequest) Text(text,Modifier.fillMaxWidth().heightIn(max=260.dp).verticalScroll(rememberScrollState()))
+                    PrimaryButton("Copia prompt per $target", { studio.copy(context,text) }, Modifier.testTag("studio-copy-step"))
+                }
                 if (studio.running) {
                     LinearProgressIndicator(Modifier.fillMaxWidth())
                     if (studio.generating) {
@@ -73,21 +81,14 @@ internal fun AdventureStudio(vm: LuminaViewModel, onImport: () -> Unit) {
                     if (studio.showIndex) CourseIndex(course)
                 }
             }
-            if (!studio.running && !plan.done) {
-                val prompt = remember(w) { runCatching { w.prompt() } }
+            if (prompt != null) {
                 if (prompt.isSuccess) {
                     val text = prompt.getOrThrow()
-                    Text("Controlla i contenuti da inviare. Evita nomi e dati degli alunni.")
-                    OutlinedButton(onClick={ studio.showRequest = !studio.showRequest }) {
-                        Text(if (studio.showRequest) "Nascondi richiesta" else "Leggi richiesta")
-                    }
-                    if (studio.showRequest) Text(text,Modifier.fillMaxWidth().heightIn(max=260.dp).verticalScroll(rememberScrollState()))
                     if (studio.origin.isNotBlank()) RemoteActions(studio,w)
                     LuminaCard(Modifier.fillMaxWidth()) {
                         Text("Con ChatGPT · Senza chiave API",style=MaterialTheme.typography.titleLarge)
-                        Text("Condividi la richiesta o copiala in ChatGPT. Invia il messaggio. Condividi il testo della risposta con Lumina oppure incollalo qui.")
-                        PrimaryButton("Condividi richiesta", { studio.share(context,text) })
-                        OutlinedButton(onClick={ studio.copy(context,text) }) { Text("Copia richiesta") }
+                        Text("Invia il prompt copiato a ChatGPT o condividilo direttamente. Incolla qui la risposta completa, da @LUMINA 2 a @FINE_LUMINA.")
+                        OutlinedButton(onClick={ studio.share(context,text) }) { Text("Condividi richiesta") }
                         OutlinedTextField(studio.state.studioInput,{ studio.state.studioInput=it },
                             label={ Text("Risposta di ChatGPT") },minLines=3,maxLines=8,
                             modifier=Modifier.fillMaxWidth().testTag("studio-input"))
@@ -128,14 +129,41 @@ internal fun AdventureStudio(vm: LuminaViewModel, onImport: () -> Unit) {
 }
 
 @Composable
+private fun StudioProgress(plan: AdventurePlan) {
+    val spec = plan.spec
+    val completed = plan.completed.toLong()
+    val total = plan.total.toLong()
+    if (!plan.done) Text(if (plan.draft == null) "Primo passaggio · Solo indice" else "Indice verificato · Tappa ${completed + 1} di $total",
+        color=MaterialTheme.colorScheme.primary, style=MaterialTheme.typography.labelLarge)
+    Text(plan.label, Modifier.semantics { liveRegion=LiveRegionMode.Polite }, style=MaterialTheme.typography.titleMedium)
+    if (plan.draft == null) {
+        Text("La prima risposta contiene i capitoli e i titoli delle tappe. Verifica l’indice anche se le tappe sono vuote. Lumina preparerà il prompt per la prima tappa.")
+    } else {
+        LinearProgressIndicator(progress={ plan.completed.toFloat()/plan.total },modifier=Modifier.fillMaxWidth())
+        // Every accepted step has exactly the configured readings, quizzes and four hints per quiz.
+        Text("Tappe $completed/$total · Letture ${completed * spec.readings}/${total * spec.readings} · " +
+            "Quiz ${completed * spec.total}/${total * spec.total} · Aiuti ${completed * spec.total * 4}/${total * spec.total * 4}",
+            Modifier.testTag("studio-completeness"))
+        if (!plan.done) {
+            val readings = if (spec.readings == 1) "una lettura" else "${spec.readings} letture"
+            Text("Chiedi $readings e ${spec.total} quiz per questa tappa. Ogni quiz deve avere soluzione, spiegazione e quattro aiuti.")
+        }
+    }
+}
+
+@Composable
 private fun StudioSetup(studio: StudioController, onImport: () -> Unit) {
     val s = studio.spec
     LuminaCard(Modifier.fillMaxWidth()) {
         Text("Progetta un’avventura",style=MaterialTheme.typography.titleLarge)
-        Text("Prepara l’indice, poi sviluppa ogni tappa con le sue letture e i quiz. Lumina conserva il lavoro sul tablet, anche se chiudi l’app.")
+        Text("Qui costruisci l’avventura in più passaggi. La prima richiesta genera solo l’indice. Poi completi una tappa alla volta. Lumina salva ogni passaggio verificato sul tablet.")
         OutlinedTextField(s.topic,{ studio.spec=s.copy(topic=it) }, label={ Text("Argomento dell’avventura") },
             modifier=Modifier.fillMaxWidth().testTag("studio-topic"),maxLines=5)
-        Text("${s.school} · ${s.chapters} capitoli × ${s.units} tappe · ${s.readings} letture e ${s.total} quiz per tappa")
+        val stops = s.chapters.toLong() * s.units
+        Text("${s.school} · Capitoli ${s.chapters} · Tappe per capitolo ${s.units} · Letture per tappa ${s.readings} · Quiz per tappa ${s.total}")
+        if (stops in 1L..Int.MAX_VALUE.toLong()) {
+            Text("Richieste previste · ${stops + 1} (una per l’indice e una per ciascuna tappa)")
+        }
         OutlinedButton(onClick={ studio.showSettings=!studio.showSettings }) {
             Text(if (studio.showSettings) "Chiudi impostazioni" else "Struttura e obiettivi")
         }
@@ -143,7 +171,7 @@ private fun StudioSetup(studio: StudioController, onImport: () -> Unit) {
         PrimaryButton("Prepara il progetto",studio::start,enabled=s.topic.isNotBlank() && !studio.running)
         Text("Puoi usare la condivisione senza chiave API o il tuo servizio privato per la generazione automatica. Preparare il progetto non invia dati.")
     }
-    TextButton(onClick=onImport) { Text("Hai già un testo completo? Apri Testo AI") }
+    TextButton(onClick=onImport) { Text("Vuoi un’avventura completa in un solo file JSON? Apri Testo AI") }
 }
 
 @Composable

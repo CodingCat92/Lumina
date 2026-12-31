@@ -222,6 +222,28 @@ B) Roma
         compose.onNodeWithText("Ripristina selezione automatica").performScrollTo().performClick()
         compose.waitUntil(10000) { compose.onAllNodesWithText("Selezione automatica").fetchSemanticsNodes().isNotEmpty() }
         createAdventureWithChatGpt()
+        recoverOutline()
+    }
+
+    private fun recoverOutline() {
+        navigate("Testo AI")
+        submit("JSON rigoroso")
+        val index="@LUMINA 2 @REGNO Italiano @AVVENTURA Giovanni Verga e il Verismo " +
+            "@CAPITOLO Vita e stile @AMBIENTE Biblioteca arcana @NARRAZIONE Trova gli indizi. " +
+            "@TAPPA La vita @FINE_TAPPA @TAPPA Il Verismo @FINE_TAPPA @TAPPA Lo stile @FINE_TAPPA @FINE_CAPITOLO " +
+            "@CAPITOLO Le opere @AMBIENTE Rovine dimenticate @NARRAZIONE Raccogli gli indizi. " +
+            "@TAPPA Rosso Malpelo @FINE_TAPPA @TAPPA I Malavoglia @FINE_TAPPA @TAPPA Mastro-don Gesualdo @FINE_TAPPA " +
+            "@FINE_CAPITOLO @FINE_AVVENTURA @FINE_REGNO @FINE_LUMINA"
+        compose.onNodeWithText("Incolla il risultato strutturato dell’AI").performScrollTo().performTextReplacement(index)
+        submit("Controlla e mostra anteprima")
+        awaitNode(hasText("Avventura incompleta")).assertIsDisplayed()
+        compose.onAllNodesWithText("Aiuti · 0/120", substring=true).assertAny(hasText("Tappe complete · 0/6",substring=true))
+        submit("Genera prompt di completamento")
+        awaitNode(hasText("Prompt di completamento copiato.",substring=true)).performScrollTo().assertIsDisplayed()
+        submit("Conserva l’indice in Percorsi")
+        compose.onNodeWithText("Conferma").performClick()
+        awaitNode(hasText("Struttura salvata come bozza.",substring=true)).performScrollTo().assertIsDisplayed()
+        awaitNode(hasText("Giovanni Verga e il Verismo")).performScrollTo().assertIsSelected()
     }
 
     private fun awaitNode(matcher:SemanticsMatcher):SemanticsNodeInteraction {
@@ -255,6 +277,8 @@ B) Roma
             for(n in numbers) appendLine("@TAPPA La tabellina del $n\n@FINE_TAPPA")
             append("@FINE_CAPITOLO\n@FINE_AVVENTURA\n@FINE_REGNO\n@FINE_LUMINA")
         })
+        awaitNode(hasTestTag("studio-completeness")).assertTextEquals("Tappe 0/3 · Letture 0/6 · Quiz 0/15 · Aiuti 0/60")
+        awaitNode(hasTestTag("studio-copy-step")).assertTextEquals("Copia prompt per la tappa 1 di 3")
         for((i,n) in numbers.withIndex()) {
             val step="Capitolo 1 · Tappa ${i+1} · La tabellina del $n"
             if(i==1) {

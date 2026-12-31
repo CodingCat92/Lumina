@@ -1,0 +1,794 @@
+{
+  "formato": "lumina-didattica-1",
+  "ambito": "Avventura",
+  "materia": "La letteratura italiana",
+  "avventure": [
+    {
+      "titolo": "Giovanni Verga e il Verismo",
+      "capitoli": [
+        {
+          "titolo": "Alla scoperta di Giovanni Verga",
+          "ambiente": "Biblioteca arcana",
+          "narrazione": "Tra antichi manoscritti scoprirai la vita di Verga e il suo modo di raccontare la realtà.",
+          "tappe": [
+            {
+              "titolo": "La vita di Giovanni Verga",
+              "letture": [
+                {
+                  "titolo": "Una carta con tre città",
+                  "testo": "Il Custode trova una carta d’Italia con tre città cerchiate. La prima è Catania, nella Sicilia orientale. Qui Giovanni Verga nacque nel 1840 in una famiglia di proprietari terrieri. Da ragazzo leggeva romanzi d’avventura e seguiva con entusiasmo le vicende del Risorgimento, il movimento che portò all’unità italiana. Cominciò presto a scrivere.\n\nA Firenze frequentò altri scrittori e conobbe il siciliano Luigi Capuana. Nel 1872 si trasferì per lavoro a Milano, dove incontrò artisti, editori e giornalisti. Anche da lontano continuò a osservare la sua terra attraverso i ricordi e i viaggi. Tornò infine a Catania, dove morì nel 1922.",
+                  "concetto": "Le città di Verga",
+                  "definizione": "Catania, Firenze e Milano segnano tre momenti della formazione e della carriera letteraria di Giovanni Verga."
+                },
+                {
+                  "titolo": "I libri fuori posto",
+                  "testo": "Qualcuno ha mescolato i volumi di Verga. Per riordinarli, osserva date e protagonisti. Nei primi anni milanesi lo scrittore raccontò anche amori difficili in ambienti eleganti. Nel 1874 pubblicò Nedda, storia di una giovane raccoglitrice di olive siciliana. La protagonista era povera, ma la voce narrante esprimeva ancora apertamente la propria compassione per la sorte della giovane.\n\nNel 1878 uscì Rosso Malpelo. Qui la voce che racconta sembra condividere i pregiudizi di chi lavora nella cava. È un segno della svolta verista. Nel 1880 la novella entrò nella raccolta Vita dei campi. Un anno dopo uscì il romanzo I Malavoglia.",
+                  "concetto": "La svolta verista",
+                  "definizione": "Nel percorso di Verga cambiano sia i protagonisti sia il modo di raccontare le loro esperienze."
+                }
+              ],
+              "quiz": [
+                {
+                  "tipo": "SINGOLA",
+                  "domanda": "Quale città lega la nascita di Verga al suo ritorno in Sicilia?",
+                  "opzioni": [
+                    "Firenze",
+                    "Catania",
+                    "Milano",
+                    "Palermo"
+                  ],
+                  "soluzioni": [
+                    2
+                  ],
+                  "spiegazione": "Verga nacque a Catania nel 1840 e vi tornò dopo gli anni trascorsi in altre città.",
+                  "aiuti": [
+                    "Parti dalla prima città cerchiata.",
+                    "Cerca una città siciliana.",
+                    "Segui il percorso a ritroso dal luogo in cui Verga morì.",
+                    "Scegli Catania, la città siciliana in cui Verga nacque e morì."
+                  ],
+                  "concetto": "Le città di Verga",
+                  "difficolta": 1
+                },
+                {
+                  "tipo": "SINGOLA",
+                  "domanda": "Quale sequenza ricostruisce le prime tre soste sulla carta, prima del ritorno a casa?",
+                  "opzioni": [
+                    "Milano, Catania, Firenze",
+                    "Catania, Milano, Firenze",
+                    "Firenze, Catania, Milano",
+                    "Catania, Firenze, Milano"
+                  ],
+                  "soluzioni": [
+                    4
+                  ],
+                  "spiegazione": "La carta parte dalla Sicilia, passa per la città dell’incontro con Capuana e arriva a Milano nel 1872.",
+                  "aiuti": [
+                    "Le tre città sono in ordine di tempo.",
+                    "Il viaggio parte da Catania.",
+                    "Colloca l’incontro con Capuana prima del trasferimento del 1872.",
+                    "Il percorso è Catania, Firenze, Milano. A Firenze Verga conobbe Capuana."
+                  ],
+                  "concetto": "Le città di Verga",
+                  "difficolta": 2
+                },
+                {
+                  "tipo": "VERO_FALSO",
+                  "domanda": "Rosso Malpelo apparve per la prima volta nel 1880 nella raccolta Vita dei campi.",
+                  "opzioni": [
+                    "Vero",
+                    "Falso"
+                  ],
+                  "soluzioni": [
+                    2
+                  ],
+                  "spiegazione": "Nel 1880 la novella fu raccolta in volume. Era già uscita nel 1878.",
+                  "aiuti": [
+                    "Distingui due momenti della vita di un testo.",
+                    "La prima pubblicazione può precedere una raccolta.",
+                    "Confronta l’anno 1878 con quello di Vita dei campi.",
+                    "Falso. La prima uscita del 1878 precede la raccolta del 1880."
+                  ],
+                  "concetto": "La svolta verista",
+                  "difficolta": 1
+                },
+                {
+                  "tipo": "MULTIPLA",
+                  "domanda": "Quali due informazioni appartengono agli anni giovanili di Verga a Catania?",
+                  "opzioni": [
+                    "Si appassionò alle vicende del Risorgimento.",
+                    "Conobbe Capuana in un circolo fiorentino.",
+                    "Lesse romanzi d’avventura.",
+                    "Frequentò editori e giornalisti a Milano."
+                  ],
+                  "soluzioni": [
+                    1,
+                    3
+                  ],
+                  "spiegazione": "In Sicilia il giovane Verga univa la passione per la lettura all’interesse per l’unità italiana. Gli altri incontri appartengono ai viaggi successivi.",
+                  "aiuti": [
+                    "Rileggi il primo paragrafo della carta.",
+                    "Cerca due interessi del ragazzo.",
+                    "Una scelta riguarda i suoi libri, l’altra un movimento politico.",
+                    "Scegli il Risorgimento e i romanzi d’avventura, due passioni della sua giovinezza."
+                  ],
+                  "concetto": "Le città di Verga",
+                  "difficolta": 2
+                },
+                {
+                  "tipo": "SINGOLA",
+                  "domanda": "Un compagno sostiene che per riconoscere la svolta verista basti trovare un protagonista povero. Quale osservazione lo aiuta a precisare l’idea?",
+                  "opzioni": [
+                    "Nedda è già povera, ma la voce narrante esprime ancora la propria compassione.",
+                    "Rosso Malpelo compare soltanto dopo I Malavoglia.",
+                    "Nedda racconta amori in ambienti eleganti.",
+                    "La voce della cava esprime apertamente la compassione dell’autore."
+                  ],
+                  "soluzioni": [
+                    1
+                  ],
+                  "spiegazione": "Nedda presenta già una lavoratrice povera. In Rosso Malpelo cambia il punto di vista adottato per raccontare.",
+                  "aiuti": [
+                    "Confronta Nedda con Rosso Malpelo.",
+                    "Separa chi vive la vicenda da chi la racconta.",
+                    "Nedda lavora nei campi. Quale sentimento manifesta il narratore?",
+                    "Nedda è già povera e il narratore la compatisce apertamente. Conta anche la voce narrativa."
+                  ],
+                  "concetto": "La svolta verista",
+                  "difficolta": 3
+                }
+              ]
+            },
+            {
+              "titolo": "Il Verismo e i suoi principi",
+              "letture": [
+                {
+                  "titolo": "Il prezzo di una giornata",
+                  "testo": "In una tasca della copertina trovi un foglio immaginario. Vi sono annotati il salario di un bracciante, il costo del pane e i giorni di pioggia. Quale storia suggeriscono queste cifre? Se la pioggia impedisce di lavorare, una famiglia può restare senza denaro per mangiare.\n\nNegli ultimi decenni dell’Ottocento gli scrittori del Verismo italiano, tra cui Verga e Capuana, guardarono con attenzione alle condizioni di vita delle persone, soprattutto dei ceti popolari. Furono influenzati dal Naturalismo francese. Studiavano come l’ambiente, il lavoro e i rapporti economici condizionassero le scelte. Potevano inventare personaggi e vicende, purché risultassero credibili nel mondo rappresentato.",
+                  "concetto": "Il Verismo",
+                  "definizione": "Corrente letteraria italiana di fine Ottocento che cerca di rappresentare in modo credibile persone e ambienti sociali."
+                },
+                {
+                  "titolo": "Una finestra sul cortile",
+                  "testo": "Immagina di leggere due versioni della stessa scena. Nella prima il narratore esclama che il padrone è ingiusto e che il bracciante merita compassione. Nella seconda il padrone conta le monete, ne trattiene due e chiude la porta. Il lavoratore riapre la mano, guarda il pane in vendita e si allontana.\n\nQuale versione ti lascia più spazio per giudicare? La seconda illustra il principio dell’impersonalità. Verga cerca di nascondere la presenza dell’autore, come se la storia si raccontasse da sé. Lo scrittore sceglie comunque i particolari da mostrare. Il lettore li collega e può riconoscere un’ingiustizia anche senza commenti espliciti.",
+                  "concetto": "Impersonalità",
+                  "definizione": "Tecnica con cui l’autore evita di intervenire apertamente nella storia e lascia emergere i significati da fatti, parole e gesti."
+                }
+              ],
+              "quiz": [
+                {
+                  "tipo": "SINGOLA",
+                  "domanda": "Quale corrente francese influenzò gli scrittori del Verismo?",
+                  "opzioni": [
+                    "Il Simbolismo",
+                    "Il Romanticismo",
+                    "Il Naturalismo",
+                    "Il Futurismo"
+                  ],
+                  "soluzioni": [
+                    3
+                  ],
+                  "spiegazione": "Nel secondo paragrafo il Naturalismo francese è indicato come una delle influenze sul Verismo italiano.",
+                  "aiuti": [
+                    "Ritorna al foglio con le cifre.",
+                    "Cerca il nome accanto all’aggettivo «francese».",
+                    "La parola richiama il termine «natura».",
+                    "La corrente è il Naturalismo francese, che influenzò i veristi italiani."
+                  ],
+                  "concetto": "Il Verismo",
+                  "difficolta": 1
+                },
+                {
+                  "tipo": "SINGOLA",
+                  "domanda": "Come può la pioggia cambiare la cena della famiglia del bracciante nell’esempio?",
+                  "opzioni": [
+                    "La pioggia rende il pane più pesante.",
+                    "Il bracciante perde giornate di lavoro e può mancare il denaro per il pane.",
+                    "Il bracciante riceve più monete e compra più pane.",
+                    "Il pane viene distribuito gratis nei giorni di pioggia."
+                  ],
+                  "soluzioni": [
+                    2
+                  ],
+                  "spiegazione": "L’esempio collega un fatto naturale al lavoro e poi alle possibilità economiche della famiglia.",
+                  "aiuti": [
+                    "Segui le tre annotazioni sul foglio.",
+                    "Il bracciante guadagna lavorando.",
+                    "Se perde una giornata di salario, che cosa potrà acquistare?",
+                    "La pioggia può fermare il lavoro e far mancare il denaro per il pane."
+                  ],
+                  "concetto": "Il Verismo",
+                  "difficolta": 2
+                },
+                {
+                  "tipo": "MULTIPLA",
+                  "domanda": "Quali due particolari della seconda scena permettono di intuire un problema senza un giudizio esplicito?",
+                  "opzioni": [
+                    "Il narratore chiama ingiusto il padrone.",
+                    "Il padrone trattiene due monete.",
+                    "Il narratore invita a compatire il lavoratore.",
+                    "Il lavoratore guarda il pane e si allontana."
+                  ],
+                  "soluzioni": [
+                    2,
+                    4
+                  ],
+                  "spiegazione": "I due gesti sono osservabili. Le parole che giudicano il padrone e chiedono compassione appartengono alla prima versione.",
+                  "aiuti": [
+                    "Confronta i due modi di narrare.",
+                    "Scegli soltanto ciò che si potrebbe filmare.",
+                    "Puoi vedere una mano trattenere monete. Quale gesto segue davanti al pane?",
+                    "Il padrone trattiene due monete e il lavoratore si allontana dal pane. I gesti suggeriscono il problema."
+                  ],
+                  "concetto": "Impersonalità",
+                  "difficolta": 2
+                },
+                {
+                  "tipo": "VERO_FALSO",
+                  "domanda": "Uno scrittore verista può inventare una vicenda credibile nell’ambiente che descrive.",
+                  "opzioni": [
+                    "Vero",
+                    "Falso"
+                  ],
+                  "soluzioni": [
+                    1
+                  ],
+                  "spiegazione": "Il Verismo ricerca la credibilità del racconto e lascia spazio a personaggi ed eventi inventati.",
+                  "aiuti": [
+                    "Rileggi la conclusione della prima lettura.",
+                    "Quale condizione deve rispettare l’invenzione?",
+                    "Un bracciante inventato può vivere una difficoltà plausibile.",
+                    "Vero. Una vicenda inventata può rispettare le condizioni di vita rappresentate."
+                  ],
+                  "concetto": "Il Verismo",
+                  "difficolta": 1
+                },
+                {
+                  "tipo": "SINGOLA",
+                  "domanda": "Quale riscrittura applica meglio il principio dell’impersonalità?",
+                  "opzioni": [
+                    "Che crudeltà negare al ragazzo la sua paga!",
+                    "Il padrone era un uomo spregevole, come tutti sanno.",
+                    "Il ragazzo contò gli spiccioli e rimise la pagnotta sul banco.",
+                    "Povero ragazzo, quanto meritava il nostro aiuto!"
+                  ],
+                  "soluzioni": [
+                    3
+                  ],
+                  "spiegazione": "Contare gli spiccioli e restituire la pagnotta sono azioni da interpretare. Le altre frasi esprimono un giudizio aperto.",
+                  "aiuti": [
+                    "Cerca l’effetto delle due monete mancanti.",
+                    "Individua le frasi che esprimono compassione o condanna.",
+                    "Immagina di togliere aggettivi come «spregevole». Quale scena funziona già da sola?",
+                    "Il ragazzo conta gli spiccioli e rimette il pane sul banco. Il lettore ricava il significato dai gesti."
+                  ],
+                  "concetto": "Impersonalità",
+                  "difficolta": 3
+                }
+              ]
+            },
+            {
+              "titolo": "Lo stile narrativo di Verga",
+              "letture": [
+                {
+                  "titolo": "Di chi è quella voce?",
+                  "testo": "Un foglio della biblioteca contiene un esempio inventato. «In paese sapevano tutti che quel ragazzo portava sfortuna. Da quando era arrivato, non aveva più piovuto.» La voce narrante presenta la superstizione degli abitanti come una certezza. Eppure l’arrivo di un ragazzo non può fermare la pioggia.\n\nVerga adotta spesso la prospettiva della comunità che descrive. Questa tecnica si chiama regressione del narratore. Occorre distinguere l’autore dalla voce che racconta. Proverbi, modi di dire e frasi che ricordano il parlato siciliano danno alle sue pagine in italiano il ritmo delle conversazioni quotidiane. Quali parole tradiscono la mentalità degli abitanti del paese?",
+                  "concetto": "Regressione del narratore",
+                  "definizione": "La voce narrante adotta il modo di pensare e di parlare dell’ambiente rappresentato, anche quando ne condivide in apparenza i pregiudizi."
+                },
+                {
+                  "titolo": "Pensieri senza virgolette",
+                  "testo": "Il Custode ha trascritto una scena inventata. Leggila ad alta voce.\n\nAnna guardò il cielo. Avrebbe fatto in tempo a raggiungere il porto? Ecco, proprio adesso doveva mettersi a piovere!\n\nLa prima frase descrive un gesto dall’esterno. Le altre fanno sentire l’incertezza e il disappunto di Anna. Mancano le virgolette e manca una formula come «Anna pensò che». Il racconto resta in terza persona, ma sembra di ascoltare la voce della ragazza. È il discorso indiretto libero. Verga lo usa per avvicinare il lettore ai pensieri dei personaggi senza interrompere il racconto per spiegarli. Quale parola fa sentire la protesta?",
+                  "concetto": "Discorso indiretto libero",
+                  "definizione": "Tecnica che fa affiorare parole o pensieri di un personaggio nella narrazione, senza formule introduttive come «pensò che»."
+                }
+              ],
+              "quiz": [
+                {
+                  "tipo": "SINGOLA",
+                  "domanda": "Nell’esempio della siccità, a chi appartiene l’idea che il ragazzo porti sfortuna?",
+                  "opzioni": [
+                    "Agli abitanti del paese",
+                    "Al ragazzo appena arrivato",
+                    "A uno studioso del clima",
+                    "Al Custode che conserva il foglio"
+                  ],
+                  "soluzioni": [
+                    1
+                  ],
+                  "spiegazione": "Le parole «In paese sapevano tutti» introducono un’opinione collettiva, presentata come una certezza.",
+                  "aiuti": [
+                    "Cerca chi dice di sapere.",
+                    "La prima frase contiene un riferimento a un gruppo.",
+                    "Il ragazzo è l’oggetto della diceria. Chi la diffonde?",
+                    "Gli abitanti del paese attribuiscono al ragazzo la siccità. La voce narrante adotta il loro punto di vista."
+                  ],
+                  "concetto": "Regressione del narratore",
+                  "difficolta": 2
+                },
+                {
+                  "tipo": "MULTIPLA",
+                  "domanda": "Quali due scelte possono dare alla prosa italiana di Verga il ritmo del parlato siciliano?",
+                  "opzioni": [
+                    "L’elenco dei dati meteorologici",
+                    "L’uso dei proverbi",
+                    "La ripetizione delle date di pubblicazione",
+                    "Il ricorso ai modi di dire"
+                  ],
+                  "soluzioni": [
+                    2,
+                    4
+                  ],
+                  "spiegazione": "Proverbi e modi di dire sono espressioni che circolano nella lingua quotidiana e portano nel racconto le voci della comunità.",
+                  "aiuti": [
+                    "Rileggi la descrizione delle conversazioni.",
+                    "Cerca forme linguistiche della vita quotidiana.",
+                    "Un proverbio è una frase tramandata. Quale altra espressione abituale può accompagnarlo?",
+                    "Proverbi e modi di dire richiamano il parlato siciliano nella prosa italiana di Verga."
+                  ],
+                  "concetto": "Regressione del narratore",
+                  "difficolta": 2
+                },
+                {
+                  "tipo": "SINGOLA",
+                  "domanda": "Che cosa emerge dalla domanda sul tempo necessario per raggiungere il porto?",
+                  "opzioni": [
+                    "La risposta del Custode",
+                    "La distanza esatta dal porto",
+                    "La previsione di un marinaio",
+                    "L’incertezza di Anna"
+                  ],
+                  "soluzioni": [
+                    4
+                  ],
+                  "spiegazione": "Il lettore entra nel dubbio di Anna, che si domanda se riuscirà ad arrivare in tempo.",
+                  "aiuti": [
+                    "Chi sta guardando il cielo?",
+                    "Il porto è la meta di una persona.",
+                    "La domanda esprime un dubbio sul viaggio. A chi interessa arrivare in tempo?",
+                    "È l’incertezza di Anna. La domanda fa affiorare il suo pensiero."
+                  ],
+                  "concetto": "Discorso indiretto libero",
+                  "difficolta": 1
+                },
+                {
+                  "tipo": "VERO_FALSO",
+                  "domanda": "Nel discorso indiretto libero è obbligatorio introdurre ogni pensiero con la formula «pensò che».",
+                  "opzioni": [
+                    "Vero",
+                    "Falso"
+                  ],
+                  "soluzioni": [
+                    2
+                  ],
+                  "spiegazione": "Nell’esempio i pensieri di Anna entrano direttamente nella narrazione, senza una formula introduttiva.",
+                  "aiuti": [
+                    "Torna alla scena del porto.",
+                    "Leggi la frase che segue il gesto di Anna.",
+                    "Fra lo sguardo al cielo e la domanda compare il verbo «pensare»?",
+                    "Falso. Il pensiero affiora senza «pensò che», un tratto del discorso indiretto libero."
+                  ],
+                  "concetto": "Discorso indiretto libero",
+                  "difficolta": 2
+                },
+                {
+                  "tipo": "SINGOLA",
+                  "domanda": "Quale frase fa sentire la preoccupazione di Luca usando il discorso indiretto libero?",
+                  "opzioni": [
+                    "Luca pensò che ormai fosse troppo tardi.",
+                    "Luca guardò il molo. E adesso come avrebbe raggiunto la barca?",
+                    "Luca disse ad alta voce «Come raggiungerò la barca?»",
+                    "Luca arrivò al molo alle sette e salutò il pescatore."
+                  ],
+                  "soluzioni": [
+                    2
+                  ],
+                  "spiegazione": "La domanda fa sentire il pensiero di Luca in terza persona. La prima scelta lo introduce con «pensò», la terza cita le parole direttamente e la quarta riferisce azioni.",
+                  "aiuti": [
+                    "Usa la scena di Anna come modello.",
+                    "Cerca una preoccupazione espressa senza virgolette.",
+                    "Prova a unire un gesto esterno a una domanda che contiene «avrebbe».",
+                    "La frase «Luca guardò il molo. E adesso come avrebbe raggiunto la barca?» unisce gesto e pensiero senza formule."
+                  ],
+                  "concetto": "Discorso indiretto libero",
+                  "difficolta": 3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "titolo": "Il mondo degli umili",
+          "ambiente": "Rovine dimenticate",
+          "narrazione": "Attraverso le testimonianze del passato conoscerai le storie, le difficoltà e le speranze dei personaggi verghiani.",
+          "tappe": [
+            {
+              "titolo": "Rosso Malpelo e lo sfruttamento minorile",
+              "letture": [
+                {
+                  "titolo": "Un soprannome nella polvere",
+                  "testo": "Tra le rovine il Custode scopre una lampada da lavoro. Potrebbe illuminare la cava di rena rossa in cui si svolge la novella Rosso Malpelo. Il protagonista è un ragazzo chiamato così per i capelli rossi. Secondo la gente della cava, quel colore dimostra che è cattivo. E perché avrebbe i capelli rossi? Perché è cattivo, risponderebbero.\n\nIl ragionamento gira in tondo. La voce narrante lo ripete come se fosse ovvio. Riconosci la regressione del narratore? Il lettore può accorgersi del pregiudizio e cercare nei gesti del ragazzo indizi che raccontino una storia diversa. Chi decide come giudicare un ragazzo?",
+                  "concetto": "Pregiudizio in Rosso Malpelo",
+                  "definizione": "La comunità attribuisce al ragazzo un carattere malvagio a partire dal colore dei capelli e interpreta i suoi gesti secondo questa convinzione."
+                },
+                {
+                  "titolo": "La galleria sconosciuta",
+                  "testo": "Nella cava siciliana lavora anche il padre di Malpelo, mastro Misciu. Quando un crollo lo seppellisce, il ragazzo scava disperatamente con le mani nude. Più tardi conserva con affetto gli strumenti del padre.\n\nUn altro ragazzo, soprannominato Ranocchio, è debole e malato. Malpelo divide con lui il cibo, ma lo picchia anche, convinto di doverlo preparare alla durezza della vita. La violenza subita riappare nei suoi gesti. Alla fine Malpelo viene mandato a esplorare una galleria pericolosa e non torna. La storia mostra quanto poco conti la sicurezza dei ragazzi quando il lavoro e il guadagno vengono prima di tutto.",
+                  "concetto": "Sfruttamento minorile",
+                  "definizione": "Impiego di bambini e ragazzi in condizioni che ne mettono a rischio sicurezza, salute o sviluppo."
+                }
+              ],
+              "quiz": [
+                {
+                  "tipo": "SINGOLA",
+                  "domanda": "Dove lavora Rosso Malpelo?",
+                  "opzioni": [
+                    "In una cava di rena rossa",
+                    "In un laboratorio di tessitura",
+                    "In un vigneto",
+                    "In una miniera di zolfo"
+                  ],
+                  "soluzioni": [
+                    1
+                  ],
+                  "spiegazione": "La novella è ambientata in una cava di rena, cioè sabbia. Il colore rosso appartiene sia alla rena sia ai capelli del protagonista.",
+                  "aiuti": [
+                    "Ripensa alla lampada trovata fra le rovine.",
+                    "Il lavoro si svolge in una cava.",
+                    "Il materiale estratto è indicato con un sinonimo di sabbia.",
+                    "Malpelo lavora nella cava di rena rossa descritta all’inizio della lettura."
+                  ],
+                  "concetto": "Pregiudizio in Rosso Malpelo",
+                  "difficolta": 1
+                },
+                {
+                  "tipo": "SINGOLA",
+                  "domanda": "Perché il ragionamento della gente della cava gira in tondo?",
+                  "opzioni": [
+                    "Il ragazzo torna sempre nella stessa galleria.",
+                    "Si citano due prove indipendenti della sua cattiveria.",
+                    "Il colore dei capelli spiega la presunta cattiveria e la presunta cattiveria spiega quel colore.",
+                    "Gli operai cambiano opinione dopo aver parlato con Malpelo."
+                  ],
+                  "soluzioni": [
+                    3
+                  ],
+                  "spiegazione": "Gli abitanti usano ogni affermazione come prova dell’altra. Nessun fatto dimostra un legame fra colore dei capelli e carattere.",
+                  "aiuti": [
+                    "Comincia dalle due domande «Perché è cattivo?» e «Perché ha i capelli rossi?»",
+                    "Ascolta le risposte che darebbe la gente della cava.",
+                    "Segui il percorso dai capelli al carattere e poi dal carattere ai capelli.",
+                    "Il ragionamento torna al punto di partenza. Cattiveria e capelli rossi si giustificano a vicenda senza prove."
+                  ],
+                  "concetto": "Pregiudizio in Rosso Malpelo",
+                  "difficolta": 3
+                },
+                {
+                  "tipo": "VERO_FALSO",
+                  "domanda": "Malpelo crede che la durezza verso Ranocchio possa prepararlo alla vita nella cava.",
+                  "opzioni": [
+                    "Vero",
+                    "Falso"
+                  ],
+                  "soluzioni": [
+                    1
+                  ],
+                  "spiegazione": "Il ragazzo ripete una violenza che ha subìto e crede di rendere Ranocchio più resistente. Capire questa convinzione aiuta a riconoscere come si trasmette la violenza.",
+                  "aiuti": [
+                    "Ripensa alla debolezza di Ranocchio.",
+                    "Malpelo conosce un ambiente di lavoro molto duro.",
+                    "Quando lo picchia, quale futuro immagina per il compagno?",
+                    "Vero. Malpelo crede di prepararlo alla durezza della vita, anche se gli fa del male."
+                  ],
+                  "concetto": "Sfruttamento minorile",
+                  "difficolta": 2
+                },
+                {
+                  "tipo": "MULTIPLA",
+                  "domanda": "Quali due gesti mostrano un legame affettivo di Malpelo con il padre o con Ranocchio?",
+                  "opzioni": [
+                    "Conserva gli strumenti del padre.",
+                    "Rifiuta a Ranocchio una parte del cibo.",
+                    "Getta via gli attrezzi dopo il crollo.",
+                    "Divide il cibo con Ranocchio."
+                  ],
+                  "soluzioni": [
+                    1,
+                    4
+                  ],
+                  "spiegazione": "Gli strumenti conservati ricordano l’affetto per il padre. Il cibo condiviso rivela attenzione verso il compagno.",
+                  "aiuti": [
+                    "Scegli un gesto per ciascuna persona.",
+                    "Cerca un oggetto conservato e qualcosa offerto.",
+                    "Gli attrezzi tengono vivo il ricordo del padre. Che cosa dona al compagno?",
+                    "Conserva gli strumenti del padre e offre parte del cibo a Ranocchio. Entrambi i gesti mostrano affetto."
+                  ],
+                  "concetto": "Sfruttamento minorile",
+                  "difficolta": 2
+                },
+                {
+                  "tipo": "SINGOLA",
+                  "domanda": "Quale episodio documenta più direttamente il rischio che il lavoro impone ai ragazzi della cava?",
+                  "opzioni": [
+                    "La comunità sceglie un soprannome per il protagonista.",
+                    "Malpelo riceve l’incarico di esplorare una galleria pericolosa e scompare.",
+                    "Malpelo conserva gli attrezzi del padre.",
+                    "Il Custode trova una lampada fra le rovine."
+                  ],
+                  "soluzioni": [
+                    2
+                  ],
+                  "spiegazione": "L’incarico finale mette in pericolo la vita di un minore. L’episodio permette di riconoscere lo sfruttamento attraverso la mancanza di protezione.",
+                  "aiuti": [
+                    "Cerca un compito affidato al ragazzo.",
+                    "Quale scelta mette a rischio la sua sicurezza fisica?",
+                    "Distingui il crollo che colpisce il padre dall’incarico assegnato al figlio.",
+                    "L’esplorazione della galleria mette a rischio Malpelo. Dopo quell’incarico il ragazzo non torna."
+                  ],
+                  "concetto": "Sfruttamento minorile",
+                  "difficolta": 3
+                }
+              ]
+            },
+            {
+              "titolo": "I Malavoglia e l'ideale dell'ostrica",
+              "letture": [
+                {
+                  "titolo": "Il carico della Provvidenza",
+                  "testo": "Nel romanzo I Malavoglia, pubblicato nel 1881, i Toscano sono una famiglia di pescatori di Aci Trezza, in Sicilia. In paese li chiamano Malavoglia, anche se lavorano molto. Abitano nella casa del nespolo e possiedono una barca chiamata Provvidenza.\n\nPer migliorare le condizioni della famiglia, il nonno padron ’Ntoni compra a credito un carico di lupini, cioè legumi. Pagherà il venditore più avanti. Durante una tempesta la barca naufraga. Bastianazzo, figlio di padron ’Ntoni, muore e il carico va perduto. La famiglia perde il guadagno. Il debito rimane. Fra le conseguenze della crisi ci sarà anche la perdita della casa.",
+                  "concetto": "Il debito dei Malavoglia",
+                  "definizione": "La perdita di un carico comprato a credito avvia una crisi che intreccia lutti familiari e difficoltà economiche."
+                },
+                {
+                  "titolo": "Lo scoglio e la casa",
+                  "testo": "In Fantasticheria, una novella di Verga, compare l’immagine delle ostriche aggrappate allo scoglio. Staccate da quella roccia, restano esposte ai pericoli del mare. Per le persone più fragili lo scoglio può rappresentare la famiglia, il lavoro condiviso e il paese d’origine. È il cosiddetto ideale dell’ostrica.\n\nRitroviamo questa tensione nei Malavoglia. Il giovane ’Ntoni, nipote del nonno che porta lo stesso nome, desidera una vita diversa. Suo fratello Alessi rimane legato alla famiglia e riesce a ricomprare la casa del nespolo. Quando ’Ntoni vi ritorna, sente di non appartenere più a quel mondo e riparte. La stessa casa, due destini.",
+                  "concetto": "Ideale dell’ostrica",
+                  "definizione": "Immagine usata in Fantasticheria per descrivere l’attaccamento al luogo d’origine e alla comunità come difesa dalle difficoltà."
+                }
+              ],
+              "quiz": [
+                {
+                  "tipo": "SINGOLA",
+                  "domanda": "Nel romanzo I Malavoglia, che cosa indica il nome Provvidenza?",
+                  "opzioni": [
+                    "La casa del nespolo",
+                    "Una famiglia di Aci Trezza",
+                    "La barca dei Toscano",
+                    "Una partita di legumi"
+                  ],
+                  "soluzioni": [
+                    3
+                  ],
+                  "spiegazione": "La Provvidenza è l’imbarcazione della famiglia. La casa del nespolo è invece la sua abitazione.",
+                  "aiuti": [
+                    "Rileggi il ritratto iniziale dei Toscano.",
+                    "Cerca uno strumento del lavoro dei pescatori.",
+                    "Quale bene può naufragare durante una tempesta?",
+                    "La Provvidenza è la barca a bordo della quale viaggia il carico di lupini."
+                  ],
+                  "concetto": "Il debito dei Malavoglia",
+                  "difficolta": 1
+                },
+                {
+                  "tipo": "SINGOLA",
+                  "domanda": "Perché dopo il naufragio i Toscano devono ancora pagare i lupini?",
+                  "opzioni": [
+                    "Il venditore ha acquistato una nuova barca.",
+                    "Bastianazzo aveva regalato il carico al paese.",
+                    "I legumi sono stati venduti prima della partenza.",
+                    "Padron ’Ntoni li aveva comprati a credito e doveva ancora pagarli."
+                  ],
+                  "soluzioni": [
+                    4
+                  ],
+                  "spiegazione": "L’acquisto a credito rinvia il pagamento. La perdita del carico toglie alla famiglia la possibilità di rivenderlo, mentre il debito rimane.",
+                  "aiuti": [
+                    "Cerca la modalità di acquisto.",
+                    "Quando avrebbe dovuto ricevere il denaro il venditore?",
+                    "Immagina di ritirare oggi una merce da pagare domani. Che obbligo rimane?",
+                    "L’acquisto era a credito. Il prezzo era ancora dovuto quando il carico andò perduto."
+                  ],
+                  "concetto": "Il debito dei Malavoglia",
+                  "difficolta": 2
+                },
+                {
+                  "tipo": "MULTIPLA",
+                  "domanda": "Quali due conseguenze della tempesta colpiscono subito la famiglia?",
+                  "opzioni": [
+                    "Alessi ricompra la casa.",
+                    "Bastianazzo perde la vita.",
+                    "Il carico di lupini va perduto.",
+                    "Il venditore cancella il debito."
+                  ],
+                  "soluzioni": [
+                    2,
+                    3
+                  ],
+                  "spiegazione": "La tempesta causa insieme una perdita umana e un danno economico. Il recupero della casa avverrà molto più tardi.",
+                  "aiuti": [
+                    "Segui gli avvenimenti sulla barca.",
+                    "Individua un lutto e una perdita materiale.",
+                    "A bordo viaggiano il figlio del nonno e la merce. Qual è la loro sorte?",
+                    "Bastianazzo muore e i lupini vanno perduti. Sono i due effetti immediati del naufragio."
+                  ],
+                  "concetto": "Il debito dei Malavoglia",
+                  "difficolta": 2
+                },
+                {
+                  "tipo": "VERO_FALSO",
+                  "domanda": "Alessi riesce a ricomprare la casa del nespolo, mentre il giovane ’Ntoni finisce per ripartire.",
+                  "opzioni": [
+                    "Vero",
+                    "Falso"
+                  ],
+                  "soluzioni": [
+                    1
+                  ],
+                  "spiegazione": "Le scelte dei fratelli sono diverse. Alessi ricostruisce un punto di riferimento familiare, mentre ’Ntoni si sente ormai estraneo.",
+                  "aiuti": [
+                    "Segui i due fratelli separatamente.",
+                    "Cerca chi mantiene il legame con la casa.",
+                    "Alessi acquista di nuovo la casa. Che cosa prova ’Ntoni quando torna?",
+                    "Vero. Alessi ricompra la casa e ’Ntoni, sentendosi estraneo, riparte."
+                  ],
+                  "concetto": "Ideale dell’ostrica",
+                  "difficolta": 2
+                },
+                {
+                  "tipo": "SINGOLA",
+                  "domanda": "Se la famiglia, il lavoro e il paese sono lo scoglio, quale gesto richiama più da vicino l’ideale dell’ostrica?",
+                  "opzioni": [
+                    "Alessi ricompra la casa per ricostruire un legame familiare.",
+                    "Il giovane ’Ntoni lascia il paese per una vita diversa.",
+                    "Il venditore concede ai Toscano un pagamento futuro.",
+                    "Gli abitanti scelgono un soprannome ironico per i pescatori."
+                  ],
+                  "soluzioni": [
+                    1
+                  ],
+                  "spiegazione": "Nell’immagine di Fantasticheria lo scoglio dà sostegno. Recuperando la casa, Alessi rinnova il legame con le radici familiari.",
+                  "aiuti": [
+                    "Pensa a ciò che tiene l’ostrica al riparo.",
+                    "Cerca una scelta che rafforza l’appartenenza.",
+                    "La casa può svolgere per una famiglia il ruolo che la roccia svolge per l’ostrica.",
+                    "Il gesto di Alessi richiama l’ideale dell’ostrica perché mantiene il legame con la famiglia."
+                  ],
+                  "concetto": "Ideale dell’ostrica",
+                  "difficolta": 3
+                }
+              ]
+            },
+            {
+              "titolo": "Mastro-don Gesualdo e il desiderio di ricchezza",
+              "letture": [
+                {
+                  "titolo": "Due titoli e un solo uomo",
+                  "testo": "Nel titolo Mastro-don Gesualdo due parole raccontano una vita. «Mastro» ricorda il mestiere di muratore di Gesualdo Motta. «Don» è un titolo di rispetto che segnala la posizione raggiunta. Nel romanzo, pubblicato in volume nel 1889, Gesualdo ha accumulato terre e case grazie al lavoro e alla capacità di fare affari.\n\nSposa Bianca Trao, una nobildonna di famiglia impoverita. Il matrimonio promette a lui prestigio e alla famiglia di lei un sostegno economico. Ma molti nobili continuano a considerarlo un estraneo. La ricchezza basta per appartenere? Il trattino del titolo accosta due mondi che per Gesualdo rimangono difficili da unire.",
+                  "concetto": "Ascesa sociale di Gesualdo",
+                  "definizione": "Gesualdo accumula ricchezze e cerca di entrare nella società dei nobili, che continuano a ricordare le sue origini."
+                },
+                {
+                  "titolo": "Che cosa resta della roba?",
+                  "testo": "Per Gesualdo la «roba» è l’insieme dei beni conquistati con fatica. Quando si ammala, viene accolto a Palermo nel palazzo della figlia Isabella, sposata con un duca. Vorrebbe parlarle con affetto e raccomandarle le sue terre, ma fra loro resta una distanza dolorosa. Gesualdo muore solo, circondato dal lusso. Di quei beni, quanti possono tenergli compagnia alla fine?\n\nI Malavoglia e Mastro-don Gesualdo sono i due romanzi compiuti del ciclo dei Vinti. I pescatori cercano di migliorare la propria condizione, Gesualdo vuole ricchezza e prestigio. Le loro vicende invitano a chiedersi quale prezzo paghino le persone nella corsa al progresso.",
+                  "concetto": "Il ciclo dei Vinti",
+                  "definizione": "Progetto di romanzi di Verga sulle conseguenze della ricerca di condizioni migliori in diversi ambienti sociali. Furono completati i primi due romanzi."
+                }
+              ],
+              "quiz": [
+                {
+                  "tipo": "SINGOLA",
+                  "domanda": "Quale mestiere di Gesualdo Motta ricorda la parola «Mastro»?",
+                  "opzioni": [
+                    "Pescatore",
+                    "Muratore",
+                    "Commerciante di lupini",
+                    "Giornalista"
+                  ],
+                  "soluzioni": [
+                    2
+                  ],
+                  "spiegazione": "Gesualdo ha lavorato come muratore. Il titolo conserva la memoria di quel mestiere anche dopo che è diventato ricco.",
+                  "aiuti": [
+                    "Osserva la prima metà del titolo.",
+                    "Cerca il lavoro svolto prima dell’ascesa sociale.",
+                    "È un mestiere legato alla costruzione di edifici.",
+                    "«Mastro» ricorda il mestiere di muratore, l’origine del protagonista."
+                  ],
+                  "concetto": "Ascesa sociale di Gesualdo",
+                  "difficolta": 1
+                },
+                {
+                  "tipo": "MULTIPLA",
+                  "domanda": "Quali due vantaggi sperano di ottenere le parti coinvolte nel matrimonio con Bianca Trao?",
+                  "opzioni": [
+                    "Gesualdo spera di acquisire prestigio.",
+                    "Gesualdo spera di tornare a lavorare come muratore.",
+                    "La famiglia di Bianca spera in un sostegno economico.",
+                    "I Trao sperano di diventare proprietari della Provvidenza."
+                  ],
+                  "soluzioni": [
+                    1,
+                    3
+                  ],
+                  "spiegazione": "La famiglia di Bianca possiede un titolo nobiliare e ha difficoltà economiche. Gesualdo dispone di beni e cerca riconoscimento sociale.",
+                  "aiuti": [
+                    "Confronta ciò che possiedono le due famiglie.",
+                    "Chi ha il denaro e chi ha un titolo nobiliare?",
+                    "Gesualdo può offrire ricchezza. Che cosa spera di ricevere in cambio?",
+                    "Il matrimonio promette prestigio a Gesualdo e aiuto economico alla famiglia di Bianca."
+                  ],
+                  "concetto": "Ascesa sociale di Gesualdo",
+                  "difficolta": 2
+                },
+                {
+                  "tipo": "SINGOLA",
+                  "domanda": "Perché il trattino tra «Mastro» e «don» suggerisce una tensione nella vita del protagonista?",
+                  "opzioni": [
+                    "Divide i nomi di due fratelli rivali.",
+                    "Distingue i due volumi del romanzo.",
+                    "Indica il passaggio dal lavoro agricolo alla pesca.",
+                    "Accosta le origini di muratore al prestigio cercato da un uomo ricco."
+                  ],
+                  "soluzioni": [
+                    4
+                  ],
+                  "spiegazione": "Il titolo tiene insieme il lavoro delle origini e il rispetto legato alla ricchezza. Molti nobili continuano a considerare Gesualdo un estraneo.",
+                  "aiuti": [
+                    "Rileggi il significato delle due parole.",
+                    "Entrambe le parole si riferiscono a Gesualdo.",
+                    "Una richiama il mestiere. L’altra esprime il rispetto dovuto alla posizione raggiunta.",
+                    "Il trattino riunisce le origini di muratore e il prestigio cercato. Per Gesualdo è difficile conciliare quei mondi."
+                  ],
+                  "concetto": "Ascesa sociale di Gesualdo",
+                  "difficolta": 3
+                },
+                {
+                  "tipo": "VERO_FALSO",
+                  "domanda": "Nel palazzo di Palermo la ricchezza consente a Gesualdo di superare la distanza affettiva dalla figlia.",
+                  "opzioni": [
+                    "Vero",
+                    "Falso"
+                  ],
+                  "soluzioni": [
+                    2
+                  ],
+                  "spiegazione": "Nel palazzo c’è il lusso, ma il dialogo con Isabella rimane difficile e Gesualdo muore solo.",
+                  "aiuti": [
+                    "Pensa a ciò che Gesualdo vorrebbe dire alla figlia.",
+                    "Osserva il contrasto fra la stanza e i sentimenti dell’uomo.",
+                    "Chiediti se possedere terre sia sufficiente per parlare con affetto a Isabella.",
+                    "Falso. La distanza dalla figlia persiste anche nel palazzo lussuoso."
+                  ],
+                  "concetto": "Il ciclo dei Vinti",
+                  "difficolta": 2
+                },
+                {
+                  "tipo": "SINGOLA",
+                  "domanda": "Quale domanda accomuna meglio i due romanzi compiuti del ciclo dei Vinti?",
+                  "opzioni": [
+                    "Perché tutti i pescatori desiderano diventare nobili?",
+                    "Come si costruisce una casa dopo una tempesta?",
+                    "Quali sofferenze può comportare il tentativo di migliorare la propria condizione?",
+                    "Quale mestiere rende più facile accumulare terre in Sicilia?"
+                  ],
+                  "soluzioni": [
+                    3
+                  ],
+                  "spiegazione": "I Toscano rischiano il loro equilibrio economico e familiare. Gesualdo conquista ricchezze ma soffre la solitudine. Il confronto mostra il costo umano della ricerca di un miglioramento.",
+                  "aiuti": [
+                    "Cerca un tema presente in entrambe le vicende.",
+                    "Confronta l’acquisto dei lupini con la ricerca del prestigio.",
+                    "I due progetti hanno fini diversi. Quali perdite accompagnano il desiderio di migliorare?",
+                    "La domanda comune riguarda le sofferenze legate al tentativo di migliorare la propria condizione. È il prezzo umano del progresso."
+                  ],
+                  "concetto": "Il ciclo dei Vinti",
+                  "difficolta": 3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

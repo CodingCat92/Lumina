@@ -43,13 +43,15 @@ data class AdventurePlan private constructor(
         val step = stepSpec()
         val request = if (draft == null) {
             val instructions = buildString {
-                appendLine("Genera solo l’indice di una singola avventura con ${spec.chapters} capitoli e ${spec.units} tappe in ciascun capitolo.")
+                appendLine("Progetto guidato di Lumina · Fase 1 di 2. Questa risposta prepara solo l’indice della singola avventura.")
+                appendLine("Nella fase 2 Lumina chiederà le $total tappe una alla volta. In questa risposta fermati dopo la chiusura dell’indice.")
                 appendLine("Usa titoli distinti per identificare le tappe. Inserisci sempre un @AMBIENTE e una @NARRAZIONE prima delle tappe di ciascun capitolo.")
                 if (!spec.relic) appendLine("Ometti @RELIQUIA.")
             }
             instructions + step.prompt()
         } else {
-            step.prompt(context(draft))
+            "Progetto guidato di Lumina · Fase 2 di 2. L’indice è già approvato. Sviluppa la tappa ${completed + 1} di $total. " +
+                "Non ripetere l’indice né le altre tappe.\n" + step.prompt(context(draft))
         }
         require(request.toByteArray(Charsets.UTF_8).size < 64_000) {
             "La richiesta supera il limite di 64.000 byte. Accorcia le istruzioni o i titoli."

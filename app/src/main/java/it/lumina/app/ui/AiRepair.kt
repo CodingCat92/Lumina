@@ -39,8 +39,10 @@ internal fun RepairDialog(
                         Text(reason.ifBlank { "Controlla la domanda e la soluzione." })
                         Text(original.prompt)
                         OutlinedButton(onClick={
-                            copy(repairPrompt(target.unit,original,reason,reference))
-                            notice="Prompt copiato. Al ritorno riapri Testo AI e la stessa domanda."
+                            notice=try {
+                                copy(repairPrompt(target.unit,original,reason,reference))
+                                "Prompt copiato. Al ritorno riapri Testo AI e la stessa domanda."
+                            } catch(e:Exception) { e.message ?: "Impossibile copiare il prompt." }
                         }) { Text("Copia prompt di riparazione") }
                         OutlinedTextField(raw,{ raw=it; notice="" },Modifier.fillMaxWidth(),label={ Text("Incolla il solo quiz corretto") },minLines=4,maxLines=8)
                         OutlinedButton(onClick={

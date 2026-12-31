@@ -37,9 +37,13 @@ object LuminaScript {
 
     fun read(source: String, spec: ScriptSpec = ScriptSpec(), strictStep:Boolean=false): ScriptDocument {
         require(source.length <= LIMIT) { "Testo troppo lungo. Importa un capitolo alla volta." }
-        val text = source.trim().removePrefix("\uFEFF").trim()
+        val original = source.trim().removePrefix("\uFEFF").trim()
+        val text = OutlineRecovery.expandInlineIndex(original)
+        // Restoring line breaks is only safe if the recovered outline closes every block.
+        val strict = strictStep || text != original
+        val outline = spec.index || (!strictStep && text != original)
         require(text.isNotBlank()) { "Incolla prima il testo o scegli un file." }
-        if (!strictStep && (text.startsWith("{") || text.startsWith("```json",true) ||
+        if (!strict && (text.startsWith("{") || text.startsWith("```json",true) ||
             text.removePrefix("```").trimStart().startsWith("{"))) {
             val result = AiAuthoring.inspect(text)
             return ScriptDocument(result.adventures,result.warnings,true)
@@ -71,10 +75,10 @@ object LuminaScript {
             }
         }
         require(blocks.isNotEmpty()) { "Nessun marcatore Lumina Script." }
-        if(strictStep) {
+        if(strict) {
             require(blocks.first().tag=="LUMINA") { "Inizia la risposta con @LUMINA 2." }
             require(blocks.last().tag=="FINE_LUMINA") { "Risposta incompleta. Manca @FINE_LUMINA." }
-            if(spec.index) {
+            if(outline) {
                 require(blocks.count { it.tag=="REGNO" }==1) { "L’indice richiede un solo @REGNO." }
             } else {
                 require(blocks.none { it.tag in levels && it.tag!="TAPPA" }) {
@@ -214,7 +218,7 @@ object LuminaScript {
                 tag=="LUMINA" -> require(i==0 && b.text=="2") { "$where · intestazione prevista @LUMINA 2." }
                 tag in levels -> {
                     val depth=levels.indexOf(tag)
-                    if(strictStep && spec.index && depth>0) require(open.lastOrNull()==levels[depth-1]) {
+                    if(strict && outline && depth>0) require(open.lastOrNull()==levels[depth-1]) {
                         "$where · @$tag deve trovarsi dentro @${levels[depth-1]}. Controlla le chiusure."
                     }
                     while(open.isNotEmpty() && levels.indexOf(open.last()).let { it<0 || it>=depth }) {
@@ -226,7 +230,7 @@ object LuminaScript {
                     when(tag) {
                         "REGNO" -> { finishCourse(); realm=b.text }
                         "AVVENTURA" -> { finishCourse(); course=Adventure(title=b.text,subject=realm) }
-                        "CAPITOLO" -> { finishChapter(); chapter=if(strictStep) Chapter(title=b.text,setting="") else Chapter(title=b.text) }
+                        "CAPITOLO" -> { finishChapter(); chapter=if(strict) Chapter(title=b.text,setting="") else Chapter(title=b.text) }
                         "TAPPA" -> { finishUnit(); unit=UnitContent(title=b.text) }
                     }
                 }
@@ -250,7 +254,7 @@ object LuminaScript {
                 }
                 tag=="AMBIENTE" || tag=="NARRAZIONE" -> {
                     val c=requireNotNull(chapter) { "$where · manca @CAPITOLO." }
-                    if(strictStep) require(units.isEmpty() && (if(tag=="AMBIENTE") c.setting else c.narrative).isBlank()) {
+                    if(strict) require(units.isEmpty() && (if(tag=="AMBIENTE") c.setting else c.narrative).isBlank()) {
                         "$where · inserisci un solo @$tag prima delle tappe."
                     }
                     require(unit==null && b.text.isNotBlank()) { "$where · inserisci @$tag con un valore prima delle tappe." }
@@ -276,7 +280,7 @@ object LuminaScript {
             }
         }
         finishCourse()
-        if(strictStep) require(inferred==0 && open.isEmpty()) {
+        if(strict) require(inferred==0 && open.isEmpty()) {
             "Risposta incompleta. Chiudi ogni elemento con il relativo marcatore @FINE_ prima di @FINE_LUMINA."
         }
         require(results.isNotEmpty()) { "Non ho trovato contenuti da importare." }

@@ -110,7 +110,30 @@ private fun question(s: ScriptSpec, matchCounts: Boolean): DidacticShape {
     }
 }
 
-internal fun didacticContract(s: ScriptSpec, matchCounts: Boolean): DidacticShape {
+// Only the recovery diagnostic may accept an explicitly empty stop.
+// Full stops still pass through the normal, closed set of required fields.
+private fun recoverableUnit(regular: DidacticShape, index: Boolean): DidacticShape {
+    val title = fields("titolo" to words())
+    val empty = items(words(), 0, 0)
+    val lists = fields("titolo" to words(), "letture" to empty, "quiz" to empty)
+    return DidacticShape(buildJsonObject {
+        putJsonArray("oneOf") {
+            add(title.schema)
+            add(lists.schema)
+            if (!index) add(regular.schema)
+        }
+    }) { value, path ->
+        when {
+            value is JsonObject && value.keys == setOf("titolo") -> title
+            value is JsonObject && value["letture"] == JsonArray(emptyList()) -> lists
+            else -> regular
+        }.check(value, path)
+    }
+}
+
+internal fun didacticContract(
+    s: ScriptSpec, matchCounts: Boolean, allowEmptyUnits: Boolean = false
+): DidacticShape {
     require(s.scope in listOf("Regno", "Avventura", "Indice", "Capitolo", "Tappa", "Letture", "Quiz")) {
         "Seleziona un ambito di Testo AI."
     }
@@ -131,8 +154,9 @@ internal fun didacticContract(s: ScriptSpec, matchCounts: Boolean): DidacticShap
     if (s.fragment) return fields(root + unit)
     if (s.scope == "Tappa") return fields(root + ("tappa" to fields(unit)))
     require(!matchCounts || s.units > 0) { "Indica almeno una tappa per capitolo." }
+    val unitShape = if (allowEmptyUnits) recoverableUnit(fields(unit), s.index) else fields(unit)
     val chapter = fields("titolo" to text, "ambiente" to words(SoundRouting.settings),
-        "narrazione" to text, "tappe" to exact(fields(unit), s.units))
+        "narrazione" to text, "tappe" to exact(unitShape, s.units))
     if (s.scope == "Capitolo") return fields(root + ("capitolo" to chapter))
     require(!matchCounts || (s.paths > 0 && s.chapters > 0)) { "Indica almeno un’avventura e un capitolo." }
     val adventure = linkedMapOf("titolo" to text, "capitoli" to exact(chapter, s.chapters))

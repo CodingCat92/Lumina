@@ -11,9 +11,19 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import it.lumina.domain.*
 
+internal enum class AuthoringGoal { CREATE, COMPLETE, REVIEW }
+
 /** Kept in memory across the external assistant, rotation and the file picker.
  * No document, reading or PIN is placed in the Android saved-instance-state bundle. */
 internal class AuthoringState {
+    var goal by mutableStateOf(AuthoringGoal.CREATE)
+        private set
+    var detected by mutableStateOf<Adventure?>(null)
+    var importedOutline by mutableStateOf<Adventure?>(null)
+        private set
+    var completedDraft by mutableStateOf<Adventure?>(null)
+    var oneAtATime by mutableStateOf(false)
+        private set
     var spec by mutableStateOf(ScriptSpec())
     var strictJson by mutableStateOf(true)
         private set
@@ -41,7 +51,32 @@ internal class AuthoringState {
     var savedIds by mutableStateOf<Set<String>>(emptySet())
     var pendingFile by mutableStateOf<String?>(null)
 
+    fun chooseScope(scope:String, purpose:AuthoringGoal = AuthoringGoal.CREATE) {
+        goal=purpose
+        importedOutline=null
+        oneAtATime=false
+        if(purpose!=AuthoringGoal.CREATE) {
+            strictJson=true
+            matchCounts=true
+        }
+        replace=false
+        corrected=null
+        configure(spec.copy(scope=scope))
+        select(null)
+    }
+    fun complete(outline:Adventure?=null, savedId:String?=null) {
+        chooseScope("Tappa",AuthoringGoal.COMPLETE)
+        importedOutline=outline
+        select(savedId)
+        if(outline!=null) update("")
+    }
+    fun stepByStep(value:Boolean) {
+        oneAtATime=value
+        invalidate()
+    }
     fun invalidate() {
+        detected=null
+        completedDraft=null
         edit=null
         report=null
         checkedTarget=null
@@ -51,6 +86,7 @@ internal class AuthoringState {
     }
     fun format(json:Boolean) {
         if(strictJson==json) return
+        if(goal!=AuthoringGoal.CREATE) chooseScope("Avventura")
         strictJson=json
         corrected=null
         invalidate()
@@ -153,7 +189,7 @@ internal fun ScriptDestination(state:AuthoringState,data:AppData,dest:Adventure?
     data.adventures.forEach { a ->
         FilterChip(state.target==a.id,{ state.select(a.id) },label={ Text(a.title) })
     }
-    SettingToggle("Sostituisci l’elemento selezionato anziché aggiungere",state.replace) {
+    if(state.goal!=AuthoringGoal.REVIEW) SettingToggle("Sostituisci l’elemento selezionato anziché aggiungere",state.replace) {
         state.replace=it; state.select(state.target)
     }
     dest?.chapters?.forEachIndexed { ci,c ->
