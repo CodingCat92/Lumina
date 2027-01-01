@@ -1,3 +1,9 @@
+## 0.13.2-alpha — Recupero delle righe di Lumina Script 2
+
+- La verifica riconosce le tappe incollate su una sola riga, ricompone le opzioni e mostra gli interventi in anteprima. Le stesse regole valgono per i file e per la risposta del servizio privato.
+- I nuovi prompt usano `@TESTO` per separare la lettura dal titolo. Il lettore riconosce anche le risposte precedenti. [Guida e limiti](docs/CHATGPT.md#controllare-le-righe-finali-di-una-tappa).
+- Resta attivo il controllo delle quantità, delle soluzioni e degli aiuti. Codice versione 17, schema Room invariato.
+
 ## 0.13.1-alpha — Verifica delle risposte guidate
 
 - Le tappe guidate di Lumina Script 2 riconoscono le chiusure finali unite, gli spazi invisibili fra marcatori e i separatori Unicode.

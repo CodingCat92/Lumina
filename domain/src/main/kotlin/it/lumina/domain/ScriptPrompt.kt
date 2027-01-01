@@ -64,8 +64,8 @@ data class ScriptSpec(
         } else {
             if(!fragment) appendLine("Dentro ogni @TAPPA inserisci prima tutte le letture, poi tutti i quiz. Scrivi @FINE_TAPPA solo dopo l’ultimo @FINE_QUIZ.")
             if(scope!="Quiz") {
-                appendLine("Letture per tappa = $readings. Per ogni testo usa circa ${this@ScriptSpec.length} ${if(lines) "righe esplicite" else "parole"}. Esuberi ammessi. Segui questo formato per ogni lettura, con il testo su righe separate dal titolo.")
-                appendLine("@LETTURA titolo\nTesto su una o più righe\n@CONCETTO nome | definizione\n@FINE_LETTURA")
+                appendLine("Letture per tappa = $readings. Per ogni testo usa circa ${this@ScriptSpec.length} ${if(lines) "righe esplicite" else "parole"}. Esuberi ammessi. Segui questo formato per ogni lettura, con @TESTO prima della prima frase, anche se il titolo è su una riga separata.")
+                appendLine("@LETTURA titolo\n@TESTO Testo su una o più righe\n@CONCETTO nome | definizione\n@FINE_LETTURA")
                 appendLine("Se un concetto si ripete nello stesso capitolo mantieni lo stesso nome e la stessa definizione.")
             }
             if(scope=="Letture") appendLine("Solo letture, nessun quiz.")

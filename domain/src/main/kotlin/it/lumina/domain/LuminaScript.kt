@@ -50,20 +50,21 @@ object LuminaScript {
         val canonical = if (strictStep && '\r' in original)
             original.replace("\r\n", "\n").replace('\r', '\n') else original
         val lines = if (strictStep) unicodeBreaks.replace(canonical, "\n") else original
-        val text = if (guidedStep) StepEnding.normalize(lines) else OutlineRecovery.expandInlineIndex(lines)
-        val corrections = mutableListOf<String>()
+        val prepared = if (guidedStep) StepEnding.normalize(lines) else OutlineRecovery.expandInlineIndex(lines)
+        val corrections = linkedSetOf<String>()
         if (lines != canonical) corrections += "Separatori di riga Unicode convertiti in a capo."
-        if (text != lines) corrections += if (guidedStep)
+        if (prepared != lines) corrections += if (guidedStep)
             "Chiusure finali separate su righe distinte." else "Ripristinati gli a capo dell’indice."
         // Recovered text still has to pass every structural check.
-        val strict = strictStep || text != original
-        val outline = spec.index || (!strictStep && text != original)
-        require(text.isNotBlank()) { "Incolla prima il testo o scegli un file." }
-        if (!strict && (text.startsWith("{") || text.startsWith("```json",true) ||
-            text.removePrefix("```").trimStart().startsWith("{"))) {
-            val result = AiAuthoring.inspect(text)
+        val strict = strictStep || prepared != original
+        val outline = spec.index || (!strictStep && prepared != original)
+        require(prepared.isNotBlank()) { "Incolla prima il testo o scegli un file." }
+        if (!strict && (prepared.startsWith("{") || prepared.startsWith("```json",true) ||
+            prepared.removePrefix("```").trimStart().startsWith("{"))) {
+            val result = AiAuthoring.inspect(prepared)
             return ScriptDocument(result.adventures,result.warnings,true)
         }
+        val text = ScriptLayout.markers(prepared, corrections)
         val notes = mutableListOf<String>()
         val blocks = mutableListOf<Block>()
         val plainOutline = spec.index && '@' !in text
@@ -106,7 +107,10 @@ object LuminaScript {
             }
         }
         if (fixedSpacing) corrections += "Spazi anomali attorno ai marcatori corretti."
-        inspect?.invoke(GuidedScan(blocks.groupingBy { it.tag }.eachCount(), tail.toList(), corrections))
+        fun report() {
+            inspect?.invoke(GuidedScan(blocks.groupingBy { it.tag }.eachCount(), tail.toList(), corrections.toList()))
+        }
+        report()
         require(blocks.isNotEmpty()) { "Nessun marcatore Lumina Script." }
         if(strict) {
             require(blocks.first().tag=="LUMINA") { "Inizia la risposta con @LUMINA 2." }
@@ -160,16 +164,34 @@ object LuminaScript {
                 if (definition.isNotBlank()) concepts[key] = c.copy(definition=definition)
                 c.id
             }.distinct()
-            val lines = block.text.lines()
+            val content = block.text
+            val lines = content.lines()
             if (type == ActivityType.TEXT) {
-                require(fields.all { it.tag == "CONCETTO" }) { "Riga ${block.line} · dopo la lettura usa @QUIZ prima delle soluzioni." }
-                val title = lines.first().trim()
-                activities.add(Activity(type=type,title=title,prompt=title,body=lines.drop(1).joinToString("\n").trim(),
+                require(fields.all { it.tag == "CONCETTO" || it.tag == "TESTO" }) { "Riga ${block.line} · dopo la lettura usa @QUIZ prima delle soluzioni." }
+                val explicit = fields.any { it.tag == "TESTO" }
+                val recovered = if (!explicit && lines.size == 1) {
+                    val heading = fields.firstOrNull()?.text?.substringBefore('|')?.trim().orEmpty()
+                    ScriptLayout.reading(content, heading.ifBlank { unit?.title.orEmpty() }, corrections)
+                } else null
+                val title = recovered?.first ?: lines.first().trim()
+                val body = when {
+                    explicit -> {
+                        require(lines.size == 1 && fields.first().tag == "TESTO") {
+                            "Riga ${block.line} · metti @TESTO subito dopo il titolo della lettura."
+                        }
+                        field("TESTO")
+                    }
+                    recovered != null -> recovered.second
+                    else -> lines.drop(1).joinToString("\n").trim()
+                }
+                activities.add(Activity(type=type,title=title,prompt=title,body=body,
                     concepts=tags,reviewable=false,readingTarget=spec.length,readingTargetLines=spec.lines))
             } else {
                 val choices = linkedMapOf<String,Option>()
                 val question = mutableListOf<String>()
-                lines.filter(String::isNotBlank).forEach { line ->
+                val rows = if (type == ActivityType.TRUE_FALSE) lines
+                    else ScriptLayout.choices(content, lines, option, spec.alternatives, corrections)
+                rows.filter(String::isNotBlank).forEach { line ->
                     val m = option.matchEntire(line)
                     if (m == null || question.isEmpty()) {
                         require(choices.isEmpty()) { "Riga ${block.line} · opzione senza lettera. Usa A) testo." }
@@ -195,6 +217,7 @@ object LuminaScript {
                     val n = number.matchEntire(h.text)
                     val level = n?.groupValues?.get(1)?.toIntOrNull() ?: (hints.size+1)
                     require(level in 1..4 && level !in hints) { "Riga ${h.line} · numera gli aiuti da 1 a 4 senza ripetizioni." }
+                    if (level != hints.size + 1) corrections += "Aiuti ordinati secondo il numero indicato."
                     hints[level]=n?.groupValues?.get(2) ?: h.text
                 }
                 val keys=field("SOLUZIONE").uppercase(Locale.ROOT).split(Regex("""[,;/\s]+""")).filter(String::isNotBlank)
@@ -288,6 +311,10 @@ object LuminaScript {
                     open.add(if(tag=="LETTURA") "LETTURA" else "QUIZ")
                     current=b
                 }
+                tag == "TESTO" -> {
+                    require(current?.tag == "LETTURA") { "$where · @TESTO deve seguire @LETTURA." }
+                    fields.add(b)
+                }
                 tag in options -> {
                     require(current!=null) { "$where · @$tag fuori da un’attività." }
                     fields.add(b)
@@ -331,6 +358,8 @@ object LuminaScript {
         }
         require(results.isNotEmpty()) { "Non ho trovato contenuti da importare." }
         if(!closed) notes.add("Manca @FINE_LUMINA. Verifica che la risposta non sia troncata.")
+        report()
+        notes.addAll(corrections)
         if(normalized>0) notes.add("$normalized correzioni di formattazione.")
         if(inferred+open.size>0) notes.add("${inferred+open.size} chiusure ricostruite dai marcatori.")
         return ScriptDocument(results,notes)

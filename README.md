@@ -1,4 +1,4 @@
-> Versione 0.13.1-alpha · [APK e release](https://github.com/CodingCat92/Lumina/releases/tag/v0.13.1-alpha) · [restyling cinematografico](docs/CINEMATIC-DESIGN.md) · [funzioni e modalità d’uso](docs/UPDATE-0.4.md) · [verifiche eseguite](docs/testing/RESULTS.md).
+> APK pubblicato 0.13.1-alpha · [APK e release](https://github.com/CodingCat92/Lumina/releases/tag/v0.13.1-alpha) · [restyling cinematografico](docs/CINEMATIC-DESIGN.md) · [funzioni e modalità d’uso](docs/UPDATE-0.4.md) · [verifiche eseguite](docs/testing/RESULTS.md).
 
 # Lumina
 
@@ -6,7 +6,7 @@
 
 Applicazione Android nativa con attività offline per costruire ed esplorare percorsi didattici con un Custode fantasy. Progetto in italiano, pensato per tablet e per l’uso sullo stesso dispositivo da parte di docente e alunni.
 
-## Versione 0.13.1-alpha
+## Versione del codice sorgente 0.13.2-alpha
 
 Questo repository contiene un incremento funzionante del progetto, **non la versione finale delle specifiche 1.0**. Il ciclo essenziale collega editor, pubblicazione, assegnazione, prove, progressi persistenti e ricompense. [ROADMAP.md](ROADMAP.md) e [matrice dei requisiti](docs/REQUIREMENTS.md) distinguono implementazione attuale, parti parziali e lavoro restante. Non usare l’alpha come unica copia di dati scolastici importanti.
 
@@ -14,9 +14,9 @@ Questo repository contiene un incremento funzionante del progetto, **non la vers
 
 ### Verificare una risposta prima di aggiungerla
 
-In **Officina → ChatGPT** incolla una risposta o usa **Apri risposta da file** e scegli **Verifica e mostra anteprima**. Lumina riconosce le chiusure finali unite nelle tappe guidate e mostra le ultime righe, i conteggi e le correzioni. Puoi provare le attività, correggere il testo originale o confermare con **Aggiungi al progetto**.
+In **Officina → ChatGPT** incolla una risposta o usa **Apri risposta da file** e scegli **Verifica e mostra anteprima**. Dalla 0.13.2 Lumina ricompone anche una tappa incollata su una sola riga. L’anteprima mostra le ultime righe, i conteggi e le correzioni. Puoi provare le attività, correggere il testo originale o confermare con **Aggiungi al progetto**.
 
-[Come risolvere una chiusura mancante o fuori posizione](docs/CHATGPT.md#controllare-le-righe-finali-di-una-tappa)
+[Recupero automatico delle righe, esempi e limiti](docs/CHATGPT.md#controllare-le-righe-finali-di-una-tappa)
 
 ### Da un indice a un’avventura completa
 

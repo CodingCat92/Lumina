@@ -52,3 +52,9 @@ Dopo l’aggiornamento controlla l’accesso con il PIN esistente e la ripresa d
 ## Dalla 0.13.0 alla 0.13.1
 
 Conserva una copia del TXT ancora da verificare. Esporta il backup cifrato nell’Officina e salva separatamente i suoni personalizzati. Il progetto ChatGPT in lavorazione rimane nella memoria privata dell’app ed è escluso dal backup. Installa l’aggiornamento sopra la versione precedente senza disinstallare. Riapri **Officina → ChatGPT** e verifica quale tappa è richiesta prima di incollare la risposta o caricare il file. I passaggi già convalidati non richiedono un nuovo invio.
+
+## Dalla 0.13.1 alla 0.13.2
+
+Prima dell’aggiornamento salva il testo ancora da verificare in un file e fai il backup dall’Officina. Il backup esclude il progetto ChatGPT in lavorazione. Installa l’APK firmato sulla versione esistente, senza disinstallare né cancellare i dati. Il codice versione passa da 16 a 17. Il formato del progetto, lo schema Room e la gestione del PIN restano invariati.
+
+Riapri **Officina → ChatGPT**, verifica la tappa richiesta e incolla anche la risposta che prima dava errore alla riga 1. La [verifica automatica delle righe](CHATGPT.md#controllare-le-righe-finali-di-una-tappa) funziona anche con le risposte generate usando il vecchio prompt. Puoi provare le attività in anteprima prima di aggiungerle al progetto.

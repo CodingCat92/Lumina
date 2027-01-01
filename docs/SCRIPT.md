@@ -60,7 +60,9 @@ Conserva una copia del file originale. Testo in lavorazione e correzioni in memo
 
 ## Formato di scambio
 
-Il prompt chiede un marcatore per riga. Per un quiz singolo, seleziona **Quiz** e una tappa contenente la lettura di riferimento. Una risposta completa può essere
+Il prompt chiede un marcatore per riga. Dalla 0.13.2 il lettore ricompone anche marcatori e alternative uniti dagli appunti. Il nuovo marcatore `@TESTO` distingue il testo dal titolo della lettura. Restano leggibili le letture precedenti con il titolo e il corpo su righe diverse. [Esempio e limiti del recupero](CHATGPT.md#controllare-le-righe-finali-di-una-tappa).
+
+Per un quiz singolo, seleziona **Quiz** e una tappa contenente la lettura di riferimento. Una risposta completa può essere
 
 ```text
 @LUMINA 2

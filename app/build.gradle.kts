@@ -13,8 +13,8 @@ android {
         applicationId = "it.lumina.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = providers.gradleProperty("luminaVersionCode").orNull?.toInt() ?: 16
-        versionName = "0.13.1-alpha"
+        versionCode = providers.gradleProperty("luminaVersionCode").orNull?.toInt() ?: 17
+        versionName = "0.13.2-alpha"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     signingConfigs {

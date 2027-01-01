@@ -29,13 +29,28 @@ Se vuoi ottenere tutto in un solo file, scegli invece **Officina del docente →
 
 ### Controllare le righe finali di una tappa
 
+Dalla versione 0.13.2 puoi incollare anche una tappa di Lumina Script 2 che è finita su una sola riga. Avvia la verifica come al solito. Il recupero avviene sul dispositivo, anche quando la risposta arriva da file o dal servizio privato. Non richiede una nuova chiamata al modello.
+
+L’app separa i marcatori riconosciuti, ricostruisce le opzioni in sequenza nello spazio dedicato alla domanda e ordina gli aiuti numerati del singolo quiz. In anteprima trovi i conteggi e gli interventi effettuati. Se il testo è valido puoi toccare **Prova le attività** e poi **Aggiungi al progetto**.
+
+Per distinguere titolo e contenuto anche quando gli appunti perdono gli a capo, il prompt chiede un marcatore `@TESTO` per lettura. Ad esempio, questo è il solo blocco di lettura di una tappa.
+
+```text
+@LETTURA Il segreto delle stelle
+@TESTO Il Sole è una stella. Nel nucleo avviene la fusione nucleare.
+@CONCETTO Stella | Corpo celeste che produce energia attraverso la fusione nucleare.
+@FINE_LETTURA
+```
+
+Le risposte precedenti restano leggibili. Se il titolo è unito al testo, Lumina cerca l’inizio della prima frase e segnala in anteprima la separazione proposta. Per un brano di più frasi senza un confine riconoscibile può usare il nome del concetto o della tappa come titolo e tenere l’intero brano. Se manca un testo riconoscibile, la tappa rimane in attesa. I capoversi interni persi nella copia non sono sempre recuperabili.
+
 Un caso frequente durante la copia è trovare le tre chiusure sulla stessa riga.
 
 ```text
 @FINE_QUIZ @FINE_TAPPA @FINE_LUMINA
 ```
 
-Per le tappe guidate, Lumina riconosce le chiusure finali anche se si toccano o sono separate da spazi invisibili. Il primo marcatore della sequenza deve iniziare su una nuova riga. L’app riconosce anche gli a capo Unicode. La verifica lavora su una copia. Nell’anteprima leggi le eventuali correzioni e fino a tre righe finali riconosciute, con la parte finale delle righe molto lunghe.
+Per le tappe guidate, Lumina riconosce le chiusure finali anche se si toccano o sono separate da spazi invisibili. L’app riconosce anche gli a capo Unicode. La verifica lavora su una copia. Nell’anteprima leggi le eventuali correzioni e fino a tre righe finali riconosciute, con la parte finale delle righe molto lunghe.
 
 ```text
 @FINE_QUIZ
@@ -48,7 +63,7 @@ Per esempio, una tappa del Sistema Solare con una lettura e venti domande deve r
 | Cosa compare | Come intervenire |
 |---|---|
 | Chiusure separate nell’anteprima | Controlla i conteggi e le attività. Puoi confermare senza modificare il testo originale. |
-| `@FINE_LUMINA` presente ma fuori posizione | Se tutta la tappa è su una riga, apri il TXT originale in UTF-8. Controlla anche se dopo la chiusura ci sono altri marcatori. |
+| `@FINE_LUMINA` presente ma fuori posizione | Dopo la ricostruzione rimangono marcatori fuori ordine. Controlla le ultime righe riconosciute e verifica se ci sono contenuti dopo la chiusura. |
 | Manca `@FINE_LUMINA` | Usa l’ultima riga e il marcatore indicati per confrontare la copia con la risposta originale. Se il modello ha interrotto la generazione, richiedi di nuovo la tappa completa. |
 | Chiusura doppia o fuori ordine | Controlla la riga segnalata. Rimuovi solo eventuali duplicati e verifica la sequenza. |
 | Aiuto mancante o soluzione errata | **Correggi il testo** riapre la risposta originale. Cerca il quiz indicato e correggilo prima di verificare nuovamente. |
@@ -57,7 +72,7 @@ Questa è la finestra acquisita durante la prova Android. La tappa delle tabelli
 
 ![Anteprima della tappa con i conteggi e le tre chiusure separate](screenshots/0.13.1/app-anteprima-tappa.webp)
 
-Dopo un errore il progetto resta alla stessa tappa. La risposta modificabile resta in memoria durante la sessione. Conservala anche in un TXT se devi chiudere l’app o riavviare il dispositivo. La conferma richiede la stessa risposta e un’autorizzazione docente ancora valida. Dopo una modifica, riapri l’anteprima. La modalità automatica tramite il servizio privato continua a convalidare e salvare ogni passaggio senza aprire un dialogo per ciascuna risposta.
+Gli eventuali numeri di riga si riferiscono al testo ricomposto. Dopo un errore il progetto resta alla stessa tappa. La risposta modificabile resta in memoria durante la sessione. Conservala anche in un TXT se devi chiudere l’app o riavviare il dispositivo. La conferma richiede la stessa risposta e un’autorizzazione docente ancora valida. Dopo una modifica, riapri l’anteprima. La modalità automatica tramite il servizio privato continua a convalidare e salvare ogni passaggio senza aprire un dialogo per ciascuna risposta.
 
 ### Se ChatGPT ha restituito solo titoli
 

@@ -131,7 +131,7 @@ internal fun AdventureStudio(vm: LuminaViewModel, onImport: () -> Unit) {
 }
 
 @Composable
-private fun StepPreviewDialog(step: PendingStep, confirm: () -> Unit, dismiss: () -> Unit) {
+internal fun StepPreviewDialog(step: PendingStep, confirm: () -> Unit, dismiss: () -> Unit) {
     val plan = step.work.plan
     val result = step.preview
     val next = result.next
