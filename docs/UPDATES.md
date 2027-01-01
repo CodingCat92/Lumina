@@ -48,3 +48,7 @@ I backup cifrati della 0.12 includono il Cestino e vanno ripristinati sulla 0.12
 La 0.13 conserva il pacchetto Android `it.lumina.app`, lo schema Room 3 e il formato `lumina-didattica-1`. Prima di aggiornare, esporta un backup cifrato da **Officina → Trasferimenti**, salva a parte l’archivio dei suoni personalizzati e conserva una copia degli eventuali testi da importare ancora negli appunti. Installa l’APK firmato sopra la versione precedente. Se Android segnala una firma incompatibile, conserva l’installazione e verifica l’origine dell’APK.
 
 Dopo l’aggiornamento controlla l’accesso con il PIN esistente e la ripresa della tappa. Per proseguire un progetto iniziato in **ChatGPT**, riaprilo e copia il prompt del passaggio corrente. Se hai ricevuto solo i titoli, segui la [procedura di recupero dell’indice](TESTO-AI-JSON.md#recuperare-un-indice). La nuova versione non invia automaticamente il contenuto all’esterno.
+
+## Dalla 0.13.0 alla 0.13.1
+
+Conserva una copia del TXT ancora da verificare. Esporta il backup cifrato nell’Officina e salva separatamente i suoni personalizzati. Il progetto ChatGPT in lavorazione rimane nella memoria privata dell’app ed è escluso dal backup. Installa l’aggiornamento sopra la versione precedente senza disinstallare. Riapri **Officina → ChatGPT** e verifica quale tappa è richiesta prima di incollare la risposta o caricare il file. I passaggi già convalidati non richiedono un nuovo invio.

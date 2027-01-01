@@ -23,8 +23,41 @@ Se vuoi ottenere tutto in un solo file, scegli invece **Officina del docente →
 
 - Tocca **Copia prompt per l’indice** e invia il testo nella chat. In alternativa tocca **Condividi richiesta**, scegli ChatGPT se compare fra le destinazioni Android e invia il messaggio.
 - Riporta la risposta testuale completa da `@LUMINA 2` a `@FINE_LUMINA`. Se il comando Condividi di ChatGPT crea un link alla conversazione, usa **Copia** sul singolo messaggio e incolla il testo in **Risposta di ChatGPT**. Puoi anche aprire un file di testo UTF-8.
-- Al rientro sblocca l’Officina. Se hai condiviso direttamente del testo, seleziona **Usa per questo passaggio**. Controllalo e premi **Verifica e aggiungi al progetto**.
-- Quando compare **Indice verificato**, usa **Copia prompt per la tappa 1 di …**. Il nuovo testo include il titolo esatto e le istruzioni per creare le letture e i quiz. Invia la richiesta, riporta la risposta e premi **Verifica e aggiungi al progetto**. Ripeti con il prompt successivo fino a **Avventura completa**.
+- Al rientro sblocca l’Officina. Se hai ricevuto del testo tramite condivisione o con **Apri risposta da file**, scegli **Usa per questo passaggio**. Il testo selezionato sostituisce quello nel campo di risposta.
+- Premi **Verifica e mostra anteprima**. Controlla l’elenco dei capitoli e delle tappe, poi premi **Aggiungi al progetto** per confermare l’indice.
+- Quando compare **Indice verificato**, usa **Copia prompt per la tappa 1 di …**. Invia la richiesta, riporta la risposta e verifica l’anteprima. Puoi provare le attività, tornare al testo o confermare questa tappa. Ripeti fino ad **Avventura completa**.
+
+### Controllare le righe finali di una tappa
+
+Un caso frequente durante la copia è trovare le tre chiusure sulla stessa riga.
+
+```text
+@FINE_QUIZ @FINE_TAPPA @FINE_LUMINA
+```
+
+Per le tappe guidate, Lumina riconosce le chiusure finali anche se si toccano o sono separate da spazi invisibili. Il primo marcatore della sequenza deve iniziare su una nuova riga. L’app riconosce anche gli a capo Unicode. La verifica lavora su una copia. Nell’anteprima leggi le eventuali correzioni e fino a tre righe finali riconosciute, con la parte finale delle righe molto lunghe.
+
+```text
+@FINE_QUIZ
+@FINE_TAPPA
+@FINE_LUMINA
+```
+
+Per esempio, una tappa del Sistema Solare con una lettura e venti domande deve riportare **Letture 1/1 · Quiz 20/20 · Soluzioni 20/20 · Aiuti 80/80**. Il primo numero indica i marcatori trovati e il secondo quelli richiesti. Anche con i totali corretti, una soluzione inesistente o un titolo diverso da quello dell’indice bloccano l’aggiunta. **Prova le attività** apre una simulazione. Solo **Aggiungi al progetto** salva il passaggio.
+
+| Cosa compare | Come intervenire |
+|---|---|
+| Chiusure separate nell’anteprima | Controlla i conteggi e le attività. Puoi confermare senza modificare il testo originale. |
+| `@FINE_LUMINA` presente ma fuori posizione | Se tutta la tappa è su una riga, apri il TXT originale in UTF-8. Controlla anche se dopo la chiusura ci sono altri marcatori. |
+| Manca `@FINE_LUMINA` | Usa l’ultima riga e il marcatore indicati per confrontare la copia con la risposta originale. Se il modello ha interrotto la generazione, richiedi di nuovo la tappa completa. |
+| Chiusura doppia o fuori ordine | Controlla la riga segnalata. Rimuovi solo eventuali duplicati e verifica la sequenza. |
+| Aiuto mancante o soluzione errata | **Correggi il testo** riapre la risposta originale. Cerca il quiz indicato e correggilo prima di verificare nuovamente. |
+
+Questa è la finestra acquisita durante la prova Android. La tappa delle tabelline usa due letture e cinque quiz. Le tre chiusure sono state incollate su una sola riga.
+
+![Anteprima della tappa con i conteggi e le tre chiusure separate](screenshots/0.13.1/app-anteprima-tappa.webp)
+
+Dopo un errore il progetto resta alla stessa tappa. La risposta modificabile resta in memoria durante la sessione. Conservala anche in un TXT se devi chiudere l’app o riavviare il dispositivo. La conferma richiede la stessa risposta e un’autorizzazione docente ancora valida. Dopo una modifica, riapri l’anteprima. La modalità automatica tramite il servizio privato continua a convalidare e salvare ogni passaggio senza aprire un dialogo per ciascuna risposta.
 
 ### Se ChatGPT ha restituito solo titoli
 
@@ -45,7 +78,7 @@ Se ricevi solo titoli mentre è già indicato il nome della tappa da preparare, 
 
 ### Generazione automatica
 
-Il [pacchetto del servizio privato](https://github.com/CodingCat92/Lumina/releases/download/v0.13.0-alpha/Lumina-ponte-0.13.0-alpha.zip) comprende lo stesso codice di [bridge](../bridge/README.md). Occorrono un server HTTPS gestito da te o dalla scuola e un progetto API OpenAI. Il pacchetto contiene le istruzioni per attivare il servizio. Nessun server è preimpostato in Lumina.
+Il [pacchetto del servizio privato](https://github.com/CodingCat92/Lumina/releases/download/v0.13.1-alpha/Lumina-ponte-0.13.1-alpha.zip) comprende lo stesso codice di [bridge](../bridge/README.md). Occorrono un server HTTPS gestito da te o dalla scuola e un progetto API OpenAI. Il pacchetto contiene le istruzioni per attivare il servizio. Nessun server è preimpostato in Lumina.
 
 1. Dopo l’installazione del servizio apri **Collegamento automatico e GPT privato**. Inserisci l’indirizzo HTTPS senza percorso e il solo valore di `DEVICE_TOKEN`. Scegli **Salva collegamento**. Questo registra la configurazione sul dispositivo. Per verificare la connessione prova il passaggio successivo.
 2. Avvia **Genera solo questo passaggio** per l’indice. Controlla l’elenco, poi scegli **Genera tutto il percorso**. Puoi anche partire direttamente con l’intero percorso. Prima di ogni avvio controlla il destinatario e il numero massimo di richieste. Ogni richiesta può essere addebitata in base al modello e alla lunghezza.

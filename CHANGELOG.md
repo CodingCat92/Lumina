@@ -1,10 +1,17 @@
+## 0.13.1-alpha — Verifica delle risposte guidate
+
+- Le tappe guidate di Lumina Script 2 riconoscono le chiusure finali unite, gli spazi invisibili fra marcatori e i separatori Unicode.
+- La [verifica manuale](docs/CHATGPT.md#controllare-le-righe-finali-di-una-tappa) mostra conteggi, ultime righe e correzioni prima di salvare il passaggio. È possibile provare le attività o tornare al testo originale.
+- Nuove indicazioni per risposte troncate, chiusure fuori posizione o ripetute e numeri degli aiuti mancanti.
+- Codice versione 16, schema Room invariato. [Verifiche della 0.13.1](docs/testing/RESULTS.md).
+
 ## 0.13.0-alpha — Completamento delle avventure
 
 - I prompt di Testo AI distinguono il materiale completo dall’indice, includono un riepilogo delle quantità e si possono salvare in formato testo.
 - Il docente può recuperare un indice, generare il materiale mancante, verificare la risposta e riempire solo le tappe vuote. Disponibile anche una richiesta di ripasso sulle letture della tappa.
 - La scheda ChatGPT mostra il passaggio corrente, il prossimo prompt e i conteggi cumulativi. Il protocollo del servizio rimane Lumina Script 2.
 - Aggiunti [indice](domain/src/test/resources/Verga-indice.txt), [prompt](docs/schema/Verga.prompt.txt) e [avventura completa su Giovanni Verga](domain/src/test/resources/Verga.json) per la terza media.
-- Codice versione del pacchetto 15, schema Room invariato. [Verifiche della 0.13](docs/testing/RESULTS.md).
+- Codice versione del pacchetto 15, schema Room invariato. [Verifiche della 0.13.0](docs/testing/RESULTS-0.13.0.md).
 
 ## 0.12.0-alpha — Testo AI in JSON e Cestino delle avventure
 

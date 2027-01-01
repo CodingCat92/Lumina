@@ -8,7 +8,7 @@ La barra laterale compare nei layout ampi. In verticale le sezioni secondarie so
 
 ## Progettare un’avventura con ChatGPT
 
-In **ChatGPT** inserisci l’argomento, apri **Struttura e obiettivi** e tocca **Prepara il progetto**. Puoi riportare le risposte una alla volta senza chiavi API. Per automatizzare la sequenza, configura il servizio privato e scegli **Genera tutto il percorso**. L’app conserva i passaggi verificati. Controlla il risultato in **Indice e anteprima**, salva la bozza e correggila in **Percorsi**. La [guida a ChatGPT](CHATGPT.md) spiega come riprendere dopo un’interruzione, quali testi vengono inviati e quando l’uso delle API può comportare costi.
+In **ChatGPT** inserisci l’argomento, apri **Struttura e obiettivi** e tocca **Prepara il progetto**. Incolla una risposta o usa **Apri risposta da file**. Con **Verifica e mostra anteprima** controlla i conteggi e le [ultime righe riconosciute](CHATGPT.md#controllare-le-righe-finali-di-una-tappa). Seleziona **Aggiungi al progetto** quando la risposta è pronta. Per automatizzare la sequenza, configura il servizio privato e scegli **Genera tutto il percorso**. L’app conserva i passaggi verificati. Controlla il risultato in **Indice e anteprima**, salva la bozza e correggila in **Percorsi**. La [guida a ChatGPT](CHATGPT.md) spiega come riprendere dopo un’interruzione, quali testi vengono inviati e quando l’uso delle API può comportare costi.
 
 ## Usare un testo preparato con un assistente esterno
 
