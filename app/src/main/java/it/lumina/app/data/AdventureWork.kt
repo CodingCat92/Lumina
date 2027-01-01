@@ -79,11 +79,46 @@ internal class AdventureStore(folder: File, private val gate: TeacherAuthorizati
         }
 }
 
+/** A manual import is tied to the exact response, teacher session and saved step.
+ * Kept in memory only. Do not include the original text in logs or in saved state. */
+internal class PendingStep(
+    val work: AdventureWork,
+    val original: String,
+    val session: Long,
+    val preview: GuidedPreview
+)
+
+private fun checkReplyLimit(text: String) {
+    require(text.toByteArray().size <= 512000) {
+        "La risposta supera 512 kB. Accorcia la singola tappa."
+    }
+}
+
 /** No automatic retry of a billable call. A rejected reply gets a fresh id for a teacher-initiated retry. */
 internal class AdventureRunner(
     private val gate: TeacherAuthorization,
     private val store: AdventureStore
 ) {
+    suspend fun inspect(work: AdventureWork, response: String): PendingStep {
+        val session = gate.authorize()
+        val preview = withContext(Dispatchers.Default) {
+            checkReplyLimit(response)
+            work.plan.preview(response)
+        }
+        gate.check(session)
+        return PendingStep(work, response, session, preview)
+    }
+
+    suspend fun confirm(step: PendingStep, response: String): AdventureWork {
+        gate.check(step.session)
+        require(step.original == response) { "La risposta è cambiata. Verifica di nuovo il testo." }
+        val next = AdventureWork(requireNotNull(step.preview.next) { "Correggi prima la risposta." })
+        // replace also checks the current request ID under the store mutex.
+        store.replace(step.work, next, step.session)
+        gate.check(step.session)
+        return next
+    }
+
     suspend fun run(
         start: AdventureWork,
         batch: Boolean,
@@ -104,9 +139,7 @@ internal class AdventureRunner(
             gate.check(session)
             val next = try {
                 withContext(Dispatchers.Default) {
-                    require(response.toByteArray().size <= 512000) {
-                        "La risposta supera 512 kB. Accorcia la singola tappa."
-                    }
+                    checkReplyLimit(response)
                     AdventureWork(work.plan.accept(response))
                 }
             } catch (e: IllegalArgumentException) {

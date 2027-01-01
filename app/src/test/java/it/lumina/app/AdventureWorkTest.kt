@@ -84,6 +84,26 @@ B) Solida
         }
     }
 
+    @Test fun manualPreviewNeedsAnUnchangedReplyAndTheSameTeacherSession() = runBlocking {
+        val work = AdventureWork(initial.plan.accept(index))
+        store.replace(null,work,gate.authorize())
+        val invalid = runner.inspect(work,step.removeSuffix("@FINE_LUMINA"))
+        assertNull(invalid.preview.next)
+        expect<IllegalArgumentException> { runner.confirm(invalid,invalid.original) }
+        val text = step.replace("\n@FINE_LUMINA"," @FINE_LUMINA")
+        val verified = runner.inspect(work,text)
+        assertTrue(verified.preview.next!!.done)
+        expect<IllegalArgumentException> { runner.confirm(verified,text+" ") }
+        gate.session++
+        expect<IllegalStateException> { runner.confirm(verified,text) }
+        assertEquals(work,store.load())
+        val current = runner.inspect(work,text)
+        val saved = runner.confirm(current,text)
+        assertEquals(saved,store.load())
+        expect<IllegalArgumentException> { runner.confirm(current,text) }
+        assertEquals(saved,store.load())
+    }
+
     @Test fun cancellingBatchWhileWaitingResumesAtLastValidatedStep() = runBlocking {
         store.replace(null, initial, gate.authorize())
         val waiting = CompletableDeferred<String>()

@@ -35,6 +35,8 @@ internal class StudioController(
     var showRequest by mutableStateOf(false)
     var showIndex by mutableStateOf(false)
     var confirm by mutableStateOf<StudioAction?>(null)
+    var pending by mutableStateOf<PendingStep?>(null)
+        private set
     var message by mutableStateOf("")
     var failure by mutableStateOf(false)
     var running by mutableStateOf(false)
@@ -148,12 +150,34 @@ internal class StudioController(
         }
     }
 
-    fun acceptInput() = process(null)
+    fun inspectInput() = execute {
+        pending = runner.inspect(requireNotNull(work), state.studioInput)
+    }
+
+    fun dismissPreview() { pending = null }
+
+    fun confirmInput() {
+        val step = pending ?: return
+        pending = null
+        execute {
+            require(work === step.work) { "Il progetto è cambiato. Verifica di nuovo la risposta." }
+            work = runner.confirm(step, state.studioInput)
+            state.studioInput = ""
+            showRequest = false
+            message = savedMessage(step.work)
+        }
+    }
+
+    private fun savedMessage(previous: AdventureWork) = when {
+        work?.plan?.done == true -> "Tutte le tappe sono valide. Controlla l’anteprima e salva la bozza."
+        previous.plan.draft == null -> "Indice salvato. Ora usa il nuovo prompt per creare le letture e i quiz della prima tappa."
+        else -> "Tappa salvata. Il prompt successivo è pronto. Puoi proseguire ora o tornare più tardi."
+    }
+
     fun poll() = process(StudioAction.SEND_GPT)
 
-    private fun process(mode: StudioAction?) = execute(mode != null) { session ->
+    private fun process(mode: StudioAction) = execute(true) { session ->
         val w = requireNotNull(work)
-        val typed = state.studioInput
         var waiting = false
         var nextStart = 0L
         runner.run(w, mode == StudioAction.GENERATE_ALL, { id, prompt ->
@@ -164,7 +188,6 @@ internal class StudioController(
                 nextStart = android.os.SystemClock.elapsedRealtime() + 10_250L
             }
             when (mode) {
-                null -> typed
                 StudioAction.SEND_GPT -> bridge.poll(id).also { waiting = it == null }
                 else -> bridge.generate(id, prompt)
             }
@@ -175,12 +198,8 @@ internal class StudioController(
         }, { invalid ->
             state.studioInput = invalid
         })
-        message = when {
-            waiting -> "Il GPT deve ancora consegnare la risposta. Riprova tra poco."
-            work?.plan?.done == true -> "Tutte le tappe sono valide. Controlla l’anteprima e salva la bozza."
-            w.plan.draft == null -> "Indice salvato. Ora usa il nuovo prompt per creare le letture e i quiz della prima tappa."
-            else -> "Tappa salvata. Il prompt successivo è pronto. Puoi proseguire ora o tornare più tardi."
-        }
+        message = if (waiting) "Il GPT deve ancora consegnare la risposta. Riprova tra poco."
+            else savedMessage(w)
     }
 
     fun copy(context: Context, text: String) = execute {

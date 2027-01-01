@@ -93,9 +93,21 @@ data class AdventurePlan private constructor(
         append("@TAPPA ${target.title}")
     }
 
-    fun accept(text: String): AdventurePlan {
+    fun preview(text: String): GuidedPreview {
+        var scan: GuidedScan? = null
+        return try {
+            val next = checked(text) { scan = it }
+            GuidedPreview(scan, next, null)
+        } catch (e: IllegalArgumentException) {
+            GuidedPreview(scan, null, e.message ?: "Controlla la struttura della risposta.")
+        }
+    }
+
+    fun accept(text: String): AdventurePlan = checked(text, null)
+
+    private fun checked(text: String, inspect: ((GuidedScan) -> Unit)?): AdventurePlan {
         val step = stepSpec()
-        val doc = LuminaScript.read(text, step, strictStep = true)
+        val doc = LuminaScript.parse(text, step, strictStep = true, inspect = inspect)
         val review = ScriptReviewEngine.check(doc, step, includeReadingLength = false)
         require(review.issues.isEmpty()) {
             review.issues.take(4).joinToString("\n") { "${it.place} · ${it.reason}" }

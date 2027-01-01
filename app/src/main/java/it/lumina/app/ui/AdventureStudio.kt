@@ -17,6 +17,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import it.lumina.app.data.AdventureWork
+import it.lumina.app.data.PendingStep
 import it.lumina.domain.*
 
 @Composable
@@ -95,7 +96,7 @@ internal fun AdventureStudio(vm: LuminaViewModel, onImport: () -> Unit) {
                         OutlinedButton(onClick={
                             vm.action { vm.gate.authorize(); vm.transfer.value=TransferPlan("studio") }
                         }) { Text("Apri risposta da file") }
-                        PrimaryButton("Verifica e aggiungi al progetto", studio::acceptInput,
+                        PrimaryButton("Verifica e mostra anteprima", studio::inspectInput,
                             enabled=studio.state.studioInput.isNotBlank())
                     }
                 } else Text(prompt.exceptionOrNull()?.message ?: "Controlla il progetto.")
@@ -126,6 +127,63 @@ internal fun AdventureStudio(vm: LuminaViewModel, onImport: () -> Unit) {
             dismissButton={ TextButton(onClick={ studio.state.sharedText=null }) { Text("Scarta") } })
     }
     studio.confirm?.let { StudioConfirmation(studio,it) }
+    studio.pending?.let { StepPreviewDialog(it, studio::confirmInput, studio::dismissPreview) }
+}
+
+@Composable
+private fun StepPreviewDialog(step: PendingStep, confirm: () -> Unit, dismiss: () -> Unit) {
+    val plan = step.work.plan
+    val result = step.preview
+    val next = result.next
+    val course = next?.draft
+    val unit = if (plan.draft != null) course?.chapters?.get(plan.completed / plan.spec.units)
+        ?.units?.get(plan.completed % plan.spec.units) else null
+    var showActivities by remember(step) { mutableStateOf(false) }
+    if (showActivities && unit != null) {
+        PreviewDialog(unit.activities) { showActivities = false }
+        return
+    }
+    ManuscriptDialog(
+        onDismissRequest = dismiss,
+        title = { Text(when {
+            next == null -> "Risposta da correggere"
+            unit != null -> "Anteprima della tappa"
+            else -> "Anteprima dell’indice"
+        }) },
+        text = {
+            Column(Modifier.fillMaxWidth().heightIn(max=450.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(unit?.title ?: course?.title ?: plan.label, style=MaterialTheme.typography.titleMedium)
+                result.problem?.let {
+                    Text(it.take(800), Modifier.testTag("studio-error"), color=MaterialTheme.colorScheme.error)
+                    Text("Il testo originale è ancora nel campo di risposta. Il progetto è invariato.")
+                }
+                result.scan?.let { scan ->
+                    Text("Marcatori rilevati / attesi", style=MaterialTheme.typography.labelLarge)
+                    Text(scan.summary(plan), Modifier.testTag("studio-counts"))
+                    scan.corrections.forEach { Text(it, color=MaterialTheme.colorScheme.primary) }
+                    if (scan.lastLines.isNotEmpty()) {
+                        HorizontalDivider()
+                        Text("Ultime righe riconosciute", style=MaterialTheme.typography.labelLarge)
+                        Text(scan.lastLines.joinToString("\n"), Modifier.testTag("studio-tail"))
+                    }
+                }
+                if (unit != null) {
+                    OutlinedButton(onClick={ showActivities = true }) { Text("Prova le attività") }
+                } else if (course != null) {
+                    course.chapters.forEachIndexed { index, chapter ->
+                        Text("${index+1} · ${chapter.title}", style=MaterialTheme.typography.titleSmall)
+                        Text(chapter.units.joinToString("\n") { "• ${it.title}" })
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            if (next != null) TextButton(onClick=confirm) { Text("Aggiungi al progetto") }
+            else TextButton(onClick=dismiss) { Text("Correggi il testo") }
+        },
+        dismissButton = { if (next != null) TextButton(onClick=dismiss) { Text("Torna al testo") } }
+    )
 }
 
 @Composable

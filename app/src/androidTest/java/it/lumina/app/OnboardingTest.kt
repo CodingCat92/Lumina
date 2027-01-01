@@ -1,6 +1,12 @@
 package it.lumina.app
 
 import androidx.compose.ui.test.*
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.net.Uri
+import androidx.lifecycle.ViewModelProvider
+import it.lumina.app.ui.LuminaViewModel
+import it.lumina.app.ui.TransferPlan
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -258,11 +264,61 @@ B) Roma
 
     /** Exercise manual responses with the default chapter, three stops and five quizzes per stop. */
     private fun createAdventureWithChatGpt() {
-        fun paste(step:String,reply:String) {
+        fun paste(step:String,reply:String,position:Int=-1) {
             // Wait for this specific checkpoint, as each response reuses the same text field.
             awaitNode(hasText(step))
-            awaitNode(hasTestTag("studio-input")).performScrollTo().performTextReplacement(reply)
-            submit("Verifica e aggiungi al progetto")
+            fun input() = awaitNode(hasTestTag("studio-input")).performScrollTo()
+            val verify = "Verifica e mostra anteprima"
+            val tail = "@FINE_QUIZ\n@FINE_TAPPA\n@FINE_LUMINA"
+            when (position) {
+                0 -> {
+                    val cut = reply.removeSuffix("@FINE_LUMINA")
+                    input().performTextReplacement(cut)
+                    submit(verify)
+                    awaitNode(hasTestTag("studio-error")).assert(hasText("Manca @FINE_LUMINA",substring=true))
+                    compose.onNodeWithText("Aggiungi al progetto").assertDoesNotExist()
+                    submit("Correggi il testo")
+                    awaitNode(hasText(step))
+                    input().assert(hasText(cut))
+                    val joined = reply.replace(tail, tail.replace("\n"," "))
+                    input().performTextClearance()
+                    input().performClick()
+                    compose.runOnIdle {
+                        compose.activity.getSystemService(ClipboardManager::class.java)
+                            .setPrimaryClip(ClipData.newPlainText("Lumina test",joined))
+                    }
+                    input().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.PasteText)
+                }
+                1 -> {
+                    // Simulate the document picker's result. The real TransferHost reads the URI.
+                    val file = File(compose.activity.cacheDir,"risposta-guidata.txt")
+                    try {
+                        file.writeText(reply.replace(tail,tail.replace("\n","\u200B")).replace("\n","\u2028"))
+                        compose.runOnIdle {
+                            val vm = ViewModelProvider(compose.activity)[LuminaViewModel::class.java]
+                            vm.transfer.value = TransferPlan("studio").apply {
+                                launched = true
+                                selection = Uri.fromFile(file)
+                            }
+                        }
+                        submit("Usa per questo passaggio")
+                    } finally { file.delete() }
+                }
+                else -> input().performTextReplacement(reply)
+            }
+            submit(verify)
+            if (position >= 0) {
+                awaitNode(hasTestTag("studio-counts")).assertTextEquals("Letture 2/2 · Quiz 5/5\nSoluzioni 5/5 · Aiuti 20/20")
+                awaitNode(hasTestTag("studio-tail")).assertTextEquals(tail)
+                if (position <= 1) awaitNode(hasText("Chiusure finali separate su righe distinte."))
+                if (position == 0) {
+                    writeVisual("app-anteprima-tappa",compose.onNode(isDialog()).captureToImage().asAndroidBitmap())
+                    submit("Torna al testo")
+                    awaitNode(hasText(step))
+                    submit(verify)
+                }
+            }
+            submit("Aggiungi al progetto")
         }
         val title="Il giardino delle tabelline"
         val numbers=2..4
@@ -311,7 +367,7 @@ B) Roma
                     appendLine("@CONCETTO Prodotto\n@DIFFICOLTA 1\n@FINE_QUIZ")
                 }
                 append("@FINE_TAPPA\n@FINE_LUMINA")
-            })
+            },i)
         }
         awaitNode(hasText("Avventura completa"))
         awaitNode(hasText("Salva come bozza") and isEnabled())

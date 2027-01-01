@@ -35,11 +35,27 @@ object LuminaScript {
         val text get() = body.joinToString("\n").trim()
     }
 
-    fun read(source: String, spec: ScriptSpec = ScriptSpec(), strictStep:Boolean=false): ScriptDocument {
+    private val unicodeBreaks = Regex("""[\u000B\u000C\u0085\u2028\u2029]""")
+    private fun boundary(c: Char) = c.isWhitespace() || c in "\u200B\u2060\uFEFF"
+    private val markerGap = Regex("""^(@[a-zA-Z_]+)[\p{Zs}\u200B\u2060\uFEFF\t]+""")
+
+    fun read(source: String, spec: ScriptSpec = ScriptSpec(), strictStep:Boolean=false): ScriptDocument =
+        parse(source, spec, strictStep, null)
+
+    internal fun parse(source: String, spec: ScriptSpec, strictStep: Boolean,
+                       inspect: ((GuidedScan) -> Unit)?): ScriptDocument {
         require(source.length <= LIMIT) { "Testo troppo lungo. Importa un capitolo alla volta." }
         val original = source.trim().removePrefix("\uFEFF").trim()
-        val text = OutlineRecovery.expandInlineIndex(original)
-        // Restoring line breaks is only safe if the recovered outline closes every block.
+        val guidedStep = strictStep && !spec.index
+        val canonical = if (strictStep && '\r' in original)
+            original.replace("\r\n", "\n").replace('\r', '\n') else original
+        val lines = if (strictStep) unicodeBreaks.replace(canonical, "\n") else original
+        val text = if (guidedStep) StepEnding.normalize(lines) else OutlineRecovery.expandInlineIndex(lines)
+        val corrections = mutableListOf<String>()
+        if (lines != canonical) corrections += "Separatori di riga Unicode convertiti in a capo."
+        if (text != lines) corrections += if (guidedStep)
+            "Chiusure finali separate su righe distinte." else "Ripristinati gli a capo dell’indice."
+        // Recovered text still has to pass every structural check.
         val strict = strictStep || text != original
         val outline = spec.index || (!strictStep && text != original)
         require(text.isNotBlank()) { "Incolla prima il testo o scegli un file." }
@@ -51,7 +67,9 @@ object LuminaScript {
         val notes = mutableListOf<String>()
         val blocks = mutableListOf<Block>()
         val plainOutline = spec.index && '@' !in text
-        var normalized = 0
+        var normalized = corrections.size
+        val tail = ArrayDeque<String>(3)
+        var fixedSpacing = false
         text.lineSequence().forEachIndexed { index, original ->
             val raw = original.trim()
             if (fence.matches(raw)) { normalized++; return@forEachIndexed }
@@ -59,6 +77,19 @@ object LuminaScript {
             if (line.startsWith("#")) line = line.trimStart('#',' ')
             line = line.removeSurrounding("**").removeSurrounding("__").trim()
             if (line.startsWith("**@")) line = line.replaceFirst("**","").replaceFirst("**","")
+            if (strictStep) {
+                // Only repair boundaries of markers, never spaces inside prose, options or titles.
+                val trimmed = line.trim(::boundary)
+                if (trimmed.startsWith('@') || trimmed.isEmpty()) {
+                    val fixed = markerGap.replaceFirst(trimmed, "$1 ")
+                    if (fixed != line) { normalized++; fixedSpacing = true }
+                    line = fixed
+                }
+            }
+            if (inspect != null && line.isNotBlank()) {
+                if (tail.size == 3) tail.removeFirst()
+                tail.addLast(if (line.length > 200) "…" + line.takeLast(200) else line)
+            }
             if (plainOutline) outlineHeader.matchEntire(line)?.let { line = "@"+it.groupValues[1] }
             val match = marker.matchEntire(line)
             if (match != null) {
@@ -74,10 +105,19 @@ object LuminaScript {
                 else blocks.last().body.add(line)
             }
         }
+        if (fixedSpacing) corrections += "Spazi anomali attorno ai marcatori corretti."
+        inspect?.invoke(GuidedScan(blocks.groupingBy { it.tag }.eachCount(), tail.toList(), corrections))
         require(blocks.isNotEmpty()) { "Nessun marcatore Lumina Script." }
         if(strict) {
             require(blocks.first().tag=="LUMINA") { "Inizia la risposta con @LUMINA 2." }
-            require(blocks.last().tag=="FINE_LUMINA") { "Risposta incompleta. Manca @FINE_LUMINA." }
+            val duplicate = blocks.filter { it.tag == "FINE_LUMINA" }.getOrNull(1)
+            require(duplicate == null) { "Riga ${duplicate?.line} · @FINE_LUMINA duplicato. Mantieni una sola chiusura finale." }
+            require(blocks.last().tag=="FINE_LUMINA") {
+                val last = blocks.last()
+                val closing = if (last.tag == "FINE_QUIZ" && last.text.trim(::boundary).equals("@FINE_TAPPA", true))
+                    "FINE_TAPPA" else last.tag
+                StepEnding.diagnostic(text, last.line, closing)
+            }
             if(outline) {
                 require(blocks.count { it.tag=="REGNO" }==1) { "L’indice richiede un solo @REGNO." }
             } else {
@@ -261,8 +301,14 @@ object LuminaScript {
                     chapter=if(tag=="AMBIENTE") c.copy(setting=b.text) else c.copy(narrative=b.text)
                 }
                 tag.startsWith("FINE_") -> {
-                    require(b.text.isBlank()) { "$where · testo inatteso dopo @$tag." }
+                    require(b.text.isBlank()) {
+                        if (b.text.startsWith("@$tag", ignoreCase = true)) "$where · @$tag duplicato."
+                        else "$where · testo inatteso dopo @$tag. Controlla l’ordine e gli a capo delle chiusure."
+                    }
                     val end=tag.removePrefix("FINE_")
+                    if (strict && open.isNotEmpty()) require(end == open.last()) {
+                        "$where · atteso @FINE_${open.last()} prima di @$tag. Controlla le chiusure mancanti o fuori ordine."
+                    }
                     if(end=="LUMINA") { closed=true; return@forEachIndexed }
                     val at=open.lastIndexOf(end)
                     require(at>=0) { "$where · chiusura @$tag senza apertura corrispondente." }

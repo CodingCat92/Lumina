@@ -99,6 +99,86 @@ $questions
         rejected(AdventurePlan.start(s), unequal)
     }
 
+    @Test fun guidedStepRecognizesJoinedClosingsAndInvisibleSeparators() {
+        val plan = AdventurePlan.start(spec).accept(index())
+        val tail = "@FINE_QUIZ\n@FINE_TAPPA\n@FINE_LUMINA"
+        val clean = unit()
+        for (sep in listOf(" ", "", "\r\n", "\r", "\u2028", "\u2029", "\u200B", "\uFEFF", "\u00A0")) {
+            val pasted = clean.replace(tail, tail.replace("\n", sep))
+            assertTrue(plan.accept(pasted).done)
+        }
+        assertTrue(plan.accept(clean.replace("\n@FINE_LUMINA", " @FINE_LUMINA")).done)
+        assertTrue(plan.accept(clean.replace("\n@FINE_LUMINA", "\n\u200B@FINE_LUMINA")).done)
+    }
+
+    @Test fun guidedStepNeverGuessesMissingData() {
+        val plan = AdventurePlan.start(spec).accept(index())
+        val flat = unit().replace("\n", " ")
+        val error = assertThrows(IllegalArgumentException::class.java) { plan.accept(flat) }
+        assertTrue(error.message.orEmpty().contains("presente ma fuori posizione"))
+        val cut = unit().removeSuffix("@FINE_LUMINA")
+        val missing = assertThrows(IllegalArgumentException::class.java) { plan.accept(cut) }
+        assertTrue(missing.message.orEmpty().contains("Manca @FINE_LUMINA"))
+        listOf(cut, flat, cut + "@FINE_LUMINA_ALTRO", unit() + "\n@FINE_LUMINA",
+            unit().replace("@FINE_TAPPA", ""), unit().replace("@FINE_QUIZ", ""),
+            unit().replace("@AIUTO 3 Scorre", "").replace("\n@FINE_LUMINA", " @FINE_LUMINA"),
+            cut.replace("Le gocce", "Le gocce @FINE_LUMINA")).forEach { rejected(plan, it) }
+    }
+
+    @Test fun previewReportsObservedCountsAndUsesOnlyTheValidatedClosingSequence() {
+        val start = AdventurePlan.start(spec)
+        val indexPreview = start.preview(index())
+        assertEquals("Capitoli 1/1 · Tappe 1/1", indexPreview.scan!!.summary(start))
+        val plan = requireNotNull(indexPreview.next)
+        val clean = unit()
+        val normal = plan.preview(clean)
+        assertTrue(normal.scan!!.corrections.isEmpty())
+        assertTrue(plan.preview(clean.replace("\n","\r\n")).scan!!.corrections.isEmpty())
+        val joined = clean.replace("\n@FINE_TAPPA\n", "\u2060@FINE_TAPPA\u200B")
+            .replace("@LUMINA 2", "\u200B@LUMINA\u00A02")
+            .replace("\n", "\u0085")
+            .replace("La pioggia", "La\u00A0pioggia")
+        val verified = plan.preview(joined)
+        assertNull(verified.problem)
+        val scan = requireNotNull(verified.scan)
+        assertEquals("Letture 1/1 · Quiz 1/1\nSoluzioni 1/1 · Aiuti 4/4", scan.summary(plan))
+        assertEquals(listOf("@FINE_QUIZ", "@FINE_TAPPA", "@FINE_LUMINA"), scan.lastLines)
+        assertTrue(scan.corrections.any { "Chiusure" in it })
+        assertTrue(scan.corrections.any { "Unicode" in it })
+        val next = requireNotNull(verified.next)
+        assertTrue(next.done)
+        assertEquals("La\u00A0pioggia è acqua liquida.",next.draft!!.activities().first().body)
+        assertEquals(0,plan.completed)
+        assertTrue(plan.draft!!.activities().isEmpty())
+    }
+
+    @Test fun previewDoesNotConfuseBrokenFormattingWithMissingOrDuplicatedData() {
+        val plan = AdventurePlan.start(spec).accept(index())
+        fun rejectedPreview(text: String, vararg reasons: String): GuidedScan {
+            val p = plan.preview(text)
+            assertNull(p.next)
+            reasons.forEach { assertTrue(p.problem, p.problem.orEmpty().contains(it)) }
+            return requireNotNull(p.scan)
+        }
+        val clean = unit()
+        val line = clean.lines().size-1
+        val cut = clean.substringBeforeLast("\n")
+        rejectedPreview(cut, "Manca @FINE_LUMINA", "@FINE_TAPPA", "riga $line")
+        rejectedPreview(clean.replace("\n"," "), "presente ma fuori posizione", "Apri risposta da file")
+        rejectedPreview(clean + "\n@FINE_LUMINA", "duplicato")
+        rejectedPreview(clean + "@FINE_LUMINA", "duplicato")
+        rejectedPreview(cut + " @FINE_LUMINA @FINE_LUMINA", "duplicato")
+        rejectedPreview(cut.replace("\n@FINE_TAPPA"," @FINE_TAPPA"), "Manca @FINE_LUMINA", "@FINE_TAPPA", "riga ${line-1}")
+        rejectedPreview(clean.replace("@FINE_TAPPA",""), "atteso @FINE_TAPPA")
+        rejectedPreview(clean.replace("@FINE_QUIZ",""), "atteso @FINE_QUIZ")
+        rejectedPreview(clean.replace("@FINE_TAPPA\n@FINE_LUMINA","@FINE_LUMINA @FINE_TAPPA"), "ordine")
+        val rejected = rejectedPreview(clean.replace("@AIUTO 3 Scorre","")
+            .replace("\n@FINE_LUMINA"," @FINE_LUMINA"), "Quiz 1", "@AIUTO 3")
+        assertEquals(3,rejected.count("AIUTO"))
+        assertTrue(plan.preview(clean).next!!.done)
+        assertFalse(plan.done)
+    }
+
     @Test fun rejectsIncompleteQuizWithoutAdvancing() {
         val plan = AdventurePlan.start(spec).accept(index())
         listOf(unit("Altra"), unit(questions = "$quiz\n$quiz"), unit(questions = ""),
