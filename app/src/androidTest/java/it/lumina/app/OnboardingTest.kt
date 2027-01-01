@@ -262,6 +262,12 @@ B) Roma
             .performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
     }
 
+    // AlertDialog keeps its action row outside the scrollable body.
+    private fun dialogAction(label: String) {
+        awaitNode(hasText(label) and hasClickAction() and isEnabled())
+            .assertIsDisplayed().performClick()
+    }
+
     /** Exercise manual responses with the default chapter, three stops and five quizzes per stop. */
     private fun createAdventureWithChatGpt() {
         fun paste(step:String,reply:String,position:Int=-1) {
@@ -277,17 +283,18 @@ B) Roma
                     submit(verify)
                     awaitNode(hasTestTag("studio-error")).assert(hasText("Manca @FINE_LUMINA",substring=true))
                     compose.onNodeWithText("Aggiungi al progetto").assertDoesNotExist()
-                    submit("Correggi il testo")
+                    dialogAction("Correggi il testo")
                     awaitNode(hasText(step))
                     input().assert(hasText(cut))
                     val joined = reply.replace(tail, tail.replace("\n"," "))
                     input().performTextClearance()
-                    input().performClick()
                     compose.runOnIdle {
                         compose.activity.getSystemService(ClipboardManager::class.java)
                             .setPrimaryClip(ClipData.newPlainText("Lumina test",joined))
                     }
+                    input().performClick()
                     input().performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.PasteText)
+                    awaitNode(hasTestTag("studio-input") and hasText(joined))
                 }
                 1 -> {
                     // Simulate the document picker's result. The real TransferHost reads the URI.
@@ -301,7 +308,7 @@ B) Roma
                                 selection = Uri.fromFile(file)
                             }
                         }
-                        submit("Usa per questo passaggio")
+                        dialogAction("Usa per questo passaggio")
                     } finally { file.delete() }
                 }
                 else -> input().performTextReplacement(reply)
@@ -313,12 +320,12 @@ B) Roma
                 if (position <= 1) awaitNode(hasText("Chiusure finali separate su righe distinte."))
                 if (position == 0) {
                     writeVisual("app-anteprima-tappa",compose.onNode(isDialog()).captureToImage().asAndroidBitmap())
-                    submit("Torna al testo")
+                    dialogAction("Torna al testo")
                     awaitNode(hasText(step))
                     submit(verify)
                 }
             }
-            submit("Aggiungi al progetto")
+            dialogAction("Aggiungi al progetto")
         }
         val title="Il giardino delle tabelline"
         val numbers=2..4
