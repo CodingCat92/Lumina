@@ -6,6 +6,7 @@
 | --- | --- |
 | Test del modulo didattico | 143 superati, 0 errori, 0 saltati |
 | Test locali dell’app, inclusi quelli con Room e Robolectric | 73 superati, 0 errori, 0 saltati |
+| Test offline del servizio di collegamento a ChatGPT | 17 superati |
 | APK dell’app e APK dei test strumentali | Compilati |
 | Firma Android | Valida secondo APK Signature Scheme v2, certificato di distribuzione corrispondente alla 0.13.2-alpha |
 | Pacchetto Android | `it.lumina.app`, codice versione da 17 a 18, Android minimo 8.0 |
@@ -28,4 +29,4 @@ Durante la verifica del recupero, un test ipotizzava un massimo fisso di 100 pun
 
 I test Compose e il trasferimento di immagini sul dispositivo sono stati compilati. In questa sessione non sono stati eseguiti su emulatore o tablet fisico. Rimangono da provare installazione sopra la 0.13.2, sblocco con il PIN esistente, rotazione, resa e fluidità dell’arena, TalkBack, selettore file del dispositivo e una sessione completa con il servizio ChatGPT esterno. Il controllo di firma e la migrazione automatizzata coprono solo una parte dell’aggiornamento.
 
-Per ripetere i test su un dispositivo dedicato usa `./gradlew :app:connectedDebugAndroidTest`. Esegui il backup prima di aggiornare un tablet con dati reali. Su quel tablet mantieni installata la versione precedente e scegli **Aggiorna**.
+Per ripetere le prove su un emulatore vuoto e dedicato usa [lo script di collaudo](../UPDATES.md#dalla-0132-alla-0140), che include il test distruttivo di ripristino di fabbrica. Esegui il backup prima di aggiornare un tablet con dati reali. Su quel tablet mantieni installata la versione precedente e scegli **Aggiorna**.

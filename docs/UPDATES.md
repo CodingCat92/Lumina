@@ -58,3 +58,11 @@ Conserva una copia del TXT ancora da verificare. Esporta il backup cifrato nell�
 Prima dell’aggiornamento salva il testo ancora da verificare in un file e fai il backup dall’Officina. Il backup esclude il progetto ChatGPT in lavorazione. Installa l’APK firmato sulla versione esistente, senza disinstallare né cancellare i dati. Il codice versione passa da 16 a 17. Il formato del progetto, lo schema Room e la gestione del PIN restano invariati.
 
 Riapri **Officina → ChatGPT**, verifica la tappa richiesta e incolla anche la risposta che prima dava errore alla riga 1. La [verifica automatica delle righe](CHATGPT.md#controllare-le-righe-finali-di-una-tappa) funziona anche con le risposte generate usando il vecchio prompt. Puoi provare le attività in anteprima prima di aggiungerle al progetto.
+
+## Dalla 0.13.2 alla 0.14.0
+
+Esporta il backup cifrato da **Officina → Trasferimenti** e salva a parte l’archivio sonoro e le risposte ChatGPT ancora da importare. Installa la build 18 firmata con lo stesso certificato e scegli **Aggiorna**. In caso di conflitto della firma, conserva l’installazione attuale e verifica l’origine del pacchetto. Gli APK prodotti dalle pull request usano una chiave temporanea e sono destinati soltanto ai test.
+
+La migrazione Room 3 → 4 aggiunge l’archivio immagini e lo stato degli scontri. All’apertura verifica lo sblocco con il PIN esistente, il profilo attivo e la ripresa della tappa. Le avventure precedenti restano senza Boss finché il docente decide di configurarne uno e pubblica una nuova versione. I pacchetti con immagini richiedono un lettore compatibile con il formato 3.
+
+Per collaudare l’aggiornamento su un emulatore **vuoto e dedicato**, usa `./scripts/device-test.sh` dalla radice di un clone Git. Lo script ricostruisce anche la build 17 dal commit `9917457`, esegue la preparazione con i test associati alla vecchia versione e sostituisce entrambi gli APK con quelli nuovi. Verifica PIN e dati e infine prova il ripristino di fabbrica, che elimina i dati di prova. Non eseguire questo script sul tablet di classe.

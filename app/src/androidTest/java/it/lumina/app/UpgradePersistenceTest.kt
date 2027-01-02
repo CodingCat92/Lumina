@@ -39,7 +39,8 @@ class UpgradePersistenceTest {
     @Test fun verifyAfterUpdate()=runBlocking {
         val context=InstrumentationRegistry.getInstrumentation().targetContext
         @Suppress("DEPRECATION") val version=context.packageManager.getPackageInfo(context.packageName,0).versionCode
-        assertEquals(16,version)
+        assertEquals(BuildConfig.VERSION_CODE,version)
+        assertTrue("The installed app must be newer than the seed build", version > 17)
         val access=access(); val gate=access.gate(); val repo=access.repository()
         assertTrue(gate.configured.first()); assertFalse(gate.unlocked.value)
         assertFalse(gate.unlock("584194")); assertTrue(gate.unlock("584193"))
