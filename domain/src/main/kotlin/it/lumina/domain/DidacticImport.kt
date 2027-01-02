@@ -69,11 +69,11 @@ internal class DidacticImport(
             val name = q.text("concetto")
             require(name in available) { "$where.concetto · copia il nome esatto di un concetto delle letture di questa tappa." }
             val concept = concepts.getOrPut(name.trim().lowercase()) { Concept(title = name) }
-            val prompt = q.text("domanda")
-            require(seen.add(questionKey(prompt))) {
+            val activity = quiz(q, where, q.text("domanda"), concept.id)
+            require(seen.add(questionKey(activity))) {
                 "$where.domanda · la domanda è già presente nella tappa."
             }
-            quiz(q, where, prompt, concept.id)
+            activity
         }
         if (quizzes.isNotEmpty()) checkSeries(quizzes, path)
         return UnitContent(title = title, activities = readings + quizzes)
@@ -84,7 +84,19 @@ internal class DidacticImport(
             "SINGOLA" -> ActivityType.SINGLE
             "MULTIPLA" -> ActivityType.MULTIPLE
             "VERO_FALSO" -> ActivityType.TRUE_FALSE
+            "ABBINAMENTO" -> ActivityType.MATCH
             else -> throw IllegalArgumentException("$path.tipo · tipologia di quiz sconosciuta.")
+        }
+        if (type == ActivityType.MATCH) {
+            val pairs = q.list("coppie").map { pair ->
+                Option(text = pair.jsonObject.text("termine").trim(), match = pair.jsonObject.text("associato").trim())
+            }
+            val activity = Activity(type = type, title = prompt, prompt = prompt, options = pairs, answers = pairs.map { it.match },
+                explanation = q.text("spiegazione"), hints = q.strings("aiuti"), concepts = listOf(concept),
+                difficulty = q.getValue("difficolta").jsonPrimitive.int)
+            val errors = Validator.activity(activity)
+            require(errors.isEmpty()) { "$path.coppie · ${errors.first()}" }
+            return activity
         }
         val options = q.strings("opzioni").map { Option(text = it) }
         require(options.distinctBy { it.text.trim().lowercase() }.size == options.size) {
@@ -103,9 +115,7 @@ internal class DidacticImport(
 
     private fun checkSeries(quizzes: List<Activity>, path: String) {
         if (matchCounts && spec.mix) {
-            val expected = mapOf(ActivityType.SINGLE to spec.single, ActivityType.MULTIPLE to spec.multiple,
-                ActivityType.TRUE_FALSE to spec.binary)
-            expected.forEach { (type, n) ->
+            spec.distribution.forEach { (type, n) ->
                 val found = quizzes.count { it.type == type }
                 require(found == n * spec.multiplier) {
                     "$path.quiz · ${type.title}, richiesti ${n * spec.multiplier}, trovati $found."

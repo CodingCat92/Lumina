@@ -1,11 +1,11 @@
 # Lumina Script 2 · Preparare lezioni con un assistente esterno
 
-Questa guida riguarda **Formati precedenti**. Per creare materiali nel nuovo formato usa la [guida a JSON rigoroso](TESTO-AI-JSON.md).
+Lumina Script 2 è il formato di **ChatGPT → Progetto guidato**. Per importare un testo già pronto scegli **ChatGPT → Importa o incolla → Formati precedenti**. Per il formato JSON consulta la [guida al JSON didattico](TESTO-AI-JSON.md).
 
 ## Prova in pochi minuti
 
 1. Scarica [Manzoni.txt](https://github.com/CodingCat92/Lumina/releases/download/v0.8.0-alpha/Manzoni.txt) sul tablet. Puoi anche [leggere il testo completo](../domain/src/test/resources/Manzoni.txt).
-2. Apri **Officina del docente → Testo AI → Formati precedenti** con il PIN e seleziona **Avventura**.
+2. Apri **Officina del docente → ChatGPT → Importa o incolla → Formati precedenti** con il PIN e seleziona **Avventura completa**.
 3. In **Configura struttura e didattica** indica un capitolo, due tappe, una lettura e quattro quiz per tappa. Per due giocatori attiva **Multiplayer** e indica due quiz a testa. Lascia disattivato il conteggio per tipologia perché le due tappe hanno combinazioni diverse.
 4. Tocca **Apri file .txt o .json** e scegli il file. Se l’Officina si blocca dopo il passaggio al selettore Android, inserisci di nuovo il PIN. In alternativa incolla tutto il testo.
 5. Premi **Controlla e mostra anteprima**. Sono attesi un’avventura, un capitolo, due tappe, due letture, otto quiz, otto soluzioni e 32 aiuti. Eventuali avvisi sulla lunghezza delle letture lasciano il testo intatto.
@@ -27,11 +27,11 @@ Il file è un breve esempio sul romanzo storico e le edizioni dei *Promessi spos
 
 Indica l’argomento e apri le impostazioni. Puoi specificare classe, obiettivi, prerequisiti, difficoltà, linguaggio, operazioni cognitive, contenuti da includere o escludere, frequenza del ripasso e quantità. Ogni tappa ha un gruppo di letture seguito dal gruppo di domande. Le righe sono interruzioni esplicite nel testo. L’andata a capo automatica del tablet dipende dalla dimensione dei caratteri.
 
-Tocca **Copia prompt** e incollalo nell’assistente scelto. Riporta in Lumina soltanto la risposta. Il controllo funziona offline. Il flusso manuale in **Testo AI** non usa la rete. Per la generazione in sequenza usa [Officina → ChatGPT](CHATGPT.md). Prima di incollare il prompt all’esterno, controlla il contesto didattico incluso, soprattutto le letture e le domande già presenti. Evita dati identificativi degli alunni.
+Tocca **Copia prompt** e incollalo nell’assistente scelto. Riporta in Lumina soltanto la risposta. Il controllo in **ChatGPT → Importa o incolla** funziona offline. Per la generazione in sequenza usa [ChatGPT → Progetto guidato](CHATGPT.md). Prima di incollare il prompt all’esterno, controlla il contesto didattico incluso, soprattutto le letture e le domande già presenti. Evita dati identificativi degli alunni.
 
 ### Un capitolo alla volta
 
-Per progetti lunghi, comincia da **Indice**. Controlla l’elenco, scegli **Approva e salva indice** e modifica la struttura in **Percorsi**. Torna in **Testo AI** e usa **Sviluppa per capitoli** o **Sviluppa per tappe**. Puoi sempre selezionare la destinazione manualmente. Il prompt tiene conto dei titoli e dei nuclei già presenti. Se scegli di sviluppare un capitolo ancora vuoto dell’indice, il numero di tappe e i titoli vengono da quel capitolo.
+Per progetti lunghi, comincia da **Solo indice**. Controlla l’elenco, scegli **Approva e salva indice** e modifica la struttura in **Percorsi**. Torna in **ChatGPT → Importa o incolla** e usa **Sviluppa per capitoli** o **Sviluppa per tappe**. Puoi sempre selezionare la destinazione manualmente. Il prompt tiene conto dei titoli e dei nuclei già presenti. Se scegli di sviluppare un capitolo ancora vuoto dell’indice, il numero di tappe e i titoli vengono da quel capitolo.
 
 Controlla il percorso di destinazione nella conferma. **Sostituisci** rimpiazza l’intero elemento selezionato nella bozza. In modalità **Quiz** sostituisce tutti i quiz della tappa. Per correggere una sola domanda prima del salvataggio, usa il centro di validazione. Se la bozza è cambiata dopo l’anteprima, ripeti il controllo.
 
@@ -60,7 +60,9 @@ Conserva una copia del file originale. Testo in lavorazione e correzioni in memo
 
 ## Formato di scambio
 
-Il prompt chiede un marcatore per riga. Per un quiz singolo, seleziona **Quiz** e una tappa contenente la lettura di riferimento. Una risposta completa può essere
+Il prompt chiede un marcatore per riga. Dalla 0.13.2 il lettore ricompone anche marcatori e alternative uniti dagli appunti. Il nuovo marcatore `@TESTO` distingue il testo dal titolo della lettura. Restano leggibili le letture precedenti con il titolo e il corpo su righe diverse. [Esempio e limiti del recupero](CHATGPT.md#controllare-le-righe-finali-di-una-tappa).
+
+Per un quiz singolo, seleziona **Quiz** e una tappa contenente la lettura di riferimento. Una risposta completa può essere
 
 ```text
 @LUMINA 2
@@ -86,3 +88,44 @@ Per una scelta multipla usa `@QUIZ_MULTIPLO` e almeno due risposte, come `@SOLUZ
 Lumina riconosce anche il JSON precedente `lumina-authoring-1`. I pacchetti di trasferimento e i backup si aprono con gli [strumenti dedicati](PACKAGES.md). Per i file di testo usa UTF-8 e al massimo due milioni di caratteri. Per testi lunghi, preferisci il file agli appunti.
 
 Il controllo recupera alcune differenze di formattazione e chiusure mancanti. Una soluzione parziale non viene completata per ipotesi. La validazione verifica i riferimenti e la struttura. Il docente verifica i fatti, il significato delle soluzioni e la coerenza con le letture.
+
+## Proposte di immagini
+
+Per accompagnare una lettura inserisci questo blocco dopo i concetti e prima di `@FINE_LETTURA`.
+
+```text
+@IMMAGINE
+@TITOLO Il ciclo dell’acqua
+@TIPO Schema illustrato
+@POSIZIONE SOTTO
+@DESCRIZIONE Mostra il mare, le nuvole, la montagna e un fiume. Usa frecce distinte per evaporazione, condensazione, precipitazioni e ritorno al mare.
+@FINE_IMMAGINE
+```
+
+Per una mappa finale sposta il blocco subito prima di `@FINE_TAPPA`, fuori dall’ultimo quiz, e scegli `@POSIZIONE RIEPILOGO`. Per avventure, capitoli e tappe puoi indicare `SOPRA`, `SOTTO` oppure `MAPPA`. Per le letture puoi indicare anche `GRIMORIO`. In un quiz inserisci il blocco dopo la difficoltà e prima di `@FINE_QUIZ` o `@FINE_ABBINAMENTO`. Usa `SOPRA` o `SOTTO`. Solo se il quesito richiede di osservare la figura aggiungi `@NECESSARIA SI`.
+
+Le righe facoltative `@DIDASCALIA` e `@ALT` preparano la didascalia e il testo alternativo. Evita ID, URL e dati binari. [Associa i file locali nella bozza](TEACHER.md#immagini-e-mappe). Le proposte facoltative non assegnate non appaiono agli alunni. Una figura necessaria al quiz va completata prima di pubblicare.
+
+## Abbinamenti in Lumina Script 2
+
+Per provare questo esempio seleziona **Quiz** e una tappa con una lettura che introduce il concetto *Capitale*. Chiedi un solo abbinamento con due coppie. Nel progetto guidato inserisci il blocco da `@ABBINAMENTO` a `@FINE_ABBINAMENTO` dopo le letture, dentro la tappa richiesta.
+
+```text
+@LUMINA 2
+@ABBINAMENTO Collega ogni paese alla sua capitale.
+@COPPIA Italia | Roma
+@COPPIA Francia | Parigi
+@SPIEGAZIONE Il governo italiano ha sede a Roma. Quello francese ha sede a Parigi.
+@AIUTO 1 Cerca nella lettura le città in cui hanno sede i governi.
+@AIUTO 2 La capitale italiana è attraversata dal Tevere.
+@AIUTO 3 Parigi si trova sulla Senna, in Francia.
+@AIUTO 4 Abbina Italia a Roma e Francia a Parigi.
+@CONCETTO Capitale
+@DIFFICOLTA 1
+@FINE_ABBINAMENTO
+@FINE_LUMINA
+```
+
+Ogni riga `@COPPIA` contiene una relazione corretta. Separa i due elementi con una sola barra verticale e usa ogni termine una sola volta nella sua colonna. Le coppie forniscono già la soluzione, quindi ometti `@SOLUZIONE`. Chiudi l’attività con `@FINE_ABBINAMENTO`. In anteprima l’intero blocco vale un quiz, una soluzione e quattro aiuti.
+
+Per due giocatori prepara due blocchi consecutivi sullo stesso concetto, con la stessa difficoltà e coppie diverse. Puoi riutilizzare la consegna. Cambiare soltanto l’ordine delle coppie o il testo della consegna produce un duplicato.

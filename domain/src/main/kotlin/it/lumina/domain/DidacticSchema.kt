@@ -81,16 +81,22 @@ private val binaryOptions = buildJsonArray { add("Vero"); add("Falso") }.let { e
 
 private fun question(s: ScriptSpec, matchCounts: Boolean): DidacticShape {
     if (matchCounts) {
-        val count = if (s.mix) s.single.toLong() + s.multiple + s.binary else s.quizzes.toLong()
-        require(count in 1L..(LuminaScript.LIMIT.toLong() / s.multiplier) &&
-            (!s.mix || minOf(s.single, s.multiple, s.binary) >= 0)) { "Controlla il numero di quiz per tappa." }
-        require(s.alternatives >= 2 || (s.mix && s.binary == s.each)) { "Indica almeno due opzioni per ogni scelta." }
+        s.checkQuizCounts(LuminaScript.LIMIT)
         require(!s.mix || s.multiple == 0 || s.alternatives >= 3) { "Per la scelta multipla servono almeno tre opzioni." }
     }
-    val kinds = linkedMapOf("SINGOLA" to s.single, "MULTIPLA" to s.multiple, "VERO_FALSO" to s.binary)
+    val kinds = linkedMapOf("SINGOLA" to s.single, "MULTIPLA" to s.multiple,
+        "VERO_FALSO" to s.binary, "ABBINAMENTO" to s.matching)
     val variants = kinds.filter { (type, n) ->
         !matchCounts || ((!s.mix || n > 0) && (type != "MULTIPLA" || s.alternatives >= 3))
     }.mapValues { (type, _) ->
+        if (type == "ABBINAMENTO") {
+            val pair = fields("termine" to words(), "associato" to words())
+            val amount = s.matchPairs.takeIf { matchCounts }
+            return@mapValues fields("tipo" to words(listOf(type)), "domanda" to words(),
+                "coppie" to items(pair, amount ?: 2, amount, true),
+                "spiegazione" to words(), "aiuti" to items(words(), 4, 4, true),
+                "concetto" to words(), "difficolta" to positive(3))
+        }
         val binary = type == "VERO_FALSO"
         val multi = type == "MULTIPLA"
         val size = if (binary) 2 else s.alternatives.takeIf { matchCounts }
@@ -135,7 +141,7 @@ internal fun didacticContract(
     s: ScriptSpec, matchCounts: Boolean, allowEmptyUnits: Boolean = false
 ): DidacticShape {
     require(s.scope in listOf("Regno", "Avventura", "Indice", "Capitolo", "Tappa", "Letture", "Quiz")) {
-        "Seleziona un ambito di Testo AI."
+        "Scegli un ambito in «Importa o incolla»."
     }
     val text = words()
     fun exact(item: DidacticShape, count: Int) = if (matchCounts) items(item, count, count) else items(item)

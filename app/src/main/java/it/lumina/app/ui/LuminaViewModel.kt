@@ -42,6 +42,7 @@ import javax.inject.Inject
     var showIntro by androidx.compose.runtime.mutableStateOf(false)
     val ready=MutableStateFlow(false)
     internal val authoring=AuthoringState()
+    internal var pictureReturn by mutableStateOf<PictureRequest?>(null)
     val transfer=MutableStateFlow<TransferPlan?>(null)
     private val actionMutex=Mutex()
     private var pendingActions=0
@@ -62,7 +63,7 @@ import javax.inject.Inject
     }
     override fun onCleared() { audio.release(); super.onCleared() }
     fun choose(id:String) { gate.close(); skyRequest=null; journey=null; currentSession.value=null; selected.value=id; realm.value=null; adventure.value=null }
-    fun begin(version:String,unit:String,review:Boolean=false) { val profile=selected.value ?: return; action { val id=repository.begin(profile,version,unit,review); currentSession.value=repository.dao.session(id) } }
+    fun begin(version:String,unit:String,review:Boolean=false,recovery:Boolean=false) { val profile=selected.value ?: return; action { val id=repository.begin(profile,version,unit,review,recovery); currentSession.value=repository.dao.session(id) } }
     fun resume(session:SessionRow) { require(session.profileId==selected.value); currentSession.value=session }
     private suspend fun totalXp(profile:String)=dao.rewards().filter { it.profileId==profile }.sumOf { it.intelligence+it.effort+it.concentration+it.growth }
     private suspend fun progressSound(profile:String,before:Int,fallback:SoundEvent,newAchievement:Boolean=false) {

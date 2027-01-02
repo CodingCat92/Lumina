@@ -131,7 +131,7 @@ private fun ScriptNumber(label:String,value:Int,change:(Int)->Unit) {
 }
 
 @Composable
-internal fun ScriptSettings(s:ScriptSpec, update:(ScriptSpec)->Unit) {
+internal fun ScriptSettings(s:ScriptSpec, scriptImages:Boolean=true, update:(ScriptSpec)->Unit) {
     fun edit(label:String,value:String,change:(String)->ScriptSpec):Pair<String,Pair<String,(String)->ScriptSpec>> =
         label to (value to change)
     val fields=listOf(
@@ -151,6 +151,20 @@ internal fun ScriptSettings(s:ScriptSpec, update:(ScriptSpec)->Unit) {
     listOf("Memorizzazione","Comprensione","Collegamenti","Causa ed effetto","Ragionamento logico",
         "Applicazione","Interpretazione del testo","Individuazione degli errori").forEach { label ->
         SettingToggle(label,label in s.skills) { update(s.copy(skills=if(it) s.skills+label else s.skills-label)) }
+    }
+    if (scriptImages) {
+        val images=s.imageOptions
+        fun apply(next:ImageOptions) = update(s.copy(imageOptions=next))
+        Text("Immagini e mappe",style=MaterialTheme.typography.titleMedium)
+        SettingToggle("Chiedi proposte a ChatGPT",images.enabled) { apply(images.copy(enabled=it)) }
+        if (images.enabled) {
+            Text("ChatGPT indica cosa illustrare e dove. Dopo il salvataggio apri Percorsi → Modifica → Immagini per associare i file.")
+            if(!s.partial) SettingToggle("Copertine di avventure e capitoli",images.cover) { apply(images.copy(cover=it)) }
+            if(!s.index && s.scope!="Quiz") SettingToggle("Accompagna le letture",images.reading) { apply(images.copy(reading=it)) }
+            if(!s.index && !s.fragment) SettingToggle("Mappa di riepilogo a fine tappa",images.summary) { apply(images.copy(summary=it)) }
+            if(!s.index && s.scope!="Letture") SettingToggle("Illustra i quiz",images.quiz) { apply(images.copy(quiz=it)) }
+            OutlinedTextField(images.style,{apply(images.copy(style=it))},label={Text("Tipo di immagine e stile")},modifier=Modifier.fillMaxWidth())
+        }
     }
     Text("Quantità",style=MaterialTheme.typography.titleMedium)
     if(!s.partial) SettingToggle("Proponi una reliquia per ogni avventura",s.relic) { update(s.copy(relic=it)) }
@@ -174,8 +188,28 @@ internal fun ScriptSettings(s:ScriptSpec, update:(ScriptSpec)->Unit) {
             ScriptNumber("Scelta singola $suffix",s.single) { update(s.copy(single=it)) }
             ScriptNumber("Scelta multipla $suffix",s.multiple) { update(s.copy(multiple=it)) }
             ScriptNumber("Vero o falso $suffix",s.binary) { update(s.copy(binary=it)) }
+            ScriptNumber("Abbinamenti $suffix",s.matching) { update(s.copy(matching=it)) }
         } else ScriptNumber("Quiz $suffix",s.quizzes) { update(s.copy(quizzes=it)) }
-        ScriptNumber("Alternative per domanda a scelta",s.alternatives) { update(s.copy(alternatives=it)) }
+        if(!s.mix || s.single>0 || s.multiple>0)
+            ScriptNumber("Alternative per domanda a scelta",s.alternatives) { update(s.copy(alternatives=it)) }
+        if(!s.mix || s.matching>0) {
+            ScriptNumber("Coppie per abbinamento",s.matchPairs) { update(s.copy(matchPairs=it)) }
+            var chooseRelation by remember { mutableStateOf(false) }
+            Box {
+                OutlinedButton(onClick={ chooseRelation=true }) { Text("Relazione · ${s.matchRelation.label}") }
+                DropdownMenu(chooseRelation,{ chooseRelation=false }) {
+                    MatchRelation.entries.forEach { relation ->
+                        DropdownMenuItem(text={ Text(relation.label) },onClick={
+                            update(s.copy(matchRelation=relation))
+                            chooseRelation=false
+                        })
+                    }
+                }
+            }
+            Text("Un abbinamento vale un quiz. Indica almeno due coppie, ad esempio parole e definizioni o sinonimi." +
+                if(s.mix) "" else " Attiva la scelta per tipologia per fissare il numero di abbinamenti.",
+                style=MaterialTheme.typography.bodySmall)
+        }
         Text("Totale per tappa · ${s.total} quiz")
     }
 }

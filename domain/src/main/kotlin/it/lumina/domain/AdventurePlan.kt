@@ -2,6 +2,27 @@ package it.lumina.domain
 
 import kotlinx.serialization.Serializable
 
+@Serializable
+enum class EncounterPlacement(val label: String) {
+    NONE("Nessuno scontro"), ADVENTURE("Fine dell’avventura"),
+    CHAPTER("Fine di ogni capitolo"), UNIT("Fine di ogni tappa")
+}
+
+/** Only the teacher selects fights. Their placement and rewards are never part
+ * of the generation prompt or accepted from the generated index. */
+private fun Adventure.withEncounters(spec: ScriptSpec): Adventure {
+    var next = 0
+    fun encounter() = EncounterConfig(boss = spec.encounterBoss ?: (next++ % bestiary.size))
+    return when (spec.encounterPlacement) {
+        EncounterPlacement.NONE -> this
+        EncounterPlacement.ADVENTURE -> copy(encounter = encounter())
+        EncounterPlacement.CHAPTER -> copy(chapters = chapters.map { it.copy(encounter = encounter()) })
+        EncounterPlacement.UNIT -> copy(chapters = chapters.map { chapter ->
+            chapter.copy(units = chapter.units.map { it.copy(encounter = encounter()) })
+        })
+    }
+}
+
 /** An accepted index fixes the order and local IDs. Only a fully checked step changes the draft. */
 @Serializable
 @ConsistentCopyVisibility
@@ -24,10 +45,10 @@ data class AdventurePlan private constructor(
     companion object {
         fun start(spec: ScriptSpec): AdventurePlan {
             require(spec.scope == "Avventura") { "Seleziona l’ambito Avventura." }
+            require(spec.encounterBoss == null || spec.encounterBoss in bestiary.indices) {
+                "Seleziona un avversario del bestiario."
+            }
             require(spec.chapters.toLong() * spec.units <= Int.MAX_VALUE) { "Riduci il numero di capitoli o tappe." }
-            val quizzes = if (spec.mix) spec.single.toLong() + spec.multiple + spec.binary else spec.quizzes.toLong()
-            require((!spec.mix || minOf(spec.single, spec.multiple, spec.binary) >= 0) &&
-                quizzes * spec.multiplier <= Int.MAX_VALUE) { "Controlla il numero di quiz per tappa." }
             spec.prompt() // Validate the reading and quiz settings before requesting even the index.
             return AdventurePlan(spec, newId()).also { it.prompt() }
         }
@@ -122,7 +143,7 @@ data class AdventurePlan private constructor(
                     "Capitolo ${index+1} · inserisci @AMBIENTE e @NARRAZIONE prima delle tappe."
                 }
             }
-            return copy(draft = incoming)
+            return copy(draft = incoming.withEncounters(spec))
         }
 
         val chapter = draft.chapters[chapterIndex]
@@ -136,8 +157,9 @@ data class AdventurePlan private constructor(
         if (spec.multiplayer) {
             val quizzes = unit.activities.filter { it.type in AiAuthoring.quizTypes }
             quizzes.chunked(2).forEachIndexed { i, pair ->
-                require(pair[0].type == pair[1].type && pair[0].difficulty == pair[1].difficulty) {
-                    "Coppia ${i+1} · i due quiz devono avere la stessa tipologia e difficoltà."
+                require(pair[0].type == pair[1].type && pair[0].difficulty == pair[1].difficulty &&
+                    pair[0].concepts == pair[1].concepts) {
+                    "Coppia ${i+1} · i due quiz devono avere la stessa tipologia, difficoltà e concetto."
                 }
             }
         }

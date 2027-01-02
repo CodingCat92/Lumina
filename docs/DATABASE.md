@@ -1,9 +1,10 @@
 # Database locale
 
-Room, schema versione 3, file privato `lumina.db`. Lo schema SQL completo, indici e foreign key sono esportati in `app/schemas/it.lumina.app.data.LuminaDatabase/3.json`. Nessun fallback distruttivo.
+Room, schema versione 4, file privato `lumina.db`. Lo schema SQL completo, indici e foreign key sono esportati in `app/schemas/it.lumina.app.data.LuminaDatabase/4.json`. Nessun fallback distruttivo.
 
 | Tabella | Chiave | Relazioni e politica |
 |---|---|---|
+| pictures | id | Immagine WebP ottimizzata, codificata in Base64, titolo e impronta SHA-256 come chiave |
 | profiles | id | Pseudonimo, Custode, impostazioni JSON |
 | adventures | id | Bozza serializzata, stato di archiviazione e data di rimozione facoltativa |
 | versions | id | adventureId → adventures RESTRICT; UNIQUE(adventureId,number); snapshot immutabile |
@@ -18,6 +19,12 @@ Room, schema versione 3, file privato `lumina.db`. Lo schema SQL completo, indic
 | unlocks | profileId,key | profile CASCADE; data del traguardo |
 
 Gli ID interni di capitoli/tappe/prove/nuclei vivono nei documenti versionati. Il validatore verifica unicità e riferimenti prima della pubblicazione e dell’importazione. Non ci sono ancora tabelle separate per tutte le entità del modello finale; vedere ARCHITECTURE.md e la roadmap.
+
+## Arena e immagini dalla versione 0.14
+
+La migrazione SQL `MIGRATION_3_4` crea `pictures` e aggiunge a `sessions` la colonna facoltativa `duel`. La colonna resta nulla per sessioni precedenti, ripassi e tappe libere. Il JSON del duello contiene la configurazione, i valori iniziali del Custode, il turno, la carica e i punti vita residui. La transazione della risposta registra anche l’esito dello scontro. La chiave premio `victory:<tappa>:<boss>` impedisce doppie erogazioni. Le chiavi `boss:<indice>` e `win:<indice>` in `unlocks` registrano gli incontri del profilo.
+
+Le crepe dello scudo derivano dai tentativi ordinati per profilo, versione e tappa. Le sessioni di recupero hanno chiave `heal:<tappa>`. Il gruppo di quiz viene selezionato al momento dell’avvio. Il progetto mantiene in locale le proposte di immagini. I documenti pubblicati includono soltanto i riferimenti alle immagini assegnate. L’archivio immagini è condiviso dall’installazione e rientra nel backup cifrato. Il pacchetto di corso con immagini usa lo schema 3.
 
 ## Cestino dalla versione 0.12
 

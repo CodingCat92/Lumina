@@ -21,7 +21,7 @@ object ScriptReviewEngine {
         if (a.type==ActivityType.TRUE_FALSE && (a.options.size!=2 ||
                 a.options.map { it.text.trim().lowercase() }.toSet()!=setOf("vero","falso"))) add("Servono Vero e Falso.")
         if (a.type==ActivityType.MULTIPLE && a.answers.distinct().size<2) add("Indica almeno due risposte corrette.")
-        if(a.type in AiAuthoring.quizTypes && a.options.distinctBy { it.text.trim().lowercase() }.size!=a.options.size)
+        if(a.type != ActivityType.MATCH && a.type in AiAuthoring.quizTypes && a.options.distinctBy { it.text.trim().lowercase() }.size!=a.options.size)
             add("Opzioni duplicate.")
     }
     fun check(doc:ScriptDocument,s:ScriptSpec,includeReadingLength:Boolean=true):ScriptReview {
@@ -44,6 +44,7 @@ object ScriptReviewEngine {
         if(!s.index && s.scope!="Quiz") count("Letture",n*s.readings,all.count { it.type==ActivityType.TEXT })
         if(!s.index && s.scope!="Letture") {
             count("Quiz",n*s.total,quizzes.size)
+            if (s.mix && s.matching > 0) count("Abbinamenti", n*s.matching*s.multiplier, quizzes.count { it.type == ActivityType.MATCH })
             count("Soluzioni valide",n*s.total,quizzes.count { problems(it).isEmpty() })
             count("Aiuti",n*s.total*4,quizzes.sumOf { it.hints.count(String::isNotBlank) })
         }
@@ -72,8 +73,7 @@ object ScriptReviewEngine {
                         if(s.scope!="Letture" && questions.size!=s.total) flag(place,"Quiz attesi ${s.total}, trovati ${questions.size}.")
                         if(u.activities.isEmpty()) flag(place,"Tappa vuota. Completa la bozza prima di pubblicare.")
                         if(s.mix && s.scope!="Letture") {
-                            listOf(ActivityType.SINGLE to s.single, ActivityType.MULTIPLE to s.multiple,
-                                ActivityType.TRUE_FALSE to s.binary).forEach { (type,wanted) ->
+                            s.distribution.forEach { (type,wanted) ->
                                 val actual=questions.count { it.type==type }
                                 if(actual!=wanted*s.multiplier) flag(place,"${type.title} · attesi ${wanted*s.multiplier}, trovati $actual.")
                             }
@@ -89,8 +89,10 @@ object ScriptReviewEngine {
                         fun problem(message:String,fatal:Boolean=false) { issues+=ScriptIssue(at,message,act.id,fatal) }
                         problems(act).forEach { problem(it,true) }
                         if(q) {
-                            if(!seen.add(questionKey(act.prompt))) problem("Domanda duplicata nella tappa.",true)
-                            if(act.type!=ActivityType.TRUE_FALSE && act.options.size!=s.alternatives) problem("Alternative attese ${s.alternatives}, trovate ${act.options.size}.")
+                            if(!seen.add(questionKey(act))) problem("Domanda duplicata nella tappa.",true)
+                            if(act.type == ActivityType.MATCH) {
+                                if (act.options.size != s.matchPairs) problem("Coppie attese ${s.matchPairs}, trovate ${act.options.size}.")
+                            } else if(act.type!=ActivityType.TRUE_FALSE && act.options.size!=s.alternatives) problem("Alternative attese ${s.alternatives}, trovate ${act.options.size}.")
                             val missingHints = (1..4).filter { act.hints.getOrNull(it-1).isNullOrBlank() }
                             if (missingHints.isNotEmpty()) problem("Aiuti incompleti. Aggiungi " +
                                 missingHints.joinToString { "@AIUTO $it" } + ".")
@@ -132,7 +134,8 @@ fun mergeScript(dest:Adventure, incoming:Adventure, scope:String, chapterId:Stri
     val updated=if(scope=="Capitolo") {
         val used=dest.chapters.filterNot { it.id==chapterId }.flatMap { it.units }.flatMap { it.activities }.flatMap { it.concepts }.toSet()
         val keep=chapter.concepts.filter { it.id in used }
-        source.copy(id=chapter.id,concepts=keep+source.concepts)
+        source.copy(id=chapter.id,concepts=keep+source.concepts,encounter=chapter.encounter,
+            pictures=(chapter.pictures+source.pictures).distinct())
     } else {
         val unit=source.units.single()
         val concepts=chapter.concepts.toMutableList()
@@ -149,7 +152,7 @@ fun mergeScript(dest:Adventure, incoming:Adventure, scope:String, chapterId:Stri
             require(chapter.units.any { it.id==unitId }) { "Seleziona la tappa." }
             chapter.units.map { u ->
                 if(u.id!=unitId) u
-                else if(scope=="Tappa") mapped.copy(id=u.id)
+                else if(scope=="Tappa") mapped.copy(id=u.id,encounter=u.encounter,pictures=(u.pictures+mapped.pictures).distinct())
                 else {
                     require(scope=="Quiz" || scope=="Letture")
                     fun selected(a:Activity)=if(scope=="Quiz") a.type in AiAuthoring.quizTypes else a.type==ActivityType.TEXT

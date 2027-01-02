@@ -41,7 +41,7 @@ internal fun RepairDialog(
                         OutlinedButton(onClick={
                             notice=try {
                                 copy(repairPrompt(target.unit,original,reason,reference))
-                                "Prompt copiato. Al ritorno riapri Testo AI e la stessa domanda."
+                                "Prompt copiato. Al ritorno riapri «Importa o incolla» e la stessa domanda."
                             } catch(e:Exception) { e.message ?: "Impossibile copiare il prompt." }
                         }) { Text("Copia prompt di riparazione") }
                         OutlinedTextField(raw,{ raw=it; notice="" },Modifier.fillMaxWidth(),label={ Text("Incolla il solo quiz corretto") },minLines=4,maxLines=8)
@@ -90,6 +90,7 @@ internal fun ReviewCenter(report:ScriptReview,onClose:()->Unit,onEdit:((RepairTa
                                     items(activities) { act ->
                                         LuminaCard(Modifier.fillMaxWidth()) {
                                             Text("${act.type.title} · ${act.prompt}",maxLines=4)
+                                            if(act.type==ActivityType.MATCH) Text(AnswerReview.solution(act))
                                             activityIssues[act.id].orEmpty().forEach { issue ->
                                                 Text("${issue.place} · ${issue.reason}",color=if(issue.error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
                                             }

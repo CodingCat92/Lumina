@@ -49,6 +49,37 @@ $questions
         assertEquals(before, LuminaJson.encodeToString(plan))
     }
 
+    @Test fun guidedEncountersAreLocalAndSurviveStepMerges() {
+        val settings = spec.copy(chapters = 2, units = 2)
+        val outline = index(settings)
+        val ordinary = AdventurePlan.start(settings)
+        for ((placement, expected) in listOf(
+            EncounterPlacement.NONE to listOf(null, null, null, null),
+            EncounterPlacement.ADVENTURE to listOf(null, null, null, 0),
+            EncounterPlacement.CHAPTER to listOf(null, 0, null, 1),
+            EncounterPlacement.UNIT to listOf(0, 1, 2, 3)
+        )) {
+            val configured = AdventurePlan.start(settings.copy(encounterPlacement = placement))
+            assertEquals(ordinary.prompt(), configured.prompt())
+            var plan = configured.accept(outline)
+            assertEquals(ordinary.accept(outline).prompt(), plan.prompt())
+            val original = requireNotNull(plan.draft)
+            assertEquals(expected, original.units().map { original.duelFor(it.id)?.boss })
+            for (target in original.units()) {
+                plan = plan.accept(unit(target.title))
+                plan = LuminaJson.decodeFromString<AdventurePlan>(LuminaJson.encodeToString(plan))
+            }
+            val complete = requireNotNull(plan.draft)
+            assertEquals(expected, complete.units().map { complete.duelFor(it.id)?.boss })
+        }
+        val fixed = settings.copy(encounterPlacement = EncounterPlacement.UNIT, encounterBoss = 5)
+        val draft = requireNotNull(AdventurePlan.start(fixed).accept(outline).draft)
+        assertTrue(draft.units().all { it.encounter?.boss == 5 })
+        assertThrows(IllegalArgumentException::class.java) {
+            AdventurePlan.start(fixed.copy(encounterBoss = bestiary.size))
+        }
+    }
+
     @Test fun indexThenUnitsResumeAndPublish() {
         val s = spec.copy(chapters = 2, units = 2, reviewEvery = 2, relic = true, lines = true, adventures = 5)
         val start = AdventurePlan.start(s)
@@ -114,12 +145,11 @@ $questions
     @Test fun guidedStepNeverGuessesMissingData() {
         val plan = AdventurePlan.start(spec).accept(index())
         val flat = unit().replace("\n", " ")
-        val error = assertThrows(IllegalArgumentException::class.java) { plan.accept(flat) }
-        assertTrue(error.message.orEmpty().contains("presente ma fuori posizione"))
+        assertTrue(plan.accept(flat).done)
         val cut = unit().removeSuffix("@FINE_LUMINA")
         val missing = assertThrows(IllegalArgumentException::class.java) { plan.accept(cut) }
         assertTrue(missing.message.orEmpty().contains("Manca @FINE_LUMINA"))
-        listOf(cut, flat, cut + "@FINE_LUMINA_ALTRO", unit() + "\n@FINE_LUMINA",
+        listOf(cut, flat.replace("@SOLUZIONE A", ""), cut + "@FINE_LUMINA_ALTRO", unit() + "\n@FINE_LUMINA",
             unit().replace("@FINE_TAPPA", ""), unit().replace("@FINE_QUIZ", ""),
             unit().replace("@AIUTO 3 Scorre", "").replace("\n@FINE_LUMINA", " @FINE_LUMINA"),
             cut.replace("Le gocce", "Le gocce @FINE_LUMINA")).forEach { rejected(plan, it) }
@@ -164,11 +194,11 @@ $questions
         val line = clean.lines().size-1
         val cut = clean.substringBeforeLast("\n")
         rejectedPreview(cut, "Manca @FINE_LUMINA", "@FINE_TAPPA", "riga $line")
-        rejectedPreview(clean.replace("\n"," "), "presente ma fuori posizione", "Apri risposta da file")
+        rejectedPreview(clean.replace("\n"," ").replace("@AIUTO 3 Scorre", ""), "Quiz 1", "@AIUTO 3")
         rejectedPreview(clean + "\n@FINE_LUMINA", "duplicato")
         rejectedPreview(clean + "@FINE_LUMINA", "duplicato")
         rejectedPreview(cut + " @FINE_LUMINA @FINE_LUMINA", "duplicato")
-        rejectedPreview(cut.replace("\n@FINE_TAPPA"," @FINE_TAPPA"), "Manca @FINE_LUMINA", "@FINE_TAPPA", "riga ${line-1}")
+        rejectedPreview(cut.replace("\n@FINE_TAPPA"," @FINE_TAPPA"), "Manca @FINE_LUMINA", "@FINE_TAPPA", "riga $line")
         rejectedPreview(clean.replace("@FINE_TAPPA",""), "atteso @FINE_TAPPA")
         rejectedPreview(clean.replace("@FINE_QUIZ",""), "atteso @FINE_QUIZ")
         rejectedPreview(clean.replace("@FINE_TAPPA\n@FINE_LUMINA","@FINE_LUMINA @FINE_TAPPA"), "ordine")
@@ -177,6 +207,71 @@ $questions
         assertEquals(3,rejected.count("AIUTO"))
         assertTrue(plan.preview(clean).next!!.done)
         assertFalse(plan.done)
+    }
+
+    @Test fun everyLostBreakIsRepairedWithoutRewritingTheAnswer() {
+        val plan = AdventurePlan.start(spec).accept(index())
+        val script = unit()
+        val flat = script.replace("\n", " ")
+        val variants = script.indices.filter { script[it] == '\n' }.map { script.replaceRange(it, it+1, " ") } +
+            listOf(flat, "“$flat”", "```text $flat ```", flat.replace(" @", "\u200b@"), flat.replace(" @", "\u00A0@"),
+                flat.replace(" A)", " A.").replace(" B)", " B:").replace("@DIFFICOLTA", "@DIFFICOLTÀ"),
+                flat.replace(" A)", " 1)").replace(" B)", " 2)").replace("@SOLUZIONE A", "@SOLUZIONE 1"),
+                flat.replace("1 Acqua @AIUTO 2 Gocce", "2 Gocce @AIUTO 1 Acqua"),
+                flat.replace("@FINE_LETTURA @QUIZ", "@FINE_LETTURA@QUIZ").replace(" @FINE_TAPPA", "@FINE_TAPPA"))
+        for (text in variants) {
+            val result = plan.preview(text)
+            assertNull(text + " · " + result.problem, result.problem)
+            val (reading, q) = result.next!!.draft!!.activities()
+            assertEquals("Le gocce", reading.title)
+            assertEquals("La pioggia è acqua liquida.", reading.body)
+            assertEquals("Come cade la pioggia?", q.prompt)
+            assertEquals(listOf("Liquida", "Solida"), q.options.map { it.text })
+            assertEquals(q.options[0].id, q.answers.single())
+            assertEquals(listOf("Acqua","Gocce","Scorre","È liquida"), q.hints)
+        }
+        assertFalse(plan.done)
+        assertTrue(plan.preview(flat).scan!!.corrections.isNotEmpty())
+    }
+
+    @Test fun explicitReadingMarkerDoesNotDependOnCapitalizationOrPunctuation() {
+        val plan = AdventurePlan.start(spec).accept(index())
+        assertTrue(plan.prompt().contains("@TESTO"))
+        val passage = "H₂O · acqua e vapore\nLeggi A) e B) e scrivi a studio@quiz.it."
+        val script = unit().replace("La pioggia è acqua liquida.", "@TESTO $passage")
+        for (separator in listOf("\n", " ")) {
+            val result = plan.accept(script.replace("\n", separator))
+            val reading = result.draft!!.activities().first()
+            assertEquals("Le gocce", reading.title)
+            assertEquals(passage.replace("\n", separator), reading.body)
+        }
+        rejected(plan, script.replace(passage, ""))
+        rejected(plan, script.replace("@TESTO", "@TESTO Uno @TESTO"))
+        rejected(plan, script.replace("@QUIZ", "@TESTO"))
+        rejected(plan, unit().replace("La pioggia è acqua liquida.", ""))
+    }
+
+    @Test fun optionBoundariesIgnoreSubtractionAndSentencesEndingWithNumbers() {
+        val plan = AdventurePlan.start(spec).accept(index())
+        val script = unit().replace("Come cade la pioggia?", "Quanto fa 9 - 5?")
+            .replace("A) Liquida", "A) Il risultato è 4.")
+            .replace("B) Solida", "B) Il risultato è 5.")
+        val q = plan.accept(script.replace("\n", " ")).draft!!.activities().last()
+        assertEquals("Quanto fa 9 - 5?", q.prompt)
+        assertEquals(listOf("Il risultato è 4.", "Il risultato è 5."), q.options.map { it.text })
+    }
+
+    @Test fun malformedFlattenedStepsNeverAdvance() {
+        val plan = AdventurePlan.start(spec).accept(index())
+        val flat = unit().replace("\n", " ")
+        for (bad in listOf(
+            flat.replace("B) Solida", "A) Solida"), flat.replace("B) Solida", ""),
+            flat.replace("@SOLUZIONE A", "@SOLUZIONE X"), flat.replace("@FINE_QUIZ", ""),
+            flat.replace("@FINE_TAPPA", ""), flat.replace("@FINE_LUMINA", ""),
+            flat.replace("@AIUTO 3", "@AIUTO 2"), flat.replace("Pioggia 1.1", "Altra tappa"),
+            flat + " @FINE_LUMINA", flat + " commento", flat.replace("@FINE_TAPPA @FINE_LUMINA", "@FINE_LUMINA @FINE_TAPPA")
+        )) rejected(plan, bad)
+        assertTrue(plan.accept(flat).done)
     }
 
     @Test fun rejectsIncompleteQuizWithoutAdvancing() {

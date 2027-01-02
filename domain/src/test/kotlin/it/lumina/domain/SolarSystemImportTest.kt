@@ -77,4 +77,50 @@ class SolarSystemImportTest {
         }
         assertTrue(plan.done)
     }
+
+    @Test fun oneParagraphPreservesTwentyQuestionsAndTenMultiplayerPairs() {
+        val settings = spec.copy(chapters = 1, multiplayer = true, quizzes = 10, alternatives = 5)
+        val title = "Il Sole e le stelle, dalla composizione alla produzione di energia"
+        val index = """@LUMINA 2 @REGNO Scienze @AVVENTURA Viaggio ai confini del Sistema Solare
+            |@CAPITOLO Il cuore luminoso @AMBIENTE Terre di fuoco @NARRAZIONE Osserva il Sole.
+            |@TAPPA $title @FINE_TAPPA @FINE_CAPITOLO @FINE_AVVENTURA @FINE_REGNO @FINE_LUMINA""".trimMargin()
+        val plan = AdventurePlan.start(settings).accept(index)
+        val keys = "C A D B VERO FALSO A,C B,D E B VERO FALSO B,E A,C,E D A A,C,E B,C,D E C".split(' ')
+        val passage = "Il Sole è una stella, cioè un corpo celeste capace di produrre luce ed energia."
+        val step = buildString {
+            appendLine("@LUMINA 2\n@TAPPA $title\n@LETTURA Il segreto delle stelle\n$passage")
+            appendLine("@CONCETTO Stella | Corpo celeste che produce luce propria.\n@FINE_LETTURA")
+            for ((i, key) in keys.withIndex()) {
+                val kind = when {
+                    ',' in key -> "QUIZ_MULTIPLO"
+                    key.length == 1 -> "QUIZ"
+                    else -> "VERO_FALSO"
+                }
+                appendLine("@$kind Domanda $i sul Sole?")
+                if (kind != "VERO_FALSO") for (c in 'A'..'E') appendLine("$c) Opzione $c per $i")
+                appendLine("@SOLUZIONE $key\n@SPIEGAZIONE La risposta A) va confrontata con B) e C).")
+                for (n in 1..4) appendLine("@AIUTO $n Indizio $n per $i.")
+                appendLine("@CONCETTO Stella\n@DIFFICOLTA " + (i/8+1) + "\n@FINE_QUIZ")
+            }
+            append("@FINE_TAPPA\n@FINE_LUMINA")
+        }
+        val flat = step.replace("\n", " ")
+        val preview = plan.preview(flat)
+        assertNull(preview.problem, preview.problem)
+        assertEquals("Letture 1/1 · Quiz 20/20\nSoluzioni 20/20 · Aiuti 80/80", preview.scan!!.summary(plan))
+        val activities = preview.next!!.draft!!.activities()
+        assertEquals("Il segreto delle stelle", activities.first().title)
+        assertEquals(passage, activities.first().body)
+        for ((i, q) in activities.drop(1).withIndex()) {
+            assertEquals("Domanda $i sul Sole?", q.prompt)
+            assertEquals("La risposta A) va confrontata con B) e C).", q.explanation)
+            assertEquals((1..4).map { "Indizio $it per $i." }, q.hints)
+            val answers = q.options.filter { it.id in q.answers }.map { it.text }
+            val key = keys[i]
+            if (key == "VERO" || key == "FALSO") assertEquals(key, answers.single().uppercase())
+            else assertEquals(key.split(',').map { "Opzione $it per $i" }, answers)
+        }
+        rejected(plan, flat.replace("@AIUTO 3 Indizio 3 per 19.", ""), "Quiz 20")
+        rejected(plan, flat.replace("@SOLUZIONE B,D", "@SOLUZIONE B,Z"), "soluzione")
+    }
 }

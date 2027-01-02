@@ -45,7 +45,7 @@ import kotlinx.coroutines.delay
         SettingToggle("Forzieri",e.treasures) { e=e.copy(treasures=it) }
         SettingToggle("Forgia",e.forging) { e=e.copy(forging=it) }
         SettingToggle("Forziere regalo per capitolo e avventura",e.gifts) { e=e.copy(gifts=it) }
-        SettingToggle("Grandi Sfide nella tappa finale",e.encounters) { e=e.copy(encounters=it) }
+        SettingToggle("Abilita i Boss previsti dal docente",e.encounters) { e=e.copy(encounters=it) }
         NumberField("Livello della seconda forma",e.evolution) { e=e.copy(evolution=it) }
         NumberField("Livello della terza forma",e.ancient) { e=e.copy(ancient=it) }
         Text("Forzieri · scegli una rarità")

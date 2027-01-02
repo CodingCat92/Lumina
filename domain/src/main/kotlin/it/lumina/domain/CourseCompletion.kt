@@ -108,7 +108,7 @@ fun Adventure.coverage(spec: ScriptSpec): String {
         val texts = u.activities.count { it.type == ActivityType.TEXT && it.body.isNotBlank() }
         texts >= spec.readings.coerceAtLeast(1) && quizzes.size >= spec.total.coerceAtLeast(1) &&
             quizzes.all { it.hints.count(String::isNotBlank) >= 4 && it.explanation.isNotBlank() } &&
-            quizzes.distinctBy { questionKey(it.prompt) }.size == quizzes.size &&
+            quizzes.distinctBy { questionKey(it) }.size == quizzes.size &&
             u.activities.all { ScriptReviewEngine.problems(it).isEmpty() }
     }
     val valid = questions.count { ScriptReviewEngine.problems(it).isEmpty() }

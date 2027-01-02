@@ -1,3 +1,16 @@
+## 0.14.0-alpha — Arena del Custode
+
+- Il progetto guidato e l’importazione di JSON, Script e testo condividono la scheda ChatGPT.
+- Abbinamenti di parole con tocco e trascinamento, validazione e creazione guidata. Archivio locale per immagini e mappe, con proposte di collocazione nel progetto guidato.
+- Combattimenti automatici facoltativi, 12 Boss, quattro tecniche, tre fasi, mosse speciali, scudo recuperabile, modalità cooperativa a turni e bestiario. [Guida e percorso di prova](docs/ARENA.md).
+- Codice versione 18. Migrazione Room 3 → 4 per immagini e stato dei duelli. Le vecchie sessioni conservano la versione e le risposte precedenti.
+
+## 0.13.2-alpha — Recupero delle righe di Lumina Script 2
+
+- La verifica riconosce le tappe incollate su una sola riga, ricompone le opzioni e mostra gli interventi in anteprima. Le stesse regole valgono per i file e per la risposta del servizio privato.
+- I nuovi prompt usano `@TESTO` per separare la lettura dal titolo. Il lettore riconosce anche le risposte precedenti. [Guida e limiti](docs/CHATGPT.md#controllare-le-righe-finali-di-una-tappa).
+- Resta attivo il controllo delle quantità, delle soluzioni e degli aiuti. Codice versione 17, schema Room invariato.
+
 ## 0.13.1-alpha — Verifica delle risposte guidate
 
 - Le tappe guidate di Lumina Script 2 riconoscono le chiusure finali unite, gli spazi invisibili fra marcatori e i separatori Unicode.

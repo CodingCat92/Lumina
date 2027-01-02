@@ -46,14 +46,22 @@ import kotlin.random.Random
         }
         return
     }
+    val battle=remember(session.duel) { session.fight() }
+    val inArena=remember(battle,session.cursor,ids,unit) {
+        if(battle==null || activity.type !in AiAuthoring.quizTypes) false else {
+            val quizIds=unit.activities.filter { it.type in AiAuthoring.quizTypes }.map { it.id }.toSet()
+            ids.take(session.cursor).count { it in quizIds } >= battle.start
+        }
+    }
     val focus=LocalFocusManager.current
     // Read the committed answer on submission and a fresh draft on retry in the same frame.
     var response by rememberSaveable(session.id,session.cursor,session.submitted) { mutableStateOf(LuminaJson.decodeFromString<List<String>>(session.response)) }
     var help by rememberSaveable(session.id,session.cursor) { mutableIntStateOf(session.help) }
     var elapsed by rememberSaveable(session.id,session.cursor) { mutableLongStateOf(session.elapsedMs) }
     LaunchedEffect(session.help) { help=maxOf(help,session.help) }
+    var pair by remember(session.id,session.cursor,session.submitted) { mutableIntStateOf(0) }
     var rereading by remember { mutableStateOf(false) }
-    if(rereading) ManuscriptDialog(onDismissRequest={ rereading=false },title={ Text("Rileggi le informazioni") },text={ Column(Modifier.verticalScroll(rememberScrollState())) { unit.activities.filter { it.type==ActivityType.TEXT }.forEach { Text(it.prompt,style=MaterialTheme.typography.titleMedium); Text(it.body,Modifier.padding(vertical=12.dp)) } } },confirmButton={ TextButton(onClick={ rereading=false }) { Text("Torna al quiz") } })
+    if(rereading) ManuscriptDialog(onDismissRequest={ rereading=false },title={ Text("Rileggi le informazioni") },text={ Column(Modifier.verticalScroll(rememberScrollState())) { unit.activities.filter { it.type==ActivityType.TEXT }.forEach { IllustratedText(it) } } },confirmButton={ TextButton(onClick={ rereading=false }) { Text("Torna al quiz") } })
     var reviewing by rememberSaveable(session.id) { mutableStateOf(false) }
     var paused by rememberSaveable(session.id) { mutableStateOf(false) }; var foreground by remember { mutableStateOf(true) }
     LaunchedEffect(chapter.id,session.unitId,paused,session.done) { vm.audio.scene(SoundScene(route="activity",chapterId=chapter.id,unitId=session.unitId,setting=chapter.setting,guardian=Guardian.valueOf(profile.guardian),studying=!session.done,paused=paused)) }
@@ -110,7 +118,14 @@ import kotlin.random.Random
                     PageEntrance(session.id) {
                         ChapterScene(chapter,profile.guardianName,session.feedback.substringBefore('\n'),result,portrait)
                     }
-                    Encounter(data,profile,session,chapter,ids,prefs)
+                    CoursePictures(unit.pictures,PicturePosition.SUMMARY)
+                    if(battle!=null && battle.turn>0)
+                        BattlePanel(battle,Guardian.valueOf(profile.guardian),guardianStage(data,profile),prefs,true,false)
+                    val toHeal=data.attempts.wounds(profile.id,session.versionId,unit).size
+                    if(toHeal>0 && data.assignments.any { it.profileId==profile.id && it.versionId==session.versionId }) {
+                        Text("$toHeal da ripassare. Puoi farlo adesso o più tardi in Allenamento.")
+                        OutlinedButton(onClick={ vm.begin(session.versionId,session.unitId,recovery=true) },enabled=!busy) { Text(if(prefs.economy.encounters && adventure.duelFor(unit.id)!=null) "Risana lo scudo" else "Ripassa ora") }
+                    } else if(session.reviewKey?.startsWith("heal:")==true) Text("Hai recuperato le prove!")
                     val gifts=session.feedback.substringAfter('\n',"")
                     if(gifts.isNotBlank()) ActivityNotice("I tuoi tesori",gifts,ArtLibrary.artifact(10),"Li ritrovi nel menu Tesori.")
                     LuminaCard(Modifier.fillMaxWidth()) {
@@ -136,6 +151,7 @@ import kotlin.random.Random
                             val reviewed=unit.activities.find { it.id==attempt.activityId } ?: return@forEach
                             LuminaCard(Modifier.fillMaxWidth()) {
                                 Text(reviewed.prompt,style=MaterialTheme.typography.titleMedium)
+                                CoursePictures(reviewed.pictures.filter { it.position!=PicturePosition.GRIMOIRE })
                                 Text("La tua risposta: "+AnswerReview.response(reviewed,LuminaJson.decodeFromString(attempt.response)).ifBlank { "Contenuto consultato" })
                                 Text(when(attempt.correct) { true -> if(attempt.help==4) "Corretta dopo aver visto la soluzione" else "Corretta"; false -> "Da approfondire"; null -> "Non valutata automaticamente" })
                                 if(reviewed.type.graded) Text("Soluzione: "+AnswerReview.solution(reviewed))
@@ -161,7 +177,11 @@ import kotlin.random.Random
                 // Recreate the scroll container together with its content. A scrolled or focused
                 // option must not keep the feedback off-screen when the layout changes.
                 key(session.id,session.cursor,session.submitted,help) {
-                    Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(14.dp)) {
+                    val label="PROVA ${session.cursor+1} DI ${ids.size} · ${activity.type.title.uppercase()}"
+                    ArenaLayout(inArena,arena={
+                        if(battle!=null) BattlePanel(battle,Guardian.valueOf(profile.guardian),
+                            guardianStage(data,profile),prefs,false,session.submitted && session.correct!=null,pair)
+                    }) {
                         // Show the requested solution or the result immediately, even when
                         // the chapter illustration alone could fill the entire viewport.
                         if(help==4 && activity.type.graded) ActivityNotice("Soluzione",AnswerReview.solution(activity),
@@ -175,13 +195,18 @@ import kotlin.random.Random
                             val icon=when(session.correct) { true -> 15; false -> 12; null -> 4 }
                             ActivityNotice(feedbackTitle,session.feedback,ArtLibrary.artifact(icon))
                             if(session.correct==false) {
+                                if(activity.reviewable && help<4) Text(
+                                    if(prefs.economy.encounters && adventure.duelFor(unit.id)!=null)
+                                        "Puoi risanare lo scudo riprovando o con un ripasso in Allenamento. XP, cristalli e progressi sono al sicuro."
+                                    else "Puoi riprovare adesso o ripassare in Allenamento. I tuoi progressi sono al sicuro."
+                                )
                                 OutlinedButton(onClick={ vm.retry() },enabled=!busy,modifier=Modifier.fillMaxWidth()) {
                                     Text("Riprova questa risposta")
                                 }
                             }
                         }
-                        Encounter(data,profile,session,chapter,ids,prefs,
-                            "PROVA ${session.cursor+1} DI ${ids.size} · ${activity.type.title.uppercase()}")
+                        if(inArena) Text(label,style=MaterialTheme.typography.labelLarge)
+                        else ChapterScene(chapter,label,chapter.title)
                         if(!prefs.timerDisabled && activity.timer!=TimerMode.FREE) {
                             val remaining=(activity.seconds-elapsed/1000).coerceAtLeast(0)
                             Text(if(activity.timer==TimerMode.STOPWATCH) "Tempo dedicato: ${elapsed/1000} s" else "Tempo della sfida: $remaining s")
@@ -211,10 +236,14 @@ import kotlin.random.Random
                         }
                         PageEntrance(activity.id) {
                             val lesson:@Composable ColumnScope.()->Unit = {
+                                CoursePictures(activity.pictures,PicturePosition.ABOVE)
                                 Text(activity.prompt,style=MaterialTheme.typography.headlineMedium)
                                 if(activity.body.isNotBlank()) Text(activity.body,style=MaterialTheme.typography.bodyLarge)
-                                if(prefs.tts) SpeechButton(activity.prompt+". "+activity.body,prefs.speechRate)
-                                ActivityInput(activity,response,{ if(!session.submitted) response=it },busy || session.submitted)
+                                CoursePictures(activity.pictures,PicturePosition.BELOW)
+                                if(prefs.tts) SpeechButton((listOf(activity.prompt,activity.body)+activity.pictures
+                                    .filter { it.position!=PicturePosition.GRIMOIRE }.map { it.alt }).joinToString(". "),prefs.speechRate)
+                                ActivityInput(activity,response,{ if(!session.submitted) response=it },busy || session.submitted,
+                                    onPair={ ok -> pair=(if(ok) 1 else -1)*(kotlin.math.abs(pair)+1) })
                             }
                             if(activity.type==ActivityType.TEXT && !prefs.focus && !prefs.highContrast && prefs.theatre.quality>0)
                                 BoundPage(content=lesson)
@@ -236,7 +265,8 @@ import kotlin.random.Random
         }
     }
 }
-@Composable fun ActivityInput(a:Activity,response:List<String>,onChange:(List<String>)->Unit,readOnly:Boolean) {
+@Composable fun ActivityInput(a:Activity,response:List<String>,onChange:(List<String>)->Unit,readOnly:Boolean,
+    onPair:(Boolean)->Unit = {}, showPairFeedback:Boolean = true) {
     when(a.type) {
         ActivityType.TEXT -> Unit
         ActivityType.SINGLE,ActivityType.TRUE_FALSE,ActivityType.MULTIPLE -> {
@@ -255,14 +285,7 @@ import kotlin.random.Random
             Text("Come senti la tua comprensione? Ogni risposta ha lo stesso valore.")
             listOf("Vorrei un altro esempio","Sto costruendo le idee","Mi sento pronto a spiegare").forEach { label -> FilterChip(selected=response.firstOrNull()==label,onClick={ onChange(listOf(label)) },label={ Text(label) },enabled=!readOnly) }
         }
-        ActivityType.MATCH -> {
-            val values=if(response.size==a.options.size) response else List(a.options.size) { "" }
-            val choices=remember(a.id) { a.options.map { it.match }.distinct().shuffled(Random(a.id.hashCode())) }
-            a.options.forEachIndexed { index,option -> var open by remember { mutableStateOf(false) }
-                Text(option.text,style=MaterialTheme.typography.titleMedium)
-                Box { OutlinedButton(onClick={ open=true },enabled=!readOnly,modifier=Modifier.fillMaxWidth()) { Text(values[index].ifBlank { "Scegli l’associazione" }) }; DropdownMenu(open,{ open=false }) { choices.forEach { match -> DropdownMenuItem(text={ Text(match) },onClick={ val updated=values.toMutableList(); updated[index]=match; onChange(updated); open=false }) } } }
-            }
-        }
+        ActivityType.MATCH -> MatchingBoard(a,response,onChange,readOnly,onPair,showPairFeedback)
         ActivityType.ORDER -> {
             val options=remember(a.options) { a.options.associateBy { it.id } }
             val initial=remember(a.id,options) { options.keys.shuffled(Random(a.id.hashCode())) }

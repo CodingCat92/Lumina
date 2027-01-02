@@ -13,7 +13,7 @@ import java.time.LocalDate
 import javax.inject.Inject
 import javax.inject.Singleton
 
-@Serializable data class BackupData(val schema:Int=1,val profiles:List<ProfileRow>,val adventures:List<AdventureRow>,val versions:List<VersionRow>,val assignments:List<AssignmentRow>,val sessions:List<SessionRow>,val attempts:List<AttemptRow>,val rewards:List<RewardRow>,val progress:List<ProgressRow>,val reviews:List<ReviewRow>,val journal:List<JournalRow>,val unlocks:List<UnlockRow>)
+@Serializable data class BackupData(val schema:Int=1,val profiles:List<ProfileRow>,val adventures:List<AdventureRow>,val versions:List<VersionRow>,val assignments:List<AssignmentRow>,val sessions:List<SessionRow>,val attempts:List<AttemptRow>,val rewards:List<RewardRow>,val progress:List<ProgressRow>,val reviews:List<ReviewRow>,val journal:List<JournalRow>,val unlocks:List<UnlockRow>,val pictures:List<PictureRow> = emptyList())
 
 @Singleton class LuminaRepository @Inject constructor(val db:LuminaDatabase,private val gate:TeacherAuthorization) {
     val dao=db.dao()
@@ -234,7 +234,11 @@ import javax.inject.Singleton
             require(recipients.all { id -> dao.profiles().any { it.id==id } }) { "Profilo non disponibile." }
             dao.adventure(AdventureRow(a.id,a.title,LuminaJson.encodeToString(a)))
             val number=(dao.versions().filter { it.adventureId==a.id }.maxOfOrNull { it.number } ?: 0)+1
-            val version=VersionRow(newId(),a.id,number,LuminaJson.encodeToString(a),System.currentTimeMillis())
+            val student = a.forStudents()
+            if (student.pictureIds().isNotEmpty()) require(dao.pictureIds().containsAll(student.pictureIds())) {
+                "Immagine mancante. Sostituiscila prima di pubblicare."
+            }
+            val version=VersionRow(newId(),a.id,number,LuminaJson.encodeToString(student),System.currentTimeMillis())
             dao.version(version)
             recipients.forEach { assignInTransaction(it,version) }
             version.id
@@ -253,7 +257,28 @@ import javax.inject.Singleton
     suspend fun assign(profileId:String,versionId:String) { val cap=gate.authorize(); db.withTransaction { gate.check(cap); requireAvailableVersion(versionId); assignInTransaction(profileId,requireNotNull(dao.version(versionId))) } }
     suspend fun unassign(profileId:String,adventureId:String) { val cap=gate.authorize(); db.withTransaction { gate.check(cap); requireOutsideTrash(adventureId); dao.unassign(profileId,adventureId) } }
     suspend fun unlockUnit(profileId:String,versionId:String,unitId:String) { val cap=gate.authorize(); db.withTransaction { gate.check(cap); requireAvailableVersion(versionId); dao.progress(ProgressRow(profileId,versionId,unitId,true,System.currentTimeMillis())) } }
-    suspend fun begin(profileId:String,versionId:String,unitId:String,review:Boolean=false):String = sessionMutex.withLock {
+    private suspend fun prepareDuel(profileId:String, versionId:String, course:Adventure,
+                                    unitId:String, quizCount:Int, team:Boolean=false):String? {
+        val config=course.duelFor(unitId) ?: return null
+        val prefs=LuminaJson.decodeFromString<Preferences>(dao.profiles().first { it.id==profileId }.settings)
+        val missing=dao.attempts().wounds(profileId,versionId,course.units().first { it.id==unitId }).size
+        // Both players get the same number of turns in the arena.
+        val battle=DuelState.start(if(team) config.copy(turns=config.turns.coerceAtMost(quizCount)*2) else config,
+            if(team) quizCount*2 else quizCount,total(profileId),prefs,missing) ?: return null
+        return LuminaJson.encodeToString(battle)
+    }
+
+    /** Called under the same Room transaction as the answer. No extra reward for retries. */
+    private suspend fun recordBoss(session:SessionRow, now:Long):Boolean {
+        val battle=session.fight() ?: return false
+        if (battle.turn==0 || battle.action==ActionKind.READY) return false
+        val boss=battle.config.boss
+        dao.unlock(UnlockRow(session.profileId,"boss:$boss",now))
+        if(!battle.won) return false
+        dao.unlock(UnlockRow(session.profileId,"win:$boss",now))
+        return reward(session.profileId,"victory:${session.unitId}:$boss",Points(crystals=battle.config.crystals),now)
+    }
+    suspend fun begin(profileId:String,versionId:String,unitId:String,review:Boolean=false,recovery:Boolean=false):String = sessionMutex.withLock {
         db.withTransaction {
             requireAvailableVersion(versionId)
             require(dao.assignments().any { it.profileId==profileId && it.versionId==versionId }) { "Percorso non assegnato." }
@@ -262,10 +287,20 @@ import javax.inject.Singleton
             val index=a.units().indexOf(unit)
             val complete=dao.progress().filter { it.profileId==profileId && it.versionId==versionId && it.completed }.map { it.unitId }.toSet()
             require(index==0 || unitId in complete || a.units()[index-1].id in complete) { "Questa tappa è ancora bloccata." }
-            val previous=dao.sessions().lastOrNull { it.profileId==profileId && it.versionId==versionId && it.unitId==unitId && !it.done && (it.reviewKey!=null)==review }
+            val previous=dao.sessions().lastOrNull { it.profileId==profileId && it.versionId==versionId && it.unitId==unitId && !it.done && when {
+                recovery -> it.reviewKey?.startsWith("heal:")==true
+                review -> it.reviewKey?.startsWith("review:")==true
+                else -> it.reviewKey==null
+            } }
             if(previous!=null) return@withTransaction previous.id
             var reviewKey:String?=null
-            val activities=if(review) {
+            val activities=if(recovery) {
+                val missing=dao.attempts().wounds(profileId,versionId,unit)
+                reviewKey="heal:$unitId"
+                unit.activities.filter { it.type.graded && it.id in missing }.also {
+                    require(it.isNotEmpty()) { "Lo scudo è già risanato." }
+                }
+            } else if(review) {
                 val attempts=dao.visibleAttempts(profileId)
                 val encountered=attempts.flatMap { LuminaJson.decodeFromString<List<String>>(it.concepts) }.toSet()
                 val due=dao.reviews().filter { it.profileId==profileId && it.due<=now }
@@ -281,7 +316,8 @@ import javax.inject.Singleton
                 // A failed tappa resumes only the concepts needing support, keeping successful work.
                 if(unitId !in complete && latest.isNotEmpty() && missing.isNotEmpty()) missing else unit.activities
             }
-            val row=SessionRow(newId(),profileId,versionId,unitId,LuminaJson.encodeToString(activities.map { it.id }),reviewKey=reviewKey)
+            val row=SessionRow(newId(),profileId,versionId,unitId,LuminaJson.encodeToString(activities.map { it.id }),reviewKey=reviewKey,
+                duel=if(reviewKey==null) prepareDuel(profileId,versionId,a,unitId,activities.count { it.type in AiAuthoring.quizTypes }) else null)
             dao.session(row); row.id
         }
     }
@@ -327,7 +363,16 @@ import javax.inject.Singleton
             }
             updateMissions(profileId,a.id,now)
             val updated=s.copy(response=LuminaJson.encodeToString(response),help=usedHelp,elapsedMs=duration,submitted=true,feedback=result.feedback,correct=result.correct)
-            dao.session(updated); updated
+            val next=if(updated.duel==null || result.correct==null || activity.type !in AiAuthoring.quizTypes) updated else {
+                val quizIds=a.activities().filter { it.type in AiAuthoring.quizTypes }.map { it.id }.toSet()
+                val index=ids.take(s.cursor).count { it in quizIds }
+                updated.battleTurn(result.correct==true,if(s.reviewKey?.startsWith("game:")==true) 2*index else index)
+            }
+            val stored=if(next.duel!=s.duel && recordBoss(next,now)) {
+                val crystals=next.fight()!!.config.crystals
+                if(crystals>0) next.copy(feedback=next.feedback+"\nPrima vittoria · +$crystals cristalli") else next
+            } else next
+            dao.session(stored); stored
         }
     }
     suspend fun revealSolution(id:String,profileId:String,expectedCursor:Int):SessionRow = sessionMutex.withLock {
@@ -365,7 +410,7 @@ import javax.inject.Singleton
             val e=prefs.economy
             var vault=prefs.vault
             if(s.reviewKey!=null && !s.reviewKey.startsWith("game:")) {
-                if(reward(profileId,s.reviewKey,Points(effort=15,concentration=15,crystals=e.review),now))
+                if(!s.reviewKey.startsWith("heal:") && reward(profileId,s.reviewKey,Points(effort=15,concentration=15,crystals=e.review),now))
                     vault=vault.copy(ore=vault.ore+1)
                 if(dao.rewards().count { it.profileId==profileId && it.eventKey.startsWith("review:") }>=5) badge(profileId,"Custode della memoria",now)
             } else if(canAdvance) {
@@ -415,7 +460,7 @@ import javax.inject.Singleton
             s.copy(submitted=true,feedback="Prova facoltativa saltata. Potrai tornarci quando vuoi.").also { dao.session(it) }
         }
     }
-    suspend fun startGame(profileId:String,versionId:String,unitIds:List<String>,guardian:Guardian,count:Int):String = sessionMutex.withLock {
+    suspend fun startGame(profileId:String,versionId:String,unitIds:List<String>,guardian:Guardian,count:Int,cooperative:Boolean=false):String = sessionMutex.withLock {
         val cap=gate.authorize()
         db.withTransaction {
             gate.check(cap)
@@ -435,15 +480,21 @@ import javax.inject.Singleton
             val completed=dao.progress().filter { it.profileId==profileId && it.versionId==versionId && it.completed }.map { it.unitId }
             require(indices.first()==0 || a.units()[indices.first()-1].id in completed || units.first().id in completed) { "La prima tappa non è ancora accessibile." }
             val splits=units.map { Multiplayer.split(it,count) }
-            fun normalized(activities:List<Activity>)=activities.map { questionKey(it.prompt) }.toSet()
+            if (cooperative) {
+                require(units.any { a.duelFor(it.id)!=null }) { "Scegli una tappa con un Boss." }
+                val prefs=LuminaJson.decodeFromString<Preferences>(dao.profiles().first { it.id==profileId }.settings)
+                require(prefs.economy.encounters) { "Attiva i Boss per il profilo in Economia e Custodi." }
+            }
+            fun normalized(activities:List<Activity>)=activities.map { questionKey(it) }.toSet()
             require(normalized(splits.flatMap { it.first }).intersect(normalized(splits.flatMap { it.second })).isEmpty()) { "Una domanda si ripete tra i due giocatori in tappe differenti. Modifica le domande prima di avviare." }
             val id=newId()
             val sessions=units.mapIndexed { i,u ->
                 val activities=u.activities.filter { it.type==ActivityType.TEXT }+splits[i].first
-                val row=SessionRow(newId(),profileId,versionId,u.id,LuminaJson.encodeToString(activities.map { it.id }),reviewKey="game:$id")
+                val row=SessionRow(newId(),profileId,versionId,u.id,LuminaJson.encodeToString(activities.map { it.id }),reviewKey="game:$id",
+                    duel=if(cooperative) prepareDuel(profileId,versionId,a,u.id,count,true) else null)
                 dao.session(row); row.id
             }
-            val state=GameState(versionId,sessions,unitIds,splits.map { it.second.map { q -> q.id } },guardian)
+            val state=GameState(versionId,sessions,unitIds,splits.map { it.second.map { q -> q.id } },guardian,cooperative=cooperative)
             dao.game(GameRow(id,profileId,LuminaJson.encodeToString(state))); id
         }
     }
@@ -463,6 +514,14 @@ import javax.inject.Singleton
             val a=LuminaJson.decodeFromString<Adventure>(requireNotNull(dao.version(state.versionId)).content).activities().first { it.id==quizId }
             require(response.isNotEmpty())
             val answer=GuestAnswer(quizId,response,Evaluator.check(a,response).correct==true)
+            if (state.cooperative) {
+                val playerSession=requireNotNull(dao.session(state.sessionIds[state.unitIndex]))
+                val next=playerSession.battleTurn(answer.correct,state.guestCursor*2+1)
+                if(next!=playerSession) {
+                    dao.session(next)
+                    recordBoss(next,System.currentTimeMillis())
+                }
+            }
             dao.game(row.copy(state=LuminaJson.encodeToString(state.copy(guestCursor=state.guestCursor+1,guestTurn=false,answers=state.answers+answer))))
         }
     }
@@ -500,17 +559,89 @@ import javax.inject.Singleton
     private suspend fun reward(profile:String,key:String,points:Points,now:Long) = dao.reward(RewardRow(profile,key,points.intelligence,points.effort,points.concentration,points.growth,points.crystals,now))!=-1L
     suspend fun saveNote(profileId:String,id:String,title:String,text:String) { require(dao.profiles().any { it.id==profileId }); dao.journal(JournalRow(id,profileId,title,text,System.currentTimeMillis())) }
     suspend fun deleteNote(profileId:String,id:String) = dao.deleteNote(id,profileId)
-    suspend fun exportContent(id:String):ByteArray { val cap=gate.authorize(); val row=requireNotNull(dao.adventure(id)); require(row.trashedAt==null); val a=LuminaJson.decodeFromString<Adventure>(row.draft); gate.check(cap); return ContentPackage.write(a) }
-    suspend fun importContent(bytes:ByteArray):String { val cap=gate.authorize(); val a=withContext(Dispatchers.Default) { ContentPackage.read(bytes).independentCopy() }; gate.check(cap); saveDraft(a); return a.id }
+    val pictureLabels = dao.pictureLabels()
+    suspend fun loadPicture(id:String,large:Boolean) = withContext(Dispatchers.IO) { dao.picture(id)?.bitmap(large) }
+    suspend fun importPicture(resolver:android.content.ContentResolver,uri:android.net.Uri):String {
+        val cap=gate.authorize()
+        val image=withContext(Dispatchers.IO) { readPicture(resolver,uri) }
+        db.withTransaction { gate.check(cap); dao.addPicture(image) }
+        return image.id
+    }
+    suspend fun renamePicture(id:String,title:String) {
+        val cap=gate.authorize()
+        require(title.isNotBlank())
+        db.withTransaction { gate.check(cap); dao.renamePicture(id,title.trim().take(120)) }
+    }
+    suspend fun deletePicture(id:String) {
+        val cap=gate.authorize()
+        db.withTransaction {
+            gate.check(cap)
+            fun used(json:String) = id in LuminaJson.decodeFromString<Adventure>(json).pictureIds()
+            require(dao.adventures().none { used(it.draft) } && dao.versions().none { used(it.content) }) {
+                "Immagine ancora usata in una bozza, nel Cestino o in una versione pubblicata. Le versioni pubblicate conservano i loro file."
+            }
+            gate.check(cap)
+            dao.deletePicture(id)
+        }
+    }
+    suspend fun exportContent(id:String):ByteArray {
+        val cap=gate.authorize()
+        val row=requireNotNull(dao.adventure(id))
+        require(row.trashedAt==null)
+        val a=LuminaJson.decodeFromString<Adventure>(row.draft)
+        val bytes=withContext(Dispatchers.IO) {
+            var total=0
+            val images=a.pictureIds().associateWith { key ->
+                val data=requireNotNull(dao.picture(key)) { "Immagine mancante." }.bytes()
+                total+=data.size
+                require(total<=ContentPackage.MAX_PACKAGE) { "Il percorso supera 24 MiB. Riduci le immagini." }
+                data
+            }
+            ContentPackage.write(a, images)
+        }
+        gate.check(cap)
+        return bytes
+    }
+    suspend fun importContent(bytes:ByteArray):String {
+        val cap=gate.authorize()
+        val (a,images)=withContext(Dispatchers.Default) {
+            val pack=ContentPackage.unpack(bytes)
+            val titles=pack.course.allPictures().associate { it.asset to it.title }
+            pack.course.independentCopy() to pack.images.map { (id,data) ->
+                PictureRow(id,titles[id].orEmpty().take(120).ifBlank { "Immagine" },
+                    java.util.Base64.getEncoder().encodeToString(data)).checked()
+            }
+        }
+        db.withTransaction {
+            gate.check(cap)
+            images.forEach { dao.addPicture(it) }
+            gate.check(cap)
+            dao.adventure(AdventureRow(a.id,a.title,LuminaJson.encodeToString(a)))
+        }
+        return a.id
+    }
     suspend fun backup(password:CharArray):ByteArray {
         val cap=gate.authorize()
-        val snapshot=db.withTransaction { gate.check(cap); BackupData(profiles=dao.profiles(),adventures=dao.adventures(),versions=dao.versions(),assignments=dao.assignments(),sessions=dao.sessions(),attempts=dao.attempts(),rewards=dao.rewards(),progress=dao.progress(),reviews=dao.reviews(),journal=dao.journal(),unlocks=dao.unlocks()) }
-        val result=withContext(Dispatchers.Default) { EncryptedBackup.encrypt(LuminaJson.encodeToString(snapshot).toByteArray(),password) }; gate.check(cap); return result
+        val snapshot=db.withTransaction {
+            gate.check(cap)
+            require(dao.pictureBackupSize()<32L*1024*1024) { "L’archivio immagini supera lo spazio del backup. Elimina i file inutilizzati e riprova." }
+            BackupData(profiles=dao.profiles(),adventures=dao.adventures(),versions=dao.versions(),assignments=dao.assignments(),sessions=dao.sessions(),attempts=dao.attempts(),rewards=dao.rewards(),progress=dao.progress(),reviews=dao.reviews(),journal=dao.journal(),unlocks=dao.unlocks(),pictures=dao.pictures()) }
+        val result=withContext(Dispatchers.Default) { val raw=LuminaJson.encodeToString(snapshot).toByteArray()
+            require(raw.size<=32*1024*1024-68) { "Il backup supera 32 MiB. Elimina le immagini inutilizzate e riprova." }
+            EncryptedBackup.encrypt(raw,password) }; gate.check(cap); return result
     }
     suspend fun restore(bytes:ByteArray,password:CharArray) {
         val cap=gate.authorize()
         val data=withContext(Dispatchers.Default) { LuminaJson.decodeFromString<BackupData>(EncryptedBackup.decrypt(bytes,password).toString(Charsets.UTF_8)) }
         require(data.schema==1) { "Versione del backup non supportata." }
+        withContext(Dispatchers.IO) {
+            data.pictures.forEach { it.checked() }
+            val available=data.pictures.map { it.id }.toSet()
+            require(available.size==data.pictures.size) { "Immagini duplicate nel backup." }
+            for(json in data.versions.map { it.content } + data.adventures.map { it.draft }) {
+                require(available.containsAll(LuminaJson.decodeFromString<Adventure>(json).pictureIds())) { "Immagine mancante nel backup." }
+            }
+        }
         data.profiles.forEach { row ->
             val p=LuminaJson.decodeFromString<Preferences>(row.settings)
             require(Guardian.entries.any { it.name==row.guardian } && p.vault.valid() && p.economy.valid() &&
@@ -518,11 +649,13 @@ import javax.inject.Singleton
                 "Il backup contiene impostazioni o un inventario del Custode non validi. Nessun dato importato."
             }
         }
-        data.versions.forEach { require(Validator.adventure(LuminaJson.decodeFromString<Adventure>(it.content)).isEmpty()) }
+        data.versions.forEach { require(Validator.adventure(LuminaJson.decodeFromString<Adventure>(it.content), historical=true).isEmpty()) }
+        data.sessions.filter { it.duel!=null }.forEach { require(it.fight()!=null) { "Dati dello scontro non validi nel backup." } }
         db.withTransaction {
             gate.check(cap)
             // Merge only disjoint profiles and adventures: no silent overwrite of local history.
             require(data.profiles.none { p -> dao.profiles().any { it.id==p.id } } && data.adventures.none { a -> dao.adventures().any { it.id==a.id && (it.id!="demo-earth" || it.trashedAt!=null || a.trashedAt!=null) } }) { "Conflitto con dati locali. Ripristina su una nuova installazione configurata." }
+            data.pictures.forEach { dao.addPicture(it) }
             data.profiles.forEach { dao.profile(it) }; data.adventures.forEach { dao.adventure(it) }
             val knownVersions=dao.versions().map { it.id }.toSet()
             data.versions.filterNot { it.id in knownVersions }.forEach { dao.version(it) }

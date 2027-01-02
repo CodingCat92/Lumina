@@ -31,7 +31,7 @@ object DidacticJson {
         }
         buildString {
             appendLine(deliveryGoal())
-            appendLine("Produci un unico file lumina.json in UTF-8 per Testo AI di Lumina. Scrivi in italiano.")
+            appendLine("Produci un unico file lumina.json in UTF-8 per Lumina. Scrivi in italiano.")
             appendLine("Se non puoi allegare il file, rispondi con il solo oggetto JSON completo. Niente introduzione, Markdown, commenti, segnaposto o testo finale.")
             appendLine("Segui lo schema JSON in fondo. Genera un documento conforme, senza ricopiare lo schema. Formato $FORMAT. Ambito esatto «$scope».")
             appendLine("Usa solo le chiavi richieste, una volta ciascuna. Nessun campo facoltativo, null, ID, punteggio, dato personale o fonte inventata. Usa virgolette doppie, \\n per gli a capo nelle stringhe e nessuna virgola finale. Mai barre prima di [ o ].")
@@ -50,8 +50,14 @@ object DidacticJson {
             }
             if (!index && scope != "Letture") {
                 appendLine("Numero esatto di quiz per tappa = $total. Le domande devono essere distinte. Tutte le risposte devono essere ricavabili dalle letture di quella tappa. Copia in concetto il nome esatto usato da una delle letture. Niente domande aperte.")
-                if (mix) appendLine("Rispetta per ciascuna tappa la ripartizione SINGOLA ${single*multiplier}, MULTIPLA ${multiple*multiplier}, VERO_FALSO ${binary*multiplier}.")
-                appendLine("Usa per ciascun quiz una sola variante di «oneOf». Scrivi in «soluzioni» un array di posizioni intere distinte a partire da 1, senza lettere né virgolette.")
+                if (mix) appendLine("Rispetta per ciascuna tappa la ripartizione SINGOLA ${single*multiplier}, MULTIPLA ${multiple*multiplier}, VERO_FALSO ${binary*multiplier}, ABBINAMENTO ${matching*multiplier}.")
+                appendLine("Usa per ciascun quiz una sola variante di «oneOf».")
+                if (!mix || matching < each) appendLine("Per le scelte e il vero/falso scrivi in «soluzioni» un array di posizioni intere distinte a partire da 1, senza lettere né virgolette.")
+                if (!mix || matching > 0) {
+                    appendLine("ABBINAMENTO conta come un quiz. «domanda» indica la consegna. «coppie» contiene $matchPairs oggetti con «termine» e «associato» già collegati correttamente. Ometti «opzioni» e «soluzioni».")
+                    appendLine("$matchingInstruction In ciascuna colonna ogni voce compare una sola volta.")
+                    if (multiplayer) appendLine("Nei due abbinamenti sullo stesso concetto scegli coppie di termini diverse.")
+                }
                 if (!mix || single > 0) appendLine("SINGOLA richiede $alternatives opzioni distinte e una sola risposta corretta. Per la seconda opzione scrivi [2].")
                 if (alternatives >= 3 && (!mix || multiple > 0)) appendLine("MULTIPLA richiede $alternatives opzioni distinte, almeno due risposte corrette e almeno una errata. Per la prima e la terza scrivi [1,3].")
                 if (!mix || binary > 0) appendLine("VERO_FALSO richiede un’affermazione, le opzioni [\"Vero\",\"Falso\"] e la soluzione [1] per vero oppure [2] per falso.")
@@ -72,7 +78,7 @@ object DidacticJson {
             "$.formato · atteso «$FORMAT». Per Script 2 e lumina-authoring-1 scegli «Formati precedenti»."
         }
         require(root["ambito"] == JsonPrimitive(spec.scope)) {
-            "$.ambito · atteso «${spec.scope}». Seleziona in Testo AI lo stesso ambito del file."
+            "$.ambito · atteso «${spec.scope}». Seleziona in «Importa o incolla» lo stesso ambito del file."
         }
         didacticContract(spec, matchCounts).check(root, "$")
         val courses = DidacticImport(spec, matchCounts, readingConcepts).convert(root)

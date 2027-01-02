@@ -1,5 +1,9 @@
 # Asset e licenze
 
+## Bestiario · 0.14.0-alpha
+
+`app/src/main/res/drawable-nodpi/boss_atlas.png` è un’illustrazione originale realizzata con Image Generation di OpenAI per Lumina. I dodici ritratti sono disposti su quattro colonne e tre righe di 362 × 362 pixel. L’ordine è quello del bestiario in `Duel.kt`. Le illustrazioni degli avversari restano ancorate alle loro posizioni mentre il motore Compose anima luci, incantesimi, difese e impatti. I Custodi riusano gli atlanti e le pose del sentiero. La sfida facoltativa del Lupo astrale include una copia di `observatory.webp`.
+
 ## Sentiero e costellazioni · 0.10.0-alpha
 
 I due sfondi sono illustrazioni originali create per Lumina con Image Generation di OpenAI. Il gioco li legge offline da `app/src/main/res/drawable-nodpi/`, dove si trovano anche gli atlanti di movimento dei Custodi.

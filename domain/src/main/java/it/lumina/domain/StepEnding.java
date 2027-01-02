@@ -11,7 +11,7 @@ final class StepEnding {
     private static final String EDGE = "[\\t \\p{Zs}\\u200B\\u2060\\uFEFF]*+";
     private static final Pattern END = Pattern.compile(
         "(?:\\A|(?<=[\\r\\n]))" + EDGE +
-        "(?:(@FINE_QUIZ)" + GAP + ")?(@FINE_TAPPA)" + GAP +
+        "(?:(@FINE_(?:QUIZ|ABBINAMENTO))" + GAP + ")?(@FINE_TAPPA)" + GAP +
         "(@FINE_LUMINA)" + GAP + "(?:```" + GAP + ")?\\z",
         Pattern.CASE_INSENSITIVE
     );

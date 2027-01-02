@@ -193,7 +193,7 @@ fun AiPanel(data:AppData,vm:LuminaViewModel,busy:Boolean) {
         CourseGoals(state,data,dest,plan,!busy && !checking)
         OutlinedTextField(spec.topic,{ state.configure(spec.copy(topic=it)) },label={ Text("Argomenti e obiettivi") },modifier=Modifier.fillMaxWidth())
         OutlinedButton(onClick={ settings=!settings }) { Text(if(settings) "Chiudi impostazioni" else "Configura struttura e didattica") }
-        if(settings) ScriptSettings(spec,state::configure)
+        if(settings) ScriptSettings(spec,!strict,state::configure)
         Text(buildString {
             append(spec.school)
             if(plan!=null) append(" · ${request.chapters * request.units} tappe da sviluppare")
@@ -201,6 +201,8 @@ fun AiPanel(data:AppData,vm:LuminaViewModel,busy:Boolean) {
             if(plan==null && !spec.fragment && spec.scope!="Tappa") append(" · ${request.unitCount} tappe per capitolo")
             if(!spec.index && spec.scope!="Quiz") append(" · ${spec.readings} letture")
             if(!spec.index && spec.scope!="Letture") append(" · ${spec.total} quiz per tappa")
+            if(!spec.index && spec.scope!="Letture" && spec.mix && spec.matching>0)
+                append(" · Abbinamenti ${spec.matching*spec.multiplier} da ${spec.matchPairs} coppie")
         })
         MetalButton(onClick={
             promptStatus=try {
@@ -377,7 +379,7 @@ fun AiPanel(data:AppData,vm:LuminaViewModel,busy:Boolean) {
     val outlineToSave=detected ?: state.importedOutline
     if(savingOutline && outlineToSave!=null) {
         ManuscriptDialog(onDismissRequest={ savingOutline=false }, title={ Text("Salvare la struttura in Percorsi?") },
-            text={ Text("${outlineToSave.title} · ${outlineToSave.units().size} tappe. Salverai una nuova bozza privata con le attività già presenti. Potrai completarla in Testo AI.") },
+            text={ Text("${outlineToSave.title} · ${outlineToSave.units().size} tappe. Salverai una nuova bozza privata con le attività già presenti. Potrai completarla in «Importa o incolla».") },
             confirmButton={ TextButton(onClick={
                 savingOutline=false
                 vm.action {

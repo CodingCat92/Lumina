@@ -1,11 +1,16 @@
 package it.lumina.app
 
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.platform.app.InstrumentationRegistry
 import it.lumina.app.data.AdventureRunner
 import it.lumina.app.data.AdventureStore
 import it.lumina.app.data.AdventureWork
+import it.lumina.app.data.PendingStep
 import it.lumina.app.security.TeacherAuthorization
 import it.lumina.app.ui.AuthoringState
+import it.lumina.app.ui.StepPreviewDialog
 import it.lumina.app.ui.readAuthoringText
 import it.lumina.domain.ActivityType
 import it.lumina.domain.AdventurePlan
@@ -14,9 +19,12 @@ import it.lumina.domain.newId
 import java.io.File
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
+import org.junit.Rule
 import org.junit.Test
 
 class GuidedImportTest {
+    @get:Rule val compose = createComposeRule()
+
     private val gate = object : TeacherAuthorization {
         override fun authorize() = 1L
         override fun check(capability: Long) { check(capability == authorize()) }
@@ -50,7 +58,7 @@ class GuidedImportTest {
         append("@FINE_TAPPA\n@FINE_LUMINA")
     }
 
-    @Test fun pastedTextAndUtf8FileAdvanceOnlyOncePerValidatedChapter() = runBlocking {
+    private fun withProject(test: suspend (AdventureStore, File) -> Unit) = runBlocking {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val folder = File(context.noBackupFilesDir, newId()).apply { check(mkdir()) }
         try {
@@ -59,7 +67,61 @@ class GuidedImportTest {
             val initial = AdventureWork(AdventurePlan.start(spec).accept(index))
             val store = AdventureStore(folder, gate)
             store.replace(null, initial, gate.authorize())
+            test(store, folder)
+        } finally {
+            folder.deleteRecursively()
+        }
+    }
 
+    @Test fun flattenedPasteShowsCorrectionsAndWaitsForConfirmation() = withProject { store, _ ->
+        val runner = AdventureRunner(gate, store)
+        val initial = requireNotNull(store.load())
+        val state = AuthoringState()
+        val pasted = step("Mercurio", 88).replace("\n", " ")
+        val incomplete = pasted.replaceFirst("@AIUTO 3 Moltiplica per 88. ", "")
+        state.studioInput = incomplete
+        val invalid = runner.inspect(initial, state.studioInput)
+        val pending = mutableStateOf<PendingStep?>(invalid)
+        var confirmed: PendingStep? = null
+        compose.setContent {
+            pending.value?.let { step ->
+                StepPreviewDialog(step, confirm = { confirmed = step }, dismiss = { pending.value = null })
+            }
+        }
+        compose.onNodeWithTag("studio-error").assert(hasText("@AIUTO 3", substring = true))
+        compose.onNodeWithTag("studio-counts").assert(hasText("Aiuti 79/80", substring = true))
+        compose.onNodeWithText("Aggiungi al progetto").assertDoesNotExist()
+        compose.onNodeWithText("Correggi il testo").performClick()
+        compose.onNodeWithTag("studio-error").assertDoesNotExist()
+        assertNull(invalid.preview.next)
+        assertTrue(invalid.original == incomplete && state.studioInput == incomplete)
+        assertEquals(initial, store.load())
+
+        state.studioInput = pasted
+        val reviewed = runner.inspect(initial, state.studioInput)
+        assertNull(reviewed.preview.problem)
+        compose.runOnIdle { pending.value = reviewed }
+        val scan = requireNotNull(reviewed.preview.scan)
+        assertTrue(scan.corrections.isNotEmpty())
+        scan.corrections.forEach { compose.onNodeWithText(it).performScrollTo().assertIsDisplayed() }
+        compose.onNodeWithTag("studio-counts")
+            .assertTextEquals("Letture 1/1 · Quiz 20/20\nSoluzioni 20/20 · Aiuti 80/80")
+        compose.onNodeWithText("Torna al testo").performClick()
+        compose.onNodeWithText("Aggiungi al progetto").assertDoesNotExist()
+        assertNull(confirmed)
+        assertTrue(reviewed.original == pasted && state.studioInput == pasted)
+        assertEquals(initial, store.load())
+
+        compose.runOnIdle { pending.value = reviewed }
+        compose.onNodeWithText("Aggiungi al progetto").performClick()
+        val selected = compose.runOnIdle { requireNotNull(confirmed) }
+        val saved = runner.confirm(selected, state.studioInput)
+        assertEquals(1, saved.plan.completed)
+        assertEquals(saved, store.load())
+    }
+
+    @Test fun pastedTextAndUtf8FileAdvanceOnlyOncePerValidatedChapter() =
+        withProject { store, folder ->
             checkStep(store, step("Mercurio", 88), " ") { it }
             val file = File(folder, "Venere.txt")
             checkStep(store, step("Venere", 225), "\u200B\u2060") { input ->
@@ -79,10 +141,7 @@ class GuidedImportTest {
                 assertEquals(20, quizzes.count { it.answers == listOf(it.options.first().id) })
                 assertEquals(80, quizzes.sumOf { it.hints.count(String::isNotBlank) })
             }
-        } finally {
-            folder.deleteRecursively()
         }
-    }
 
     private suspend fun checkStep(store: AdventureStore, clean: String, gap: String, read: (String) -> String) {
         val runner = AdventureRunner(gate, store)
@@ -116,7 +175,7 @@ class GuidedImportTest {
         val hint = joined.lineSequence().first { it.startsWith("@AIUTO 3 ") }
         reject(joined.replaceFirst("$hint\n", ""), "aiuti")
         reject("$clean\n@FINE_LUMINA", "@FINE_LUMINA", "duplicato")
-        reject(clean.replace("\n", " "), "fuori posizione", "file")
+        reject(clean.replaceFirst("$hint\n", "").replace("\n", " "), "aiuti")
         reject(clean.removeSuffix("@FINE_LUMINA"), "Manca @FINE_LUMINA", "riga", "@FINE_TAPPA")
 
         val pending = current

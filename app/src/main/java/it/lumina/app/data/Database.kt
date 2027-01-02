@@ -16,7 +16,7 @@ data class VersionRow(@PrimaryKey val id: String, val adventureId: String, val n
 @Serializable @Entity(tableName="assignments",primaryKeys=["profileId","adventureId"],foreignKeys=[ForeignKey(entity=ProfileRow::class,parentColumns=["id"],childColumns=["profileId"],onDelete=ForeignKey.CASCADE),ForeignKey(entity=VersionRow::class,parentColumns=["id"],childColumns=["versionId"],onDelete=ForeignKey.RESTRICT)],indices=[Index("versionId"),Index("adventureId")])
 data class AssignmentRow(val profileId: String,val adventureId: String,val versionId: String)
 @Serializable @Entity(tableName="sessions",foreignKeys=[ForeignKey(entity=ProfileRow::class,parentColumns=["id"],childColumns=["profileId"],onDelete=ForeignKey.CASCADE),ForeignKey(entity=VersionRow::class,parentColumns=["id"],childColumns=["versionId"],onDelete=ForeignKey.RESTRICT)],indices=[Index("profileId"),Index("versionId")])
-data class SessionRow(@PrimaryKey val id: String,val profileId: String,val versionId: String,val unitId: String,val activityIds: String,val cursor: Int=0,val help: Int=0,val elapsedMs: Long=0,val response: String="[]",val submitted: Boolean=false,val feedback: String="",val correct: Boolean?=null,val done: Boolean=false,val reviewKey: String?=null)
+data class SessionRow(@PrimaryKey val id: String,val profileId: String,val versionId: String,val unitId: String,val activityIds: String,val cursor: Int=0,val help: Int=0,val elapsedMs: Long=0,val response: String="[]",val submitted: Boolean=false,val feedback: String="",val correct: Boolean?=null,val done: Boolean=false,val reviewKey: String?=null,val duel:String?=null)
 @Serializable @Entity(tableName="attempts",foreignKeys=[ForeignKey(entity=ProfileRow::class,parentColumns=["id"],childColumns=["profileId"],onDelete=ForeignKey.CASCADE),ForeignKey(entity=VersionRow::class,parentColumns=["id"],childColumns=["versionId"],onDelete=ForeignKey.RESTRICT),ForeignKey(entity=SessionRow::class,parentColumns=["id"],childColumns=["sessionId"],onDelete=ForeignKey.CASCADE)],indices=[Index("profileId"),Index("versionId"),Index("sessionId"),Index(value=["sessionId","cursor"])])
 data class AttemptRow(@PrimaryKey val id: String,val profileId: String,val versionId: String,val sessionId: String,val cursor: Int,val unitId: String,val activityId: String,val concepts: String,val response: String,val correct: Boolean?,val help: Int,val elapsedMs: Long,val at: Long)
 @Serializable @Entity(tableName="rewards",primaryKeys=["profileId","eventKey"],foreignKeys=[ForeignKey(entity=ProfileRow::class,parentColumns=["id"],childColumns=["profileId"],onDelete=ForeignKey.CASCADE)],indices=[Index("profileId")])
@@ -33,7 +33,21 @@ data class UnlockRow(val profileId: String,val key: String,val at: Long)
 @Entity(tableName="games",foreignKeys=[ForeignKey(entity=ProfileRow::class,parentColumns=["id"],childColumns=["profileId"],onDelete=ForeignKey.CASCADE)],indices=[Index("profileId",unique=true)])
 data class GameRow(@PrimaryKey val id:String,val profileId:String,val state:String)
 
+@Serializable @Entity(tableName="pictures")
+data class PictureRow(@PrimaryKey val id:String, val title:String, val encoded:String)
+data class PictureLabel(val id:String, val title:String)
+
 @Dao interface LuminaDao {
+    @Query("SELECT id, title FROM pictures ORDER BY title COLLATE NOCASE")
+    fun pictureLabels(): Flow<List<PictureLabel>>
+    @Query("SELECT * FROM pictures WHERE id=:id") suspend fun picture(id:String):PictureRow?
+    @Query("SELECT * FROM pictures") suspend fun pictures():List<PictureRow>
+    @Query("SELECT COALESCE(SUM(length(encoded)),0) FROM pictures") suspend fun pictureBackupSize():Long
+    @Query("SELECT id FROM pictures") suspend fun pictureIds():List<String>
+    @Insert(onConflict=OnConflictStrategy.IGNORE) suspend fun addPicture(row:PictureRow):Long
+    @Query("UPDATE pictures SET title=:title WHERE id=:id") suspend fun renamePicture(id:String,title:String)
+    @Query("DELETE FROM pictures WHERE id=:id") suspend fun deletePicture(id:String)
+
     // All callers, including backup and export, see the original JSON. Compression stays in Room.
     fun adventuresFlow() = storedAdventuresFlow().map { rows -> rows.map { it.unpacked() } }.flowOn(Dispatchers.Default)
     fun versionsFlow() = storedVersionsFlow().map { rows -> rows.map { it.unpacked() } }.flowOn(Dispatchers.Default)
@@ -108,7 +122,7 @@ data class GameRow(@PrimaryKey val id:String,val profileId:String,val state:Stri
     @Query("DELETE FROM profiles WHERE id=:id") suspend fun deleteProfile(id:String)
     @Query("DELETE FROM journal WHERE id=:id AND profileId=:profileId") suspend fun deleteNote(id:String,profileId:String)
 }
-@Database(entities=[ProfileRow::class,AdventureRow::class,VersionRow::class,AssignmentRow::class,SessionRow::class,AttemptRow::class,RewardRow::class,ProgressRow::class,ReviewRow::class,JournalRow::class,UnlockRow::class,GameRow::class],version=3,exportSchema=true)
+@Database(entities=[ProfileRow::class,AdventureRow::class,VersionRow::class,AssignmentRow::class,SessionRow::class,AttemptRow::class,RewardRow::class,ProgressRow::class,ReviewRow::class,JournalRow::class,UnlockRow::class,GameRow::class,PictureRow::class],version=4,exportSchema=true)
 abstract class LuminaDatabase : RoomDatabase() { abstract fun dao(): LuminaDao }
 
 /** Retain every retry; submission remains serialized and idempotent while submitted=true. */
@@ -125,5 +139,13 @@ val MIGRATION_1_2 = object : androidx.room.migration.Migration(1,2) {
 val MIGRATION_2_3 = object : androidx.room.migration.Migration(2,3) {
     override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
         db.execSQL("ALTER TABLE adventures ADD COLUMN trashedAt INTEGER")
+    }
+}
+
+/** Immutable image bytes are stored once, outside draft and version JSON and their snapshot flows. */
+val MIGRATION_3_4 = object : androidx.room.migration.Migration(3,4) {
+    override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE sessions ADD COLUMN duel TEXT")
+        db.execSQL("CREATE TABLE IF NOT EXISTS pictures (id TEXT NOT NULL, title TEXT NOT NULL, encoded TEXT NOT NULL, PRIMARY KEY(id))")
     }
 }

@@ -19,7 +19,12 @@ object Evaluator {
             ActivityType.ORDER, ActivityType.MATCH -> response == a.answers
             else -> response.isNotEmpty() && response.toSet() == a.answers.toSet()
         }
-        return CheckResult(correct, (if(correct) a.positive else a.corrective) + if(a.explanation.isNotBlank()) "\n"+a.explanation else "")
+        val feedback = listOfNotNull(
+            if (a.type == ActivityType.MATCH) "Coppie corrette · ${a.answers.indices.count { a.answers[it] == response.getOrNull(it) }}/${a.answers.size}" else null,
+            if (correct) a.positive else a.corrective,
+            a.explanation
+        ).filter(String::isNotBlank).joinToString("\n")
+        return CheckResult(correct, feedback)
     }
 }
 
@@ -78,7 +83,7 @@ object Progression {
 }
 
 object Validator {
-    fun activity(a: Activity): List<String> = buildList {
+    fun activity(a: Activity, historical: Boolean = false): List<String> = buildList {
         if(a.prompt.isBlank()) add("Inserisci la consegna.")
         if(a.timer != TimerMode.FREE && a.seconds !in 1..86400) add("Durata non valida.")
         if(a.hints.size > 4) add("Sono previsti al massimo quattro aiuti.")
@@ -90,10 +95,22 @@ object Validator {
             if(a.type != ActivityType.MULTIPLE && a.type != ActivityType.ORDER && a.answers.size != 1) add("Seleziona una sola soluzione.")
             if(a.type == ActivityType.ORDER && (a.answers.size != a.options.size || a.answers.toSet() != a.options.map { it.id }.toSet())) add("L'ordine deve includere ogni tessera una volta.")
         }
-        if(a.type == ActivityType.MATCH && (a.options.size < 2 || a.options.any { it.match.isBlank() || it.text.isBlank() } || a.answers != a.options.map { it.match })) add("Ogni coppia deve avere entrambi i termini e una soluzione coerente.")
+        if (a.type == ActivityType.MATCH) {
+            if (a.options.size < 2) add("Inserisci almeno due coppie.")
+            if (a.options.any { it.match.isBlank() || it.text.isBlank() } || a.answers != a.options.map { it.match })
+                add("Ogni coppia deve avere entrambi i termini e una soluzione coerente.")
+            fun repeated(items: List<String>) = items.filter(String::isNotBlank)
+                .groupingBy { Evaluator.normalize(it, Normalization()) }.eachCount().any { it.value > 1 }
+            if (!historical && (repeated(a.options.map { it.text }) || repeated(a.options.map { it.match })))
+                add("Usa termini distinti in ciascuna colonna. Ogni tessera deve avere un solo abbinamento.")
+        }
         if(a.options.map { it.id }.distinct().size != a.options.size) add("Identificativi opzioni duplicati.")
     }
-    fun adventure(a: Adventure): List<String> = buildList {
+    fun adventure(a: Adventure, historical: Boolean = false): List<String> = buildList {
+        val encounters = listOf(a.encounter) + a.chapters.map { it.encounter } + a.units().map { it.encounter }
+        if (encounters.filterNotNull().any { !it.valid() }) add("Controlla il Boss e i parametri dello scontro.")
+        a.units().filter { a.duelFor(it.id)!=null && it.activities.none { q -> q.type in AiAuthoring.quizTypes } }
+            .forEach { add("${it.title} · aggiungi almeno un quiz o rimuovi il Boss.") }
         if(a.title.isBlank() || a.subject.isBlank()) add("Regno e avventura richiedono un nome.")
         if(a.chapters.isEmpty() || a.units().isEmpty()) add("Aggiungi almeno un capitolo e una tappa.")
         val ids = listOf(a.id) + a.chapters.map { it.id } + a.units().map { it.id } + a.activities().map { it.id } + a.chapters.flatMap { it.concepts }.map { it.id }
@@ -103,7 +120,7 @@ object Validator {
             c.units.forEach { u ->
                 if(u.title.isBlank() || u.activities.isEmpty()) add("${u.title}: aggiungi nome e attività.")
                 u.activities.forEach { activity ->
-                    addAll(activity(activity).map { "${u.title} / ${activity.title}: $it" })
+                    addAll(activity(activity,historical).map { "${u.title} / ${activity.title}: $it" })
                     if(!activity.concepts.all { id -> a.chapters.flatMap { it.concepts }.any { it.id == id } }) add("${activity.title}: nucleo concettuale mancante.")
                 }
             }

@@ -1,8 +1,8 @@
 # Creare un’avventura con ChatGPT
 
-Entra in **Officina del docente → ChatGPT** con il PIN. Qui costruisci l’avventura in sequenza, prima l’indice e poi una tappa per risposta, usando Lumina Script 2. Puoi provare subito con il tuo ChatGPT. Per far lavorare il tablet su tutte le tappe in automatico serve un servizio privato configurato una volta.
+Entra in **Officina del docente → ChatGPT → Progetto guidato** con il PIN. Qui costruisci l’avventura in sequenza, prima l’indice e poi una tappa per risposta, usando Lumina Script 2. Puoi provare subito con il tuo ChatGPT. Per far lavorare il tablet su tutte le tappe in automatico serve un servizio privato configurato una volta.
 
-Se vuoi ottenere tutto in un solo file, scegli invece **Officina del docente → Testo AI → JSON rigoroso → Avventura completa** e segui la [guida al JSON didattico](TESTO-AI-JSON.md).
+Se vuoi ottenere tutto in un solo file, scegli invece **Officina del docente → ChatGPT → Importa o incolla → JSON rigoroso → Avventura completa** e segui la [guida al JSON didattico](TESTO-AI-JSON.md).
 
 | Obiettivo | Come arriva il testo | Cosa preparare |
 |---|---|---|
@@ -14,10 +14,18 @@ Se vuoi ottenere tutto in un solo file, scegli invece **Officina del docente →
 
 1. In **Argomento dell’avventura** scrivi, per esempio, *Alessandro Manzoni e I promessi sposi. Parti dal contesto storico e segui le scelte dei personaggi fino alla conclusione.*
 2. Apri **Struttura e obiettivi**. Scegli Italiano, terza media e l’obiettivo *Distinguere i fatti storici dalle vicende inventate e motivare le scelte dei personaggi*. Evita i dati degli alunni.
-3. Per la prima prova scegli un capitolo con una tappa, due letture da circa 100 parole e cinque quiz. Puoi specificare singola scelta, più risposte corrette e vero/falso. In multiplayer il numero è **per giocatore**. Le letture sono comuni e le domande sono distinte.
+3. Per la prima prova scegli un capitolo con una tappa, due letture da circa 100 parole e cinque quiz. Puoi scegliere fra scelta singola, scelta multipla, vero/falso e abbinamenti. In multiplayer il numero è **per giocatore**. Le letture sono comuni e le domande sono distinte.
 4. Tocca **Prepara il progetto**. Questa operazione salva le impostazioni sul tablet. **Leggi richiesta** mostra il testo che puoi inviare. Scegli una delle tre modalità descritte sotto.
 5. In **Indice e anteprima** apri un capitolo e prova le tappe pronte. Controlla fonti, date, accuratezza delle soluzioni e coerenza con le letture. Dopo l’ultimo passaggio scegli **Salva come bozza → Conferma**.
 6. In **Percorsi** puoi correggere la bozza, pubblicarla e assegnarla ai profili desiderati. Solo il docente può farlo.
+
+### Abbinamenti e scontri nel progetto guidato
+
+Prima di preparare il progetto apri **Struttura e obiettivi → Scegli il numero per tipologia**. Per ottenere cinque quiz per tappa, per esempio, imposta due scelte singole, una multipla, un vero/falso e un abbinamento. Scegli **Coppie per abbinamento** e **Relazione**. Puoi richiedere parole e definizioni, sinonimi, contrari, traduzioni o rapporti di causa ed effetto. Per una traduzione specifica le lingue negli obiettivi.
+
+Un abbinamento con quattro coppie conta come **un quiz**. In multiplayer un abbinamento a testa richiede due esercizi diversi sullo stesso concetto. L’anteprima conta anche gli abbinamenti e le singole coppie. Se l’ultima attività è un abbinamento, prima di `@FINE_TAPPA` deve comparire `@FINE_ABBINAMENTO`. Vedi l’[esempio completo](SCRIPT.md#abbinamenti-in-lumina-script-2).
+
+In **Scontri con i boss** puoi lasciare **Nessuno scontro** oppure scegliere la fine dell’avventura, di ogni capitolo o di ogni tappa. Per più scontri puoi alternare gli avversari o sceglierne uno fisso. Lumina applica queste impostazioni sul dispositivo dopo l’approvazione dell’indice. Puoi modificarle nella bozza.
 
 ### Prova immediata con ChatGPT
 
@@ -29,13 +37,28 @@ Se vuoi ottenere tutto in un solo file, scegli invece **Officina del docente →
 
 ### Controllare le righe finali di una tappa
 
+Dalla versione 0.13.2 puoi incollare anche una tappa di Lumina Script 2 che è finita su una sola riga. Avvia la verifica come al solito. Il recupero avviene sul dispositivo, anche quando la risposta arriva da file o dal servizio privato. Non richiede una nuova chiamata al modello.
+
+L’app separa i marcatori riconosciuti, ricostruisce le opzioni in sequenza nello spazio dedicato alla domanda e ordina gli aiuti numerati del singolo quiz. In anteprima trovi i conteggi e gli interventi effettuati. Se il testo è valido puoi toccare **Prova le attività** e poi **Aggiungi al progetto**.
+
+Per distinguere titolo e contenuto anche quando gli appunti perdono gli a capo, il prompt chiede un marcatore `@TESTO` per lettura. Ad esempio, questo è il solo blocco di lettura di una tappa.
+
+```text
+@LETTURA Il segreto delle stelle
+@TESTO Il Sole è una stella. Nel nucleo avviene la fusione nucleare.
+@CONCETTO Stella | Corpo celeste che produce energia attraverso la fusione nucleare.
+@FINE_LETTURA
+```
+
+Le risposte precedenti restano leggibili. Se il titolo è unito al testo, Lumina cerca l’inizio della prima frase e segnala in anteprima la separazione proposta. Per un brano di più frasi senza un confine riconoscibile può usare il nome del concetto o della tappa come titolo e tenere l’intero brano. Se manca un testo riconoscibile, la tappa rimane in attesa. I capoversi interni persi nella copia non sono sempre recuperabili.
+
 Un caso frequente durante la copia è trovare le tre chiusure sulla stessa riga.
 
 ```text
 @FINE_QUIZ @FINE_TAPPA @FINE_LUMINA
 ```
 
-Per le tappe guidate, Lumina riconosce le chiusure finali anche se si toccano o sono separate da spazi invisibili. Il primo marcatore della sequenza deve iniziare su una nuova riga. L’app riconosce anche gli a capo Unicode. La verifica lavora su una copia. Nell’anteprima leggi le eventuali correzioni e fino a tre righe finali riconosciute, con la parte finale delle righe molto lunghe.
+Per le tappe guidate, Lumina riconosce le chiusure finali anche se si toccano o sono separate da spazi invisibili. L’app riconosce anche gli a capo Unicode. La verifica lavora su una copia. Nell’anteprima leggi le eventuali correzioni e fino a tre righe finali riconosciute, con la parte finale delle righe molto lunghe.
 
 ```text
 @FINE_QUIZ
@@ -48,7 +71,7 @@ Per esempio, una tappa del Sistema Solare con una lettura e venti domande deve r
 | Cosa compare | Come intervenire |
 |---|---|
 | Chiusure separate nell’anteprima | Controlla i conteggi e le attività. Puoi confermare senza modificare il testo originale. |
-| `@FINE_LUMINA` presente ma fuori posizione | Se tutta la tappa è su una riga, apri il TXT originale in UTF-8. Controlla anche se dopo la chiusura ci sono altri marcatori. |
+| `@FINE_LUMINA` presente ma fuori posizione | Dopo la ricostruzione rimangono marcatori fuori ordine. Controlla le ultime righe riconosciute e verifica se ci sono contenuti dopo la chiusura. |
 | Manca `@FINE_LUMINA` | Usa l’ultima riga e il marcatore indicati per confrontare la copia con la risposta originale. Se il modello ha interrotto la generazione, richiedi di nuovo la tappa completa. |
 | Chiusura doppia o fuori ordine | Controlla la riga segnalata. Rimuovi solo eventuali duplicati e verifica la sequenza. |
 | Aiuto mancante o soluzione errata | **Correggi il testo** riapre la risposta originale. Cerca il quiz indicato e correggilo prima di verificare nuovamente. |
@@ -57,11 +80,11 @@ Questa è la finestra acquisita durante la prova Android. La tappa delle tabelli
 
 ![Anteprima della tappa con i conteggi e le tre chiusure separate](screenshots/0.13.1/app-anteprima-tappa.webp)
 
-Dopo un errore il progetto resta alla stessa tappa. La risposta modificabile resta in memoria durante la sessione. Conservala anche in un TXT se devi chiudere l’app o riavviare il dispositivo. La conferma richiede la stessa risposta e un’autorizzazione docente ancora valida. Dopo una modifica, riapri l’anteprima. La modalità automatica tramite il servizio privato continua a convalidare e salvare ogni passaggio senza aprire un dialogo per ciascuna risposta.
+Gli eventuali numeri di riga si riferiscono al testo ricomposto. Dopo un errore il progetto resta alla stessa tappa. La risposta modificabile resta in memoria durante la sessione. Conservala anche in un TXT se devi chiudere l’app o riavviare il dispositivo. La conferma richiede la stessa risposta e un’autorizzazione docente ancora valida. Dopo una modifica, riapri l’anteprima. La modalità automatica tramite il servizio privato continua a convalidare e salvare ogni passaggio senza aprire un dialogo per ciascuna risposta.
 
 ### Se ChatGPT ha restituito solo titoli
 
-Se hai conservato solo il testo dell’indice e vuoi chiedere un file JSON con le attività, usa [il recupero dell’indice in Testo AI](TESTO-AI-JSON.md#recuperare-un-indice). La scheda ChatGPT è invece pensata per i progetti a più passaggi.
+Se hai conservato solo il testo dell’indice e vuoi chiedere un file JSON con le attività, usa [il recupero dell’indice in Importa o incolla](TESTO-AI-JSON.md#recuperare-un-indice). Per riprendere la preparazione a tappe torna in **ChatGPT → Progetto guidato**.
 
 Per esempio, per *Giovanni Verga e il Verismo* con due capitoli e tre tappe ciascuno, la prima risposta può contenere questa coppia di righe.
 
