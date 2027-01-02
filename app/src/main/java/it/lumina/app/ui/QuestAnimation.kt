@@ -66,36 +66,6 @@ import it.lumina.app.data.SessionRow
     }
 }
 
-/** The encounter is a visual account of answered questions. It never writes to the gradebook. */
-@Composable internal fun Encounter(data:AppData,profile:ProfileRow,s:SessionRow,chapter:Chapter,ids:List<String>,prefs:Preferences,label:String?=null) {
-    val unit=chapter.units.lastOrNull()
-    val quizzes=remember(unit,ids) {
-        unit?.activities.orEmpty().filter { it.type in AiAuthoring.quizTypes && it.id in ids }.map { it.id }.toSet()
-    }
-    if(prefs.focus || prefs.highContrast || !prefs.economy.encounters || s.reviewKey!=null ||
-        unit?.id!=s.unitId || quizzes.isEmpty() || (!s.done && ids.getOrNull(s.cursor) !in quizzes)) {
-        if(label!=null) ChapterScene(chapter,label,chapter.title)
-        return
-    }
-    val strikes=data.attempts.filter { it.sessionId==s.id && it.correct==true }.map { it.activityId }.distinct().count { it in quizzes }
-    val enemy=(chapter.id.hashCode() and Int.MAX_VALUE)%3
-    val title=listOf("Golem del muschio","Serpente delle maree","Fenice di rame")[enemy]
-    val v=prefs.vault
-    val spell=if(v.valid() && prefs.economy.valid() && v.spell in Treasury.spellPower.indices &&
-        data.points(profile.id).xp+v.stats(prefs.economy).sum()>=Treasury.spellPower[v.spell]) v.spell else 0
-    val hit=s.submitted && s.correct==true && !s.done
-    val audio=LocalLuminaAudio.current
-    LaunchedEffect(hit,s.cursor) { if(hit && prefs.animate) audio?.event(SoundEvent.BATTLE,2) }
-    val message=when {
-        s.done -> "Il passaggio è aperto · $strikes magie"
-        s.correct==false -> "Rileggi oppure scopri la soluzione."
-        else -> Treasury.spells[spell]+" · $strikes/${quizzes.size}"
-    }
-    ChallengeScene(chapter,label,"Grande Sfida · $title",message,
-        if(s.done) 1f else strikes.toFloat()/quizzes.size,enemy,spell,hit,s.done,
-        ArtLibrary.guardian(Guardian.valueOf(profile.guardian),guardianStage(data,profile)))
-}
-
 @Composable internal fun PageEntrance(key:Any,content:@Composable ()->Unit) {
     val motion=LocalLuminaPreferences.current.animate
     val show=remember(key) { Animatable(if(motion) 0f else 1f) }

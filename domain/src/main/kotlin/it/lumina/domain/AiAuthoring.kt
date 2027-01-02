@@ -6,7 +6,7 @@ import kotlinx.serialization.json.decodeFromJsonElement
 
 @Serializable data class AiDocument(val format:String="lumina-authoring-1",val adventures:List<Adventure>)
 object AiAuthoring {
-    val quizTypes=setOf(ActivityType.SINGLE,ActivityType.MULTIPLE,ActivityType.TRUE_FALSE)
+    val quizTypes=setOf(ActivityType.SINGLE,ActivityType.MULTIPLE,ActivityType.TRUE_FALSE,ActivityType.MATCH)
     data class ImportResult(val adventures:List<Adventure>,val warnings:List<String>)
     fun parse(text:String):List<Adventure> = inspect(text).adventures
     fun inspect(text:String):ImportResult {
@@ -36,7 +36,7 @@ object AiAuthoring {
             unit.activities.forEach { activity ->
                 if(activity.type in quizTypes) quizSeen=true
                 if(activity.type==ActivityType.TEXT && quizSeen) add("${unit.title}: sposta le letture prima dei quiz.")
-                if(activity.type !in quizTypes && activity.type!=ActivityType.TEXT && activity.type!=ActivityType.REFLECTION) add("${unit.title}: converti ${activity.type.title} in scelta o vero/falso.")
+                if(activity.type !in quizTypes && activity.type!=ActivityType.TEXT && activity.type!=ActivityType.REFLECTION) add("${unit.title} · converti ${activity.type.title} in scelta, vero/falso o abbinamento.")
             }
         }
     }

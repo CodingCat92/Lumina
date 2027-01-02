@@ -61,7 +61,7 @@ val destinations=listOf(
     val error by vm.error.collectAsStateWithLifecycle(); val busy by vm.busy.collectAsStateWithLifecycle(); val session by vm.currentSession.collectAsStateWithLifecycle()
     val realmChoice by vm.realm.collectAsStateWithLifecycle(); val adventureChoice by vm.adventure.collectAsStateWithLifecycle()
     val profile=data.profiles.find { it.id==selected }; val prefs=profile?.let { LuminaJson.decodeFromString<Preferences>(it.settings) } ?: Preferences()
-    CompositionLocalProvider(LocalLuminaAudio provides vm.audio) {
+    CompositionLocalProvider(LocalLuminaAudio provides vm.audio, LocalPictureStore provides vm.repository) {
     SoundHost(vm,profile?.id,prefs)
     LuminaTheme(prefs) {
         val view=LocalView.current

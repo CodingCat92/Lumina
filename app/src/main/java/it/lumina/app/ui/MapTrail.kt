@@ -32,8 +32,9 @@ internal data class MapStop(
     }
 }
 
-private data class Entry(val key:String, val title:String, val hint:String, val stop:Int)
+private data class Entry(val key:String, val title:String, val hint:String, val stop:Int, val pictures:List<CoursePicture> = emptyList())
 private class TrailIndex(
+    includeBoss:Boolean,
     catalog:List<CatalogEntry>,
     completed:Map<String,Set<String>>,
     attempts:Map<Pair<String,String>,List<AttemptRow>>
@@ -45,11 +46,11 @@ private class TrailIndex(
         for ((version, adventure) in catalog) {
             val id=version.id
             val done=completed[id].orEmpty()
-            entries+=Entry(id,adventure.title,adventure.subject,stops.size)
+            entries+=Entry(id,adventure.title,adventure.subject,stops.size,adventure.pictures)
             var previousDone=true
             var number=0
             adventure.chapters.forEach { chapter ->
-                entries+=Entry("map-$id-${chapter.id}",chapter.title,chapter.setting,stops.size)
+                entries+=Entry("map-$id-${chapter.id}",chapter.title,chapter.setting,stops.size,chapter.pictures)
                 chapter.units.forEachIndexed { local, unit ->
                     val reached=unit.id in done
                     val available=previousDone || reached
@@ -65,7 +66,8 @@ private class TrailIndex(
                         else -> "Disponibile"
                     }
                     val stop=MapStop(id,chapter,number++,local,available,label,entries.size)
-                    entries+=Entry(stop.key,unit.title,"TAPPA $number · $label",stops.size)
+                    val arena=if (includeBoss && available && adventure.duelFor(unit.id)!=null) " · Arena" else ""
+                    entries+=Entry(stop.key,unit.title,"TAPPA $number · $label$arena",stops.size,if (available) unit.pictures else emptyList())
                     stops+=stop
                     previousDone=reached
                 }
@@ -93,7 +95,7 @@ internal fun MapTrail(
     onOpen: (String,String) -> Unit
 ) {
     val completed=catalog.associate { it.version.id to completedFor(it.version.id) }
-    val trail=remember(catalog,completed,attempts) { TrailIndex(catalog,completed,attempts) }
+    val trail=remember(catalog,completed,attempts,prefs.economy.encounters) { TrailIndex(prefs.economy.encounters,catalog,completed,attempts) }
     if (trail.stops.isEmpty()) {
         LuminaCard(Modifier.fillMaxWidth().padding(24.dp)) {
             Text("La mappa prenderà forma con i Regni e le Avventure creati nell’Officina.")
@@ -175,6 +177,7 @@ internal fun MapTrail(
                     if(heading || stop==null) {
                         FramedCard(m) {
                             Column(Modifier.padding(10.dp)) {
+                                MapPictures(entry.pictures)
                                 Text(entry.hint,style=MaterialTheme.typography.labelLarge)
                                 Text(entry.title,style=MaterialTheme.typography.titleMedium)
                             }
@@ -186,6 +189,7 @@ internal fun MapTrail(
                             Row(Modifier.padding(10.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
                                 if(panorama) CinematicArt(stop.symbol,Modifier.size(42.dp))
                                 Column(Modifier.weight(1f)) {
+                                    MapPictures(entry.pictures)
                                     Text(entry.hint,style=MaterialTheme.typography.labelLarge)
                                     Text(entry.title,style=MaterialTheme.typography.titleMedium,maxLines=if(vertical) Int.MAX_VALUE else 2,overflow=androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                                 }
@@ -202,4 +206,14 @@ internal fun MapTrail(
                 horizontalArrangement=Arrangement.spacedBy(10.dp),userScrollEnabled=clickable,content=rows)
         }
     }
+}
+
+@Composable
+private fun MapPictures(pictures:List<CoursePicture>) {
+    if(pictures.none { it.position==PicturePosition.MAP }) return
+    var show by remember { mutableStateOf(false) }
+    TextButton(onClick={show=true}) { Text("Apri mappa illustrata") }
+    if(show) ManuscriptDialog(onDismissRequest={show=false},title={Text("Mappa illustrata")},
+        text={Column(Modifier.verticalScroll(rememberScrollState())) { CoursePictures(pictures,PicturePosition.MAP) }},
+        confirmButton={TextButton(onClick={show=false}) { Text("Chiudi") }})
 }

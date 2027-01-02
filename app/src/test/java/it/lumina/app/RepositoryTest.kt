@@ -170,6 +170,97 @@ class RepositoryTest {
         assertEquals(1,current.cursor); assertEquals("[]",current.response); assertEquals(0,current.help)
     }
 
+    private fun duelCourse():Adventure {
+        val template=course()
+        val chapter=template.chapters.single()
+        val u=chapter.units.single()
+        fun quiz(label:String)=Activity(prompt=label,options=listOf(Option("a","Sì"),Option("b","No")),answers=listOf("a"))
+        return template.copy(encounter=EncounterConfig(3,turns=1,crystals=4),chapters=listOf(
+            chapter.copy(units=listOf(u.copy(activities=u.activities+quiz("Prima")+quiz("Seconda"))))))
+    }
+
+    @Test fun duelAndImmediateHealingArePersistentIndependentAndIdempotent()=runBlocking {
+        auth.allowed=true
+        val path=duelCourse()
+        val version=repo.publish(path,setOf("a","b"))
+        auth.allowed=false
+        val u=path.units().single()
+        val id=repo.begin("a",version,u.id)
+        repo.submit(id,"a",emptyList(),0,1)
+        repo.advance(id,"a")
+        assertEquals(0,repo.submit(id,"a",listOf("a"),0,2).fight()!!.turn)
+        repo.advance(id,"a")
+        val before=snapshot().points("a")
+        val missed=repo.submit(id,"a",listOf("b"),0,2)
+        assertTrue(missed.fight()!!.life<100)
+        assertEquals(missed,repo.submit(id,"a",listOf("a"),0,2))
+        assertEquals(before,snapshot().points("a"))
+        assertEquals(id,repo.begin("a",version,u.id))
+        assertEquals(missed,db.dao().session(id))
+        assertTrue(repo.advance(id,"a").done)
+        assertTrue(db.dao().progress().any { it.profileId=="a" && it.unitId==u.id && it.completed })
+        assertTrue(db.dao().attempts().wounds("b",version,u).isEmpty())
+        val recovery=repo.begin("a",version,u.id,recovery=true)
+        assertNull(db.dao().session(recovery)!!.duel)
+        assertEquals(listOf(u.activities.last().id),LuminaJson.decodeFromString<List<String>>(db.dao().session(recovery)!!.activityIds))
+        repo.submit(recovery,"a",listOf("a"),0,2)
+        repo.advance(recovery,"a")
+        assertTrue(db.dao().attempts().wounds("a",version,u).isEmpty())
+        repeat(2) {
+            val next=repo.begin("a",version,u.id)
+            val restored=requireNotNull(db.dao().session(next)!!.fight())
+            // The chapter bonus and the successful recovery raise the guardian’s life ceiling.
+            assertEquals(100+snapshot().points("a").growth/25,restored.maxLife)
+            assertEquals(restored.maxLife,restored.life)
+            for(q in u.activities) {
+                repo.submit(next,"a",q.answers,0,1)
+                repo.advance(next,"a")
+            }
+            assertTrue(db.dao().session(next)!!.fight()!!.won)
+        }
+        assertEquals(4,db.dao().rewards().single { it.eventKey.startsWith("victory:") }.crystals)
+        assertTrue(db.dao().unlocks().any { it.profileId=="a" && it.key=="win:3" })
+    }
+
+    @Test fun lastGuestAnswerCompletesTeamBattleWithoutSavingGuestEvidence()=runBlocking {
+        auth.allowed=true
+        val path=duelCourse()
+        val version=repo.publish(path,setOf("a"))
+        val id=repo.startGame("a",version,listOf(path.units().single().id),Guardian.NYX,1,cooperative=true)
+        val state=LuminaJson.decodeFromString<GameState>(db.dao().game(id)!!.state)
+        auth.allowed=false
+        val session=state.sessionIds.single()
+        repo.submit(session,"a",emptyList(),0,1)
+        repo.advance(session,"a")
+        repo.submit(session,"a",listOf("a"),0,2)
+        assertFalse(repo.advance(session,"a").fight()!!.won)
+        repo.guestAnswer(id,"a",listOf("a"))
+        assertTrue(db.dao().session(session)!!.fight()!!.won)
+        repo.endGame(id,"a")
+        assertNull(db.dao().game(id))
+        assertEquals(1,db.dao().attempts().count { it.sessionId==session && it.correct!=null })
+        assertTrue(db.dao().rewards().any { it.profileId=="a" && it.eventKey.startsWith("victory:") })
+    }
+
+    @Test fun recoveryRespectsReviewOptOutAndRevealedAnswers()=runBlocking {
+        auth.allowed=true
+        val path=duelCourse()
+        val c=path.chapters.first()
+        val u=c.units.single()
+        val edited=u.copy(activities=u.activities.mapIndexed { i,q -> if(i==1) q.copy(reviewable=false) else q })
+        val version=repo.publish(path.copy(chapters=listOf(c.copy(units=listOf(edited)))),setOf("a"))
+        val id=repo.begin("a",version,u.id)
+        repo.submit(id,"a",emptyList(),0,1)
+        repo.advance(id,"a")
+        repo.submit(id,"a",listOf("b"),0,2)
+        repo.advance(id,"a")
+        repo.submit(id,"a",listOf("b"),4,2)
+        repo.advance(id,"a")
+        assertTrue(db.dao().attempts().wounds("a",version,edited).isEmpty())
+        assertTrue(runCatching { repo.begin("a",version,u.id,recovery=true) }.isFailure)
+        assertTrue(db.dao().progress().any { it.versionId==version && it.completed })
+    }
+
     private fun course()=Adventure(title="Parole in viaggio",subject="Lingue",chapters=listOf(Chapter(title="Incontri",units=listOf(UnitContent(title="Saluti",activities=listOf(Activity(type=ActivityType.TEXT,prompt="Scopri un saluto",body="Bonjour!")))))))
     private suspend fun snapshot()=AppData(db.dao().profiles(),db.dao().adventures(),db.dao().versions(),db.dao().assignments(),db.dao().attempts(),db.dao().rewards(),db.dao().progress(),db.dao().sessions(),db.dao().reviews(),db.dao().journal(),db.dao().unlocks())
     @Test fun `example is opt in and remains an unassigned draft`()=runBlocking {

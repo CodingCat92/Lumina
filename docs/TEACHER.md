@@ -8,11 +8,11 @@ La barra laterale compare nei layout ampi. In verticale le sezioni secondarie so
 
 ## Progettare un’avventura con ChatGPT
 
-In **ChatGPT** inserisci l’argomento, apri **Struttura e obiettivi** e tocca **Prepara il progetto**. Incolla una risposta o usa **Apri risposta da file**. Con **Verifica e mostra anteprima** controlla i conteggi e le [ultime righe riconosciute](CHATGPT.md#controllare-le-righe-finali-di-una-tappa). Seleziona **Aggiungi al progetto** quando la risposta è pronta. Per automatizzare la sequenza, configura il servizio privato e scegli **Genera tutto il percorso**. L’app conserva i passaggi verificati. Controlla il risultato in **Indice e anteprima**, salva la bozza e correggila in **Percorsi**. La [guida a ChatGPT](CHATGPT.md) spiega come riprendere dopo un’interruzione, quali testi vengono inviati e quando l’uso delle API può comportare costi.
+In **ChatGPT → Progetto guidato** inserisci l’argomento, apri **Struttura e obiettivi** e tocca **Prepara il progetto**. Incolla una risposta o usa **Apri risposta da file**. Con **Verifica e mostra anteprima** controlla i conteggi e le [ultime righe riconosciute](CHATGPT.md#controllare-le-righe-finali-di-una-tappa). Seleziona **Aggiungi al progetto** quando la risposta è pronta. Per automatizzare la sequenza, configura il servizio privato e scegli **Genera tutto il percorso**. L’app conserva i passaggi verificati. Controlla il risultato in **Indice e anteprima**, salva la bozza e correggila in **Percorsi**. La [guida a ChatGPT](CHATGPT.md) spiega come riprendere dopo un’interruzione, quali testi vengono inviati e quando l’uso delle API può comportare costi.
 
 ## Usare un testo preparato con un assistente esterno
 
-Scegli **Testo AI → JSON rigoroso → Avventura completa**, specifica argomenti e quantità e premi **Copia prompt** o **Salva prompt .txt**. Il prompt include già lo schema per quella struttura. Puoi allegarlo all’assistente anche come file con **Salva schema JSON**. Chiedi all’assistente di restituire il materiale completo in un file JSON UTF-8. Scegli **Apri file .json** e reinserisci il PIN oppure incolla l’intera risposta.
+Scegli **ChatGPT → Importa o incolla → JSON rigoroso → Avventura completa**, specifica argomenti e quantità e premi **Copia prompt** o **Salva prompt .txt**. Il prompt include già lo schema per quella struttura. Puoi allegarlo all’assistente anche come file con **Salva schema JSON**. Chiedi all’assistente di restituire il materiale completo in un file JSON UTF-8. Scegli **Apri file .json** e reinserisci il PIN oppure incolla l’intera risposta.
 
 Premi **Controlla e mostra anteprima**. Se appare un errore, tocca **Copia richiesta per l’AI** e incollala nella stessa conversazione. Controlla il documento corretto. Dopo l’anteprima scegli **Salva come bozza → Conferma**, quindi apri **Percorsi** per la pubblicazione. Per un corso lungo puoi iniziare da **Solo indice**. Se hai ricevuto una struttura priva di lezioni, [recupera l’indice](TESTO-AI-JSON.md#recuperare-un-indice) oppure seleziona **Completa avventura** per una bozza già presente in Percorsi. Per nuove domande sui testi di una tappa usa **Genera ripasso**.
 
@@ -32,6 +32,20 @@ La [guida al JSON didattico](TESTO-AI-JSON.md) include un’avventura pronta per
 10. Premere **Pubblica**, correggere eventuali errori, scegliere i profili destinatari e confermare **Pubblica e aggiorna**. La nuova versione aggiorna i loro menu e le sezioni didattiche. I profili non selezionati mantengono le precedenti assegnazioni. Nessun destinatario significa pubblicazione senza assegnazione. Le sessioni già aperte continuano con i contenuti precedenti.
 
 Le modifiche alla bozza vengono salvate con ogni cambiamento. Rinominare o riordinare non cambia gli ID.
+
+## Boss e ripassi
+
+Da **Percorsi → Modifica → Boss e arena** puoi assegnare un Boss oppure lasciare il percorso interamente libero. [Consulta la guida a posizionamento, bestiario, recupero e cooperativa](ARENA.md).
+
+## Immagini e mappe
+
+1. Apri **Officina → Immagini → Importa immagine**. Seleziona un file PNG, JPEG, WebP oppure HEIC se il dispositivo lo supporta. Dopo il selettore Android reinserisci il PIN. Il limite è 24 MiB per file. Lumina conserva sul dispositivo una copia ottimizzata. Puoi rinominarla e riusarla in più avventure.
+2. In **Percorsi → Modifica** apri **Immagini** nella barra della bozza. Tocca **Cambia destinazione** per trovare un’avventura, un capitolo, una tappa, una lettura, una prova o un concetto del Grimorio. Seleziona **Aggiungi immagine** e scegli dall’archivio oppure importa direttamente dal dispositivo.
+3. Scrivi il titolo e la didascalia desiderati. Descrivi nel **testo alternativo** ciò che serve a capire la figura anche senza vederla. Per un quiz evita di suggerire la risposta. Scegli la posizione e premi **Salva nella bozza**. Puoi illustrare una lettura, collocare una mappa nel riepilogo della tappa o aggiungere un’immagine alla Mappa del mondo.
+4. Per cambiare file o posizione apri **Modifica o sostituisci**. **Rimuovi dalla bozza** lascia il file nell’archivio. Se la figura è indispensabile al quiz, prima modifica la domanda e disattiva il requisito. Le versioni già pubblicate conservano i file originali. Puoi eliminare dall’archivio solo immagini prive di collegamenti, compresi quelli del Cestino.
+5. Pubblica e assegna il percorso. L’alunno può toccare la figura, ingrandirla con due dita o con il pulsante, spostarla e tornare alla schermata precedente.
+
+Nel **Progetto guidato** di ChatGPT apri **Struttura e obiettivi → Immagini e mappe** e attiva **Chiedi proposte a ChatGPT**. Imposta i punti da illustrare e lo stile. ChatGPT descrive le figure attraverso [Lumina Script 2](SCRIPT.md#proposte-di-immagini). Dopo il salvataggio della bozza, apri **Immagini** per leggere le proposte, copiarne il prompt, assegnare i file o ignorare i suggerimenti facoltativi. Lumina non trasmette le fotografie all’assistente. Le proposte rimangono riservate al docente.
 
 ## Cestino delle avventure
 
@@ -75,11 +89,21 @@ Per consentire il ripasso dall’albero, associa al concetto prove valutabili di
 
 ## Strutturare le prove
 
-Inserire uno o più microtesti, poi un gruppo di quiz a scelta singola, a scelta multipla con insieme esatto delle soluzioni o vero/falso. Aggiungere lo Specchio della conoscenza dove serve una riflessione. Per i tipi di prova precedenti, usare **Converti in** e verificare opzioni e soluzioni prima di ripubblicare.
+Inserire uno o più microtesti, poi un gruppo di quiz a scelta singola, a scelta multipla con insieme esatto delle soluzioni, vero/falso o abbinamento. Aggiungere lo Specchio della conoscenza dove serve una riflessione. Per i tipi di prova precedenti, usare **Converti in** e verificare opzioni e soluzioni prima di ripubblicare.
 
 Gli aiuti procedono da un indizio a un suggerimento, poi a un esempio e infine alla soluzione completa. Il livello 4 esclude l’evidenza di padronanza autonoma. Le informazioni e le riflessioni non entrano nella percentuale delle risposte corrette.
 
 Dopo la conferma, il quiz mostra l’esito sopra la domanda. **Riprova questa risposta** cancella la selezione dopo un errore e conserva il tentativo nel registro. Mostrare la soluzione dopo la conferma lascia invariato il tentativo già registrato. Il tentativo successivo sulla stessa prova nella sessione mantiene l’aiuto di livello 4.
+
+### Creare un abbinamento
+
+In **Percorsi**, scegli una tappa e premi **Aggiungi una prova → Abbinamento**. Scrivi la consegna. In **Coppie corrette** compila almeno due coppie. Per un esercizio sui contrari puoi inserire *lento* con *veloce* e *freddo* con *caldo*. Usa **Aggiungi coppia** per ampliare l’esercizio. Ogni voce deve avere una sola corrispondenza e comparire una volta nella propria colonna.
+
+In anteprima Lumina mescola le colonne. Tocca una tessera per lato oppure trascina una tessera verso l’altra colonna. Per cambiare una coppia collega una delle tessere a un’altra voce. Per scioglierla ripeti lo stesso collegamento. **Ricomincia** cancella tutti i collegamenti prima della conferma.
+
+In solitaria un segno di spunta indica una coppia corretta e una croce invita a rivederla. Quando tutte le tessere sono collegate, conferma la risposta. Lumina valuta l’intera prova come un quiz e mostra quante coppie sono corrette. In multiplayer il contatore mostra soltanto le coppie collegate fino al riepilogo.
+
+Puoi anche [chiedere gli abbinamenti a ChatGPT](CHATGPT.md#abbinamenti-e-scontri-nel-progetto-guidato). Controlla in anteprima che la lettura contenga le informazioni per risolverli.
 
 ### Organizzare un multiplayer
 
@@ -105,7 +129,7 @@ L’allenamento seleziona prove predisposte relative a concetti già incontrati 
 
 In **Trasferimenti**, esportare il percorso o un backup completo. I pacchetti di percorso non contengono progressi. Il backup contiene anche il diario e richiede una passphrase di almeno 12 caratteri, separata dal PIN. Se la passphrase è dimenticata il backup non è decifrabile.
 
-Il backup completo include anche inventario, ricompense e impostazioni. Esportare separatamente i [suoni personalizzati](audio/README.md) in `.luminasound`. Prima del trasferimento aggiornare anche il dispositivo di destinazione. Le versioni precedenti alla 0.8 possono rifiutare i nuovi campi, incluso `relic` nei pacchetti di percorso.
+Il backup completo include anche archivio immagini, inventario, ricompense e impostazioni. Esportare separatamente i [suoni personalizzati](audio/README.md) in `.luminasound`. Prima del trasferimento aggiornare anche il dispositivo di destinazione. Le versioni precedenti alla 0.8 possono rifiutare i nuovi campi, incluso `relic` nei pacchetti di percorso.
 
 Dopo il selettore file Android, reinserire il PIN perché il passaggio in background blocca l’Officina. Il trasferimento riprende dopo l’autenticazione. Su un nuovo dispositivo creare prima un nuovo PIN e un profilo locale, poi importare il backup. I profili importati mantengono gli ID e i progressi. I conflitti vengono rifiutati. Non usare un backup per sostituire il PIN.
 

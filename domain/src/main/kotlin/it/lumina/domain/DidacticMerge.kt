@@ -17,9 +17,9 @@ fun mergeDidactic(
         require(incoming.units().single().title == unit.title) { "$.tappa.titolo · conserva il titolo della tappa nell’indice." }
     }
     if (scope == "Quiz" && !replace && unit != null) {
-        val existing = unit.activities.filter { it.type in AiAuthoring.quizTypes }.mapTo(hashSetOf()) { questionKey(it.prompt) }
+        val existing = unit.activities.filter { it.type in AiAuthoring.quizTypes }.mapTo(hashSetOf()) { questionKey(it) }
         incoming.activities().forEachIndexed { index, quiz ->
-            require(questionKey(quiz.prompt) !in existing) {
+            require(questionKey(quiz) !in existing) {
                 "$.quiz[$index].domanda · la domanda è già nella tappa. Cambiala o scegli di sostituire i quiz."
             }
         }

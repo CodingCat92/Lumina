@@ -28,7 +28,7 @@ object LuminaScript {
     private val number = Regex("""^(\d+)(?:\s*[:.)\-–—]\s*|\s+|$)(.*)$""")
     private val fence = Regex("^``` *(?:text|txt|plaintext|markdown|lumina|lumina ?script)?$",RegexOption.IGNORE_CASE)
     private val types = mapOf("QUIZ" to ActivityType.SINGLE, "QUIZ_MULTIPLO" to ActivityType.MULTIPLE,
-        "VERO_FALSO" to ActivityType.TRUE_FALSE, "LETTURA" to ActivityType.TEXT)
+        "VERO_FALSO" to ActivityType.TRUE_FALSE, "LETTURA" to ActivityType.TEXT, "ABBINAMENTO" to ActivityType.MATCH)
     private val levels = listOf("REGNO","AVVENTURA","CAPITOLO","TAPPA")
     private val options = setOf("SOLUZIONE","SPIEGAZIONE","CONCETTO","AIUTO","DIFFICOLTA","POSITIVO","CORRETTIVO")
     private data class Block(val tag:String, val line:Int, val body:MutableList<String> = mutableListOf()) {
@@ -118,7 +118,7 @@ object LuminaScript {
             require(duplicate == null) { "Riga ${duplicate?.line} · @FINE_LUMINA duplicato. Mantieni una sola chiusura finale." }
             require(blocks.last().tag=="FINE_LUMINA") {
                 val last = blocks.last()
-                val closing = if (last.tag == "FINE_QUIZ" && last.text.trim(::boundary).equals("@FINE_TAPPA", true))
+                val closing = if (last.tag in listOf("FINE_QUIZ","FINE_ABBINAMENTO") && last.text.trim(::boundary).equals("@FINE_TAPPA", true))
                     "FINE_TAPPA" else last.tag
                 StepEnding.diagnostic(text, last.line, closing)
             }
@@ -144,6 +144,7 @@ object LuminaScript {
         var current: Block? = null
         val fields = mutableListOf<Block>()
         var closed = false
+        val pendingPictures = mutableListOf<CoursePicture>()
         fun finishActivity() {
             val block = current ?: return
             val type = types.getValue(block.tag)
@@ -189,8 +190,21 @@ object LuminaScript {
             } else {
                 val choices = linkedMapOf<String,Option>()
                 val question = mutableListOf<String>()
-                val rows = if (type == ActivityType.TRUE_FALSE) lines
-                    else ScriptLayout.choices(content, lines, option, spec.alternatives, corrections)
+                val rows = when (type) {
+                    ActivityType.MATCH -> {
+                        question.add(content)
+                        fields.filter { it.tag == "COPPIA" }.forEach { pair ->
+                            val parts = pair.text.split('|').map(String::trim)
+                            require(parts.size == 2 && parts.all(String::isNotBlank)) {
+                                "Riga ${pair.line} · usa @COPPIA termine | elemento associato."
+                            }
+                            choices[pair.line.toString()] = Option(text = parts.first(), match = parts.last())
+                        }
+                        emptyList()
+                    }
+                    ActivityType.TRUE_FALSE -> lines
+                    else -> ScriptLayout.choices(content, lines, option, spec.alternatives, corrections)
+                }
                 rows.filter(String::isNotBlank).forEach { line ->
                     val m = option.matchEntire(line)
                     if (m == null || question.isEmpty()) {
@@ -227,7 +241,11 @@ object LuminaScript {
                     else choices[key]?.id
                 }
                 // A partially resolved multiple choice must never become a valid, shorter answer.
-                val answers=if (answerIds.distinct().size==keys.size) answerIds else emptyList()
+                val answers = when {
+                    type == ActivityType.MATCH -> choices.values.map { it.match }
+                    answerIds.distinct().size == keys.size -> answerIds
+                    else -> emptyList()
+                }
                 val prompt=question.joinToString("\n")
                 val difficulty=field("DIFFICOLTA").ifBlank { "1" }.toIntOrNull()
                 require(difficulty!=null && difficulty in 1..3) { "Riga ${block.line} · difficoltà da 1 a 3." }
@@ -236,6 +254,10 @@ object LuminaScript {
                     positive=field("POSITIVO"),corrective=field("CORRETTIVO"),
                     hints=(1..(hints.keys.lastOrNull() ?: 0)).map { hints[it].orEmpty() }))
                 if (answers.isEmpty() && keys.isNotEmpty()) notes.add("Riga ${block.line} · nel testo originale la soluzione “${field("SOLUZIONE")}” non era riconosciuta.")
+            }
+            if (pendingPictures.isNotEmpty()) {
+                activities[activities.lastIndex] = activities.last().copy(pictures=pendingPictures.toList())
+                pendingPictures.clear()
             }
             fields.clear()
             current=null
@@ -273,7 +295,9 @@ object LuminaScript {
                 unit=UnitContent()
             }
         }
+        var imageEnd = -1
         blocks.forEachIndexed { i,b ->
+            if (i <= imageEnd) return@forEachIndexed
             val tag=b.tag
             val where="Riga ${b.line}"
             require(!closed) { "$where · testo dopo @FINE_LUMINA." }
@@ -297,6 +321,43 @@ object LuminaScript {
                         "TAPPA" -> { finishUnit(); unit=UnitContent(title=b.text) }
                     }
                 }
+                tag=="IMMAGINE" -> {
+                    require(b.text.isBlank()) { "$where · scrivi il titolo su una riga @TITOLO." }
+                    val attributes = mutableMapOf<String,String>()
+                    var n=i+1
+                    while (n<blocks.size && blocks[n].tag!="FINE_IMMAGINE") {
+                        val f=blocks[n++]
+                        require(f.tag in setOf("TITOLO","TIPO","POSIZIONE","DESCRIZIONE","NECESSARIA","DIDASCALIA","ALT")) {
+                            "Riga ${f.line} · campo non valido o @FINE_IMMAGINE mancante."
+                        }
+                        require(attributes.put(f.tag,f.text)==null) { "Riga ${f.line} · @${f.tag} ripetuto." }
+                    }
+                    require(n<blocks.size && blocks[n].text.isBlank()) { "$where · controlla @FINE_IMMAGINE." }
+                    imageEnd=n
+                    val p=imageSuggestion(attributes,where,current!=null && current?.tag!="LETTURA")
+                    when {
+                        current!=null -> {
+                            require(p.position in listOf(PicturePosition.ABOVE,PicturePosition.BELOW) ||
+                                (current?.tag=="LETTURA" && p.position==PicturePosition.GRIMOIRE)) {
+                                "$where · usa SOPRA o SOTTO nell’attività. Il RIEPILOGO va prima di @FINE_TAPPA, fuori dal quiz."
+                            }
+                            pendingPictures.add(p)
+                        }
+                        unit!=null -> {
+                            val u=requireNotNull(unit)
+                            require(p.position!=PicturePosition.GRIMOIRE) { "$where · inserisci il Grimorio in una lettura." }
+                            unit=u.copy(pictures=u.pictures+p)
+                        }
+                        chapter!=null || course!=null -> {
+                            require(p.position !in listOf(PicturePosition.GRIMOIRE,PicturePosition.SUMMARY)) {
+                                "$where · inserisci il riepilogo in una tappa e il Grimorio in una lettura."
+                            }
+                            if (chapter!=null) chapter=requireNotNull(chapter).let { it.copy(pictures=it.pictures+p) }
+                            else course=requireNotNull(course).let { it.copy(pictures=it.pictures+p) }
+                        }
+                        else -> throw IllegalArgumentException("$where · inserisci l’immagine dentro il contenuto.")
+                    }
+                }
                 tag=="RELIQUIA" -> {
                     val a=requireNotNull(course) { "$where · manca @AVVENTURA." }
                     require(!spec.partial && a.relic==null && chapter==null && chapters.isEmpty()) { "$where · inserisci una sola reliquia subito dopo @AVVENTURA." }
@@ -308,15 +369,22 @@ object LuminaScript {
                 tag in types -> {
                     ensureParents(4,b.line)
                     if(current!=null) { finishActivity(); open.removeAt(open.lastIndex); inferred++ }
-                    open.add(if(tag=="LETTURA") "LETTURA" else "QUIZ")
+                    open.add(if(tag=="LETTURA" || tag=="ABBINAMENTO") tag else "QUIZ")
                     current=b
                 }
                 tag == "TESTO" -> {
                     require(current?.tag == "LETTURA") { "$where · @TESTO deve seguire @LETTURA." }
                     fields.add(b)
                 }
+                tag == "COPPIA" -> {
+                    require(current?.tag == "ABBINAMENTO") { "$where · @COPPIA deve seguire @ABBINAMENTO." }
+                    fields.add(b)
+                }
                 tag in options -> {
                     require(current!=null) { "$where · @$tag fuori da un’attività." }
+                    require(tag != "SOLUZIONE" || current?.tag != "ABBINAMENTO") {
+                        "$where · le righe @COPPIA contengono già la soluzione. Rimuovi @SOLUZIONE."
+                    }
                     fields.add(b)
                 }
                 tag=="AMBIENTE" || tag=="NARRAZIONE" -> {

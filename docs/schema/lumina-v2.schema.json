@@ -194,6 +194,9 @@
           "items": {
             "$ref": "#/$defs/Activity"
           }
+        },
+        "encounter": {
+          "$ref": "#/$defs/EncounterConfig"
         }
       },
       "required": [
@@ -249,6 +252,9 @@
           "items": {
             "$ref": "#/$defs/UnitContent"
           }
+        },
+        "encounter": {
+          "$ref": "#/$defs/EncounterConfig"
         }
       },
       "required": [
@@ -384,7 +390,10 @@
           "$ref": "#/$defs/LearningRules"
         },
         "relic": {
-          "type": ["object", "null"],
+          "type": [
+            "object",
+            "null"
+          ],
           "additionalProperties": false,
           "properties": {
             "title": {
@@ -414,13 +423,18 @@
               "default": 3
             }
           },
-          "required": ["title"]
+          "required": [
+            "title"
+          ]
         },
         "missions": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/MissionDefinition"
           }
+        },
+        "encounter": {
+          "$ref": "#/$defs/EncounterConfig"
         }
       },
       "required": [
@@ -478,6 +492,43 @@
         "crystals",
         "enabled"
       ]
+    },
+    "EncounterConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "boss"
+      ],
+      "properties": {
+        "boss": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 11
+        },
+        "difficulty": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3
+        },
+        "turns": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        },
+        "crystals": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "ultimates": {
+          "type": "boolean"
+        },
+        "phases": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3
+        }
+      }
     }
   }
 }

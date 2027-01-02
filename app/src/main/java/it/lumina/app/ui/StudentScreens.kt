@@ -75,14 +75,18 @@ import java.time.format.DateTimeFormatter
             val completed=completedByVersion[version.id].orEmpty().map { it.unitId }.toSet()
             val attemptsByUnit=data.attempts.filter { it.profileId==profile.id && it.versionId==version.id }.groupBy { it.unitId }
             item(key=version.id) {
+                CoursePictures(a.pictures,PicturePosition.ABOVE)
                 SectionTitle("${a.subject} · ${a.title}","Versione ${version.number} · ${allUnits.size.quantity("tappa", "tappe")}",subtitleColor=MaterialTheme.colorScheme.onBackground)
+                CoursePictures(a.pictures,PicturePosition.BELOW)
             }
             var offset=0
             a.chapters.forEach { chapter ->
                 item(key="chapter-${version.id}-${chapter.id}") {
                     Column(verticalArrangement=Arrangement.spacedBy(12.dp)) {
                         SceneHeader(chapter.title,chapter.setting,ArtLibrary.setting(chapter.setting))
+                        CoursePictures(chapter.pictures,PicturePosition.ABOVE)
                         if(chapter.narrative.isNotBlank()) BoundPage { Text(chapter.narrative) }
+                        CoursePictures(chapter.pictures,PicturePosition.BELOW)
                     }
                 }
                 val start=offset
@@ -108,7 +112,11 @@ import java.time.format.DateTimeFormatter
                             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
                                 Text("TAPPA ${index+1} · $label",style=MaterialTheme.typography.labelLarge,
                                     color=if(unit.id in completed) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurface)
+                                if(available) CoursePictures(unit.pictures,PicturePosition.ABOVE)
                                 Text(unit.title,style=MaterialTheme.typography.titleLarge)
+                                if(available && prefs.economy.encounters) a.duelFor(unit.id)?.let { fight ->
+                                    Text("Arena · ${bestiary[fight.boss].name}",style=MaterialTheme.typography.labelLarge)
+                                }
                                 val readings=unit.activities.count { it.type==ActivityType.TEXT }
                                 val tests=unit.activities.count { it.type in AiAuthoring.quizTypes }
                                 val other=unit.activities.size-readings-tests
@@ -118,6 +126,7 @@ import java.time.format.DateTimeFormatter
                                     if(other>0) add(if(other==1) "1 prova" else "$other prove")
                                 }
                                 Text(details.joinToString(" · "),style=MaterialTheme.typography.bodyMedium)
+                                if(available) CoursePictures(unit.pictures,PicturePosition.BELOW)
                             }
                             if(available) CinematicIcon(Icons.AutoMirrored.Filled.ArrowForward,"Apri tappa")
                         }
@@ -148,6 +157,7 @@ import java.time.format.DateTimeFormatter
     }
 }
 @Composable fun ReviewScreen(data:AppData,profile:ProfileRow,vm:LuminaViewModel) {
+    val fights=LocalLuminaPreferences.current.economy.encounters
     val now by produceState(System.currentTimeMillis()) { while(true) { value=System.currentTimeMillis(); kotlinx.coroutines.delay(30_000) } }
     val day=Instant.ofEpochMilli(now).atZone(ZoneId.systemDefault()).toLocalDate()
     val missionCourses=remember(data.assignments,data.versions,profile.id) { data.catalog(profile.id) }
@@ -193,6 +203,28 @@ import java.time.format.DateTimeFormatter
             } }
         }
 
+        item { SectionTitle("Fonte di guarigione") }
+        val recovery=data.attempts.filter { it.profileId==profile.id && it.correct!=null }.groupBy { it.versionId to it.unitId }
+        var wounded=0
+        missionCourses.forEach { (version,a) ->
+            a.units().forEach { unit ->
+                val errors=recovery[version.id to unit.id].orEmpty().wounds(profile.id,version.id,unit)
+                if(errors.isNotEmpty()) {
+                    wounded++
+                    item(key="shield-${version.id}-${unit.id}") {
+                        BoundPage(bookmark=Emerald) {
+                            Text(a.title,style=MaterialTheme.typography.labelLarge)
+                            Text(unit.title,style=MaterialTheme.typography.titleLarge)
+                            val arena=fights && a.duelFor(unit.id)!=null
+                            if(arena) Text("Scudo · −${5*minOf(3,errors.size)} energia all’inizio della prossima sfida di questa tappa. Rispondi senza aprire la soluzione per recuperarla. Nessun costo.")
+                            else Text("Ripeti le domande che vuoi consolidare, senza attendere il prossimo ripasso.")
+                            PrimaryButton((if(arena) "Ripassa e risana" else "Ripassa ora")+" · ${errors.size.quantity("prova","prove")}",{ vm.begin(version.id,unit.id,recovery=true) })
+                        }
+                    }
+                }
+            }
+        }
+        if(wounded==0) item { Text("Scudo integro · nessuna risposta da recuperare.") }
         item { SectionTitle("Ripassi programmati") }
         if(due.isEmpty()) item { LuminaCard(Modifier.fillMaxWidth()) { CinematicIcon(Icons.Default.Spa,null); Text("La memoria sta riposando.",style=MaterialTheme.typography.titleLarge); Text("Non hai ripassi in scadenza. Puoi sempre tornare alle tappe già disponibili.") } }
         var available=0
@@ -213,7 +245,16 @@ import java.time.format.DateTimeFormatter
 fun conceptsFor(data:AppData,profile:ProfileRow):List<Concept> = data.assigned(profile.id).flatMap { LuminaJson.decodeFromString<Adventure>(it.content).chapters }.flatMap { it.concepts }.distinctBy { it.id }
 fun evidenceFor(data:AppData,profile:ProfileRow,id:String)=data.attempts.filter { it.profileId==profile.id && it.correct!=null && id in LuminaJson.decodeFromString<List<String>>(it.concepts) }.map { Evidence(it.activityId,it.correct==true,it.help,it.at) }
 @Composable fun GrimoireScreen(data:AppData,profile:ProfileRow) {
-    ManuscriptBook(data,profile.id)
+    var beasts by rememberSaveable(profile.id) { mutableStateOf(false) }
+    Column(Modifier.fillMaxSize()) {
+        Row(horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+            FilterChip(!beasts,{ beasts=false },label={ Text("Concetti") })
+            FilterChip(beasts,{ beasts=true },label={ Text("Bestiario") })
+        }
+        Box(Modifier.weight(1f)) {
+            if(beasts) Bestiary(data,profile) else ManuscriptBook(data,profile.id)
+        }
+    }
 }
 val achievementRules=linkedMapOf("La prima scintilla" to "Completa una tappa.","Apprendista arcano" to "Completa un capitolo.","Mente brillante" to "Raggiungi dieci risposte autonome corrette.","Il coraggio di riprovare" to "Supera una difficoltà incontrata in precedenza.","Custode della memoria" to "Completa cinque ripassi programmati.")
 @Composable fun AchievementScreen(data:AppData,profile:ProfileRow) {
@@ -340,6 +381,13 @@ val achievementRules=linkedMapOf("La prima scintilla" to "Completa una tappa.","
         SceneHeader("Il tuo modo di esplorare","Le preferenze vengono salvate per questo profilo.",ArtLibrary.setting("Cittadella delle stelle"))
         LuminaCard { Text("Dimensione del testo · ${(prefs.textScale*100).toInt()}%"); Slider(prefs.textScale,{ save(prefs.copy(textScale=it)) },valueRange=1f..1.6f,steps=5) }
         AudioControls(vm,profile.id,prefs)
+        SettingToggle("Arena senza lampi",prefs.noFlashes) { save(prefs.copy(noFlashes=it)) }
+        Text("Velocità delle animazioni in arena")
+        Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+            listOf(.75f,1f,1.5f,2f).forEach { speed ->
+                FilterChip(prefs.battleSpeed==speed,{ save(prefs.copy(battleSpeed=speed)) },label={ Text("${speed}×") })
+            }
+        }
         MotionSettings(prefs.theatre) { save(prefs.copy(theatre=it)) }
         SettingToggle("Carattere ad alta leggibilità",prefs.readableFont) { save(prefs.copy(readableFont=it)) }
         SettingToggle("Contrasto elevato",prefs.highContrast) { save(prefs.copy(highContrast=it)) }

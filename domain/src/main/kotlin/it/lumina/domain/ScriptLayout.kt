@@ -6,9 +6,11 @@ package it.lumina.domain
  */
 internal object ScriptLayout {
     private val tags = setOf(
+        "IMMAGINE", "TITOLO", "TIPO", "POSIZIONE", "DESCRIZIONE", "NECESSARIA", "DIDASCALIA", "ALT", "FINE_IMMAGINE",
         "REGNO", "AVVENTURA", "RELIQUIA", "CAPITOLO", "AMBIENTE", "NARRAZIONE", "TAPPA",
         "LETTURA", "TESTO", "QUIZ", "QUIZ_MULTIPLO", "VERO_FALSO", "SOLUZIONE", "SPIEGAZIONE",
         "AIUTO", "CONCETTO", "DIFFICOLTA", "POSITIVO", "CORRETTIVO", "FINE_LETTURA",
+        "ABBINAMENTO", "COPPIA", "FINE_ABBINAMENTO",
         "FINE_QUIZ", "FINE_TAPPA", "FINE_CAPITOLO", "FINE_AVVENTURA", "FINE_REGNO", "FINE_LUMINA"
     )
     private const val SPACE = """[\t\p{Zs}\u200B\u2060\uFEFF]"""

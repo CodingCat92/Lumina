@@ -29,7 +29,8 @@ class TransferPlan(
     val audioTitle:String="",
     val audioLicense:String="",
     val audioChannel:SoundChannel=SoundChannel.MUSIC,
-    val authoringText:String?=null
+    val authoringText:String?=null,
+    val pictureRequest:PictureRequest=PictureRequest()
 ) {
     // The ViewModel keeps the pending choice across rotation, including the second PIN screen.
     // Neither the document nor its private URI is written to saved instance state.
@@ -58,6 +59,7 @@ internal fun InputStream.readAuthoringText():String {
     fun receive(result:Uri?) {
         val current=vm.transfer.value ?: return
         if(result==null) {
+            if(current.kind=="picture") vm.pictureReturn=current.pictureRequest
             if(current.inAuthoring) vm.authoring.fileReady=true
             current.clear()
             vm.transfer.value=null
@@ -83,6 +85,7 @@ internal fun InputStream.readAuthoringText():String {
                 "didactic-schema" -> createSchema.launch("lumina-didattica-1.schema.json")
                 "didactic-json" -> open.launch(arrayOf("application/json","text/json","text/plain","application/octet-stream"))
                 "script","studio" -> open.launch(arrayOf("text/plain","application/json","text/*"))
+                "picture" -> open.launch(arrayOf("image/png","image/jpeg","image/webp","image/heic","image/heif"))
                 "audio" -> open.launch(arrayOf("audio/*"))
                 "sound-import" -> open.launch(arrayOf("*/*"))
                 "sound-export" -> create.launch("lumina-suoni.luminasound")
@@ -121,11 +124,18 @@ internal fun InputStream.readAuthoringText():String {
                     } else vm.authoring.receive(text)
                     return@action
                 }
+                if(p.kind=="picture") {
+                    var imported:String?=null
+                    try { imported=vm.repository.importPicture(context.contentResolver,target) }
+                    finally { vm.pictureReturn=p.pictureRequest.copy(asset=imported) }
+                    vm.audio.event(SoundEvent.SAVE,2)
+                    return@action
+                }
                 if(p.kind=="audio") { vm.sounds.importAudio(target,p.audioTitle,p.audioLicense,p.audioChannel) }
                 else if(p.kind=="sound-import") vm.sounds.importPack(target)
                 else if(p.kind=="sound-export") vm.sounds.exportPack(target)
                 else if(p.kind=="import" || p.kind=="restore") {
-                    val bytes=withContext(Dispatchers.IO) { requireNotNull(context.contentResolver.openInputStream(target)).use { it.boundedBytes(if(p.kind=="import") ContentPackage.MAX_BYTES else 32*1024*1024) } }
+                    val bytes=withContext(Dispatchers.IO) { requireNotNull(context.contentResolver.openInputStream(target)).use { it.boundedBytes(if(p.kind=="import") ContentPackage.MAX_PACKAGE else 32*1024*1024) } }
                     vm.gate.check(cap)
                     if(p.kind=="import") vm.repository.importContent(bytes) else vm.repository.restore(bytes,p.password)
                 } else {
@@ -167,10 +177,10 @@ private fun makePdf(csv:String):ByteArray {
         data.adventures.forEach { a -> FilterChip(adventure==a.id,{ adventure=a.id },label={ Text(a.title) }) }
         MetalButton(onClick={ start("content",adventure) },enabled=adventure.isNotBlank()) { Text("Esporta percorso .lumina") }
         OutlinedButton(onClick={ start("import") }) { Text("Importa come nuova avventura") }
-        Text("I pacchetti di questa versione contengono attività testuali, concetti e regole. Gli allegati multimediali non sono ancora supportati.")
+        Text("Il pacchetto contiene attività, concetti, regole e immagini assegnate. Le proposte da completare restano private. Con immagini serve Lumina aggiornato. Limite 24 MiB.")
         HorizontalDivider()
         Text("Backup completo cifrato",style=MaterialTheme.typography.titleMedium)
-        Text("Usa una passphrase di almeno 12 caratteri, diversa dal PIN, e conservala separatamente. Il backup include profili, risposte, diario e volumi personali. Esporta separatamente la libreria sonora dall’Officina → Suoni e musica; non include il PIN o le chiavi del dispositivo.")
+        Text("Usa una passphrase di almeno 12 caratteri, diversa dal PIN, e conservala separatamente. Il backup include profili, risposte, diario, archivio immagini e volumi personali. Limite 32 MiB. Esporta separatamente la libreria sonora dall’Officina → Suoni e musica; non include il PIN o le chiavi del dispositivo.")
         OutlinedTextField(password,{ password=it },Modifier.fillMaxWidth(),label={ Text("Passphrase del backup") },visualTransformation=PasswordVisualTransformation())
         MetalButton(onClick={ start("backup") },enabled=password.length>=12) { Text("Salva backup cifrato") }
         OutlinedButton(onClick={ start("restore") },enabled=password.length>=12) { Text("Ripristina da backup") }

@@ -114,7 +114,7 @@ internal fun AdventureStudio(vm: LuminaViewModel, onImport: () -> Unit) {
             onDismissRequest={ studio.state.sharedText=null },
             title={ Text("Testo ricevuto · ${text.length} caratteri") },
             text={ Text((if (active) "Usalo per ${w?.plan?.label}. Sostituirà il testo non ancora verificato."
-                else "Aprilo in Testo AI per verificarlo prima di salvarlo.")+"\n\n"+text.take(420),
+                else "Aprilo in «Importa o incolla» per verificarlo prima di salvarlo.")+"\n\n"+text.take(420),
                 Modifier.verticalScroll(rememberScrollState())) },
             confirmButton={ TextButton(onClick={
                 vm.action {
@@ -123,7 +123,7 @@ internal fun AdventureStudio(vm: LuminaViewModel, onImport: () -> Unit) {
                     if (active) studio.state.studioInput=text
                     else { studio.state.receive(text); onImport() }
                 }
-            }) { Text(if (active) "Usa per questo passaggio" else "Apri in Testo AI") } },
+            }) { Text(if (active) "Usa per questo passaggio" else "Apri in «Importa o incolla»") } },
             dismissButton={ TextButton(onClick={ studio.state.sharedText=null }) { Text("Scarta") } })
     }
     studio.confirm?.let { StudioConfirmation(studio,it) }
@@ -168,6 +168,12 @@ internal fun StepPreviewDialog(step: PendingStep, confirm: () -> Unit, dismiss: 
                         Text(scan.lastLines.joinToString("\n"), Modifier.testTag("studio-tail"))
                     }
                 }
+                val suggestions=if (unit!=null) unit.pictures + unit.activities.flatMap { it.pictures }
+                    else course?.allPictures().orEmpty()
+                if (suggestions.isNotEmpty()) {
+                    Text("Immagini proposte · ${suggestions.size}",style=MaterialTheme.typography.titleMedium)
+                    suggestions.forEach { p -> Text("${p.position.label} · ${p.title} · ${p.description}") }
+                }
                 if (unit != null) {
                     OutlinedButton(onClick={ showActivities = true }) { Text("Prova le attività") }
                 } else if (course != null) {
@@ -194,6 +200,8 @@ private fun StudioProgress(plan: AdventurePlan) {
     if (!plan.done) Text(if (plan.draft == null) "Primo passaggio · Solo indice" else "Indice verificato · Tappa ${completed + 1} di $total",
         color=MaterialTheme.colorScheme.primary, style=MaterialTheme.typography.labelLarge)
     Text(plan.label, Modifier.semantics { liveRegion=LiveRegionMode.Polite }, style=MaterialTheme.typography.titleMedium)
+    if (spec.encounterPlacement != EncounterPlacement.NONE)
+        Text("${spec.encounterPlacement.label} · ${spec.bossLabel()}", style = MaterialTheme.typography.bodyMedium)
     if (plan.draft == null) {
         Text("La prima risposta contiene i capitoli e i titoli delle tappe. Verifica l’indice anche se le tappe sono vuote. Lumina preparerà il prompt per la prima tappa.")
     } else {
@@ -205,6 +213,7 @@ private fun StudioProgress(plan: AdventurePlan) {
         if (!plan.done) {
             val readings = if (spec.readings == 1) "una lettura" else "${spec.readings} letture"
             Text("Chiedi $readings e ${spec.total} quiz per questa tappa. Ogni quiz deve avere soluzione, spiegazione e quattro aiuti.")
+            if (spec.mix && spec.matching > 0) Text("Abbinamenti · ${spec.matching * spec.multiplier} da ${spec.matchPairs} coppie ciascuno")
         }
     }
 }
@@ -219,17 +228,66 @@ private fun StudioSetup(studio: StudioController, onImport: () -> Unit) {
             modifier=Modifier.fillMaxWidth().testTag("studio-topic"),maxLines=5)
         val stops = s.chapters.toLong() * s.units
         Text("${s.school} · Capitoli ${s.chapters} · Tappe per capitolo ${s.units} · Letture per tappa ${s.readings} · Quiz per tappa ${s.total}")
+        if (s.mix && s.matching > 0) Text("Abbinamenti per tappa · ${s.matching * s.multiplier} da ${s.matchPairs} coppie ciascuno")
         if (stops in 1L..Int.MAX_VALUE.toLong()) {
             Text("Richieste previste · ${stops + 1} (una per l’indice e una per ciascuna tappa)")
         }
         OutlinedButton(onClick={ studio.showSettings=!studio.showSettings }) {
             Text(if (studio.showSettings) "Chiudi impostazioni" else "Struttura e obiettivi")
         }
-        if (studio.showSettings) ScriptSettings(s) { studio.spec=it }
+        if (studio.showSettings) {
+            ScriptSettings(s) { studio.spec=it }
+            StudioEncounters(s) { studio.spec=it }
+        } else if (s.encounterPlacement != EncounterPlacement.NONE) {
+            Text("${s.encounterPlacement.label} · ${s.bossLabel()}")
+        }
         PrimaryButton("Prepara il progetto",studio::start,enabled=s.topic.isNotBlank() && !studio.running)
         Text("Puoi usare la condivisione senza chiave API o il tuo servizio privato per la generazione automatica. Preparare il progetto non invia dati.")
     }
-    TextButton(onClick=onImport) { Text("Vuoi un’avventura completa in un solo file JSON? Apri Testo AI") }
+    TextButton(onClick=onImport) { Text("Vuoi un’avventura completa in un solo file JSON? Apri «Importa o incolla»") }
+}
+
+private fun ScriptSpec.bossLabel() = encounterBoss?.let { bestiary.getOrNull(it)?.name }
+    ?: if (encounterPlacement == EncounterPlacement.ADVENTURE) bestiary.first().name else "Alterna gli avversari"
+
+@Composable
+private fun StudioEncounters(spec: ScriptSpec, update: (ScriptSpec) -> Unit) {
+    Text("Scontri con i boss", style = MaterialTheme.typography.titleMedium)
+    var choosePlacement by remember { mutableStateOf(false) }
+    var chooseBoss by remember { mutableStateOf(false) }
+    Box {
+        OutlinedButton(onClick = { choosePlacement = true }, modifier = Modifier.testTag("studio-encounters")) {
+            Text(spec.encounterPlacement.label)
+        }
+        DropdownMenu(choosePlacement, { choosePlacement = false }) {
+            EncounterPlacement.entries.forEach { placement ->
+                DropdownMenuItem(text = { Text(placement.label) }, onClick = {
+                    update(spec.copy(encounterPlacement = placement))
+                    choosePlacement = false
+                })
+            }
+        }
+    }
+    if (spec.encounterPlacement == EncounterPlacement.NONE) return
+    Text("Lumina usa gli ultimi tre quiz disponibili per ogni scontro. Puoi cambiare avversario, durata e ricompensa nella bozza.",
+        style = MaterialTheme.typography.bodySmall)
+    Box {
+        OutlinedButton(onClick = { chooseBoss = true }, modifier = Modifier.testTag("studio-boss")) {
+            Text(spec.bossLabel())
+        }
+        DropdownMenu(chooseBoss, { chooseBoss = false }) {
+            if (spec.encounterPlacement != EncounterPlacement.ADVENTURE)
+                DropdownMenuItem(text = { Text("Alterna gli avversari") }, onClick = {
+                    update(spec.copy(encounterBoss = null))
+                    chooseBoss = false
+                })
+            bestiary.forEachIndexed { index, boss ->
+                DropdownMenuItem(text = { Text(boss.name) },
+                    leadingIcon = { BossPortrait(index, Modifier.size(44.dp)) },
+                    onClick = { update(spec.copy(encounterBoss = index)); chooseBoss = false })
+            }
+        }
+    }
 }
 
 @Composable
@@ -237,6 +295,8 @@ private fun CourseIndex(course: Adventure) {
     var preview by remember { mutableStateOf<UnitContent?>(null) }
     var selected by remember { mutableIntStateOf(-1) }
     Text(course.subject)
+    val count=course.allPictures().size
+    if(count>0) Text("Immagini proposte · $count. Dopo il salvataggio apri la bozza e seleziona Immagini per scegliere i file.")
     course.chapters.forEachIndexed { i,c ->
         TextButton(onClick={ selected=if (selected==i) -1 else i }) { Text("${i+1} · ${c.title}") }
         if (selected==i) {

@@ -68,7 +68,7 @@ object OutlineRecovery {
                 readings.all { it.concepts.isNotEmpty() && it.concepts.all(defined::contains) } &&
                 questions.all { q ->
                     q.type in AiAuthoring.quizTypes && q.hints.filter(String::isNotBlank).distinct().size == 4 &&
-                        q.explanation.isNotBlank() && q.answers.size < q.options.size &&
+                        q.explanation.isNotBlank() && (q.type == ActivityType.MATCH || q.answers.size < q.options.size) &&
                         q.concepts.isNotEmpty() && q.concepts.all(introduced::contains)
                 } && (!multiplayer || questions.chunked(2).all { pair ->
                     pair.size == 2 && pair[0].type == pair[1].type && pair[0].difficulty == pair[1].difficulty &&

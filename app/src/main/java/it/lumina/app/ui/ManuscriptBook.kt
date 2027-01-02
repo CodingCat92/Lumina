@@ -66,7 +66,9 @@ private fun leaves(data: AppData, profile: String): List<Leaf> {
                     ?.let { if (it.length <= 420) it else it.take(419).substringBeforeLast(' ') + "…" }
                     ?: if (mastery.validEvidence == 0) "Hai incontrato questo concetto. Puoi tornare alla lettura in «${chapter.title}»."
                     else "Nelle ultime prove valutabili hai risposto correttamente senza aiuti ${mastery.independent.quantity("volta","volte")} su ${mastery.validEvidence}."
-                add(Leaf(chapter.title,concept,mastery.state,note))
+                val images=rows.filter { it.versionId==version.id }.mapNotNull { readings[it.activityId] }
+                    .flatMap { it.pictures }.filter { it.position==PicturePosition.GRIMOIRE }.distinct()
+                add(Leaf(chapter.title,concept.copy(pictures=concept.pictures+images),mastery.state,note))
             }
         }
     }
@@ -224,6 +226,7 @@ private fun Folio(leaf:Leaf, index:Int, side:Int, modifier:Modifier) {
             Text(leaf.concept.definition,style=MaterialTheme.typography.bodyLarge,
                 color=ink,lineHeight=28.sp,modifier=Modifier.fillMaxWidth())
         }
+        CoursePictures(leaf.concept.pictures)
         TextButton({expanded=!expanded},modifier=Modifier.testTag("codex-note-$index")) {
             Text(if(expanded) "Chiudi la nota" else "Apri la nota a margine",
                 color=rubric,textAlign=TextAlign.Center,fontWeight=FontWeight.Bold)

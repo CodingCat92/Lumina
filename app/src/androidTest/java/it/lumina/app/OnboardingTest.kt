@@ -131,9 +131,10 @@ class OnboardingTest {
         navigate("Officina del docente")
         compose.onNodeWithText("Apri l’Officina").assertExists()
         enterWorkshopPin(pin)
-        compose.waitUntil(60000) { compose.onAllNodesWithText("Testo AI").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(60000) { compose.onAllNodesWithText("ChatGPT").fetchSemanticsNodes().isNotEmpty() }
         compose.captureVisual("app-officina")
-        compose.onNodeWithText("Testo AI").performScrollTo().performClick()
+        compose.onNodeWithText("ChatGPT").performScrollTo().performClick()
+        compose.onNodeWithText("Importa o incolla").performClick()
         compose.onNodeWithText("Incolla il risultato strutturato dell’AI").performScrollTo().performTextReplacement("{non valido}")
         submit("Controlla e mostra anteprima")
         compose.waitUntil(30000) { compose.onAllNodesWithText("Importazione da correggere").fetchSemanticsNodes().isNotEmpty() }
@@ -232,7 +233,8 @@ B) Roma
     }
 
     private fun recoverOutline() {
-        navigate("Testo AI")
+        navigate("ChatGPT")
+        compose.onNodeWithText("Importa o incolla").performClick()
         submit("JSON rigoroso")
         val index="@LUMINA 2 @REGNO Italiano @AVVENTURA Giovanni Verga e il Verismo " +
             "@CAPITOLO Vita e stile @AMBIENTE Biblioteca arcana @NARRAZIONE Trova gli indizi. " +

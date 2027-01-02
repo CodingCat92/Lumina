@@ -49,6 +49,37 @@ $questions
         assertEquals(before, LuminaJson.encodeToString(plan))
     }
 
+    @Test fun guidedEncountersAreLocalAndSurviveStepMerges() {
+        val settings = spec.copy(chapters = 2, units = 2)
+        val outline = index(settings)
+        val ordinary = AdventurePlan.start(settings)
+        for ((placement, expected) in listOf(
+            EncounterPlacement.NONE to listOf(null, null, null, null),
+            EncounterPlacement.ADVENTURE to listOf(null, null, null, 0),
+            EncounterPlacement.CHAPTER to listOf(null, 0, null, 1),
+            EncounterPlacement.UNIT to listOf(0, 1, 2, 3)
+        )) {
+            val configured = AdventurePlan.start(settings.copy(encounterPlacement = placement))
+            assertEquals(ordinary.prompt(), configured.prompt())
+            var plan = configured.accept(outline)
+            assertEquals(ordinary.accept(outline).prompt(), plan.prompt())
+            val original = requireNotNull(plan.draft)
+            assertEquals(expected, original.units().map { original.duelFor(it.id)?.boss })
+            for (target in original.units()) {
+                plan = plan.accept(unit(target.title))
+                plan = LuminaJson.decodeFromString<AdventurePlan>(LuminaJson.encodeToString(plan))
+            }
+            val complete = requireNotNull(plan.draft)
+            assertEquals(expected, complete.units().map { complete.duelFor(it.id)?.boss })
+        }
+        val fixed = settings.copy(encounterPlacement = EncounterPlacement.UNIT, encounterBoss = 5)
+        val draft = requireNotNull(AdventurePlan.start(fixed).accept(outline).draft)
+        assertTrue(draft.units().all { it.encounter?.boss == 5 })
+        assertThrows(IllegalArgumentException::class.java) {
+            AdventurePlan.start(fixed.copy(encounterBoss = bestiary.size))
+        }
+    }
+
     @Test fun indexThenUnitsResumeAndPublish() {
         val s = spec.copy(chapters = 2, units = 2, reviewEvery = 2, relic = true, lines = true, adventures = 5)
         val start = AdventurePlan.start(s)

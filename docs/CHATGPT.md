@@ -1,8 +1,8 @@
 # Creare un’avventura con ChatGPT
 
-Entra in **Officina del docente → ChatGPT** con il PIN. Qui costruisci l’avventura in sequenza, prima l’indice e poi una tappa per risposta, usando Lumina Script 2. Puoi provare subito con il tuo ChatGPT. Per far lavorare il tablet su tutte le tappe in automatico serve un servizio privato configurato una volta.
+Entra in **Officina del docente → ChatGPT → Progetto guidato** con il PIN. Qui costruisci l’avventura in sequenza, prima l’indice e poi una tappa per risposta, usando Lumina Script 2. Puoi provare subito con il tuo ChatGPT. Per far lavorare il tablet su tutte le tappe in automatico serve un servizio privato configurato una volta.
 
-Se vuoi ottenere tutto in un solo file, scegli invece **Officina del docente → Testo AI → JSON rigoroso → Avventura completa** e segui la [guida al JSON didattico](TESTO-AI-JSON.md).
+Se vuoi ottenere tutto in un solo file, scegli invece **Officina del docente → ChatGPT → Importa o incolla → JSON rigoroso → Avventura completa** e segui la [guida al JSON didattico](TESTO-AI-JSON.md).
 
 | Obiettivo | Come arriva il testo | Cosa preparare |
 |---|---|---|
@@ -14,10 +14,18 @@ Se vuoi ottenere tutto in un solo file, scegli invece **Officina del docente →
 
 1. In **Argomento dell’avventura** scrivi, per esempio, *Alessandro Manzoni e I promessi sposi. Parti dal contesto storico e segui le scelte dei personaggi fino alla conclusione.*
 2. Apri **Struttura e obiettivi**. Scegli Italiano, terza media e l’obiettivo *Distinguere i fatti storici dalle vicende inventate e motivare le scelte dei personaggi*. Evita i dati degli alunni.
-3. Per la prima prova scegli un capitolo con una tappa, due letture da circa 100 parole e cinque quiz. Puoi specificare singola scelta, più risposte corrette e vero/falso. In multiplayer il numero è **per giocatore**. Le letture sono comuni e le domande sono distinte.
+3. Per la prima prova scegli un capitolo con una tappa, due letture da circa 100 parole e cinque quiz. Puoi scegliere fra scelta singola, scelta multipla, vero/falso e abbinamenti. In multiplayer il numero è **per giocatore**. Le letture sono comuni e le domande sono distinte.
 4. Tocca **Prepara il progetto**. Questa operazione salva le impostazioni sul tablet. **Leggi richiesta** mostra il testo che puoi inviare. Scegli una delle tre modalità descritte sotto.
 5. In **Indice e anteprima** apri un capitolo e prova le tappe pronte. Controlla fonti, date, accuratezza delle soluzioni e coerenza con le letture. Dopo l’ultimo passaggio scegli **Salva come bozza → Conferma**.
 6. In **Percorsi** puoi correggere la bozza, pubblicarla e assegnarla ai profili desiderati. Solo il docente può farlo.
+
+### Abbinamenti e scontri nel progetto guidato
+
+Prima di preparare il progetto apri **Struttura e obiettivi → Scegli il numero per tipologia**. Per ottenere cinque quiz per tappa, per esempio, imposta due scelte singole, una multipla, un vero/falso e un abbinamento. Scegli **Coppie per abbinamento** e **Relazione**. Puoi richiedere parole e definizioni, sinonimi, contrari, traduzioni o rapporti di causa ed effetto. Per una traduzione specifica le lingue negli obiettivi.
+
+Un abbinamento con quattro coppie conta come **un quiz**. In multiplayer un abbinamento a testa richiede due esercizi diversi sullo stesso concetto. L’anteprima conta anche gli abbinamenti e le singole coppie. Se l’ultima attività è un abbinamento, prima di `@FINE_TAPPA` deve comparire `@FINE_ABBINAMENTO`. Vedi l’[esempio completo](SCRIPT.md#abbinamenti-in-lumina-script-2).
+
+In **Scontri con i boss** puoi lasciare **Nessuno scontro** oppure scegliere la fine dell’avventura, di ogni capitolo o di ogni tappa. Per più scontri puoi alternare gli avversari o sceglierne uno fisso. Lumina applica queste impostazioni sul dispositivo dopo l’approvazione dell’indice. Puoi modificarle nella bozza.
 
 ### Prova immediata con ChatGPT
 
@@ -76,7 +84,7 @@ Gli eventuali numeri di riga si riferiscono al testo ricomposto. Dopo un errore 
 
 ### Se ChatGPT ha restituito solo titoli
 
-Se hai conservato solo il testo dell’indice e vuoi chiedere un file JSON con le attività, usa [il recupero dell’indice in Testo AI](TESTO-AI-JSON.md#recuperare-un-indice). La scheda ChatGPT è invece pensata per i progetti a più passaggi.
+Se hai conservato solo il testo dell’indice e vuoi chiedere un file JSON con le attività, usa [il recupero dell’indice in Importa o incolla](TESTO-AI-JSON.md#recuperare-un-indice). Per riprendere la preparazione a tappe torna in **ChatGPT → Progetto guidato**.
 
 Per esempio, per *Giovanni Verga e il Verismo* con due capitoli e tre tappe ciascuno, la prima risposta può contenere questa coppia di righe.
 

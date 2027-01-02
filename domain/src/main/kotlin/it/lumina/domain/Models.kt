@@ -1,13 +1,16 @@
+@file:OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+
 package it.lumina.domain
 
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.EncodeDefault
 import java.util.UUID
 
 fun newId(): String = UUID.randomUUID().toString()
 @Serializable enum class ActivityType(val title: String, val graded: Boolean = true) {
     TEXT("Microtesto", false), SINGLE("Scelta singola"), MULTIPLE("Scelta multipla"),
     TRUE_FALSE("Vero o falso"), COMPLETION("Completamento"), SHORT("Risposta breve"),
-    OPEN("Risposta aperta", false), MATCH("Associazioni"), ORDER("Ordinamento"),
+    OPEN("Risposta aperta", false), MATCH("Abbinamento"), ORDER("Ordinamento"),
     REFLECTION("Specchio della conoscenza", false)
 }
 @Serializable enum class TimerMode { FREE, STOPWATCH, CHALLENGE, COUNTDOWN }
@@ -21,13 +24,21 @@ fun newId(): String = UUID.randomUUID().toString()
     val explanation: String = "", val concepts: List<String> = emptyList(), val required: Boolean = true,
     val reviewable: Boolean = true, val difficulty: Int = 1,
     val readingTarget: Int = 0, val readingTargetLines: Boolean = false,
-    val normalization: Normalization = Normalization(), val timer: TimerMode = TimerMode.FREE, val seconds: Int = 60
+    val normalization: Normalization = Normalization(), val timer: TimerMode = TimerMode.FREE, val seconds: Int = 60,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val pictures: List<CoursePicture> = emptyList()
 )
-@Serializable data class UnitContent(val id: String = newId(), val title: String = "Nuova tappa", val activities: List<Activity> = emptyList())
-@Serializable data class Concept(val id: String = newId(), val title: String = "", val definition: String = "")
+@Serializable data class UnitContent(val id: String = newId(), val title: String = "Nuova tappa", val activities: List<Activity> = emptyList(),
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val pictures: List<CoursePicture> = emptyList(),
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val encounter: EncounterConfig? = null
+)
+@Serializable data class Concept(val id: String = newId(), val title: String = "", val definition: String = "",
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val pictures: List<CoursePicture> = emptyList()
+)
 @Serializable data class Chapter(
     val id: String = newId(), val title: String = "Nuovo capitolo", val setting: String = "Foresta incantata",
-    val narrative: String = "", val concepts: List<Concept> = emptyList(), val units: List<UnitContent> = emptyList()
+    val narrative: String = "", val concepts: List<Concept> = emptyList(), val units: List<UnitContent> = emptyList(),
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val pictures: List<CoursePicture> = emptyList(),
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val encounter: EncounterConfig? = null
 )
 @Serializable enum class UnlockMode { COMPLETION, MASTERY }
 @Serializable data class LearningRules(
@@ -42,7 +53,9 @@ fun newId(): String = UUID.randomUUID().toString()
 @Serializable data class Adventure(
     val id: String = newId(), val title: String = "", val subject: String = "",
     val chapters: List<Chapter> = emptyList(), val rules: LearningRules = LearningRules(),
-    val missions: List<MissionDefinition> = emptyList(), val relic:Relic?=null
+    val missions: List<MissionDefinition> = emptyList(), val relic:Relic?=null,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val pictures: List<CoursePicture> = emptyList(),
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val encounter: EncounterConfig? = null
 ) { fun units() = chapters.flatMap { it.units }; fun activities() = units().flatMap { it.activities } }
 @Serializable enum class Guardian(val title: String, val creature: String, val motto: String) {
     FENN("Fenn", "Volpe arcana", "Ogni domanda può aprire una nuova strada."),
@@ -56,6 +69,8 @@ fun newId(): String = UUID.randomUUID().toString()
     val reducedMotion: Boolean = false, val focus: Boolean = false, val timerDisabled: Boolean = true,
     val readableFont: Boolean = true, val tts: Boolean = false, val speechRate: Float = .9f, val guardianSelectionRequired: Boolean = false,
     val audio: AudioPreferences = AudioPreferences(),
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val noFlashes:Boolean=false,
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val battleSpeed:Float=1f,
     val theatre:Theatre=Theatre(),val economy:Economy=Economy(),val vault:Vault=Vault()
 )
 @Serializable data class Evidence(val activityId: String, val correct: Boolean, val help: Int, val at: Long)

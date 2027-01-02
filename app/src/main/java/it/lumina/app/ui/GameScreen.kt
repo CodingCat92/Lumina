@@ -15,9 +15,11 @@ import it.lumina.app.data.*
 import it.lumina.domain.*
 
 @Composable fun GameSetup(data:AppData,vm:LuminaViewModel,busy:Boolean) {
+    var cooperative by rememberSaveable { mutableStateOf(false) }
     var profileId by remember { mutableStateOf(data.profiles.firstOrNull()?.id) }; var versionId by remember { mutableStateOf<String?>(null) }
     var selected by remember { mutableStateOf(setOf<String>()) }; var count by remember { mutableStateOf("3") }; var guardian by remember { mutableStateOf(Guardian.NAMI) }
     val course=data.versions.find { it.id==versionId }?.let { LuminaJson.decodeFromString<Adventure>(it.content) }
+    val available=course?.units()?.any { it.id in selected && course.duelFor(it.id)!=null }==true
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)) {
         SceneHeader("Multiplayer con ospite",art=ArtLibrary.setting("Isole celesti"))
         Text("Stesso tablet, turni separati. Letture condivise, quiz distinti. Verifica che le domande siano diverse anche nel significato e di difficoltà comparabile. Nessun profilo permanente per l’ospite.")
@@ -26,11 +28,15 @@ import it.lumina.domain.*
         course?.units()?.forEach { u -> SettingToggle(u.title,u.id in selected) { selected=if(it) selected+u.id else selected-u.id } }
         OutlinedTextField(count,{ count=it.filter(Char::isDigit) },label={ Text("Quiz per giocatore per tappa") })
         Text("Occorrono almeno ${(count.toIntOrNull() ?: 0)*2} quiz distinti per tappa. Le tappe selezionate devono essere consecutive.")
+        if(available) {
+            SettingToggle("Cooperativa · due Custodi contro il Boss",cooperative) { cooperative=it }
+            Text("Stesso scudo, quiz diversi a turni. I punti dell’ospite restano temporanei. Nelle tappe prive di Boss si gioca normalmente.")
+        } else Text("Per la cooperativa scegli una tappa con un Boss pubblicato.")
         Text("Custode dell’ospite")
         GuardianArt(guardian,Modifier.width(100.dp).height(150.dp))
         Guardian.entries.forEach { g -> FilterChip(guardian==g,{ guardian=g },label={ Text(g.title) }) }
         PrimaryButton("Avvia sessione multiplayer",{ vm.action {
-            vm.repository.startGame(requireNotNull(profileId),requireNotNull(versionId),requireNotNull(course).units().filter { it.id in selected }.map { it.id },guardian,count.toInt())
+            vm.repository.startGame(requireNotNull(profileId),requireNotNull(versionId),requireNotNull(course).units().filter { it.id in selected }.map { it.id },guardian,count.toInt(),cooperative && available)
             vm.selected.value=profileId; vm.currentSession.value=null; vm.gate.close(); vm.gameOpen.value=true
         } },enabled=!busy && selected.isNotEmpty() && (count.toIntOrNull() ?: 0)>0)
     }
@@ -77,14 +83,22 @@ import it.lumina.domain.*
     var help by rememberSaveable(row.id,state.unitIndex,s.cursor,state.guestCursor,guestTurn) { mutableIntStateOf(0) }
     var reread by remember { mutableStateOf(false) }; var abandoning by remember { mutableStateOf(false) }
     BackHandler { suspendGame() }
-    if(reread) ManuscriptDialog(onDismissRequest={ reread=false },title={ Text("Letture condivise") },text={ Column(Modifier.verticalScroll(rememberScrollState())) { unit.activities.filter { it.type==ActivityType.TEXT }.forEach { Text(it.prompt); Text(it.body) } } },confirmButton={ TextButton(onClick={ reread=false }) { Text("Torna al turno") } })
+    if(reread) ManuscriptDialog(onDismissRequest={ reread=false },title={ Text("Letture condivise") },text={ Column(Modifier.verticalScroll(rememberScrollState())) { unit.activities.filter { it.type==ActivityType.TEXT }.forEach { IllustratedText(it) } } },confirmButton={ TextButton(onClick={ reread=false }) { Text("Torna al turno") } })
     Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal=24.dp,vertical=12.dp),
         verticalArrangement=Arrangement.spacedBy(10.dp)) {
         key(row.id,draftKey,finished) {
-            Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()),
-                verticalArrangement=Arrangement.spacedBy(14.dp)) {
-                SceneHeader("Multiplayer · ${unit.title}",art=ArtLibrary.setting(course.chapters.first { chapter -> chapter.units.any { it.id==unit.id } }.setting))
-                if(!prefs.focus) PageEntrance(draftKey) {
+            val fight=remember(s.duel) { s.fight() }
+            val inArena=state.cooperative && fight!=null && (finished || activity.type.graded && playerAnswers+state.guestCursor>=fight.start)
+            ArenaLayout(inArena,arena={
+                if(fight!=null) {
+                    val guestAttacks=fight.turn>0 && fight.turn%2==0
+                    Text("Cooperativa · ${unit.title}",style=MaterialTheme.typography.titleMedium)
+                    BattlePanel(fight,if(guestAttacks) state.guardian else Guardian.valueOf(profile.guardian),
+                        if(guestAttacks) 1 else guardianStage(data,profile),prefs,finished,fight.turn>0)
+                }
+            }) {
+                if(!inArena) SceneHeader("Multiplayer · ${unit.title}",art=ArtLibrary.setting(course.chapters.first { chapter -> chapter.units.any { it.id==unit.id } }.setting))
+                if(!prefs.focus && fight==null) PageEntrance(draftKey) {
                     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceEvenly) {
                         listOf(Guardian.valueOf(profile.guardian),state.guardian).forEachIndexed { i,g ->
                             Box(Modifier.size(100.dp),contentAlignment=Alignment.Center) {
@@ -103,19 +117,19 @@ import it.lumina.domain.*
                     if(gifts.isNotBlank()) Text("Tesori di ${profile.name}\n$gifts")
                     Text("${profile.name}: ${own.count { it.correct==true }}/${own.size} risposte corrette. Progressi e ricompense salvati.")
                     Text("Ospite (${state.guardian.title}): ${state.answers.count { it.correct }*10} punti temporanei nella sessione.")
+                    CoursePictures(unit.pictures,PicturePosition.SUMMARY)
                     Text("Rivedi le risposte",style=MaterialTheme.typography.titleLarge)
                     (own.map { Triple(it.activityId,LuminaJson.decodeFromString<List<String>>(it.response),profile.name) }+state.answers.filter { it.activityId in state.guestQuizIds[state.unitIndex] }.map { Triple(it.activityId,it.response,"Ospite") }).forEach { (id,values,name) ->
                         val a=course.activities().first { it.id==id }
-                        LuminaCard { Text("$name · ${a.prompt}"); Text("Risposta: ${AnswerReview.response(a,values)}"); Text("Soluzione: ${AnswerReview.solution(a)}"); Text(a.explanation) }
+                        LuminaCard { Text(name); IllustratedText(a); Text("Risposta: ${AnswerReview.response(a,values)}"); Text("Soluzione: ${AnswerReview.solution(a)}"); Text(a.explanation) }
                     }
                     if(state.unitIndex+1<state.unitIds.size) PrimaryButton("Prossima tappa",{ vm.action { vm.repository.nextGameUnit(row.id,profile.id) } },enabled=!busy)
                     else PrimaryButton("Termina e cancella i dati dell’ospite",{ vm.action { vm.repository.endGame(row.id,profile.id); vm.gameOpen.value=false } },enabled=!busy)
                 } else {
                     Text(if(activity.type==ActivityType.TEXT) "Lettura condivisa" else if(guestTurn) "Turno dell’ospite · ${state.guardian.title}" else "Turno di ${profile.name}",style=MaterialTheme.typography.titleLarge)
                     LuminaCard(Modifier.fillMaxWidth()) {
-                        Text(activity.prompt,style=MaterialTheme.typography.titleLarge)
-                        if(activity.body.isNotBlank()) Text(activity.body,style=MaterialTheme.typography.bodyLarge)
-                        ActivityInput(activity,response,{ response=it },busy || !guestTurn && s.submitted)
+                        IllustratedText(activity)
+                        ActivityInput(activity,response,{ response=it },busy || !guestTurn && s.submitted,showPairFeedback=false)
                     }
                     TextButton(onClick={ reread=true }) { Text("Rileggi") }
                     // Solution-bearing hints are deferred until both participants finish their block.

@@ -6,11 +6,19 @@
 
 Applicazione Android nativa con attività offline per costruire ed esplorare percorsi didattici con un Custode fantasy. Progetto in italiano, pensato per tablet e per l’uso sullo stesso dispositivo da parte di docente e alunni.
 
-## Versione del codice sorgente 0.13.2-alpha
+## Versione del codice sorgente 0.14.0-alpha
 
 Questo repository contiene un incremento funzionante del progetto, **non la versione finale delle specifiche 1.0**. Il ciclo essenziale collega editor, pubblicazione, assegnazione, prove, progressi persistenti e ricompense. [ROADMAP.md](ROADMAP.md) e [matrice dei requisiti](docs/REQUIREMENTS.md) distinguono implementazione attuale, parti parziali e lavoro restante. Non usare l’alpha come unica copia di dati scolastici importanti.
 
 [Direzione grafica cinematografica](docs/CINEMATIC-DESIGN.md) · [Conservazione dei dati, PIN e firma degli aggiornamenti](docs/UPDATES.md)
+
+### Arena, immagini e abbinamenti
+
+Prova [La sfida del Lupo astrale](demo/Lupo-astrale.lumina) con **Officina → Trasferimenti → Importa come nuova avventura**, poi pubblica la bozza sul profilo scelto. È una lettura illustrata con sei prove e un Boss, compatibile anche con tre quiz per giocatore.
+
+In **Percorsi → Modifica** trovi **Boss e arena** e **Immagini**. Il **Grimorio** include il bestiario e **Allenamento** consente il recupero immediato. **ChatGPT** riunisce progetto guidato e importazione manuale.
+
+[Guida al combattimento e al recupero](docs/ARENA.md) · [Guida del docente](docs/TEACHER.md) · [Verifiche della 0.14](docs/testing/RESULTS-0.14.md)
 
 ### Verificare una risposta prima di aggiungerla
 
@@ -20,13 +28,13 @@ In **Officina → ChatGPT** incolla una risposta o usa **Apri risposta da file**
 
 ### Da un indice a un’avventura completa
 
-In **Officina → Testo AI → JSON rigoroso**, seleziona **Avventura completa** e incolla l’indice su Verga. Tocca **Controlla e mostra anteprima**. Puoi salvare l’indice o generare il prompt per completarlo. Per provare l’intera procedura senza contattare un assistente esterno usa il file di risposta verificato.
+In **Officina → ChatGPT → Importa o incolla → JSON rigoroso**, seleziona **Avventura completa** e incolla l’indice su Verga. Tocca **Controlla e mostra anteprima**. Puoi salvare l’indice o generare il prompt per completarlo. Per provare l’intera procedura senza contattare un assistente esterno usa il file di risposta verificato.
 
 [Indice di Verga](https://github.com/CodingCat92/Lumina/releases/download/v0.13.1-alpha/Verga-indice.txt) · [Prompt di completamento](https://github.com/CodingCat92/Lumina/releases/download/v0.13.1-alpha/Verga.prompt.txt) · [Avventura pronta](https://github.com/CodingCat92/Lumina/releases/download/v0.13.1-alpha/Verga.json)
 
-### Testo AI e file JSON
+### Importazione del testo o di un file JSON
 
-**Officina → Testo AI → JSON rigoroso** prepara il prompt e lo schema per l’ambito selezionato. Con **Apri file .json** scegli la risposta dell’assistente e premi **Controlla e mostra anteprima**. Solo dopo un controllo completo e una conferma, il materiale diventa una bozza modificabile in **Percorsi**. Gli errori indicano il campo da correggere o la posizione nel file.
+**Officina → ChatGPT → Importa o incolla → JSON rigoroso** prepara il prompt e lo schema per l’ambito selezionato. Con **Apri file .json** scegli la risposta dell’assistente e premi **Controlla e mostra anteprima**. Solo dopo un controllo completo e una conferma, il materiale diventa una bozza modificabile in **Percorsi**. Gli errori indicano il campo da correggere o la posizione nel file.
 
 [Guida al JSON didattico](docs/TESTO-AI-JSON.md) · [Scarica Manzoni.json](https://github.com/CodingCat92/Lumina/releases/download/v0.13.1-alpha/Manzoni.json) · [Schema con le quantità iniziali](docs/schema/lumina-didattica-1.schema.json)
 
@@ -71,7 +79,7 @@ In **Custode → Apri il Santuario** osserva da vicino le forme sbloccate. Ogni 
 
 ### Lumina Script 2
 
-Da **Officina → Testo AI → Formati precedenti** puoi preparare un indice, sviluppare una tappa alla volta o importare un’avventura completa. Il prompt chiede testo strutturato. Il centro di validazione permette di correggere un singolo quiz prima di salvare la bozza.
+Da **Officina → ChatGPT → Importa o incolla → Formati precedenti** puoi preparare un indice, sviluppare una tappa alla volta o importare un’avventura completa. Il prompt chiede testo strutturato. Il centro di validazione permette di correggere un singolo quiz prima di salvare la bozza.
 
 [Guida e formati](docs/SCRIPT.md) · [Scarica Manzoni.txt](https://github.com/CodingCat92/Lumina/releases/download/v0.13.1-alpha/Manzoni.txt) · [Leggi l’esempio](domain/src/test/resources/Manzoni.txt)
 
@@ -143,7 +151,7 @@ La workflow `Android` compila, esegue test JVM/Room, Android Lint, compila i tes
 - [Architettura](ARCHITECTURE.md), [database](docs/DATABASE.md), [privacy e sicurezza](docs/SECURITY.md).
 - [Manuale docente](docs/TEACHER.md), [guida alunno](docs/STUDENT.md).
 - [Punteggi](docs/REWARDS.md), [Memoria di Lumina](docs/LEARNING.md).
-- [Formato pacchetti e backup](docs/PACKAGES.md), [schema dei pacchetti](docs/schema/lumina-v2.schema.json), [schema di Testo AI](docs/schema/lumina-didattica-1.schema.json).
+- [Formato pacchetti e backup](docs/PACKAGES.md), [schema dei pacchetti](docs/schema/lumina-v2.schema.json), [percorsi illustrati](docs/schema/lumina-v3.schema.json), [schema del JSON didattico](docs/schema/lumina-didattica-1.schema.json).
 - [Roadmap](ROADMAP.md), [requisiti](docs/REQUIREMENTS.md), [changelog](CHANGELOG.md), [test](docs/testing/RESULTS.md).
 - [Asset e licenze](docs/ASSETS.md).
 

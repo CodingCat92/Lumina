@@ -27,19 +27,29 @@ import kotlinx.serialization.encodeToString
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable fun WorkshopScreen(data:AppData,vm:LuminaViewModel,busy:Boolean) {
+    var fileMode by rememberSaveable { mutableStateOf(false) }
     var tab by rememberSaveable { mutableStateOf("Percorsi") }; var editing by rememberSaveable { mutableStateOf<String?>(null) }; var addingProfile by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(vm.authoring.openStudio) {
         if(vm.authoring.openStudio) {
             editing=null
             addingProfile=false
-            tab="ChatGPT"
+            tab="ChatGPT"; fileMode=false
             vm.authoring.openStudio=false
         }
     }
     LaunchedEffect(vm.authoring.fileReady) {
         if(vm.authoring.fileReady) {
-            tab="Testo AI"
+            tab="ChatGPT"; fileMode=true
             vm.authoring.fileReady=false
+        }
+    }
+    LaunchedEffect(vm.pictureReturn) {
+        vm.pictureReturn?.let { request ->
+            if (request.course.isEmpty()) {
+                tab="Immagini"
+                editing=null
+                vm.pictureReturn=null
+            } else editing=request.course
         }
     }
     val row=data.adventures.find { it.id==editing }
@@ -47,7 +57,7 @@ import kotlinx.serialization.encodeToString
     if(addingProfile) { Column { TextButton(onClick={ addingProfile=false }) { Text("Torna ai profili") }; ProfileForm("Un nuovo esploratore",busy) { name,g,gn -> vm.action { vm.repository.createProfile(name,g,gn); addingProfile=false } } }; return }
     Column(Modifier.fillMaxSize().padding(20.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
         Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) { CinematicIcon(Icons.Default.Handyman,null,Modifier.size(42.dp)); Text("Officina del docente",style=MaterialTheme.typography.headlineMedium,modifier=Modifier.weight(1f)); TextButton(onClick={ vm.gate.close() }) { CinematicIcon(Icons.Default.Lock,null); Text("Blocca") } }
-        Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) { listOf("Percorsi","Cestino","Profili","Report","Testo AI","ChatGPT","Multiplayer","Suoni e musica","Trasferimenti","Economia e Custodi","Azzeramenti","PIN").forEach { label -> FilterChip(tab==label,{ tab=label },label={ Text(label) }) } }
+        Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) { listOf("Percorsi","Cestino","Profili","Report","ChatGPT","Immagini","Multiplayer","Suoni e musica","Trasferimenti","Economia e Custodi","Azzeramenti","PIN").forEach { label -> FilterChip(tab==label,{ tab=label; if(label=="ChatGPT") fileMode=false },label={ Text(label) }) } }
         when(tab) {
             "Economia e Custodi" -> EconomyPanel(data,vm,busy)
             "Percorsi" -> LazyColumn(verticalArrangement=Arrangement.spacedBy(14.dp)) {
@@ -71,8 +81,16 @@ import kotlinx.serialization.encodeToString
             "Report" -> ReportsPanel(data,vm)
             "Suoni e musica" -> SoundPanel(data,vm,busy)
             "Multiplayer" -> GameSetup(data,vm,busy)
-            "Testo AI" -> AiPanel(data,vm,busy)
-            "ChatGPT" -> AdventureStudio(vm) { tab = "Testo AI" }
+            "Immagini" -> PictureArchive(vm,busy)
+            "ChatGPT" -> {
+                Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+                    FilterChip(!fileMode,{ fileMode=false },label={ Text("Progetto guidato") })
+                    FilterChip(fileMode,{ fileMode=true },label={ Text("Importa o incolla") })
+                }
+                Box(Modifier.weight(1f)) {
+                    if(fileMode) AiPanel(data,vm,busy) else AdventureStudio(vm) { fileMode=true }
+                }
+            }
             "Trasferimenti" -> TransfersPanel(data,vm)
             "Azzeramenti" -> ResetPanel(data,vm,busy,onBackup={ tab="Trasferimenti" },onTrash={ tab="Cestino" })
             "PIN" -> PinChangePanel(vm,busy)
@@ -119,12 +137,15 @@ import kotlinx.serialization.encodeToString
     Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(16.dp)) { Text("Modifica il PIN docente",style=MaterialTheme.typography.titleLarge); Text("È sempre necessario conoscere il PIN precedente."); PinField("PIN precedente",old,{ old=it }); PinField("Nuovo PIN",pin,{ pin=it }); PinField("Conferma nuovo PIN",confirm,{ confirm=it }); PrimaryButton("Modifica e blocca",{ val previous=old; val next=pin; val repeated=confirm; old=""; pin=""; confirm=""; vm.action { vm.gate.change(previous,next,repeated) } },enabled=!busy && old.length==6 && pin.length==6 && pin==confirm) }
 }
 @Composable fun AdventureEditor(row:AdventureRow,data:AppData,vm:LuminaViewModel,busy:Boolean,onBack:()->Unit) {
+    var imagesOpen by remember(row.id) { mutableStateOf(vm.pictureReturn?.course==row.id) }
+    LaunchedEffect(vm.pictureReturn) { if(vm.pictureReturn?.course==row.id) imagesOpen=true }
     var draft by remember(row.id) { mutableStateOf(LuminaJson.decodeFromString<Adventure>(row.draft)) }
     val undo=remember(row.id) { mutableStateListOf<Adventure>() }; val redo=remember(row.id) { mutableStateListOf<Adventure>() }
     var chapterId by rememberSaveable(row.id) { mutableStateOf(draft.chapters.firstOrNull()?.id) }
     var unitId by rememberSaveable(row.id) { mutableStateOf(draft.units().firstOrNull()?.id) }
     var activityId by rememberSaveable(row.id) { mutableStateOf<String?>(null) }
     var pane by rememberSaveable { mutableIntStateOf(0) }; var errors by remember { mutableStateOf<List<String>?>(null) }; var preview by remember { mutableStateOf<List<Activity>?>(null) }; var pendingDelete by remember { mutableStateOf<(() -> Unit)?>(null) }
+    var bossesOpen by remember { mutableStateOf(false) }
     var publishing by remember { mutableStateOf(false) }; var missionsOpen by remember { mutableStateOf(false) }
     val chapter=draft.chapters.find { it.id==chapterId }; val unit=chapter?.units?.find { it.id==unitId }; val activity=unit?.activities?.find { it.id==activityId }
     fun change(next:Adventure) { undo.add(draft); redo.clear(); draft=next; vm.action { vm.repository.saveDraft(next) } }
@@ -139,8 +160,10 @@ import kotlinx.serialization.encodeToString
             IconButton(onClick={ if(undo.isNotEmpty()) { redo.add(draft); draft=undo.removeAt(undo.lastIndex); val save=draft; vm.action { vm.repository.saveDraft(save) } } },enabled=undo.isNotEmpty()) { CinematicIcon(Icons.AutoMirrored.Filled.Undo,"Annulla") }
             IconButton(onClick={ if(redo.isNotEmpty()) { undo.add(draft); draft=redo.removeAt(redo.lastIndex); val save=draft; vm.action { vm.repository.saveDraft(save) } } },enabled=redo.isNotEmpty()) { CinematicIcon(Icons.AutoMirrored.Filled.Redo,"Ripristina") }
             OutlinedButton(onClick={ preview=unit?.activities ?: draft.activities() },enabled=draft.activities().isNotEmpty()) { Text("Anteprima") }
+            OutlinedButton(onClick={ imagesOpen=true }) { Text("Immagini") }
+            OutlinedButton(onClick={ bossesOpen=true }) { Text("Boss e arena") }
             OutlinedButton(onClick={ missionsOpen=true }) { Text("Missioni") }
-            MetalButton(onClick={ val problems=Validator.adventure(draft)+AiAuthoring.structureErrors(draft); if(problems.isNotEmpty()) errors=problems else publishing=true },enabled=!busy) { Text("Pubblica") }
+            MetalButton(onClick={ val problems=Validator.adventure(draft)+AiAuthoring.structureErrors(draft)+draft.pictureProblems(); if(problems.isNotEmpty()) errors=problems else publishing=true },enabled=!busy) { Text("Pubblica") }
         }
         Text("Modifica la bozza, poi pubblica per aggiornare Avventura, Mappa, Allenamento, Grimorio e Progressi dei profili scelti.",style=MaterialTheme.typography.bodySmall)
         BoxWithConstraints(Modifier.weight(1f)) {
@@ -158,6 +181,8 @@ import kotlinx.serialization.encodeToString
             }
         }
     }
+    if(imagesOpen) PictureEditor(draft,vm,activity?.id ?: unit?.id ?: chapter?.id ?: draft.id,busy,::change) { imagesOpen=false }
+    if(bossesOpen) BossEditor(draft,unitId,{ change(it); bossesOpen=false },{ bossesOpen=false })
     if(missionsOpen) MissionEditorDialog(draft.missions,{ change(draft.copy(missions=it)) }) { missionsOpen=false }
     if(publishing) {
         var recipients by remember { mutableStateOf(data.assignments.filter { it.adventureId==draft.id }.map { it.profileId }.toSet().ifEmpty { setOfNotNull(vm.selected.value) }) }
@@ -215,7 +240,7 @@ private fun <T> moved(list:List<T>,from:Int,to:Int)=list.toMutableList().apply {
         Text("${unit.activities.count { it.type==ActivityType.TEXT }} schermate informative · ${unit.activities.count { it.type in AiAuthoring.quizTypes }} quiz")
         OutlinedTextField(unit.title,{ onChange(unit.copy(title=it)) },label={ Text("Nome della tappa") },modifier=Modifier.fillMaxWidth().testTag("unit-name"))
         var adding by remember { mutableStateOf(false) }
-        Box { MetalButton(onClick={ adding=true },modifier=Modifier.fillMaxWidth()) { Text("Aggiungi una prova") }; DropdownMenu(adding,{ adding=false }) { listOf(ActivityType.TEXT,ActivityType.SINGLE,ActivityType.MULTIPLE,ActivityType.TRUE_FALSE,ActivityType.REFLECTION).forEach { type -> DropdownMenuItem(text={ Text(type.title) },onClick={ val a=newActivity(type); onChange(unit.copy(activities=unit.activities+a)); onSelect(a.id); adding=false }) } } }
+        Box { MetalButton(onClick={ adding=true },modifier=Modifier.fillMaxWidth()) { Text("Aggiungi una prova") }; DropdownMenu(adding,{ adding=false }) { (listOf(ActivityType.TEXT)+AiAuthoring.quizTypes+ActivityType.REFLECTION).forEach { type -> DropdownMenuItem(text={ Text(type.title) },onClick={ val a=newActivity(type); onChange(unit.copy(activities=unit.activities+a)); onSelect(a.id); adding=false }) } } }
         Text("Tieni premuta una prova per trascinarla, oppure usa le frecce.",style=MaterialTheme.typography.bodySmall)
         unit.activities.forEachIndexed { index,a ->
             var drag by remember(a.id) { mutableFloatStateOf(0f) }
@@ -249,14 +274,20 @@ fun newActivity(type:ActivityType):Activity {
             Text("${AiAuthoring.words(a.body)} parole · ${a.body.lines().size} righe di testo. L’obiettivo non limita il contenuto o la leggibilità.")
         }
         if(a.options.isNotEmpty() || a.type in AiAuthoring.quizTypes) {
-            Text(if(a.type==ActivityType.ORDER) "Tessere nell’ordine corretto" else "Opzioni e soluzioni",style=MaterialTheme.typography.titleMedium)
+            val pairing=a.type==ActivityType.MATCH
+            Text(when(a.type) {
+                ActivityType.ORDER -> "Tessere nell’ordine corretto"
+                ActivityType.MATCH -> "Coppie corrette"
+                else -> "Opzioni e soluzioni"
+            },style=MaterialTheme.typography.titleMedium)
+            if(pairing) Text("Inserisci almeno due coppie. Puoi usare parole e definizioni, sinonimi o traduzioni. Lumina mescola le due colonne durante il gioco.")
             a.options.forEachIndexed { index,o ->
-                OutlinedTextField(o.text,{ value -> onChange(a.copy(options=a.options.map { if(it.id==o.id) it.copy(text=value) else it })) },Modifier.fillMaxWidth(),label={ Text("Opzione ${index+1}") })
-                if(a.type==ActivityType.MATCH) OutlinedTextField(o.match,{ value -> val options=a.options.map { if(it.id==o.id) it.copy(match=value) else it }; onChange(a.copy(options=options,answers=options.map { it.match })) },Modifier.fillMaxWidth(),label={ Text("Definizione associata") })
+                OutlinedTextField(o.text,{ value -> onChange(a.copy(options=a.options.map { if(it.id==o.id) it.copy(text=value) else it })) },Modifier.fillMaxWidth(),label={ Text(if(pairing) "Coppia ${index+1} · Termine" else "Opzione ${index+1}") })
+                if(pairing) OutlinedTextField(o.match,{ value -> val options=a.options.map { if(it.id==o.id) it.copy(match=value) else it }; onChange(a.copy(options=options,answers=options.map { it.match })) },Modifier.fillMaxWidth(),label={ Text("Coppia ${index+1} · Parola o definizione") })
                 if(a.type in listOf(ActivityType.SINGLE,ActivityType.MULTIPLE,ActivityType.TRUE_FALSE)) SettingToggle("Soluzione corretta",o.id in a.answers) { checked -> onChange(a.copy(answers=if(a.type==ActivityType.MULTIPLE) if(checked) a.answers+o.id else a.answers-o.id else if(checked) listOf(o.id) else emptyList())) }
-                if(a.type!=ActivityType.TRUE_FALSE) TextButton(onClick={ val options=a.options.filterNot { it.id==o.id }; onChange(a.copy(options=options,answers=when(a.type) { ActivityType.MATCH->options.map { it.match }; ActivityType.ORDER->options.map { it.id }; else->a.answers-o.id })) }) { Text("Rimuovi opzione") }
+                if(a.type!=ActivityType.TRUE_FALSE) TextButton(onClick={ val options=a.options.filterNot { it.id==o.id }; onChange(a.copy(options=options,answers=when(a.type) { ActivityType.MATCH->options.map { it.match }; ActivityType.ORDER->options.map { it.id }; else->a.answers-o.id })) }) { Text(if(pairing) "Rimuovi coppia" else "Rimuovi opzione") }
             }
-            if(a.type!=ActivityType.TRUE_FALSE) OutlinedButton(onClick={ val options=a.options+Option(); onChange(a.copy(options=options,answers=when(a.type) { ActivityType.ORDER->options.map { it.id }; ActivityType.MATCH->options.map { it.match }; else->a.answers })) }) { Text("Aggiungi opzione") }
+            if(a.type!=ActivityType.TRUE_FALSE) OutlinedButton(onClick={ val options=a.options+Option(); onChange(a.copy(options=options,answers=when(a.type) { ActivityType.ORDER->options.map { it.id }; ActivityType.MATCH->options.map { it.match }; else->a.answers })) }) { Text(if(pairing) "Aggiungi coppia" else "Aggiungi opzione") }
         }
         if(a.type in listOf(ActivityType.SHORT,ActivityType.COMPLETION)) {
             OutlinedTextField(a.answers.joinToString("\n"),{ onChange(a.copy(answers=it.split('\n').filter(String::isNotBlank))) },Modifier.fillMaxWidth(),label={ Text("Risposte equivalenti, una per riga") },minLines=2)
@@ -286,5 +317,5 @@ fun newActivity(type:ActivityType):Activity {
     var index by remember { mutableIntStateOf(0) }; var response by remember(index) { mutableStateOf<List<String>>(emptyList()) }; var feedback by remember(index) { mutableStateOf<String?>(null) }
     if(activities.isEmpty()) return
     val a=activities[index]
-    ManuscriptDialog(onDismissRequest=onClose,title={ Text("Anteprima · ${index+1}/${activities.size}") },text={ Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)) { Text("Simulazione: nessun progresso o premio viene registrato.",style=MaterialTheme.typography.bodySmall); Text(a.prompt,style=MaterialTheme.typography.titleLarge); Text(a.body); ActivityInput(a,response,{ response=it },false); feedback?.let { Text(it) } } },confirmButton={ Row { TextButton(onClick={ feedback=Evaluator.check(a,response).feedback }) { Text("Verifica") }; TextButton(onClick={ if(index<activities.lastIndex) index++ else onClose() }) { Text(if(index<activities.lastIndex) "Avanti" else "Chiudi") } } },dismissButton={ TextButton(onClick=onClose) { Text("Esci") } })
+    ManuscriptDialog(onDismissRequest=onClose,title={ Text("Anteprima · ${index+1}/${activities.size}") },text={ Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)) { Text("Simulazione: nessun progresso o premio viene registrato.",style=MaterialTheme.typography.bodySmall); IllustratedText(a); ActivityInput(a,response,{ response=it },false); feedback?.let { Text(it) } } },confirmButton={ Row { TextButton(onClick={ feedback=Evaluator.check(a,response).feedback }) { Text("Verifica") }; TextButton(onClick={ if(index<activities.lastIndex) index++ else onClose() }) { Text(if(index<activities.lastIndex) "Avanti" else "Chiudi") } } },dismissButton={ TextButton(onClick=onClose) { Text("Esci") } })
 }
